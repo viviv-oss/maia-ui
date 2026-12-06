@@ -74,6 +74,11 @@ Components (`src/index.ts`):
 - **Buttons:** `PrimaryButton`, `PillButton`, `IconButton`, `TextButton` and `LinkButton` share `size` sm/md/lg and one
   baseline; `PillButton` and `IconButton` take `pressed`, `PillButton` and `PrimaryButton` take `danger`. `StarIcon`.
 
+- **GlyphMark (new here):** a tiny one-idea icon from shape data the app passes in (`parts` on a 48 grid), in three
+  looks (`line`, `duo`, `hub`), with optical strokes and detail dropped below 24 px so it reads at 16 and 22 px. Only
+  `hub` moves (its tick turns with `spin`), still under Reduce Motion. No colours of its own: `tint` and `ink` are the
+  app's. `TrackHeader` takes an `icon`. See `docs/glyph.md`.
+
 - **OrbitField and OrbitTray (new here):** a top-down well (or several side by side) in one canvas: rings, gates on
   each ring as spokes, a hole or wormhole at the centre, a purple funnel ground, bodies with motion trails and gates
   that flash when the host says one was crossed. Drop bodies from an `OrbitTray` by dragging (the drag's last motion is

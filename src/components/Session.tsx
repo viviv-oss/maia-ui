@@ -179,6 +179,8 @@ export interface TrackHeaderProps {
   label: string;
   /** A second line: the instrument, the input. */
   detail?: string;
+  /** A small glyph before the name (the track's instrument), e.g. a GlyphMark. Decorative: the name says it. */
+  icon?: ReactNode;
   color?: string;
   muted?: boolean;
   soloed?: boolean;
@@ -196,12 +198,13 @@ export interface TrackHeaderProps {
 
 /** A track's header: a colour edge, its name (a button when onOpen), mute, solo and record-arm as toggle buttons
  *  (only the ones with a handler), and a level bar. */
-export function TrackHeader({ label, detail, color, muted, soloed, armed, level, onMute, onSolo, onArm, onOpen, inline }: TrackHeaderProps) {
+export function TrackHeader({ label, detail, icon, color, muted, soloed, armed, level, onMute, onSolo, onArm, onOpen, inline }: TrackHeaderProps) {
   const lv = level === undefined ? null : Math.max(0, Math.min(1, level));
   return (
     <div className="track-header" data-inline={inline || undefined} data-muted={muted || undefined}
       style={color ? ({ '--slot': color } as CSSProperties) : undefined}>
-      <div className="th-name">
+      <div className="th-name" data-icon={icon ? '' : undefined}>
+        {icon ? <span className="th-icon" aria-hidden="true">{icon}</span> : null}
         {onOpen ? <button type="button" className="th-open" onClick={onOpen}>{label}</button> : <span className="th-label">{label}</span>}
         {detail ? <small className="th-detail">{detail}</small> : null}
       </div>

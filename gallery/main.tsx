@@ -19,6 +19,7 @@ import { DockSection } from './dock';
 import { LoopRingSection } from './loop-ring';
 import { ModSection } from './mod';
 import { SessionSection } from './session';
+import { GlyphSection } from './glyph';
 import { SplitPaneSection } from './split-pane';
 import { TileGridSection } from './tile-grid';
 import { MediaSection } from './media';
@@ -634,6 +635,7 @@ function Gallery() {
         <LoopRingSection />
         <ModSection />
         <SessionSection />
+        <GlyphSection />
         <SplitPaneSection />
         <TileGridSection />
         <MediaSection />

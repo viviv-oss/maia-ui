@@ -1,0 +1,18 @@
+/* Performance pads (src/components/Perform.tsx). New in maia-ui, on the glass, hairline and --live tokens of merope
+   src/styles/base.css @ snapshot/flow-engine (df1621e). Lit while held; a dashed ring while MIDI learning. */
+.pad-grid { display: grid; gap: var(--space-2, 8px); }
+.hold-pad {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px;
+  min-height: 84px; padding: 10px 12px; border-radius: var(--radius-field); border: 1px solid var(--hairline);
+  background: var(--glass); color: var(--ink); font: inherit; text-align: left; cursor: pointer; touch-action: none;
+  user-select: none; -webkit-user-select: none; transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 80ms var(--ease);
+}
+.hold-pad:hover { border-color: var(--hairline-hover); }
+.hold-pad:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.hold-pad.is-held { background: color-mix(in srgb, var(--live) 22%, var(--glass-strong)); border-color: var(--live); transform: scale(0.985); }
+.hold-pad.is-learning { border-style: dashed; border-color: var(--warn); }
+.hold-pad:disabled { opacity: 0.4; cursor: default; }
+.hold-pad-label { font-size: var(--text-lg); font-weight: 600; }
+.hold-pad-hint { font-size: var(--text-xs); color: var(--ink-dim); }
+.hold-pad-key { position: absolute; top: 8px; right: 10px; font: 600 var(--text-xs) var(--mono); color: var(--ink-faint); }
+@media (prefers-reduced-motion: reduce) { .hold-pad, .hold-pad.is-held { transition: none; transform: none; } }

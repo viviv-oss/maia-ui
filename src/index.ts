@@ -20,3 +20,4 @@ export * from './diff';
 export * from './components/Tracker';
 export * from './components/Capture';
 export * from './components/Routing';
+export * from './components/Perform';

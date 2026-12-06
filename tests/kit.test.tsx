@@ -382,3 +382,19 @@ describe('step pads and meters', () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.step-pad \{ transition: none; \}/);
   });
 });
+
+describe('performance', () => {
+  test('HoldPad is a button that reports held as aria-pressed, with its hotkey and learn state', () => {
+    const idle = html(<ui.HoldPad label="Wash" hint="CC 21" hotkey="w" onHold={noop} />);
+    expect(idle).toContain('<button type="button" class="hold-pad" aria-pressed="false" aria-keyshortcuts="w"');
+    expect(idle).toContain('Wash'); expect(idle).toContain('CC 21'); expect(idle).toContain('>W</kbd>');
+    const held = html(<ui.HoldPad label="Crush" held learning onHold={noop} />);
+    expect(held).toContain('class="hold-pad is-held is-learning" aria-pressed="true"');
+    expect(html(<ui.HoldPad label="X" disabled onHold={noop} />)).toContain('disabled=""');
+  });
+  test('PadGrid is a labelled group with the given columns', () => {
+    const g = html(<ui.PadGrid label="Pads" columns={2}><span /></ui.PadGrid>);
+    expect(g).toContain('role="group" aria-label="Pads"');
+    expect(g).toContain('repeat(2, minmax(0, 1fr))');
+  });
+});

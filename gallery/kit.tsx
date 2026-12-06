@@ -1,7 +1,7 @@
 // maia-ui gallery: the pieces built here after Merope (forms, overlays, size scale, Param). New in maia-ui; styles from
 // merope @ snapshot/flow-engine (df1621e).
 import { useEffect, useState, type CSSProperties } from 'react';
-import { DiffView, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
+import { DiffView, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
   Badge, Checkbox, Combobox, ConfirmDialog, ControlGrid, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
   Param, PillButton, PlusIcon, PrimaryButton, Progress, ProgressRing, RadioGroup, RangeSlider, SectionHeading, Select,
@@ -206,6 +206,25 @@ function DiffCard() {
   );
 }
 
+function PadsCard() {
+  const [log, setLog] = useState('Hold a pad (or press Q, W, E)');
+  const pad = (name: string) => (held: boolean) => setLog(`${name} ${held ? 'held' : 'released'}`);
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="HoldPad" meta="on only while held, snaps back on release" />
+      <div style={{ maxWidth: 480 }}>
+        <PadGrid label="Performance pads" columns={4}>
+          <HoldPad label="Echo freeze" hint="CC 21" hotkey="q" onHold={pad('Echo freeze')} />
+          <HoldPad label="Wash" hint="Note C3" hotkey="w" onHold={pad('Wash')} />
+          <HoldPad label="Crush" hint="Listening…" learning hotkey="e" onHold={pad('Crush')} />
+          <HoldPad label="Tape stop" hint="Not mapped" held onHold={pad('Tape stop')} />
+        </PadGrid>
+        <p style={{ color: 'var(--ink-dim)', fontSize: 'var(--text-sm)' }}>{log}</p>
+      </div>
+    </GlassCard>
+  );
+}
+
 function LevelCard() {
   // A made-up signal so the meter moves: a slow swell with a little flutter (no audio here).
   const [t, setT] = useState(0);
@@ -228,6 +247,7 @@ function LevelCard() {
 export function KitSection() {
   return (
     <>
+      <PadsCard />
       <LevelCard />
       <DiffCard />
       <ScrollCard />

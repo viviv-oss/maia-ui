@@ -238,7 +238,7 @@ one). Views, from a Segmented toggle (`views` limits them; one view hides it; `s
 **wave**, an auto-scaled, triggered oscilloscope (`scopeGain`, `findTrigger`), so a quiet signal still shows its
 shape, with the peak envelope as a faint band and the RMS level as two guide lines; a second source (a layer) draws as
 a dim trace; **spectrum**, log-frequency (`logBands`, 30 Hz to 16 kHz, a +3 dB/octave tilt, bins mapped from −100 to −24 dB), a smoothed filled curve
-with peak hold; **both**, stacked (the default from 96 px tall); **waterfall**, a scrolling spectrogram.
+with peak hold; **both**, stacked (the default from 120 px tall; split half and half); **waterfall**, a scrolling spectrogram.
 
 Colours: the `palette` prop (`stops` swept left to right as a slowly drifting gradient, `core`, `dim`) or the `--os-*`
 custom properties, which default to the accent tokens. The floor grid and scanlines are static CSS layers.
@@ -253,6 +253,32 @@ no drift; Calm visuals (`data-calm="on"`) stops the drift; Performance mode (`pe
 Accessibility: a labelled group; the canvas is an image named for its view; a `role="meter"` level readout (dB RMS and
 peak) updates four times a second (`readout={false}` keeps it for screen readers only). Tests in
 `tests/output-scope.test.tsx`; gallery card in `gallery/kit.tsx`.
+
+## ResponseGraph (6 Dec 2026)
+
+A big frequency-response editor for EQs and filters (`src/components/ResponseGraph.tsx`, `src/styles/response-graph.css`),
+one canvas, log frequency across (20 Hz to 20 kHz by default) and dB up (+-18 by default). It does no DSP: the app
+passes the curves, so the line on screen is whatever its filters really do. It draws:
+- **curves**: per-node curves (dim) and one `main` curve (glow and a faint fill);
+- **shades**: a range between two curves, such as a dynamic band's travel;
+- **spectra**: pre (filled) and post (a line) analyser curves on their own dBFS scale (`spectrumRange`, default -96..0);
+- **marks**: frequency regions with a label, such as "another track masks this";
+- **nodes**: the handles, with a tag, colour, an off state, a fixed-gain flag (cuts) and a live `dynamic` tick that
+  shows how far a dynamic band has moved.
+
+Gestures: drag a handle (Shift fine), wheel over it for width (`onQ(id, factor)`), double-click empty space to add,
+Alt-click to switch a node off or on, double-click a node to zero its gain. `onGesture('start' | 'end')` brackets a
+drag for one undo step. Keyboard: the canvas takes focus; Tab and Shift-Tab pick handles (focus leaves at either end),
+arrows move (Shift fine), `[` and `]` change width, Delete removes, Space or Enter toggles, Escape lets go. A polite live
+region reads out the picked node in plain words (`describeNode`).
+
+Cost: fast data (spectra, moving shades, dynamic ticks) comes from a `live()` callback polled by one shared ticker,
+capped at `fps` (30), paused offscreen and in hidden tabs; React only re-renders on edits. Performance mode (`performance`
+prop, or `<html data-performance="on">`) caps it at 8 fps and drops the glow and fills (plain lines, plain numbers);
+Reduce Motion drops the glow. Pure helpers (`freqToX`, `xToFreq`, `dbToY`, `yToDb`, `freqGrid`, `hitNode`,
+`formatHz`, `formatDb`, `describeNode`) are tested in `tests/response-graph.test.tsx`; gallery card in
+`gallery/kit.tsx`. Colours from tokens, or `--rg-accent`, `--rg-grid`, `--rg-spectrum-pre`, `--rg-spectrum-post`,
+`--rg-mark`. First used by ozo's dynamic EQ.
 
 ## SearchDeck (6 Dec 2026)
 

@@ -33,3 +33,4 @@ export * from './components/Media';
 export * from './components/SpectrumBars';
 export * from './components/Comfort';
 export * from './components/OutputScope';
+export * from './components/ResponseGraph';

@@ -1,0 +1,6 @@
+/* ResponseGraph: the EQ/filter response editor (src/components/ResponseGraph.tsx). New in maia-ui. */
+.response-graph { position: relative; width: 100%; border-radius: var(--radius-field); background: rgba(6, 8, 12, 0.55); border: 1px solid var(--hairline-soft); overflow: hidden; }
+.response-graph-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: none; }
+.response-graph-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.response-graph-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-performance="on"] .response-graph { background: rgb(8, 10, 14); }

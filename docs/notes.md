@@ -363,3 +363,18 @@ throwaway canvas over its last place breaks it into particles that drift up and 
 dissolve. Folding to a strip settles in 140 ms; the idle fade is unchanged. Reduce Motion (the OS or maia-ui comfort)
 and Performance mode: a plain fade in (160 ms) and out (200 ms), no particles, no blur (`calmMotion()`). Tests in
 `tests/dock.test.tsx`; the gallery's DockDeck card shows it with the spectrum.
+
+## LoopRing (6 Dec 2026)
+
+A loop track you can see (`src/components/LoopRing.tsx`, `loop-ring.css`), built for a loop station: the loop's
+waveform once round a ring, clockwise from the top (the loop's start), each column a short radial bar, with the
+playhead as a dot and a fading tail. States: `empty`, `armed` (a dashed ring: waiting for the bar line), `recording`
+(the record colour; with `progress()` an arc that grows to the length), `overdub` (a tinted ring), `playing`,
+`stopped` and `muted` (dimmed). `reverse` runs it the other way; `variant="strip"` draws the same as a flat strip for
+narrow panels and phones. Colours: `colour` (or `--lr-wave`, else `--live`), `--lr-rec` (else `--error`), `--lr-dub`
+(else `--warn`), so each track can wear a spectrum colour. Reads `peaks()`, `position()` and `progress()` on the shared
+frame loop: 30 fps while moving, 4 under Reduce Motion or Calm visuals (no tail), 2 in Performance mode (no glow, a
+plain tick), none when stopped, empty, hidden or offscreen; bump `version` to redraw a still one. Tests in
+`tests/loop-ring.test.tsx`; gallery card `gallery/loop-ring.tsx`.
+
+Not checked: VoiceOver on a page of eight rings; a real touch run on a phone.

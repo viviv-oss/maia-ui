@@ -43,6 +43,7 @@ export * from './components/OutputScope';
 export * from './components/ResponseGraph';
 export * from './components/ClipView';
 export * from './components/Buffer';
+export * from './components/LoopRing';
 export * from './components/Dock';
 export * from './components/BottomSheet';
 export * from './components/OrbitField';

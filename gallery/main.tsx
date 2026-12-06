@@ -16,6 +16,7 @@ import { KitSection } from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { DockSection } from './dock';
+import { LoopRingSection } from './loop-ring';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -626,6 +627,7 @@ function Gallery() {
         <KitSection />
         <CommandSection />
         <DockSection />
+        <LoopRingSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

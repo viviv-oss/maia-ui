@@ -14,7 +14,9 @@
 .dock-zone[data-side="bottom-right"] { right: 8px; bottom: 8px; flex-direction: column-reverse; align-items: flex-end; }
 .dock-zone-body { display: flex; flex-direction: inherit; align-items: inherit; gap: var(--space-2, 8px); min-height: 0; flex: 1 1 auto; }
 .dock-zone[data-side="bottom"] .dock-zone-body { flex-direction: row; align-items: flex-end; }
-.dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body { flex: none; }
+.dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body { flex: 0 1 auto; min-height: 0; }
+/* corner stacks never run off the screen: each pop shrinks and scrolls its own body */
+.dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 0 1 auto; min-height: 0; max-height: 100%; }
 
 /* pops sit over live pages: a near-solid ground so the page under them never reads through */
 .dock-deck .dock-panel { background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / 0.96)); }

@@ -71,11 +71,11 @@ describe('store', () => {
 });
 
 describe('markup', () => {
-  test('the deck renders its zones; a window needs a deck', () => {
+  test('the deck renders its zones; a window outside a deck renders nothing', () => {
     const h = renderToStaticMarkup(<d.DockDeck page="/" storageKey={'t.m.' + Math.random()} keys={null}><p>app</p></d.DockDeck>);
     expect(h).toContain('class="dock-deck"');
     expect(h).toContain('data-side="bottom-right"');
-    expect(() => renderToStaticMarkup(<d.DockWindow id="x" title="X">x</d.DockWindow>)).toThrow();
+    expect(renderToStaticMarkup(<d.DockWindow id="x" title="X">x</d.DockWindow>)).toBe('');
   });
   test('accents: colour-mapped controls set --accent-n on the panel; hidden keeps it mounted', () => {
     const h = renderToStaticMarkup(<DockPanel title="T" side="right" state="open" onSide={() => {}} onState={() => {}} accents={DOCK_ACCENTS} hidden><span data-accent="1">x</span></DockPanel>);

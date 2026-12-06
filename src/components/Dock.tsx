@@ -320,10 +320,15 @@ export interface DockWindowProps {
   children: ReactNode;
 }
 
-/** One panel in a DockDeck. Shown while open (dockDeck(key).open(id) / toggle(id)); docks into the deck's zones. */
+/** One panel in a DockDeck. Shown while open (dockDeck(key).open(id) / toggle(id)); docks into the deck's zones.
+ *  Outside a DockDeck it renders nothing. */
 export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides = DOCK_SIDES, accents, className, children }: DockWindowProps) {
   const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('DockWindow needs a DockDeck around it');
+  // Without a DockDeck around it a window renders nothing (safe to mount before the app adds its deck).
+  return ctx ? <DockWindowIn ctx={ctx} {...{ id, title, tabTitle, strip, tabLabel, tools, defaultSide, defaultState, sides, accents, className, children }} /> : null;
+}
+
+function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides = DOCK_SIDES, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
   const { store, zones, order, register } = ctx;
   const def = useMemo(() => ({ side: defaultSide, state: defaultState }), [defaultSide, defaultState]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);

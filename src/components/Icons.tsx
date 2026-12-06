@@ -189,3 +189,13 @@ export function BoltIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** A flask: experimental pieces (the Experimental switch). New in maia-ui. */
+export function FlaskIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9.5 3.5h5M10.4 3.5v5.6L5.3 18a1.6 1.6 0 0 0 1.4 2.5h10.6a1.6 1.6 0 0 0 1.4-2.5l-5.1-8.9V3.5" />
+      <path d="M7.6 14.5h8.8" />
+    </svg>
+  );
+}

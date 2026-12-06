@@ -17,6 +17,7 @@ import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { MediaSection } from './media';
 import { ComfortSection } from './comfort';
+import { ExperimentalSection } from './experimental';
 import { SpaceSection } from './space';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
@@ -603,6 +604,7 @@ function Gallery() {
         </header>
         <TokensSection />
         <ComfortSection />
+        <ExperimentalSection />
         <ThemesSection />
         <IconsSection />
         <ButtonsSection />

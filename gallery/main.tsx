@@ -21,6 +21,7 @@ import { ModSection } from './mod';
 import { SessionSection } from './session';
 import { GlyphSection } from './glyph';
 import { SplitPaneSection } from './split-pane';
+import { PianoRollSection } from './piano-roll';
 import { TileGridSection } from './tile-grid';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
@@ -637,6 +638,7 @@ function Gallery() {
         <SessionSection />
         <GlyphSection />
         <SplitPaneSection />
+        <PianoRollSection />
         <TileGridSection />
         <MediaSection />
         <PlayOrbSection />

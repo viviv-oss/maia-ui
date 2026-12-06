@@ -17,6 +17,7 @@ import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { DockSection } from './dock';
 import { LoopRingSection } from './loop-ring';
+import { ModSection } from './mod';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -628,6 +629,7 @@ function Gallery() {
         <CommandSection />
         <DockSection />
         <LoopRingSection />
+        <ModSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

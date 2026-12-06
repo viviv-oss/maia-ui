@@ -314,7 +314,7 @@
 .segmented-label {
   font-size: var(--control-label);
   font-weight: 500;
-  color: var(--ink-dim);
+  color: var(--ink);
 }
 
 .select-row.stack,

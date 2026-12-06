@@ -34,7 +34,7 @@ export function DockSection() {
   const clip = useMemo(() => { const n = 4000, l = new Float32Array(n), rr = new Float32Array(n); for (let i = 0; i < n; i++) { const e = Math.exp(-i / 1400); l[i] = Math.sin(i / 7) * e; rr[i] = Math.sin(i / 7.3) * e * 0.8; } return [l, rr]; }, []);
   const [marks, setMarks] = useState<TrimMarks>({ start: 0.05, loop: 0.3, end: 0.85, fade: 0.04 });
   return (
-    <DockDeck page="/gallery" storageKey={KEY}>
+    <DockDeck page="/gallery" storageKey={KEY} dissolveColors={DOCK_ACCENTS}>
       <GlassCard variant="panel" style={CARD}>
         <SectionHeading title="DockDeck, BufferWave and TrimView" meta="H shows or hides every panel · Shift+H clean view" />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -42,7 +42,7 @@ export function DockSection() {
           <PillButton onClick={() => deck.toggle('g-tools')}>Tools panel</PillButton>
           <PillButton onClick={() => deck.toggle('g-trim')}>Trim panel</PillButton>
         </div>
-        <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>Dock two on the same side to stack them; the ⧉ button turns the zone into tabs. Leave the pointer away for six seconds and they fade; move near them to bring them back.</p>
+        <p style={{ color: "var(--ink-dim)", fontSize: 12 }}>Close one with × to see it dissolve; open it to see it pop. Dock two on the same side to stack them; the ⧉ button turns the zone into tabs. Leave the pointer away for six seconds and they fade; move near them to bring them back.</p>
       </GlassCard>
       <DockWindow id="g-capture" title="Capture" defaultSide="bottom-right"
         strip={<><CaptureButton size="sm" onCapture={() => {}} held={seconds} window={on ? seconds : 0} /></>}>

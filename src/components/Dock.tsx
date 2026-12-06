@@ -16,7 +16,9 @@
 //   </DockDeck>
 //   dockDeck('app.dock.v1').toggle('capture')   // from a header button, a command palette, a phone menu
 //
-// Performance mode and Reduce Motion: no fade animation (panels still dim) and no slide.
+// Motion: a window pops open (from 0.85 with a little overshoot, about 180 ms) and dissolves when closed (it blurs
+// away while particles in the deck's `dissolveColors` drift up from it, about 400 ms). Fold and the idle fade stay
+// subtle. Performance mode and Reduce Motion: a plain fade for opening and closing, no particles, nothing flashes.
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode,
 } from 'react';
@@ -191,10 +193,89 @@ export function dockDeck(key = 'maia.dock.v1', storage: Pick<Storage, 'getItem' 
   return store;
 }
 
+/* ---------- motion ---------- */
+
+export const POP_MS = 180;
+export const DISSOLVE_MS = 400;
+
+/** Plain fades only: Reduce Motion (the OS or maia-ui comfort) or Performance mode. */
+export function calmMotion(): boolean {
+  if (typeof document === 'undefined') return true;
+  const h = document.documentElement;
+  const m = h.getAttribute('data-motion');
+  if (m === 'reduce') return true;
+  const perf = h.getAttribute('data-performance') ?? h.getAttribute('data-perf');
+  if (perf === 'on' || perf === 'true') return true;
+  return m !== 'full' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export interface Mote { x: number; y: number; vx: number; vy: number; r: number; delay: number; c: number }
+
+/** The particles a closing panel breaks into: spread over its rect, a left-to-right sweep of delays, drifting up.
+ *  `rand` is injectable for tests. At most `max`. */
+export function dissolveMotes(rect: { left: number; top: number; width: number; height: number }, colours: number, rand: () => number = Math.random, max = 520): Mote[] {
+  const area = Math.max(0, rect.width * rect.height);
+  const n = Math.min(max, Math.max(12, Math.round(area / 140)));
+  const out: Mote[] = [];
+  for (let i = 0; i < n; i++) {
+    const fx = rand(), fy = rand();
+    out.push({
+      x: rect.left + fx * rect.width, y: rect.top + fy * rect.height,
+      vx: (rand() - 0.5) * 0.06, vy: -(0.02 + rand() * 0.07),
+      r: 0.8 + rand() * 1.8, delay: fx * 0.35 * DISSOLVE_MS + rand() * 40, c: Math.floor(rand() * Math.max(1, colours)),
+    });
+  }
+  return out;
+}
+
+/** Run the dissolve over a rect on a throwaway canvas (removed when done). Colours are CSS colours or var(--x),
+ *  resolved against `from`. */
+function runDissolve(rect: DOMRect, colours: readonly string[], from: Element): void {
+  if (typeof document === 'undefined' || rect.width < 2 || rect.height < 2) return;
+  const css = getComputedStyle(from);
+  const cols = colours.map((c) => { const m = /^var\((--[\w-]+)\)$/.exec(c.trim()); return (m ? css.getPropertyValue(m[1]!).trim() : c) || '#ffffff'; });
+  const pad = 40, dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  const cv = document.createElement('canvas');
+  const w = rect.width + pad * 2, h = rect.height + pad * 3;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  Object.assign(cv.style, { position: 'fixed', left: `${rect.left - pad}px`, top: `${rect.top - pad * 2}px`, width: `${w}px`, height: `${h}px`, pointerEvents: 'none', zIndex: '90' });
+  cv.className = 'dock-dissolve';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d');
+  if (!g) { cv.remove(); return; }
+  const motes = dissolveMotes({ left: pad, top: pad * 2, width: rect.width, height: rect.height }, cols.length);
+  const t0 = performance.now();
+  const frame = (now: number) => {
+    const t = now - t0;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    let live = false;
+    for (const m of motes) {
+      const life = (t - m.delay) / (DISSOLVE_MS * 0.75);
+      if (life < 0) { live = true; continue; }
+      if (life >= 1) continue;
+      live = true;
+      const a = life < 0.15 ? life / 0.15 : 1 - (life - 0.15) / 0.85; // fade in, then out: never a flash
+      const dt = t - m.delay;
+      g.globalAlpha = Math.max(0, a) * 0.85;
+      g.fillStyle = cols[m.c]!;
+      g.shadowColor = cols[m.c]!;
+      g.shadowBlur = 2 + life * 6;
+      g.beginPath();
+      g.arc(m.x + m.vx * dt, m.y + m.vy * dt, m.r * (1 + life * 1.5), 0, Math.PI * 2);
+      g.fill();
+    }
+    if (live && t < DISSOLVE_MS * 1.6) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
 /* ---------- React ---------- */
 
 interface DeckCtx {
   store: DockDeckStore;
+  colours: readonly string[];
   zones: Partial<Record<DockSide, HTMLElement | null>>;
   order: string[];
   register(id: string): () => void;
@@ -211,13 +292,16 @@ export interface DockDeckProps {
   keys?: { all?: string | null; clean?: string | null } | null;
   /** The corner peek button's words (a phone's way back when panels are faded or hidden). */
   peekLabel?: string;
+  /** Particle colours for the closing dissolve (CSS colours or var(--x)); default the ink colour. */
+  dissolveColors?: readonly string[];
   children?: ReactNode;
 }
 
 const ZONE_SIDES = DOCK_SIDES.filter((s) => s !== 'floating');
 
 /** The deck: zones for each edge and corner, the idle fade, the show-all and clean keys, and the peek button. */
-export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', children }: DockDeckProps) {
+const INK: readonly string[] = ['var(--ink)'];
+export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', dissolveColors = INK, children }: DockDeckProps) {
   const store = useMemo(() => dockDeck(storageKey), [storageKey]);
   useEffect(() => { store.setPage(page); }, [store, page]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
@@ -259,7 +343,7 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
 
   const layout = pageLayout(s, page);
   const anyOpen = order.some((id) => layout.items[id]?.open);
-  const ctx = useMemo<DeckCtx>(() => ({ store, zones, order, register }), [store, zones, order, register]);
+  const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register }), [store, dissolveColors, zones, order, register]);
   return (
     <Ctx.Provider value={ctx}>
       {children}
@@ -329,14 +413,36 @@ export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaul
 }
 
 function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides = DOCK_SIDES, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
-  const { store, zones, order, register } = ctx;
+  const { store, zones, order, register, colours } = ctx;
+  const el = useRef<HTMLElement | null>(null);
+  const [motion, setMotion] = useState<'opening' | 'closing' | undefined>(undefined);
+  const wasShown = useRef(false);
+  const lastRect = useRef<DOMRect | null>(null);
   const def = useMemo(() => ({ side: defaultSide, state: defaultState }), [defaultSide, defaultState]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => register(id), [register, id]);
   const name = tabTitle ?? (typeof title === 'string' ? title : id);
   titles.set(id, name);
   const it = itemLayout(s, store.page(), id, def);
-  if (!it.open || s.hidden || s.clean) return null;
+  const shown = it.open && !s.hidden && !s.clean;
+  // pop on open; dissolve when closed with × or toggled off (show-all and clean view just go)
+  useEffect(() => {
+    if (shown && !wasShown.current) { wasShown.current = true; setMotion('opening'); const t = setTimeout(() => setMotion(undefined), POP_MS + 40); return () => clearTimeout(t); }
+    if (!shown && wasShown.current) {
+      wasShown.current = false;
+      if (s.hidden || s.clean || !el.current) { setMotion(undefined); return; }
+      const calm = calmMotion();
+      if (!calm && lastRect.current) runDissolve(lastRect.current, colours, el.current);
+      setMotion('closing');
+      const t = setTimeout(() => setMotion(undefined), calm ? 200 : DISSOLVE_MS);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  // where it is now, so a close can dissolve from there
+  useEffect(() => { if (shown && el.current) lastRect.current = el.current.getBoundingClientRect(); });
+  const closing = !shown && (motion === 'closing' || (wasShown.current && !s.hidden && !s.clean));
+  if (!shown && !closing) return null;
   const layout = pageLayout(s, store.page());
   const zone = it.side === 'floating' ? 'floating' : it.side;
   const target = zones[zone];
@@ -346,7 +452,7 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const behind = tabbed && zoneFront(layout, zone, members) !== id;
   return createPortal(
     <DockPanel className={`dock-window ${className ?? ''}`} title={title} tabLabel={tabLabel} strip={strip} tools={tools}
-      side={it.side} state={it.state} at={it.at} sides={sides} accents={accents} hidden={behind}
+      side={it.side} state={it.state} at={it.at} sides={sides} accents={accents} hidden={behind} motion={closing ? 'closing' : motion} panelRef={(e) => { el.current = e; }}
       onSide={(side) => store.set(id, { side }, def)} onState={(state) => store.set(id, { state }, def)}
       onMove={(at) => store.set(id, { at }, def)} onClose={() => store.close(id)}>
       {children}

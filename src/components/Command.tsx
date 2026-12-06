@@ -279,6 +279,10 @@ export interface DockPanelProps {
   accents?: readonly string[];
   /** Kept mounted but not shown (a DockDeck tab that is not in front). */
   hidden?: boolean;
+  /** Extra data-* state for styling (DockDeck's opening and closing motion). */
+  motion?: 'opening' | 'closing';
+  /** The panel element (DockDeck reads its place to dissolve it). */
+  panelRef?: (el: HTMLElement | null) => void;
   children: ReactNode;
 }
 
@@ -289,7 +293,7 @@ const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bott
 
 /** A panel that docks to an edge or corner, or floats. Collapsed it is a tab (or a one-line strip); open it shows its
  *  body; full fills the view. The app keeps side, state and position (and saves them). */
-export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, children }: DockPanelProps) {
+export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, motion, panelRef, children }: DockPanelProps) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number; id: number } | null>(null);
   const [live, setLive] = useState<{ x: number; y: number } | null>(null);
@@ -316,7 +320,7 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
   const collapsed = state === 'tab';
   const tint = accents ? Object.fromEntries(accents.slice(0, 4).map((c, i) => [`--accent-${i + 1}`, c])) : null;
   return (
-    <section ref={box} className={`dock-panel ${className ?? ''}`} data-side={live ? 'floating' : side} data-state={state} data-dragging={live ? true : undefined}
+    <section ref={(el) => { box.current = el as HTMLDivElement | null; panelRef?.(el); }} data-motion={motion} className={`dock-panel ${className ?? ''}`} data-side={live ? 'floating' : side} data-state={state} data-dragging={live ? true : undefined}
       data-accents={accents ? '' : undefined} hidden={hidden || undefined}
       aria-label={typeof title === 'string' ? title : undefined} style={{ ...style, ...tint, ...pos }}>
       <header className="dock-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLive(null); }}>

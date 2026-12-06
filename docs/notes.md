@@ -352,3 +352,14 @@ narrow panel instead of pushing it wider; segmented rows join the shared form rh
 (`min-width: 0`) in a grid or flex cell.
 
 Not checked: VoiceOver on the zone tabs and the markers; a real touch run on a phone.
+
+## Pops: DockWindow opens with a pop and dissolves when closed (6 Dec 2026)
+
+Every DockWindow pops open (from 0.85 with a little overshoot, `POP_MS` 180 ms, the spring origin at its dock corner)
+and dissolves when closed with × or toggled off: the panel blurs and fades over `DISSOLVE_MS` (400 ms) while a
+throwaway canvas over its last place breaks it into particles that drift up and blur, swept left to right
+(`dissolveMotes`, at most 520, each fading in then out so nothing flashes). The particle colours come from DockDeck's
+`dissolveColors` (CSS colours or `var(--x)`; default the ink colour). Show-all (H) and clean view just go, without the
+dissolve. Folding to a strip settles in 140 ms; the idle fade is unchanged. Reduce Motion (the OS or maia-ui comfort)
+and Performance mode: a plain fade in (160 ms) and out (200 ms), no particles, no blur (`calmMotion()`). Tests in
+`tests/dock.test.tsx`; the gallery's DockDeck card shows it with the spectrum.

@@ -4,6 +4,8 @@
 .capture {
   --capture-fill: 0;
   display: inline-flex;
+  flex-wrap: wrap; /* in a narrow panel the caption goes under the button instead of running out */
+  max-width: 100%;
   align-items: center;
   gap: var(--space-2);
 }
@@ -32,6 +34,7 @@
 .capture-button:disabled .capture-dot { background: var(--ink-faint); }
 .capture-label { white-space: nowrap; }
 .capture-caption {
+  min-width: 0;
   color: var(--ink-dim);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;

@@ -4,7 +4,7 @@
 .dock-deck { position: fixed; inset: 0; pointer-events: none; z-index: 72; }
 .dock-zone, .dock-float, .dock-peek { pointer-events: auto; }
 .dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); min-width: 0; }
-.dock-zone:not([data-count]) { display: none; }
+.dock-zone:not([data-count]):not(:has(.dock-panel)) { display: none; }
 .dock-zone[data-side="left"] { left: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
 .dock-zone[data-side="right"] { right: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
 .dock-zone[data-side="bottom"] { left: 8px; right: 8px; bottom: 8px; }
@@ -15,6 +15,10 @@
 .dock-zone-body { display: flex; flex-direction: inherit; align-items: inherit; gap: var(--space-2, 8px); min-height: 0; flex: 1 1 auto; }
 .dock-zone[data-side="bottom"] .dock-zone-body { flex-direction: row; align-items: flex-end; }
 .dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body { flex: none; }
+
+/* pops sit over live pages: a near-solid ground so the page under them never reads through */
+.dock-deck .dock-panel { background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / 0.96)); }
+.dock-deck .dock-body { align-content: start; }
 
 /* a panel inside a zone sits in the zone's flow instead of its own fixed place */
 .dock-zone-body > .dock-panel:not([data-dragging]):not([data-state="full"]) { position: relative; inset: auto; transform: none; max-height: 100%; }
@@ -58,3 +62,27 @@
 html[data-motion="reduce"] .dock-deck .dock-panel, html[data-motion="reduce"] .dock-zone, html[data-motion="reduce"] .dock-float,
 html[data-performance="on"] .dock-deck .dock-panel, html[data-performance="on"] .dock-zone, html[data-performance="on"] .dock-float { transition: none; }
 html[data-performance="on"] .dock-deck[data-idle] .dock-zone, html[data-performance="on"] .dock-deck[data-idle] .dock-float { filter: none; }
+
+/* pops: open with a quick spring, dissolve when closed (the particles are a canvas DockDeck draws over the spot) */
+@keyframes dock-pop { 0% { opacity: 0; scale: 0.85; } 62% { opacity: 1; scale: 1.025; } 100% { opacity: 1; scale: 1; } }
+@keyframes dock-dissolve { 0% { opacity: 1; filter: blur(0); scale: 1; } 100% { opacity: 0; filter: blur(10px); scale: 1.03; } }
+@keyframes dock-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dock-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.dock-deck .dock-panel[data-motion="opening"] { animation: dock-pop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.dock-deck .dock-panel[data-motion="closing"] { animation: dock-dissolve 400ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+.dock-zone[data-side="bottom-right"] .dock-panel, .dock-zone[data-side="right"] .dock-panel { transform-origin: 100% 100%; }
+.dock-zone[data-side="bottom-left"] .dock-panel, .dock-zone[data-side="left"] .dock-panel { transform-origin: 0 100%; }
+.dock-zone[data-side="top-left"] .dock-panel { transform-origin: 0 0; }
+.dock-zone[data-side="top-right"] .dock-panel { transform-origin: 100% 0; }
+.dock-zone[data-side="bottom"] .dock-panel { transform-origin: 50% 100%; }
+/* fold to a strip: a small settle, nothing more */
+@keyframes dock-settle { from { opacity: 0.6; } to { opacity: 1; } }
+.dock-deck .dock-panel[data-state="tab"] .dock-head, .dock-deck .dock-panel:not([data-state="tab"]) .dock-body { animation: dock-settle 140ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .dock-deck .dock-panel[data-motion="opening"] { animation: dock-fade-in 160ms ease-out both; }
+  .dock-deck .dock-panel[data-motion="closing"] { animation: dock-fade-out 200ms ease-in both; }
+  .dock-deck .dock-panel .dock-head, .dock-deck .dock-panel .dock-body { animation: none; }
+}
+html[data-motion="reduce"] .dock-deck .dock-panel[data-motion="opening"], html[data-performance="on"] .dock-deck .dock-panel[data-motion="opening"] { animation: dock-fade-in 160ms ease-out both; }
+html[data-motion="reduce"] .dock-deck .dock-panel[data-motion="closing"], html[data-performance="on"] .dock-deck .dock-panel[data-motion="closing"] { animation: dock-fade-out 200ms ease-in both; }
+html[data-motion="reduce"] .dock-deck .dock-panel :is(.dock-head, .dock-body), html[data-performance="on"] .dock-deck .dock-panel :is(.dock-head, .dock-body) { animation: none; }

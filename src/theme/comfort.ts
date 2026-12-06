@@ -240,3 +240,22 @@ export function togglePerformanceMode(): boolean {
   comfort.set({ performance: next });
   return next;
 }
+
+/** A stand-in for matchMedia('(prefers-reduced-motion: reduce)') that follows the comfort setting (which itself follows
+ *  the OS unless overridden): `matches` is live, and 'change' listeners fire when it flips. Swap it in for old code. */
+export function comfortMotionQuery(): {
+  readonly matches: boolean;
+  addEventListener: (type: 'change', f: () => void) => void;
+  removeEventListener: (type: 'change', f: () => void) => void;
+} {
+  installComfort();
+  const offs = new Map<() => void, () => void>();
+  return {
+    get matches() { return comfortMotionReduced(); },
+    addEventListener: (_t, f) => {
+      let last = comfortMotionReduced();
+      offs.set(f, subscribeComfort((s) => { if (s.reduceMotion !== last) { last = s.reduceMotion; f(); } }));
+    },
+    removeEventListener: (_t, f) => { offs.get(f)?.(); offs.delete(f); },
+  };
+}

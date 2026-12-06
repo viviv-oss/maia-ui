@@ -43,6 +43,9 @@ Plain DOM or canvas code:
     subscribeComfort((s) => restartOrPause(s));
     // meters: skip frames closer than comfortFrameInterval() ms
 
+Old code that holds a `matchMedia('(prefers-reduced-motion: reduce)')` can swap in `comfortMotionQuery()`: same
+`matches` and `change` listener shape, following the comfort setting.
+
 Without importing maia-ui, watch `<html>` with a MutationObserver on `data-motion`, `data-calm`, `data-flashing` and
 `data-performance`.
 

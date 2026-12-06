@@ -77,3 +77,20 @@ test('controls render', () => {
   expect(renderToStaticMarkup(<ui.PerformanceToggle />)).toContain('aria-label="Performance mode"');
   expect(renderToStaticMarkup(<ui.ComfortControls />)).toContain('comfort-controls');
 });
+
+test('comfortMotionQuery follows the setting and fires change', () => {
+  const q = ui.comfortMotionQuery();
+  let n = 0;
+  const f = () => n++;
+  q.addEventListener('change', f);
+  ui.comfort.set({ motion: 'on' });
+  expect(q.matches).toBe(true);
+  ui.comfort.set({ calm: true }); // not a motion change
+  ui.comfort.set({ motion: 'off' });
+  expect(q.matches).toBe(false);
+  expect(n).toBe(2);
+  q.removeEventListener('change', f);
+  ui.comfort.set({ motion: 'on' });
+  expect(n).toBe(2);
+  ui.comfort.set(ui.defaultComfort());
+});

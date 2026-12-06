@@ -378,3 +378,10 @@ plain tick), none when stopped, empty, hidden or offscreen; bump `version` to re
 `tests/loop-ring.test.tsx`; gallery card `gallery/loop-ring.tsx`.
 
 Not checked: VoiceOver on a page of eight rings; a real touch run on a phone.
+
+## Phones and tablets (6 Dec 2026)
+
+On touch screens (`pointer: coarse`) every field (`.text-field input`, `.select-wrap select`, the combobox field and the
+stepper) is 16 px, because iOS Safari zooms the whole page into a smaller field when it takes focus. Every height or
+max-height in `100vh` has a `100dvh` line after it, so sheets, modals, the dock and the search deck fit the visible
+screen while Safari's toolbar is showing; browsers without `dvh` keep the `vh` line. `tests/touch.test.ts` holds both.

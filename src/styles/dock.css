@@ -3,7 +3,7 @@
 
 .dock-deck { position: fixed; inset: 0; pointer-events: none; z-index: 72; }
 .dock-zone, .dock-float, .dock-peek { pointer-events: auto; }
-.dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); min-width: 0; }
+.dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); min-width: 0; }
 .dock-zone:not([data-count]):not(:has(.dock-panel)) { display: none; }
 .dock-zone[data-side="left"] { left: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
 .dock-zone[data-side="right"] { right: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }

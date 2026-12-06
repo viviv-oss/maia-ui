@@ -34,6 +34,7 @@
   position: relative;
   width: min(384px, calc(100vw - 24px));
   max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px); /* what is visible: iOS Safari's toolbar covers part of 100vh */
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -577,6 +578,7 @@
     right: 8px;
     width: calc(100vw - 16px);
     max-height: calc(100vh - 74px);
+    max-height: calc(100dvh - 74px);
   }
 
   .sheet-head {

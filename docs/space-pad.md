@@ -63,6 +63,6 @@ Space is chosen.
   Performance mode it draws at 8 fps with a 1× pixel ratio.
 - Nothing is drawn offscreen or in a hidden tab.
 - Reduce Motion, Calm visuals and Performance mode stop the idle turn and the glows.
-- If twenty animated frames run well under 15 fps, `onWeak` fires and MapSpacePad falls back to the Map with a note.
+- If drawing a frame takes over 40 ms in most of the first 24 frames, `onWeak` fires and MapSpacePad falls back to the Map with a note. The flatten lands within 0.7 s even where frames stall.
 
 Tests: `tests/space.test.tsx`. Gallery card: `gallery/space.tsx`. First used by ozo fm's genre matrix.

@@ -71,7 +71,7 @@ describe('spaceZoom', () => {
     const many: SpacePoint[] = Array.from({ length: 40 }, (_, i) => ({ id: `g${i}`, label: `Genre number ${i}`, x: (i % 8) / 8 + 0.05, y: Math.floor(i / 8) / 5 + 0.1, z: 0.5, parent: i % 5 ? `g${i - (i % 5)}` : undefined }));
     const w = 300, h = 225;
     const ms = spaceZoom(many, { x: 0.5, y: 0.5, z: 0.5 }, { ...DEFAULT_CAMERA, flat: 1 }, w, h, { labels: 6 });
-    const boxes = ms.filter((m) => m.showLabel).map((m) => { const lw = m.label.length * 5.4; const x0 = labelLeft(m.p.sx, lw, w); return { x0, x1: x0 + lw, y0: m.p.sy - 18, y1: m.p.sy - 6 }; });
+    const boxes = ms.filter((m) => m.showLabel).map((m) => { const lw = m.label.length * 6; const x0 = labelLeft(m.p.sx, lw, w); return { x0, x1: x0 + lw, y0: m.p.sy - 18, y1: m.p.sy - 6 }; });
     expect(boxes.length).toBeGreaterThan(2);
     for (const b of boxes) { expect(b.x0).toBeGreaterThanOrEqual(2); expect(b.x1).toBeLessThanOrEqual(w - 2 + 1e-6); }
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {

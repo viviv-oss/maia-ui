@@ -261,14 +261,16 @@ export function SpacePad({
       const from = cam.current;
       cam.current = L.comfort.reduced ? target : easeCamera(from, { ...target, yaw: goal.current.yaw }, Math.min(1, dt / 220));
       const moving = Math.abs(cam.current.flat - target.flat) > 0.002 || Math.abs(cam.current.yaw - goal.current.yaw) > 0.0005 || Math.abs(cam.current.pitch - goal.current.pitch) > 0.0005;
-      if (!moving && L.flatten && cam.current.flat > 0.99) { cam.current.flat = 1; L.onFlat?.(); }
+      if (!moving && L.flatten && cam.current.flat > 0.99) { cam.current.flat = 1; const f = L.onFlat; L.onFlat = undefined; f?.(); }
+      const t0 = performance.now();
       draw();
+      const cost = performance.now() - t0;
       L.dirty = false;
-      // a weak device: twenty animated frames well under 15 fps
-      if (!weakSaid && (moving || spin)) {
+      // a weak device: drawing itself (not a throttled or busy frame clock) takes over 40 ms in most of 24 frames
+      if (!weakSaid && !document.hidden) {
         frames++;
-        if (dt > 90) slowFrames++;
-        if (frames >= 20 && slowFrames > 12) { weakSaid = true; L.onWeak?.(); }
+        if (cost > 40) slowFrames++;
+        if (frames >= 24 && slowFrames > 16) { weakSaid = true; L.onWeak?.(); }
       }
       if (moving || spin || L.dirty) raf = requestAnimationFrame(tick);
     };
@@ -303,6 +305,12 @@ export function SpacePad({
   }, []);
 
   useEffect(() => { kick.current(); });
+  // The flatten lands even where frames do not run (a background tab, a stalled page): after the morph's time, at most.
+  useEffect(() => {
+    if (!flatten) return;
+    const t = setTimeout(() => { cam.current = { ...cam.current, flat: 1 }; live.current.onFlat?.(); }, comfort.reduced ? 0 : 700);
+    return () => clearTimeout(t);
+  }, [flatten]);
 
   // pointers: one finger or the left button drags the puck on its plane; the right button or two fingers orbit
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
@@ -312,7 +320,7 @@ export function SpacePad({
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.currentTarget.focus({ preventScroll: true });
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a synthetic or ended pointer */ }
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     idle.current = performance.now();
     const orbit = e.button === 2 || ptrs.current.size >= 2 || e.altKey;

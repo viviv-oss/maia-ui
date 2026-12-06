@@ -108,7 +108,7 @@ export interface SpaceZoomOptions {
   near?: number;
   /** Children that may carry a label at once. Default 4. */
   labels?: number;
-  /** Label size in px: width per character and line height. Default 5.4 and 12. */
+  /** Label size in px: width per character and line height. Default 6 and 13. */
   charPx?: number;
   linePx?: number;
 }
@@ -119,7 +119,7 @@ const smooth = (e0: number, e1: number, v: number) => { const t = clamp01((v - e
  *  for families and the nearest children, any label that would overlap one already placed is hidden (its dot stays).
  *  Labels are placed in pixels, so a narrow rail declutters as well as a wide one. */
 export function spaceZoom(points: readonly SpacePoint[], at: Vec3, cam: SpaceCamera, w: number, h: number, o: SpaceZoomOptions = {}): SpaceMark[] {
-  const reach = o.reach ?? 0.3, near = o.near ?? 0.1, cw = o.charPx ?? 5.4, lh = o.linePx ?? 12;
+  const reach = o.reach ?? 0.3, near = o.near ?? 0.1, cw = o.charPx ?? 6, lh = o.linePx ?? 13;
   const zt = 1 - clamp01(cam.flat);
   const dist = (p: SpacePoint) => Math.hypot(p.x - at.x, p.y - at.y, (p.z - at.z) * zt);
   const marks = points.map((pt) => {

@@ -16,6 +16,7 @@ import { KitSection } from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { MediaSection } from './media';
+import { ComfortSection } from './comfort';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
 const engine = createMoteEngine();
@@ -600,6 +601,7 @@ function Gallery() {
           </p>
         </header>
         <TokensSection />
+        <ComfortSection />
         <ThemesSection />
         <IconsSection />
         <ButtonsSection />

@@ -1,0 +1,242 @@
+// maia-ui comfort, new in maia-ui over merope tokens @ snapshot/flow-engine (df1621e): per-machine comfort settings
+// (Reduce motion, Reduce transparency, No flashing, Higher contrast, Calm visuals, Quiet UI sounds) and Performance mode.
+//
+// The resolved settings are written as data attributes on <html>, so every component, stylesheet and canvas can check
+// them alongside the OS media queries:
+//   data-motion="reduce" | "full"            (already folds in prefers-reduced-motion when set to follow the system)
+//   data-transparency="reduce" | "full"      (folds in prefers-reduced-transparency)
+//   data-contrast="more" | "normal"          (folds in prefers-contrast: more)
+//   data-flashing="off" | "on"               ("off": no strobes, flashes or fast brightness swings)
+//   data-calm="on" | "off"                   ("on": decorative backgrounds, shaders and swarms pause)
+//   data-ui-sounds="off" | "on"
+//   data-performance="on" | "off"           (Performance mode, for power users: no decorative motion, shaders, halos,
+//                                            swarms, glows or idle animation; meters and analysers at a low frame rate;
+//                                            contrast and colour unchanged. Not an accessibility setting.)
+// Plain DOM code (no React) can use comfortMotionReduced(), comfortCalm(), comfortNoFlashing(), comfortPerformance(),
+// comfortFrameInterval() and subscribeComfort().
+
+export const COMFORT_VERSION = 1;
+export const COMFORT_KEY = 'maia:comfort';
+
+/** 'system' follows the OS setting; 'on' and 'off' override it. */
+export type ComfortFollow = 'system' | 'on' | 'off';
+
+export interface ComfortPrefs {
+  v: typeof COMFORT_VERSION;
+  /** Reduce motion. */
+  motion: ComfortFollow;
+  /** Reduce transparency and glass. */
+  transparency: ComfortFollow;
+  /** Higher contrast. */
+  contrast: ComfortFollow;
+  /** No flashing. 'system' means: on whenever motion is reduced. */
+  flashing: ComfortFollow;
+  /** Calm visuals: pause background shaders and ambient effects. */
+  calm: boolean;
+  /** Quiet UI sounds (clicks, ticks, chimes; never the music itself). */
+  quietSounds: boolean;
+  /** Performance mode: less visual noise for power users (see the header). Separate from the comfort settings. */
+  performance: boolean;
+}
+
+export const defaultComfort = (): ComfortPrefs => ({
+  v: COMFORT_VERSION, motion: 'system', transparency: 'system', contrast: 'system', flashing: 'system', calm: false, quietSounds: false, performance: false,
+});
+
+/** What the OS reports. */
+export interface ComfortSystem {
+  reducedMotion: boolean;
+  reducedTransparency: boolean;
+  moreContrast: boolean;
+}
+
+export const noSystemPrefs: ComfortSystem = { reducedMotion: false, reducedTransparency: false, moreContrast: false };
+
+/** The settings in force once 'system' is folded in. */
+export interface ComfortState {
+  reduceMotion: boolean;
+  reduceTransparency: boolean;
+  moreContrast: boolean;
+  noFlashing: boolean;
+  calm: boolean;
+  quietSounds: boolean;
+  performance: boolean;
+}
+
+const follow = (f: ComfortFollow, sys: boolean) => (f === 'system' ? sys : f === 'on');
+
+export function resolveComfort(p: ComfortPrefs, sys: ComfortSystem = noSystemPrefs): ComfortState {
+  const reduceMotion = follow(p.motion, sys.reducedMotion);
+  return {
+    reduceMotion,
+    reduceTransparency: follow(p.transparency, sys.reducedTransparency),
+    moreContrast: follow(p.contrast, sys.moreContrast),
+    noFlashing: p.flashing === 'system' ? reduceMotion : p.flashing === 'on',
+    calm: p.calm,
+    quietSounds: p.quietSounds,
+    performance: p.performance,
+  };
+}
+
+/** The data attributes for <html> (names without the data- prefix → values). */
+export function comfortAttributes(s: ComfortState): Record<string, string> {
+  return {
+    'data-motion': s.reduceMotion ? 'reduce' : 'full',
+    'data-transparency': s.reduceTransparency ? 'reduce' : 'full',
+    'data-contrast': s.moreContrast ? 'more' : 'normal',
+    'data-flashing': s.noFlashing ? 'off' : 'on',
+    'data-calm': s.calm ? 'on' : 'off',
+    'data-ui-sounds': s.quietSounds ? 'off' : 'on',
+    'data-performance': s.performance ? 'on' : 'off',
+  };
+}
+
+export const COMFORT_ATTRIBUTES = ['data-motion', 'data-transparency', 'data-contrast', 'data-flashing', 'data-calm', 'data-ui-sounds', 'data-performance'] as const;
+
+/** Is anything turned down from the defaults? (For a dot on the toolbar button.) */
+export const comfortActive = (s: ComfortState) => s.reduceMotion || s.reduceTransparency || s.moreContrast || s.noFlashing || s.calm || s.quietSounds;
+
+const isFollow = (v: unknown): v is ComfortFollow => v === 'system' || v === 'on' || v === 'off';
+
+/** Read prefs from JSON text or an object. Anything malformed falls back field by field; never throws. */
+export function parseComfort(input: unknown): ComfortPrefs {
+  let raw: unknown = input;
+  if (typeof input === 'string') { try { raw = JSON.parse(input); } catch { raw = null; } }
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const d = defaultComfort();
+  return {
+    v: COMFORT_VERSION,
+    motion: isFollow(r.motion) ? r.motion : d.motion,
+    transparency: isFollow(r.transparency) ? r.transparency : d.transparency,
+    contrast: isFollow(r.contrast) ? r.contrast : d.contrast,
+    flashing: isFollow(r.flashing) ? r.flashing : d.flashing,
+    calm: typeof r.calm === 'boolean' ? r.calm : d.calm,
+    quietSounds: typeof r.quietSounds === 'boolean' ? r.quietSounds : d.quietSounds,
+    performance: typeof r.performance === 'boolean' ? r.performance : d.performance,
+  };
+}
+
+/** Minimal Storage (localStorage, or a stub in tests). */
+interface ComfortStorage { getItem(k: string): string | null; setItem(k: string, v: string): void }
+
+/** A store: get, set, update, subscribe. Persists to storage; other tabs follow through the storage event. */
+export function createComfortStore(storage: ComfortStorage | null, key = COMFORT_KEY) {
+  let prefs = parseComfort(storage?.getItem(key) ?? null);
+  const subs = new Set<(p: ComfortPrefs) => void>();
+  const emit = () => subs.forEach((f) => f(prefs));
+  return {
+    key,
+    get: () => prefs,
+    set(next: Partial<ComfortPrefs>) {
+      prefs = parseComfort({ ...prefs, ...next });
+      try { storage?.setItem(key, JSON.stringify(prefs)); } catch { /* quota or private mode: keep in memory */ }
+      emit();
+    },
+    /** Re-read storage (another tab changed it). */
+    reload() { prefs = parseComfort(storage?.getItem(key) ?? null); emit(); },
+    subscribe(f: (p: ComfortPrefs) => void) { subs.add(f); return () => { subs.delete(f); }; },
+  };
+}
+export type ComfortStore = ReturnType<typeof createComfortStore>;
+
+/* The page's one store, applied to <html> -------------------------------- */
+
+const mq = (q: string) => (typeof matchMedia === 'undefined' ? null : matchMedia(q));
+const QUERIES = {
+  reducedMotion: '(prefers-reduced-motion: reduce)',
+  reducedTransparency: '(prefers-reduced-transparency: reduce)',
+  moreContrast: '(prefers-contrast: more)',
+} as const;
+
+export function readSystemComfort(): ComfortSystem {
+  return {
+    reducedMotion: mq(QUERIES.reducedMotion)?.matches ?? false,
+    reducedTransparency: mq(QUERIES.reducedTransparency)?.matches ?? false,
+    moreContrast: mq(QUERIES.moreContrast)?.matches ?? false,
+  };
+}
+
+const safeStorage = (): ComfortStorage | null => {
+  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+};
+
+/** The page's comfort store, saved per machine in localStorage under maia:comfort. Defaults follow the system. */
+export const comfort: ComfortStore = createComfortStore(safeStorage());
+
+let state: ComfortState = resolveComfort(comfort.get(), readSystemComfort());
+const stateSubs = new Set<(s: ComfortState) => void>();
+let installed = false;
+
+function apply() {
+  state = resolveComfort(comfort.get(), readSystemComfort());
+  if (typeof document !== 'undefined') {
+    const el = document.documentElement;
+    for (const [k, v] of Object.entries(comfortAttributes(state))) if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+  }
+  stateSubs.forEach((f) => f(state));
+}
+
+/** Start writing the attributes on <html> and following the OS and other tabs. Safe to call many times; every hook and
+ *  helper here calls it. Call it once at startup in an app that only uses CSS, so the attributes are there at load. */
+export function installComfort(): void {
+  if (installed) return;
+  installed = true;
+  comfort.subscribe(apply);
+  for (const q of Object.values(QUERIES)) mq(q)?.addEventListener?.('change', apply);
+  if (typeof addEventListener === 'function') addEventListener('storage', (e: StorageEvent) => { if (e.key === comfort.key) comfort.reload(); });
+  apply();
+}
+
+/** The settings in force now. */
+export function comfortState(): ComfortState { installComfort(); return state; }
+
+/** Called whenever the settings in force change (from this page, another tab or the OS). Returns unsubscribe. */
+export function subscribeComfort(f: (s: ComfortState) => void): () => void {
+  installComfort();
+  stateSubs.add(f);
+  return () => { stateSubs.delete(f); };
+}
+
+/** True when motion should stop. Follows the OS unless the person overrode it here. For plain DOM code. */
+export const comfortMotionReduced = () => comfortState().reduceMotion;
+/** True when decorative backgrounds, shaders and swarms should pause. */
+export const comfortCalm = () => comfortState().calm;
+/** True when flashes, strobes and fast brightness swings should be capped. */
+export const comfortNoFlashing = () => comfortState().noFlashing;
+/** True when UI sounds should stay quiet. */
+export const comfortQuietSounds = () => comfortState().quietSounds;
+
+/** Flip Reduce motion between on and off (from wherever it resolves now). For a command or a shortcut. */
+export function toggleReduceMotion(): boolean {
+  const next = !comfortState().reduceMotion;
+  comfort.set({ motion: next ? 'on' : 'off' });
+  return next;
+}
+
+/** Flip Calm visuals. */
+export function toggleCalmVisuals(): boolean {
+  const next = !comfortState().calm;
+  comfort.set({ calm: next });
+  return next;
+}
+
+/** True in Performance mode: decorative motion, shaders, halos, swarms, glows and idle animation off. */
+export const comfortPerformance = () => comfortState().performance;
+
+/** Frames per second meters and analysers draw at in Performance mode. */
+export const PERFORMANCE_FPS = 8;
+
+/** Minimum milliseconds between frames for a meter or analyser: 0 normally, 1000 / PERFORMANCE_FPS in Performance mode.
+ *  In a rAF loop: `if (now - last < comfortFrameInterval()) return schedule();`. */
+export const comfortFrameInterval = () => (comfortState().performance ? 1000 / PERFORMANCE_FPS : 0);
+
+/** Should decorative effects (halos, swarms, background shaders, glows) draw? False when motion is reduced, visuals
+ *  are calm or Performance mode is on. */
+export const comfortDecor = () => { const s = comfortState(); return !(s.reduceMotion || s.calm || s.performance); };
+
+/** Flip Performance mode. */
+export function togglePerformanceMode(): boolean {
+  const next = !comfortState().performance;
+  comfort.set({ performance: next });
+  return next;
+}

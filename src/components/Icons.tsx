@@ -170,3 +170,22 @@ export function QrIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** A slow wave in a circle: "comfort" (reduce motion, calm visuals). New in maia-ui. */
+export function ComfortIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="8.2" />
+      <path d="M7.2 12.6c1.6-1.5 3.2-1.5 4.8 0s3.2 1.5 4.8 0" />
+    </svg>
+  );
+}
+
+/** A lightning bolt: Performance mode (less visual noise). New in maia-ui. */
+export function BoltIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M13.2 3.8 6.2 13.4h5.2l-1 6.8 7.4-9.8h-5.3l.7-6.6Z" />
+    </svg>
+  );
+}

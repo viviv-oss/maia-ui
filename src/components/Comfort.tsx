@@ -1,0 +1,180 @@
+// maia-ui comfort controls, new in maia-ui in the style of merope src/styles/prefs.css (the glass sheet, toggle rows)
+// @ snapshot/flow-engine (df1621e): useComfort (the settings in force and a setter), ComfortPanel (every setting, for a
+// settings page or Setup) and ComfortMenu (a one-click toolbar button that opens the panel). Docs: docs/comfort.md.
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  comfort, comfortActive, comfortState, installComfort, subscribeComfort, togglePerformanceMode,
+  type ComfortFollow, type ComfortPrefs, type ComfortState,
+} from '../theme/comfort';
+import { chordMatches, formatChord } from '../keys';
+import { Segmented, Toggle } from './Controls';
+import { BoltIcon, ComfortIcon } from './Icons';
+import { IconButton } from './Buttons';
+
+const subscribe = (f: () => void) => {
+  const a = subscribeComfort(f);
+  const b = comfort.subscribe(f);
+  return () => { a(); b(); };
+};
+const getPrefs = () => comfort.get();
+const serverState = comfortState;
+
+/** The comfort settings: `state` is what is in force (OS folded in), `prefs` what was chosen, `set` changes them. */
+export function useComfort(): { state: ComfortState; prefs: ComfortPrefs; set: (p: Partial<ComfortPrefs>) => void } {
+  useEffect(installComfort, []);
+  const state = useSyncExternalStore(subscribe, comfortState, serverState);
+  const prefs = useSyncExternalStore(subscribe, getPrefs, getPrefs);
+  return { state, prefs, set: comfort.set };
+}
+
+const FOLLOW: readonly { value: ComfortFollow; label: string }[] = [
+  { value: 'system', label: 'System' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' },
+];
+
+function FollowRow({ label, description, value, onChange, inForce }: {
+  label: string; description: string; value: ComfortFollow; onChange: (v: ComfortFollow) => void; inForce: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="comfort-row">
+      <div className="comfort-copy">
+        <span className="toggle-label" id={id}>{label}</span>
+        <span className="toggle-description">{description}{value === 'system' ? ` Now ${inForce ? 'on' : 'off'} (from the system).` : ''}</span>
+      </div>
+      <Segmented label={label} value={value} options={FOLLOW} onChange={onChange} />
+    </div>
+  );
+}
+
+export interface ComfortPanelProps {
+  /** Show the Quiet UI sounds switch (only where the app makes UI sounds). Default false. */
+  sounds?: boolean;
+  /** Extra rows an app adds (e.g. its own effects level). */
+  children?: ReactNode;
+}
+
+/** Every comfort setting, for a settings page, Setup or the ComfortMenu popover. Changes apply at once. */
+export function ComfortPanel({ sounds = false, children }: ComfortPanelProps) {
+  const { state, prefs, set } = useComfort();
+  return (
+    <div className="comfort-panel">
+      <FollowRow label="Reduce motion" description="Stops movement, parallax and looping animation." value={prefs.motion} inForce={state.reduceMotion} onChange={(motion) => set({ motion })} />
+      <FollowRow label="No flashing" description="Caps flashes, strobes and fast brightness changes." value={prefs.flashing} inForce={state.noFlashing} onChange={(flashing) => set({ flashing })} />
+      <Toggle label="Calm visuals" description="Pauses background shaders and ambient effects." checked={prefs.calm} onChange={(calm) => set({ calm })} />
+      <FollowRow label="Reduce transparency" description="Solid panels instead of glass and blur." value={prefs.transparency} inForce={state.reduceTransparency} onChange={(transparency) => set({ transparency })} />
+      <FollowRow label="Higher contrast" description="Brighter text and stronger edges." value={prefs.contrast} inForce={state.moreContrast} onChange={(contrast) => set({ contrast })} />
+      {sounds ? <Toggle label="Quiet UI sounds" description="No clicks, ticks or chimes from the interface. Music still plays." checked={prefs.quietSounds} onChange={(quietSounds) => set({ quietSounds })} /> : null}
+      {children}
+    </div>
+  );
+}
+
+/** The default shortcut for opening the comfort menu. */
+export const COMFORT_SHORTCUT = 'Mod+Alt+M';
+
+export interface ComfortMenuProps {
+  /** Show the Quiet UI sounds switch. */
+  sounds?: boolean;
+  /** Which way the popover opens from the button. Default 'end' (right-aligned). */
+  align?: 'start' | 'end';
+  /** Open upward (for a button at the bottom of a rail). */
+  up?: boolean;
+  /** Keyboard shortcut that opens it from anywhere on the page; null for none. Default COMFORT_SHORTCUT. */
+  shortcut?: string | null;
+  /** Button size class, matching IconButton's scale. */
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+/** One-click comfort button for a header or rail: opens the ComfortPanel in a small glass popover. A dot on the button
+ *  shows when any setting is turned on. Escape or a click outside closes it, and focus goes back to the button. */
+export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcut = COMFORT_SHORTCUT, size = 'md', className }: ComfortMenuProps) {
+  const [open, setOpen] = useState(false);
+  const { state } = useComfort();
+  const wrap = useRef<HTMLSpanElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!shortcut) return;
+    const onKey = (e: KeyboardEvent) => { if (chordMatches(e, shortcut)) { e.preventDefault(); setOpen((o) => !o); } };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [shortcut]);
+
+  useEffect(() => {
+    if (!open) return;
+    panel.current?.querySelector<HTMLElement>('button')?.focus();
+    const down = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    addEventListener('pointerdown', down, true);
+    addEventListener('keydown', key);
+    return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key); };
+  }, [open]);
+
+  const hint = shortcut ? ` (${formatChord(shortcut)})` : '';
+  return (
+    <span ref={wrap} className={className ? `comfort-menu ${className}` : 'comfort-menu'}>
+      <IconButton ref={button} size={size} aria-label="Comfort and motion settings"
+        title={`Comfort: reduce motion, calm visuals${hint}`} aria-expanded={open} aria-controls={open ? id : undefined}
+        pressed={comfortActive(state) || undefined} onClick={() => setOpen(!open)}>
+        <ComfortIcon size={size === 'sm' ? 13 : size === 'lg' ? 18 : 15} />
+        {comfortActive(state) ? <span className="comfort-dot" aria-hidden="true" /> : null}
+      </IconButton>
+      {open ? (
+        <div ref={panel} id={id} role="dialog" aria-label="Comfort" className="comfort-popover" data-align={align} data-up={up || undefined}>
+          <div className="comfort-head">Comfort{hint ? <span className="comfort-hint">{formatChord(shortcut!)}</span> : null}</div>
+          <ComfortPanel sounds={sounds} />
+        </div>
+      ) : null}
+    </span>
+  );
+}
+
+/** The default shortcut for Performance mode. */
+export const PERFORMANCE_SHORTCUT = 'Mod+Alt+P';
+
+export interface PerformanceToggleProps {
+  /** Keyboard shortcut that flips it from anywhere on the page; null for none. Default PERFORMANCE_SHORTCUT. */
+  shortcut?: string | null;
+  size?: 'sm' | 'md' | 'lg';
+  /** Show a small "Perf" label beside the bolt while it is on. Default true. */
+  indicator?: boolean;
+  className?: string;
+}
+
+/** One click for Performance mode, for power users: decorative motion, shaders, halos, swarms, glows and idle
+ *  animation off, meters and analysers at a low frame rate; contrast and colour stay as they are. Remembered per
+ *  device (the comfort store). Sits beside ComfortMenu; a lit bolt and a "Perf" tag show while it is on. */
+export function PerformanceToggle({ shortcut = PERFORMANCE_SHORTCUT, size = 'md', indicator = true, className }: PerformanceToggleProps) {
+  const { state } = useComfort();
+  useEffect(() => {
+    if (!shortcut) return;
+    const onKey = (e: KeyboardEvent) => { if (chordMatches(e, shortcut)) { e.preventDefault(); togglePerformanceMode(); } };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [shortcut]);
+  const hint = shortcut ? ` (${formatChord(shortcut)})` : '';
+  return (
+    <span className={className ? `perf-toggle ${className}` : 'perf-toggle'} data-on={state.performance || undefined}>
+      <IconButton size={size} aria-label="Performance mode" pressed={state.performance}
+        title={`Performance mode: ${state.performance ? 'on' : 'off'}. Less visual noise; meters at a low frame rate${hint}`}
+        onClick={() => togglePerformanceMode()}>
+        <BoltIcon size={size === 'sm' ? 13 : size === 'lg' ? 18 : 15} />
+      </IconButton>
+      {indicator && state.performance ? <span className="perf-tag" aria-hidden="true">Perf</span> : null}
+    </span>
+  );
+}
+
+/** ComfortMenu and PerformanceToggle side by side: what a header or rail mounts. */
+export function ComfortControls({ sounds = false, size = 'md', align = 'end', up = false }: Pick<ComfortMenuProps, 'sounds' | 'size' | 'align' | 'up'>) {
+  return (
+    <span className="comfort-controls">
+      <PerformanceToggle size={size} />
+      <ComfortMenu sounds={sounds} size={size} align={align} up={up} />
+    </span>
+  );
+}

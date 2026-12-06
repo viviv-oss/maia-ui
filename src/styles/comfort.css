@@ -1,0 +1,129 @@
+/* maia-ui comfort and Performance mode, new in maia-ui in the style of merope src/styles/prefs.css @ snapshot/flow-engine (df1621e).
+   The attributes on <html> come from theme/comfort.ts (installComfort); see docs/comfort.md. Global rules. */
+
+/* Reduce motion: no movement, loops or smooth scrolling. Short fades stay possible through --comfort-fade. */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* Calm visuals and Performance mode: ambient decoration stops. Apps mark it with [data-decor] (a background canvas, a
+   halo, a swarm, a glow layer); plain DOM code also checks comfortDecor(). */
+html[data-calm="on"] [data-decor],
+html[data-performance="on"] [data-decor] {
+  animation-play-state: paused !important;
+}
+html[data-calm="on"] [data-decor="hide"],
+html[data-performance="on"] [data-decor="hide"] {
+  visibility: hidden !important;
+}
+/* Performance mode: idle animation and glows off; colour and contrast untouched. Apps mark idle loops [data-idle]. */
+html[data-performance="on"] [data-idle],
+html[data-performance="on"] [data-idle]::before,
+html[data-performance="on"] [data-idle]::after {
+  animation: none !important;
+}
+html[data-performance="on"] [data-glow] {
+  display: none !important;
+}
+
+/* No flashing: anything an app marks as a flash holds still at a mid level. */
+html[data-flashing="off"] [data-flash] {
+  animation: none !important;
+  opacity: 0.6;
+}
+
+/* Reduce transparency: solid panels instead of glass. */
+html[data-transparency="reduce"] {
+  --glass: rgba(12, 12, 15, 0.97);
+  --glass-strong: rgba(9, 9, 11, 0.99);
+  --blur-glass: none;
+  --blur-sheet: none;
+}
+html[data-transparency="reduce"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Higher contrast: brighter secondary text and stronger edges. */
+html[data-contrast="more"] {
+  --ink-dim: rgba(246, 246, 243, 0.82);
+  --ink-faint: rgba(246, 246, 243, 0.62);
+  --hairline: rgba(255, 255, 255, 0.32);
+  --hairline-soft: rgba(255, 255, 255, 0.2);
+  --hairline-strong: rgba(255, 255, 255, 0.38);
+}
+
+/* The controls. */
+.comfort-menu,
+.perf-toggle,
+.comfort-controls {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.comfort-menu .icon-button { position: relative; }
+.comfort-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+}
+.perf-tag {
+  font: 600 var(--text-xs, 11px) / 1 var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--live);
+  color: var(--live);
+}
+.comfort-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 60;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-sheet);
+  -webkit-backdrop-filter: var(--blur-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+.comfort-popover[data-align="end"] { right: 0; }
+.comfort-popover[data-align="start"] { left: 0; }
+.comfort-popover[data-up] { top: auto; bottom: calc(100% + 6px); }
+.comfort-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: var(--text-md, 13px);
+  font-weight: 600;
+  color: var(--ink);
+}
+.comfort-hint { font-family: var(--mono); font-weight: 400; color: var(--ink-faint); font-size: var(--text-xs, 11px); }
+.comfort-panel { display: grid; gap: 6px; }
+.comfort-row {
+  display: grid;
+  gap: 6px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.comfort-copy { display: grid; gap: 2px; }
+@media (pointer: coarse) {
+  .comfort-popover .segment { min-height: 44px; }
+}

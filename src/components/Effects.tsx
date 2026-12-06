@@ -13,6 +13,10 @@ import {
   type RefObject,
 } from 'react';
 import { Segmented } from './Controls';
+import { comfortMotionReduced, comfortState, subscribeComfort } from '../theme/comfort';
+
+/** Performance mode and Calm visuals turn decorative effect layers off too. */
+const comfortQuietDecor = () => { const s = comfortState(); return s.performance || s.calm; };
 
 /* The preference ---------------------------------------------------------- */
 
@@ -44,19 +48,10 @@ export function setEffectsLevel(level: EffectsLevel) {
   subs.forEach((f) => f());
 }
 
-const reduceQuery = () => (typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-reduced-motion: reduce)'));
-
-/** True when the OS asks for less motion. */
+/** True when motion should stop: the comfort setting on <html> (data-motion="reduce"), which follows the OS's Reduce
+ *  Motion unless the person overrode it in ComfortMenu (theme/comfort.ts). */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (f) => {
-      const q = reduceQuery();
-      q?.addEventListener('change', f);
-      return () => q?.removeEventListener('change', f);
-    },
-    () => reduceQuery()?.matches ?? false,
-    () => false,
-  );
+  return useSyncExternalStore(subscribeComfort, comfortMotionReduced, () => false);
 }
 
 /** The saved preference, as chosen (Reduce Motion is applied by useEffectsLevel). */
@@ -85,7 +80,9 @@ export function useEffectsPreference(): EffectsLevel {
 export function useEffectsLevel(): EffectsLevel {
   const pref = useEffectsPreference();
   const pinned = useContext(LevelContext);
-  return useReducedMotion() ? 'off' : (pinned ?? pref);
+  const reduced = useReducedMotion();
+  const quiet = useSyncExternalStore(subscribeComfort, comfortQuietDecor, () => false);
+  return reduced || quiet ? 'off' : (pinned ?? pref);
 }
 
 /** Off / Subtle / Full, for a settings page or a header. Says when Reduce Motion holds it off. */

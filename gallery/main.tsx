@@ -13,6 +13,7 @@ import {
   CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { KitSection } from './kit';
+import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
@@ -598,6 +599,7 @@ function Gallery() {
           </p>
         </header>
         <TokensSection />
+        <ThemesSection />
         <IconsSection />
         <ButtonsSection />
         <StatusSection />

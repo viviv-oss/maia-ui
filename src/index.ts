@@ -25,3 +25,5 @@ export * from './components/Share';
 export { qrMatrix, qrSvg, qrText } from './qr.js';
 export * from './keys';
 export * from './components/Command';
+export * from './theme';
+export * from './components/Theme';

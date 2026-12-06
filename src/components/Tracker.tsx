@@ -557,7 +557,7 @@ export function ClipLanes({
           </div>
           {lanes.map((l, li) => (
             <div key={l.id} className="cl-lane" role="list" aria-label={l.label} data-muted={l.muted || undefined}
-              style={l.color ? ({ '--clip': l.color } as CSSProperties) : undefined}
+              style={{ '--clip': l.color ?? `var(--track-${li % 12}, var(--info))` } as CSSProperties}
               onPointerDown={(e) => { if (e.target === e.currentTarget) onSelect?.(null, false); }}>
               {clips.filter((c) => c.lane === li).map((c) => (
                 <span key={c.id} role="listitem" className="cl-item">

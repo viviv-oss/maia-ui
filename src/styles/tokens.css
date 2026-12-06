@@ -57,4 +57,20 @@
   --group-gap: 28px;
   --label-gap: 8px;
   --panel-gap: 12px;
+  /* Theme tokens (new in maia-ui, src/theme): these defaults are the maia dark theme; applyTheme or ThemeScope
+     overwrite every one. Accent, selection, track/clip palette, note and velocity ramps, meter, scope, cables. */
+  --accent: #8fb3ff;
+  --accent-2: #c79bff;
+  --on-accent: #040405;
+  --selection: rgba(143, 179, 255, 0.22);
+  --focus: #8fb3ff;
+  --surface-raised: #0c0c0f;
+  --surface-overlay: #141418;
+  --track-0: #ff8f8f; --track-1: #ffb27a; --track-2: #ffc97a; --track-3: #c4e49e; --track-4: #8affc1; --track-5: #84f0c9;
+  --track-6: #7fe0d0; --track-7: #8fb3ff; --track-8: #aba7ff; --track-9: #c79bff; --track-10: #ff9bd2; --track-11: #ff95b1;
+  --note-low: #8fb3ff; --note-mid: #8affc1; --note-high: #ffb27a;
+  --vel-0: #2e3950; --vel-1: #46577c; --vel-2: #5e76a7; --vel-3: #7794d3; --vel-4: #8fb3ff;
+  --meter-low: #8affc1; --meter-mid: #ffc97a; --meter-high: #ffb27a; --meter-clip: #ff8f8f; --meter-track: rgba(246, 246, 243, 0.08);
+  --scope-trace: #8fb3ff; --scope-glow: rgba(143, 179, 255, 0.35); --scope-grid: rgba(246, 246, 243, 0.08);
+  --cable-audio: #7fe0d0; --cable-note: #8affc1; --cable-mod: #c79bff; --cable-gate: #ffc97a;
 }

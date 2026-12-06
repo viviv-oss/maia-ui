@@ -2,7 +2,8 @@
 // @ snapshot/flow-engine (df1621e): useComfort (the settings in force and a setter), ComfortPanel (every setting, for a
 // settings page or Setup) and ComfortMenu (a one-click toolbar button that opens the panel). Docs: docs/comfort.md.
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   comfort, comfortActive, comfortState, installComfort, subscribeComfort, togglePerformanceMode,
   type ComfortFollow, type ComfortPrefs, type ComfortState,
@@ -96,6 +97,21 @@ export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcu
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
+  const [pos, setPos] = useState<CSSProperties>({});
+
+  // Portalled to <body> with a fixed position by the button, so a rail with overflow hidden can't clip it.
+  useLayoutEffect(() => {
+    if (!open || !button.current) return;
+    const place = () => {
+      const r = button.current!.getBoundingClientRect();
+      const w = Math.min(360, innerWidth - 16);
+      const left = Math.max(8, Math.min(align === 'end' ? r.right - w : r.left, innerWidth - w - 8));
+      setPos(up ? { left, bottom: Math.max(8, innerHeight - r.top + 6), width: w } : { left, top: r.bottom + 6, width: w });
+    };
+    place();
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, [open, align, up]);
 
   useEffect(() => {
     if (!shortcut) return;
@@ -107,7 +123,7 @@ export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcu
   useEffect(() => {
     if (!open) return;
     panel.current?.querySelector<HTMLElement>('button')?.focus();
-    const down = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const down = (e: Event) => { const t = e.target as Node; if (!wrap.current?.contains(t) && !panel.current?.contains(t)) setOpen(false); };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
     addEventListener('pointerdown', down, true);
     addEventListener('keydown', key);
@@ -123,11 +139,11 @@ export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcu
         <ComfortIcon size={size === 'sm' ? 13 : size === 'lg' ? 18 : 15} />
         {comfortActive(state) ? <span className="comfort-dot" aria-hidden="true" /> : null}
       </IconButton>
-      {open ? (
-        <div ref={panel} id={id} role="dialog" aria-label="Comfort" className="comfort-popover" data-align={align} data-up={up || undefined}>
+      {open && typeof document !== 'undefined' ? createPortal(
+        <div ref={panel} id={id} role="dialog" aria-label="Comfort" className="comfort-popover" style={pos}>
           <div className="comfort-head">Comfort{hint ? <span className="comfort-hint">{formatChord(shortcut!)}</span> : null}</div>
           <ComfortPanel sounds={sounds} />
-        </div>
+        </div>, document.body,
       ) : null}
     </span>
   );

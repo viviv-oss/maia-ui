@@ -266,6 +266,7 @@
 .glass-card.panel {
   display: block;
   width: 100%;
+  min-width: 0; /* a grid or flex cell may shrink it; wide rows wrap or scroll inside instead of pushing out */
   min-height: 0;
   padding: var(--card-pad);
 }
@@ -276,8 +277,8 @@
 }
 
 /* one row after another: the same gap whatever the controls are */
-:is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .progress, .toggle-row, .text-field)
-  + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .slider-row, .progress, .toggle-row, .text-field) {
+:is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .progress, .toggle-row, .text-field, .segmented-row, .segmented)
+  + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .slider-row, .progress, .toggle-row, .text-field, .segmented-row, .segmented) {
   margin-top: var(--form-gap);
 }
 
@@ -301,6 +302,19 @@
 
 .radio-legend {
   margin-bottom: var(--label-gap);
+}
+
+.segmented-row {
+  display: grid;
+  justify-items: start;
+  gap: var(--label-gap);
+  min-width: 0;
+}
+
+.segmented-label {
+  font-size: var(--control-label);
+  font-weight: 500;
+  color: var(--ink-dim);
 }
 
 .select-row.stack,

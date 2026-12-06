@@ -42,6 +42,13 @@ Components (`src/index.ts`):
   `columns` 2–4 or `'auto'` with `minColumn`) shows a Sliders / Dials switch and remembers it; `ParamDisplayProvider`
   sets the app default. Knobs turn on both axes (up or right raises; `axis` limits it), with the wheel, Shift for ten
   times finer, and the same keys as a Slider (arrows, Shift+arrows and Page Up/Down a tenth, Home/End).
+- **Docking (new here):** `DockDeck` + `DockWindow`: many floating tool panels at once (dock to an edge or corner, or
+  float; stacked or tabbed when they share a side; fold to a strip; idle fade with a one-move return; H shows or hides
+  all, Shift+H clean view; layout per page and per machine). `dockDeck(key)` opens, folds and toggles from anywhere.
+  DockPanel `accents` (`DOCK_ACCENTS`) colour-maps up to four controls to the values they change. Notes in docs/notes.md.
+- **Buffers (new here):** `BufferWave` (a live look-back waveform with a meter and a "sound off" state, calm under Reduce
+  Motion, Calm visuals and Performance mode) and `TrimView` (stereo L/R, start, loop and end markers, a fade handle,
+  tune and gain read out).
 - **Scrolling and lists (new here):** `ScrollArea` keeps native scrolling but hides the native bar and draws a thin
   one (fades in while scrolling or hovered, the thumb drags, the rail pages, edge fades show there is more; vertical,
   horizontal or both). `PickList` is a listbox of rows with a highlighted current row, arrows, Home/End and typeahead.

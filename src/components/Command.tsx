@@ -273,14 +273,23 @@ export interface DockPanelProps {
   onClose?: () => void;
   className?: string;
   style?: CSSProperties;
+  /** Colour-mapped controls: up to four colours (CSS colours or var(--track-n)). Inside the panel, any element with
+   *  data-accent="1".."4" (a control, and the value it changes on screen) wears that colour, so it is clear which
+   *  control moves which value. DOCK_ACCENTS is a default set from the spectrum. */
+  accents?: readonly string[];
+  /** Kept mounted but not shown (a DockDeck tab that is not in front). */
+  hidden?: boolean;
   children: ReactNode;
 }
+
+/** Four spectrum colours for colour-mapped controls: blue, gold, mint, pink. */
+export const DOCK_ACCENTS = ['var(--track-7)', 'var(--track-2)', 'var(--track-4)', 'var(--track-10)'] as const;
 
 const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bottom: 'Bottom', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right', floating: 'Floating' };
 
 /** A panel that docks to an edge or corner, or floats. Collapsed it is a tab (or a one-line strip); open it shows its
  *  body; full fills the view. The app keeps side, state and position (and saves them). */
-export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, children }: DockPanelProps) {
+export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, children }: DockPanelProps) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number; id: number } | null>(null);
   const [live, setLive] = useState<{ x: number; y: number } | null>(null);
@@ -305,9 +314,11 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
   const nextSide = () => onSide(sides[(sides.indexOf(side) + 1) % sides.length]);
   const pos: CSSProperties = live ? { left: live.x, top: live.y } : side === 'floating' && at ? { left: at.x, top: at.y } : {};
   const collapsed = state === 'tab';
+  const tint = accents ? Object.fromEntries(accents.slice(0, 4).map((c, i) => [`--accent-${i + 1}`, c])) : null;
   return (
     <section ref={box} className={`dock-panel ${className ?? ''}`} data-side={live ? 'floating' : side} data-state={state} data-dragging={live ? true : undefined}
-      aria-label={typeof title === 'string' ? title : undefined} style={{ ...style, ...pos }}>
+      data-accents={accents ? '' : undefined} hidden={hidden || undefined}
+      aria-label={typeof title === 'string' ? title : undefined} style={{ ...style, ...tint, ...pos }}>
       <header className="dock-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLive(null); }}>
         <button type="button" className="dock-title" aria-expanded={!collapsed} aria-controls={bodyId} onClick={() => onState(collapsed ? 'open' : 'tab')}>
           {collapsed && tabLabel ? tabLabel : title}

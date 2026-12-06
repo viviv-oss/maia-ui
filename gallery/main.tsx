@@ -15,6 +15,7 @@ import {
 import { KitSection } from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
+import { DockSection } from './dock';
 import { MediaSection } from './media';
 import { ComfortSection } from './comfort';
 import { ExperimentalSection } from './experimental';
@@ -622,6 +623,7 @@ function Gallery() {
         <PadCard />
         <KitSection />
         <CommandSection />
+        <DockSection />
         <MediaSection />
         <SpaceSection />
       </div>

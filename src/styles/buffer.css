@@ -1,0 +1,31 @@
+/* BufferWave and TrimView (src/components/Buffer.tsx). New in maia-ui, beside clip-view.css, in the style of merope's
+   scope @ snapshot/flow-engine (df1621e). */
+.buffer-wave { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; min-width: 0; }
+.buffer-wave canvas { display: block; width: 100%; height: 100%; border: 1px solid var(--hairline-soft); border-radius: 10px; background: rgba(0, 0, 0, 0.32); }
+.buffer-wave:not([data-on]) canvas { opacity: 0.5; }
+.buffer-wave-off { position: absolute; inset: 0 14px 0 0; display: grid; place-items: center; font-size: var(--text-xs, 11px); color: var(--ink-dim); letter-spacing: 0.02em; pointer-events: none; }
+.buffer-wave-meter { --bw-level: 0; position: relative; width: 6px; border-radius: 3px; background: var(--hairline-soft); overflow: hidden; }
+.buffer-wave-meter > span { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bw-level) * 100%);
+  background: linear-gradient(to top, var(--live), var(--warn) 85%, var(--error)); background-size: 100% 100%; }
+
+.trim-view { display: grid; gap: 6px; min-width: 0; }
+.trim-readout { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-xs, 11px); color: var(--ink); font-variant-numeric: tabular-nums; }
+.trim-readout b { font-weight: 500; color: var(--ink-faint); margin-right: 4px; }
+.trim-readout .accent-value { color: var(--accent, var(--ink)); }
+.trim-stage { position: relative; display: grid; gap: 2px; touch-action: none; user-select: none; }
+.trim-ch { position: relative; }
+.trim-ch-name { position: absolute; left: 6px; top: 4px; z-index: 2; font-size: 9px; color: var(--ink-faint); font-family: var(--mono); }
+.trim-out { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.55); pointer-events: none; z-index: 1; }
+.trim-fade { position: absolute; top: 0; bottom: 0; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.trim-fade path { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.trim-mark { position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -9px; cursor: ew-resize; z-index: 3; outline: none; }
+.trim-mark::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--mark, var(--ink)); }
+.trim-mark-flag { position: absolute; top: -1px; left: 9px; padding: 0 4px; border-radius: 0 4px 4px 0; font-size: 9px; line-height: 14px; font-weight: 600; background: var(--mark, var(--ink)); color: var(--ink-on-solid, #000); }
+.trim-mark[data-mark="start"] { --mark: var(--track-4); }
+.trim-mark[data-mark="loop"] { --mark: var(--track-2); }
+.trim-mark[data-mark="end"] { --mark: var(--track-0); }
+.trim-mark[data-mark="fade"] { --mark: var(--ink-dim); top: auto; height: 18px; bottom: 0; }
+.trim-mark[data-mark="fade"]::before { display: none; }
+.trim-mark[data-mark="fade"] .trim-mark-flag { top: auto; bottom: 0; left: 1px; border-radius: 4px; }
+.trim-mark:focus-visible .trim-mark-flag { outline: 2px solid var(--focus, var(--ink)); outline-offset: 1px; }
+@media (max-width: 700px) { .trim-mark { width: 32px; margin-left: -16px; } .trim-mark::before { left: 15px; } .trim-mark-flag { left: 16px; } }

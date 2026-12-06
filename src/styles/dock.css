@@ -1,0 +1,60 @@
+/* DockDeck (src/components/Dock.tsx): zones for each edge and corner holding DockPanels, stacked or as tabs; the idle
+   fade and its one-move return; show-all, clean view and the peek button. New in maia-ui, in the style of merope @ snapshot/flow-engine (df1621e). */
+
+.dock-deck { position: fixed; inset: 0; pointer-events: none; z-index: 72; }
+.dock-zone, .dock-float, .dock-peek { pointer-events: auto; }
+.dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); min-width: 0; }
+.dock-zone:not([data-count]) { display: none; }
+.dock-zone[data-side="left"] { left: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
+.dock-zone[data-side="right"] { right: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
+.dock-zone[data-side="bottom"] { left: 8px; right: 8px; bottom: 8px; }
+.dock-zone[data-side="top-left"] { left: 8px; top: 8px; }
+.dock-zone[data-side="top-right"] { right: 8px; top: 8px; align-items: flex-end; }
+.dock-zone[data-side="bottom-left"] { left: 8px; bottom: 8px; flex-direction: column-reverse; }
+.dock-zone[data-side="bottom-right"] { right: 8px; bottom: 8px; flex-direction: column-reverse; align-items: flex-end; }
+.dock-zone-body { display: flex; flex-direction: inherit; align-items: inherit; gap: var(--space-2, 8px); min-height: 0; flex: 1 1 auto; }
+.dock-zone[data-side="bottom"] .dock-zone-body { flex-direction: row; align-items: flex-end; }
+.dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body { flex: none; }
+
+/* a panel inside a zone sits in the zone's flow instead of its own fixed place */
+.dock-zone-body > .dock-panel:not([data-dragging]):not([data-state="full"]) { position: relative; inset: auto; transform: none; max-height: 100%; }
+.dock-zone:is([data-side="left"], [data-side="right"]) .dock-zone-body > .dock-panel:not([data-dragging]) { width: 100%; flex: 1 1 0; min-height: 0; }
+.dock-zone:is([data-side="left"], [data-side="right"]) .dock-zone-body > .dock-panel[data-state="tab"] { flex: none; }
+.dock-zone[data-side="bottom"] .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 1 1 0; height: min(40vh, 360px); }
+.dock-zone[data-side="bottom"] .dock-zone-body > .dock-panel[data-state="tab"] { flex: none; height: auto; }
+.dock-zone[data-mode="tabs"] .dock-zone-body > .dock-panel { flex: 1 1 auto; }
+.dock-panel[hidden] { display: none !important; }
+
+.dock-zone-bar { display: flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--glass-strong) 25%, rgb(9 9 13)); align-self: flex-start; max-width: 100%; }
+.dock-zone[data-side$="right"] .dock-zone-bar { align-self: flex-end; }
+.dock-zone-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.dock-zone-tab { height: 24px; padding: 0 10px; border-radius: var(--radius-pill); font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap; }
+.dock-zone-tab:hover { color: var(--ink); }
+.dock-zone-tab[aria-selected="true"] { background: rgba(246, 246, 243, 0.94); color: var(--ink-on-solid); }
+.dock-zone-mode { width: 24px; height: 24px; }
+
+/* idle: the panels step back; one move brings them back */
+.dock-deck .dock-panel { transition: opacity 0.35s var(--ease, ease), filter 0.35s ease; }
+.dock-deck[data-idle] .dock-zone, .dock-deck[data-idle] .dock-float { opacity: 0.18; filter: saturate(0.4); }
+.dock-deck[data-idle] .dock-zone-bar { opacity: 0; }
+.dock-deck[data-hidden] .dock-zone, .dock-deck[data-hidden] .dock-float,
+.dock-deck[data-clean] .dock-zone, .dock-deck[data-clean] .dock-float { display: none; }
+.dock-zone, .dock-float { transition: opacity 0.35s var(--ease, ease); }
+
+.dock-peek { position: fixed; right: 10px; bottom: 10px; height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
+@media (max-width: 700px) { .dock-peek { height: 44px; min-width: 44px; } }
+
+/* colour-mapped controls: the control and the value it changes wear the same colour */
+.dock-panel[data-accents] [data-accent="1"] { --accent: var(--accent-1); }
+.dock-panel[data-accents] [data-accent="2"] { --accent: var(--accent-2); }
+.dock-panel[data-accents] [data-accent="3"] { --accent: var(--accent-3); }
+.dock-panel[data-accents] [data-accent="4"] { --accent: var(--accent-4); }
+.dock-panel[data-accents] [data-accent] { --live: var(--accent); --knob-accent: var(--accent); --slider-accent: var(--accent); }
+.dock-panel[data-accents] .accent-value[data-accent], .dock-panel[data-accents] [data-accent] .accent-value { color: var(--accent); font-variant-numeric: tabular-nums; }
+.dock-panel[data-accents] .accent-dot[data-accent] { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) { .dock-deck .dock-panel, .dock-zone, .dock-float { transition: none; } }
+html[data-motion="reduce"] .dock-deck .dock-panel, html[data-motion="reduce"] .dock-zone, html[data-motion="reduce"] .dock-float,
+html[data-performance="on"] .dock-deck .dock-panel, html[data-performance="on"] .dock-zone, html[data-performance="on"] .dock-float { transition: none; }
+html[data-performance="on"] .dock-deck[data-idle] .dock-zone, html[data-performance="on"] .dock-deck[data-idle] .dock-float { filter: none; }

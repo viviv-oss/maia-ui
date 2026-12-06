@@ -404,3 +404,18 @@ describe('performance', () => {
     expect(g).toContain('repeat(2, minmax(0, 1fr))');
   });
 });
+
+describe('Segmented and Toggle rows (6 Dec 2026 padding fix)', () => {
+  test('Segmented can show its label above as a form row; the group keeps its name', () => {
+    const h = html(<ui.Segmented label="Look-back" showLabel value="60" options={[{ value: '30', label: '30 s' }, { value: '60', label: '60 s' }]} onChange={noop} />);
+    expect(h).toContain('class="segmented-row"');
+    expect(h).toContain('<span class="segmented-label" aria-hidden="true">Look-back</span>');
+    expect(h).toContain('role="radiogroup" aria-label="Look-back"');
+  });
+  test('the toggle row keeps room on the switch side, a panel may shrink, segments scroll inside', () => {
+    const css = ['glass.css', 'scale.css', 'extras.css'].map((f) => readFileSync(join(root, 'src/styles', f), 'utf8')).join('\n');
+    expect(css).toMatch(/\.toggle-row \{[^}]*padding: 10px var\(--space-1, 4px\) 10px 0/);
+    expect(css).toMatch(/\.glass-card\.panel \{[^}]*min-width: 0/);
+    expect(css).toMatch(/\.segmented \{[^}]*max-width: 100%[^}]*overflow-x: auto/);
+  });
+});

@@ -319,3 +319,36 @@ frame is one drawImage, the region under the playhead brightened (its slice of t
 and the playhead as a glowing line. 30 fps cap on the shared ticker; nothing runs when stopped, offscreen or hidden.
 Reduce Motion: 4 fps, no pulse. Performance mode: a flat fill and a thin playhead at 8 fps. Colours from `palette` or
 `--cv-*`. Tests in `tests/clip-view.test.tsx`; gallery card in `gallery/kit.tsx`. For samplers, loopers, capture bars.
+
+## DockDeck and DockWindow, BufferWave and TrimView, and the row padding fix (6 Dec 2026)
+
+**DockDeck / DockWindow** (`src/components/Dock.tsx`, `dock.css`): many floating tool panels at once, out of the way
+but easy to get to. Wrap the app in `<DockDeck page={route} storageKey="app.dock.v1">`; put each tool in a
+`<DockWindow id title strip defaultSide>`. Open, close, toggle and fold from anywhere with `dockDeck(key).toggle(id)` /
+`.fold(id)` (a header button, a command palette, a phone menu). Each window docks to an edge (left, right, bottom), a
+corner, or floats; drag the header to move it. Two or more on the same edge or corner share a zone, stacked or as tabs
+(the ⧉ / ☰ button on the zone's bar). Folded, a window is a one-line strip (`strip` may hold controls). Idle fade: after
+`idleMs` (6 s) with the pointer away, no focus inside and nothing dragged, the panels dim to 18%; the pointer coming
+within 48 px of a panel, a deck key, or the corner peek button (44 px on a phone) brings them back. H shows or hides
+every panel, Shift+H is a clean view (the peek button too); pass `keys={null}` and call `toggleAll()` /
+`toggleClean()` from the app's own registry instead. The layout (open, side, fold, position, zone mode, front tab) is
+kept per page and per machine in localStorage, with the last layout used anywhere as a new page's start. Performance
+mode and Reduce Motion: no fade animation. Pure parts tested in `tests/dock.test.tsx`; gallery card `gallery/dock.tsx`.
+
+**Colour-mapped controls** (DockPanel `accents`, `DOCK_ACCENTS`): up to four colours on a panel; inside it, any element
+with `data-accent="1".."4"` (a control, and the value it changes on screen, `.accent-value`, `.accent-dot`) wears that
+colour (`--accent`, and `--live` for maia-ui controls), so it is clear which control moves which value.
+
+**BufferWave** (`src/components/Buffer.tsx`): a live mini waveform of a rolling look-back buffer, newest on the right,
+the unfilled window empty, a peak meter beside it, and "sound off" when it is not listening. It reads `peaks()` on the
+shared frame loop: 30 fps, 4 under Reduce Motion or Calm visuals, 2 in Performance mode (no glow), none when hidden.
+
+**TrimView**: a stereo clip (L over R, two ClipViews) with start, loop and end markers and a fade handle; each marker is
+a slider (drag, arrows, Shift for big steps, Home and End); start, loop, end, tune and gain read out at the top.
+
+**Row padding** (the capture panel looked cramped): `.toggle-row` keeps 4 px on the switch side and its copy takes the
+free space (descriptions up to 44ch); `Segmented showLabel` makes a labelled form row; Segmented scrolls inside a
+narrow panel instead of pushing it wider; segmented rows join the shared form rhythm; `.glass-card.panel` may shrink
+(`min-width: 0`) in a grid or flex cell.
+
+Not checked: VoiceOver on the zone tabs and the markers; a real touch run on a phone.

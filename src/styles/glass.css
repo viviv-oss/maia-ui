@@ -137,14 +137,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4, 16px);
   width: 100%;
-  padding: 10px 0;
+  min-width: 0;
+  /* a little room on the switch side, so the switch never sits on a panel's border */
+  padding: 10px var(--space-1, 4px) 10px 0;
   text-align: left;
 }
 
 .toggle-copy {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
@@ -157,7 +160,7 @@
 }
 
 .toggle-description {
-  max-width: 264px;
+  max-width: 44ch;
   font-size: 10px;
   line-height: 1.45;
   color: var(--ink-faint);

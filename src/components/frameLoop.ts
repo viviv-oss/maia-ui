@@ -1,7 +1,7 @@
-// maia-ui frame loop for live canvases (OutputScope, ClipView): one requestAnimationFrame ticker for every live canvas
-// on the page, one IntersectionObserver for visibility, and the comfort and Performance attributes on <html> read once
-// and kept current. Each canvas registers a FrameClient; the ticker calls step(now) and stops when none wants frames.
-// New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e).
+// maia-ui frame loop for live canvases (OutputScope, ClipView, BufferWave). New in maia-ui (not in merope), in the style
+// of merope @ snapshot/flow-engine (df1621e). One requestAnimationFrame ticker for every live canvas on the page, one
+// IntersectionObserver for visibility, and the comfort and Performance attributes on <html> read once and kept current.
+// Each canvas registers a FrameClient; the ticker calls step(now) and stops when none wants frames.
 
 export interface FrameClient {
   /** Draw if due. Return true while more frames are wanted. */

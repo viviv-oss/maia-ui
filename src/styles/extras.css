@@ -64,6 +64,9 @@
 
 .segmented {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto; /* many choices in a narrow panel scroll inside it instead of pushing the panel wider */
+  scrollbar-width: none;
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--hairline-soft);
@@ -77,7 +80,7 @@
 }
 
 .segment {
-  flex: 1;
+  flex: 1 0 auto;
   height: 24px;
   padding: 0 11px;
   border-radius: var(--radius-pill);

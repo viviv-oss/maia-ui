@@ -276,10 +276,12 @@ export interface SegmentedProps<T extends string> {
   options: readonly Option<T>[];
   onChange: (value: T) => void;
   wide?: boolean;
+  /** Show the label above the segments (a form row: label, then the choice), with the same rhythm as the other rows. */
+  showLabel?: boolean;
 }
 
-export function Segmented<T extends string>({ label, value, options, onChange, wide = false }: SegmentedProps<T>) {
-  return (
+export function Segmented<T extends string>({ label, value, options, onChange, wide = false, showLabel = false }: SegmentedProps<T>) {
+  const group = (
     <div className={wide ? 'segmented wide' : 'segmented'} role="radiogroup" aria-label={label}>
       {options.map((option) => (
         <button
@@ -293,6 +295,13 @@ export function Segmented<T extends string>({ label, value, options, onChange, w
           {option.label}
         </button>
       ))}
+    </div>
+  );
+  if (!showLabel) return group;
+  return (
+    <div className="segmented-row">
+      <span className="segmented-label" aria-hidden="true">{label}</span>
+      {group}
     </div>
   );
 }

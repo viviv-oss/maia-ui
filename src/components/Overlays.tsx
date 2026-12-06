@@ -335,7 +335,7 @@ export interface DropdownProps {
   /** The trigger's text (or a node); also names the menu. */
   label: string;
   items: readonly MenuEntry[];
-  /** Trigger content; defaults to the label and a chevron. */
+  /** Trigger content; defaults to the label and a chevron. With a custom trigger the label still names the button. */
   trigger?: ReactNode;
   align?: 'start' | 'end';
   /** Class for the trigger button (defaults to the outline pill). */
@@ -360,6 +360,7 @@ export function Dropdown({ label, items, trigger, align = 'start', className = '
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
+        aria-label={trigger ? label : undefined}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

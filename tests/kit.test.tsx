@@ -136,6 +136,12 @@ describe('overlays', () => {
     expect(out).toContain('aria-expanded="false"');
   });
 
+  test('Dropdown with an icon trigger is still named by its label', () => {
+    const out = html(<ui.Dropdown label="Helpers" trigger={<span>*</span>} items={[{ id: 'a', label: 'Name', onSelect: noop }]} />);
+    expect(out).toContain('aria-label="Helpers"');
+    expect(html(<ui.Dropdown label="Sort" items={[]} />)).not.toContain('aria-label=');
+  });
+
   test('Menu marks checkable items and skips separators and headings', () => {
     const out = html(
       <ui.Menu label="Status" onClose={noop} items={[

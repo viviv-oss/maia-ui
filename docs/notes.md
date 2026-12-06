@@ -230,3 +230,26 @@ A tiny level visual for mini players and now-playing chips: a row of thin CSS ba
 `bandLevels(bins, count)` turns an AnalyserNode's `getByteFrequencyData` into log-spaced 0..1 bands. Idle (or
 `active={false}`) it rests as short even bars. Decorative unless given a `label`. Colour from `--sb-color` (the accent
 by default); an app can colour each bar with `nth-child`. First used by viviv.io's ozo fm mini player.
+
+## OutputScope (6 Dec 2026)
+
+A live output visualiser for an audio engine, drawn into one canvas from the engine's own AnalyserNode (it never makes
+one). Views, from a Segmented toggle (`views` limits them; one view hides it; `storageKey` remembers the choice):
+**wave**, an auto-scaled, triggered oscilloscope (`scopeGain`, `findTrigger`), so a quiet signal still shows its
+shape, with the peak envelope as a faint band and the RMS level as two guide lines; a second source (a layer) draws as
+a dim trace; **spectrum**, log-frequency (`logBands`, 30 Hz to 16 kHz, a +3 dB/octave tilt, bins mapped from −100 to −24 dB), a smoothed filled curve
+with peak hold; **both**, stacked (the default from 96 px tall); **waterfall**, a scrolling spectrogram.
+
+Colours: the `palette` prop (`stops` swept left to right as a slowly drifting gradient, `core`, `dim`) or the `--os-*`
+custom properties, which default to the accent tokens. The floor grid and scanlines are static CSS layers.
+
+Cost: one ticker for every scope on the page, capped at 30 fps; nothing runs when not `live`, offscreen
+(IntersectionObserver) or in a hidden tab; 4 fps after half a second of silence. Buffers, gradients (16 sheen phases)
+and the waterfall's colour table are made on resize, so a frame allocates nothing. `outputScopeCost()` reports each
+live scope's ms per frame and fps. Comfort: Reduce Motion (OS, or `<html data-motion="reduce">`) draws at 2 fps with
+no drift; Calm visuals (`data-calm="on"`) stops the drift; Performance mode (`performance` prop, or
+`<html data-performance="on">`) draws one plain line at 8 fps with no glow and hides the decoration layers.
+
+Accessibility: a labelled group; the canvas is an image named for its view; a `role="meter"` level readout (dB RMS and
+peak) updates four times a second (`readout={false}` keeps it for screen readers only). Tests in
+`tests/output-scope.test.tsx`; gallery card in `gallery/kit.tsx`.

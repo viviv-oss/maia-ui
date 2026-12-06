@@ -31,3 +31,4 @@ export * from './components/Theme';
 export * from './components/Media';
 export * from './components/SpectrumBars';
 export * from './components/Comfort';
+export * from './components/OutputScope';

@@ -415,6 +415,8 @@ export interface ClipLanesProps {
   onLoop?: (loop: { start: number; end: number } | null) => void;
   /** Lane height in px. Default 72. */
   height?: number;
+  /** A header per lane (a TrackHeader with mute, solo, arm) in place of the plain label. Added 6 Dec 2026. */
+  laneHead?: (lane: ClipLane, index: number) => ReactNode;
 }
 
 /** The snapped unit for a raw one: snapTo when given, else the nearest multiple of snap. Exported for tests. */
@@ -441,7 +443,7 @@ interface Ghost { id: string; mode: 'move' | 'resize'; lane: number; start: numb
  *  removes. A drag shows a ghost and reports only on drop. The playhead and loop region run down every lane. */
 export function ClipLanes({
   label, lanes, length, unitWidth, ruler = [], clips, playhead = null, loop = null, snap = 1, snapTo,
-  onSelect, onOpen, onMove, onResize, onDuplicate, onDelete, onSeek, onLoop, height = 72,
+  onSelect, onOpen, onMove, onResize, onDuplicate, onDelete, onSeek, onLoop, height = 72, laneHead,
 }: ClipLanesProps) {
   const body = useRef<HTMLDivElement>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -544,10 +546,17 @@ export function ClipLanes({
 
   return (
     <div className="clip-lanes" role="group" aria-label={label} style={{ '--lane-h': `${height}px`, '--unit': `${unitWidth}px` } as CSSProperties}>
-      <div className="cl-labels" aria-hidden="true">
-        <span className="cl-label cl-rulerlabel" />
-        {lanes.map((l) => <span key={l.id} className="cl-label" data-muted={l.muted || undefined}>{l.label}</span>)}
-      </div>
+      {laneHead ? (
+        <div className="cl-labels cl-heads">
+          <span className="cl-label cl-rulerlabel" aria-hidden="true" />
+          {lanes.map((l, i) => <div key={l.id} className="cl-label cl-head" data-muted={l.muted || undefined}>{laneHead(l, i)}</div>)}
+        </div>
+      ) : (
+        <div className="cl-labels" aria-hidden="true">
+          <span className="cl-label cl-rulerlabel" />
+          {lanes.map((l) => <span key={l.id} className="cl-label" data-muted={l.muted || undefined}>{l.label}</span>)}
+        </div>
+      )}
       <div className="cl-scroll">
         <div ref={body} className="cl-body" style={{ width }}>
           <div className="cl-ruler" role="slider" aria-label="Timeline: click to seek, drag to loop" tabIndex={-1}

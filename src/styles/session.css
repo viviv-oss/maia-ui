@@ -1,0 +1,122 @@
+/* ClipSlot, SessionGrid and TrackHeader (new in maia-ui; hairlines, fills and mono type in the style of merope's
+   tracker @ snapshot/flow-engine). Skin with --slot (a track's colour), --sg-col and --sg-row. */
+
+/* ---- ClipSlot ---- */
+.clip-slot {
+  --slot: var(--info);
+  position: relative;
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; height: 100%; min-height: 44px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  font: inherit; font-size: var(--text-xs); text-align: left;
+  color: var(--ink-dim);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.015);
+  cursor: pointer;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.clip-slot:hover { border-color: var(--hairline-hover); }
+.clip-slot:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.clip-slot[data-selected] { box-shadow: inset 0 0 0 1px var(--ink); }
+.clip-slot:not([data-state="empty"]) {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--slot) 45%, transparent);
+  background: color-mix(in srgb, var(--slot) 14%, var(--field));
+}
+.clip-slot[data-state="playing"], .clip-slot[data-state="stopping"] {
+  border-color: var(--slot);
+  background: color-mix(in srgb, var(--slot) 30%, var(--field));
+}
+.clip-slot[data-state="recording"] { border-color: var(--error); background: color-mix(in srgb, var(--error) 22%, var(--field)); }
+.clip-slot[data-state="queued"] { animation: cs-breathe 1.1s var(--ease) infinite alternate; }
+.clip-slot[data-state="queued"][data-still], .clip-slot[data-state="stopping"][data-still] { animation: none; border-style: dashed; }
+.clip-slot[data-state="stopping"] { animation: cs-breathe 1.1s var(--ease) infinite alternate; }
+@keyframes cs-breathe { from { box-shadow: inset 0 0 0 1px transparent; } to { box-shadow: inset 0 0 0 2px var(--slot); } }
+.cs-glyph { flex: none; width: 12px; font-size: 9px; color: color-mix(in srgb, var(--slot) 80%, var(--ink)); text-align: center; }
+.clip-slot[data-state="empty"] .cs-glyph { color: var(--ink-faint); font-size: 8px; }
+.clip-slot[data-state="recording"] .cs-glyph { color: var(--error); }
+.cs-name { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-detail { flex: none; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
+.cs-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--slot); transform-origin: left center; pointer-events: none;
+}
+
+/* ---- SessionGrid ---- */
+.session-grid {
+  --sg-col: 132px; --sg-row: 44px;
+  display: grid; gap: 4px;
+  width: max-content;
+}
+.sg-row { display: grid; grid-template-columns: 112px repeat(var(--sg-cols), var(--sg-col)); gap: 4px; height: var(--sg-row); }
+.sg-head { height: auto; min-height: var(--sg-row); }
+.sg-foot { height: 32px; }
+.sg-corner { align-self: end; padding: 0 var(--space-2) var(--space-1); font-size: var(--text-xs); color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+.sg-trackhead { --slot: var(--info); min-width: 0; }
+.sg-trackhead[data-muted], .sg-cell[data-muted] { opacity: 0.5; }
+.sg-trackname { display: block; padding: var(--space-2); font-size: var(--text-sm); font-weight: 600; border-bottom: 2px solid var(--slot); }
+.sg-cell { --slot: var(--info); min-width: 0; }
+.sg-scenecell { min-width: 0; }
+.sg-scene, .sg-stopall {
+  --slot: var(--ink-dim);
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; height: 100%; padding: 0 var(--space-2);
+  font: inherit; font-size: var(--text-xs); color: var(--ink);
+  border: 1px solid var(--hairline); border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035); cursor: pointer;
+}
+.sg-scene:hover, .sg-stopall:hover, .sg-stop:hover { border-color: var(--hairline-hover); }
+.sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.sg-scene[data-state="playing"] { border-color: var(--live); background: color-mix(in srgb, var(--live) 14%, var(--field)); }
+.sg-scene[data-state="queued"] { border-style: dashed; border-color: var(--live); }
+.sg-stop {
+  width: 100%; height: 100%;
+  font: inherit; font-size: 10px; color: var(--ink-faint);
+  border: 1px solid var(--hairline-soft); border-radius: 8px; background: transparent; cursor: pointer;
+}
+.sg-stop[data-on] { color: var(--ink); border-color: var(--hairline-strong); }
+
+/* ---- TrackHeader ---- */
+.track-header {
+  --slot: var(--info);
+  position: relative;
+  display: grid; gap: var(--space-1);
+  min-width: 0; padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + 3px);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 3px 0 0 var(--slot);
+}
+.track-header[data-inline] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; height: 100%; border-radius: 0; background: transparent; }
+.track-header[data-muted] .th-name { opacity: 0.55; }
+.th-name { display: grid; min-width: 0; }
+.th-label, .th-open { font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-open { padding: 0; text-align: left; border: 0; background: none; cursor: pointer; }
+.th-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.th-open:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
+.th-detail { font-size: 10px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-buttons { display: flex; gap: 4px; }
+.th-btn {
+  min-width: 24px; height: 24px; padding: 0 4px;
+  font: inherit; font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ink-dim);
+  border: 1px solid var(--hairline); border-radius: 6px; background: transparent; cursor: pointer;
+}
+.th-btn:hover { border-color: var(--hairline-hover); color: var(--ink); }
+.th-btn:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.th-btn[aria-pressed="true"][data-kind="mute"] { color: var(--ink-on-solid); background: var(--warn); border-color: var(--warn); }
+.th-btn[aria-pressed="true"][data-kind="solo"] { color: var(--ink-on-solid); background: var(--info); border-color: var(--info); }
+.th-btn[aria-pressed="true"][data-kind="arm"] { color: var(--ink-on-solid); background: var(--error); border-color: var(--error); }
+.th-level { position: absolute; left: 3px; right: 0; bottom: 0; height: 2px; background: var(--hairline-soft); overflow: hidden; }
+.th-level > span { display: block; height: 100%; background: var(--slot); transform-origin: left center; }
+
+/* ClipLanes with lane heads */
+.cl-heads .cl-head { padding: 0; min-width: 0; }
+.cl-heads { width: var(--cl-head-w, 180px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clip-slot { transition: none; }
+  .clip-slot[data-state="queued"], .clip-slot[data-state="stopping"] { animation: none; border-style: dashed; }
+}
+html[data-motion="reduce"] .clip-slot[data-state="queued"], html[data-motion="reduce"] .clip-slot[data-state="stopping"],
+html[data-performance="on"] .clip-slot[data-state="queued"], html[data-performance="on"] .clip-slot[data-state="stopping"] { animation: none; border-style: dashed; }

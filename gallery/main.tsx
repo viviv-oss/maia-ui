@@ -18,6 +18,7 @@ import { CommandSection } from './command';
 import { DockSection } from './dock';
 import { LoopRingSection } from './loop-ring';
 import { ModSection } from './mod';
+import { SessionSection } from './session';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -630,6 +631,7 @@ function Gallery() {
         <DockSection />
         <LoopRingSection />
         <ModSection />
+        <SessionSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

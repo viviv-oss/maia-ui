@@ -90,13 +90,13 @@ export function BottomSheet({ label, detent, onDetent, peek, children, className
   const down = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button:not(.bsheet-handle), a, input, select, textarea, [role=slider]')) return;
     drag.current = { y: e.clientY, t: performance.now(), id: e.pointerId, moved: false };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const move = (e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const off = e.clientY - d.y;
-    if (Math.abs(off) > 6) d.moved = true;
+    // Capture only once it is a drag, so a plain tap still reaches the handle (a captured pointer's click goes to the bar).
+    if (!d.moved && Math.abs(off) > 6) { d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId); }
     if (d.moved) setDy(off);
   };
   const up = (e: PointerEvent<HTMLElement>) => {

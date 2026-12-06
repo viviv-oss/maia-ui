@@ -265,6 +265,8 @@
   }
   /* iOS Safari zooms the whole page into a field under 16 px when it takes focus, and stays zoomed. */
   .text-field input,
+  .search-field input,
+  .number-field input,
   .select-wrap select,
   .combobox-field input,
   .stepper-input {

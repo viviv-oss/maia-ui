@@ -307,7 +307,7 @@ export function fullRows(s: AudioStatsSnapshot, o: { kbps?: number } = {}): Stat
     { key: 'format', group: 'audio', label: 'Processing', value: `${a.format}${a.channels != null ? ` · ${a.channels} ch out${a.maxChannels ? ` (device ${a.maxChannels})` : ''}` : ''}` },
     { key: 'state', group: 'audio', label: 'Context · worklets', value: `${a.state ?? '–'} · ${a.worklets == null ? 'worklets not reported' : `${a.worklets} worklet${a.worklets === 1 ? '' : 's'}`}` },
     { key: 'device', group: 'audio', label: 'Output device', value: or(a.device, 'not shown (no permission asked)') },
-    { key: 'downloads', group: 'page', label: 'Downloaded', value: `${fmtBytes(d.total)} · page ${fmtBytes(d.page)} · engine ${fmtBytes(d.engine)} · sounds ${fmtBytes(d.sounds)}`, hint: `${d.files} files${d.cached ? `, ${d.cached} from cache` : ''}${d.opaque ? `, ${d.opaque} not reported` : ''}` },
+    { key: 'downloads', group: 'page', label: 'Downloaded', value: `${fmtBytes(d.total)} · page ${fmtBytes(d.page)} · engine ${fmtBytes(d.engine)} · sounds ${fmtBytes(d.sounds)}${d.cached ? ` · ${d.cached} files from cache` : ''}`, hint: `${d.files} files${d.cached ? `, ${d.cached} from cache` : ''}${d.opaque ? `, ${d.opaque} not reported` : ''}` },
     { key: 'fps', group: 'page', label: 'Frame rate', value: s.fps == null ? '–' : `${Math.round(s.fps)} fps` },
     { key: 'memory', group: 'device', label: 'Memory', value: mem },
     { key: 'cores', group: 'device', label: 'Logical cores', value: s.cores == null ? 'not shown in this browser' : String(s.cores) },

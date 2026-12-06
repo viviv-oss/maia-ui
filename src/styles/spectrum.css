@@ -1,0 +1,9 @@
+/* SpectrumBars (src/components/SpectrumBars.tsx). New in maia-ui, in the style of merope @ snapshot/flow-engine (df1621e).
+   A row of thin rounded bars that grow from the bottom. The colour comes from --sb-color (default the
+   accent); an app can give each bar its own via nth-child. Under Reduce Motion the bars still follow levels, without
+   easing. */
+.spectrum-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: var(--sb-h, 18px); vertical-align: middle; }
+.spectrum-bars i { display: block; width: 3px; height: 100%; border-radius: 2px; transform-origin: 50% 100%;
+  background: var(--sb-color, var(--accent, currentColor)); opacity: 0.55; transition: transform 90ms linear; }
+.spectrum-bars.is-active i { opacity: 0.95; }
+@media (prefers-reduced-motion: reduce) { .spectrum-bars i { transition: none; } }

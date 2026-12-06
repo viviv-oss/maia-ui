@@ -29,3 +29,4 @@ export * from './components/Command';
 export * from './theme';
 export * from './components/Theme';
 export * from './components/Media';
+export * from './components/SpectrumBars';

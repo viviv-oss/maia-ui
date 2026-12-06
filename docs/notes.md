@@ -223,3 +223,10 @@ Motion (`useReducedMotion`) or `still` it draws once per prop change and runs no
 in the page's colours (dots default to the `--track-N` palette). `role="img"`, named "Space: lead left front, pad right
 back", updated at most once a second. Pure helpers `orbitPoint(dot, size)` (clamped to the room circle), `orbitRoom`
 and `orbitWords`. Styles in `glass.css` beside XYPad; tests in `tests/orbit.test.tsx`; gallery card in `gallery/kit.tsx`.
+
+## SpectrumBars (6 Dec 2026)
+
+A tiny level visual for mini players and now-playing chips: a row of thin CSS bars, each a span scaled on Y, no canvas.
+`bandLevels(bins, count)` turns an AnalyserNode's `getByteFrequencyData` into log-spaced 0..1 bands. Idle (or
+`active={false}`) it rests as short even bars. Decorative unless given a `label`. Colour from `--sb-color` (the accent
+by default); an app can colour each bar with `nth-child`. First used by viviv.io's ozo fm mini player.

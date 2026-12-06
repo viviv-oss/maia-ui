@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { ShareLink } from '../src/index';
 import { OrbitView, Toggle, type OrbitDot } from '../src/index';
-import { DiffView, TiltCard, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
+import { SpectrumBars, DiffView, TiltCard, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
   Badge, Checkbox, Combobox, ConfirmDialog, ControlGrid, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
   Param, PillButton, PlusIcon, PrimaryButton, Progress, ProgressRing, RadioGroup, RangeSlider, SectionHeading, Select,
@@ -306,12 +306,29 @@ function OrbitCard() {
   );
 }
 
+function SpectrumCard() {
+  const [t, setT] = useState(0);
+  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 60); return () => clearInterval(id); }, []);
+  const levels = Array.from({ length: 10 }, (_, i) => 0.2 + 0.7 * Math.abs(Math.sin(t / 7 + i * 0.6)) * (1 - i / 14));
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="SpectrumBars" meta="CSS bars from an analyser (bandLevels), idle state" />
+      <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+        <SpectrumBars levels={levels} label="Moving level" />
+        <SpectrumBars levels={levels} height={28} />
+        <SpectrumBars levels={[]} count={10} active={false} />
+      </div>
+    </GlassCard>
+  );
+}
+
 export function KitSection() {
   return (
     <>
       <PadsCard />
       <TiltDemo />
       <LevelCard />
+      <SpectrumCard />
       <OrbitCard />
       <DiffCard />
       <ScrollCard />

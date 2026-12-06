@@ -385,3 +385,11 @@ On touch screens (`pointer: coarse`) PlayButton grows to 44 px, and every field 
 and the stepper) is 16 px, because iOS Safari zooms the whole page into a smaller field when it takes focus. Every height or
 max-height in `100vh` has a `100dvh` line after it, so sheets, modals, the dock and the search deck fit the visible
 screen while Safari's toolbar is showing; browsers without `dvh` keep the `vh` line. `tests/touch.test.ts` holds both.
+
+## HoloQr (6 Dec 2026)
+
+QR codes drawn as holograms: liquid modules, ringed finder eyes with a lit core, a slow iridescent sheen that leans with
+the pointer or tilt, on a dark ground, with an optional centre mark (level H). `qrMatrix` takes `ecl` (L, M, Q, H).
+`ShareLink` now shows a HoloQr (lit on dark) instead of the dark-on-light SVG; `qrSvg` stays for print and plain uses.
+All in `src/qr.js` so the Quark shell's `/maia-qr.js` carries it. Still under Reduce Motion, Calm and Performance
+mode. Decode-proven: `tests/qr-holo.test.tsx` and `bun run test:qr` (240 PNGs, jsQR and zbarimg). Docs: `docs/qr.md`.

@@ -20,6 +20,7 @@ import { LoopRingSection } from './loop-ring';
 import { ModSection } from './mod';
 import { SessionSection } from './session';
 import { GlyphSection } from './glyph';
+import { QrSection } from './qr';
 import { SplitPaneSection } from './split-pane';
 import { PianoRollSection } from './piano-roll';
 import { TileGridSection } from './tile-grid';
@@ -638,6 +639,7 @@ function Gallery() {
         <ModSection />
         <SessionSection />
         <GlyphSection />
+        <QrSection />
         <SplitPaneSection />
         <PianoRollSection />
         <TileGridSection />

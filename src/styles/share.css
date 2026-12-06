@@ -6,5 +6,14 @@
 .share-link-url:hover, .share-link-url:focus-visible { color: var(--live); }
 .share-link.compact .share-link-url { font-size: 11px; }
 .share-link-qr-toggle { display: inline-flex; align-items: center; gap: 6px; }
-.share-link-qr { align-self: flex-start; line-height: 0; padding: 0; border-radius: 8px; overflow: hidden; }
+.share-link-qr { align-self: flex-start; line-height: 0; padding: 0; border-radius: 14px; }
 .share-link-qr svg { display: block; }
+/* HoloQr (6 Dec 2026): the holographic code's frame. Colours are the app's: --qr-ground, --qr-sheen-1 to --qr-sheen-4
+   and --qr-core (read by src/qr.js); the defaults are a neutral pearl on near black. */
+.holo-qr { position: relative; display: inline-block; flex: none; line-height: 0; border-radius: 14px; overflow: hidden;
+  background: var(--qr-ground, #07070b); box-shadow: 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.08)), 0 14px 44px -18px var(--qr-sheen-2, rgba(201, 212, 255, 0.55)); }
+.holo-qr-canvas { display: block; touch-action: pan-y; }
+.holo-qr-mark { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: 12%; height: 12%; line-height: 1; pointer-events: none; }
+.holo-qr-mark > * { max-width: 100%; max-height: 100%; }
+.share-link-qr .holo-qr { display: block; }

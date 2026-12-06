@@ -19,7 +19,8 @@
     "dev": "bun run doctor && bun --bun vite",
     "build": "bun --bun tsc -b && bun --bun vite build",
     "test": "bun test",
-    "check": "bun --bun tsc -b && bun test"
+    "check": "bun --bun tsc -b && bun test",
+    "test:qr": "bun tools/qr-decode.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -30,6 +31,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "jsqr": "^1.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.9.0",

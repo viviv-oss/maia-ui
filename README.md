@@ -79,6 +79,12 @@ Components (`src/index.ts`):
   `hub` moves (its tick turns with `spin`), still under Reduce Motion. No colours of its own: `tint` and `ink` are the
   app's. `TrackHeader` takes an `icon`. See `docs/glyph.md`.
 
+- **HoloQr (new here):** a QR code drawn as a hologram: rounded "liquid" modules, ringed finder eyes with a lit core,
+  a slow iridescent sheen that drifts and leans with the pointer or the phone's tilt, on a dark ground, with an
+  optional centre mark (the code switches to error correction H). Still under Reduce Motion. Colours are the app's
+  (`--qr-ground`, `--qr-sheen-1` to `--qr-sheen-4`, `--qr-core`), a neutral pearl otherwise. `ShareLink` uses it;
+  plain pages call `mountHoloQr` from `maia-ui/qr`. Every look is decode-tested (`bun run test:qr`). See `docs/qr.md`.
+
 - **OrbitField and OrbitTray (new here):** a top-down well (or several side by side) in one canvas: rings, gates on
   each ring as spokes, a hole or wormhole at the centre, a purple funnel ground, bodies with motion trails and gates
   that flash when the host says one was crossed. Drop bodies from an `OrbitTray` by dragging (the drag's last motion is
@@ -141,4 +147,6 @@ Not chosen yet.
 
 ## Credits
 
-React and React DOM, as peer dependencies. Vite, TypeScript and Bun for the gallery and checks. The look started from Merope, as each file's header says.
+React and React DOM, as peer dependencies. Vite, TypeScript and Bun for the gallery and checks.
+[jsQR](https://github.com/cozmo/jsQR) (Apache-2.0, a dev dependency) and [ZBar](https://github.com/mchehab/zbar)'s
+`zbarimg` (LGPL-2.1, used if installed, never bundled) decode the QR codes in the tests. The look started from Merope, as each file's header says.

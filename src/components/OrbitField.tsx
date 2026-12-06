@@ -203,6 +203,7 @@ class FieldRenderer implements FrameClient {
   private w = 0; private h = 0; private dpr = 1;
   private dirty = true; private visible = true; private nextAt = 0; private drewIdle = false;
   private trails = new Map<string, { x: Float32Array; y: Float32Array; n: number; i: number }>();
+  private lastDraw = 0;
   private ro: ResizeObserver | null = null;
   private off: () => void;
   layout: FieldLayout = fieldLayout(1, 1, 1);
@@ -310,6 +311,9 @@ class FieldRenderer implements FrameClient {
     g.clearRect(0, 0, this.w, this.h);
     if (this.ground) g.drawImage(this.ground, 0, 0);
     const l = this.layout, stops = this.stops(), wells = this.props.wells;
+    // A long gap between frames (a busy machine, a throttled pane) would draw trails as straight chords: start fresh.
+    if (now - this.lastDraw > 120) this.trails.clear();
+    this.lastDraw = now;
     // wormhole swirl
     if (!m.plain) wells.forEach((well, wi) => {
       if (!well.wormhole) return;

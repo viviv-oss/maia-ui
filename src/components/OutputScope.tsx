@@ -14,6 +14,7 @@
 // draws one plain line at 8 fps with no glow. A numeric level readout (role="meter") updates four times a second.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Segmented } from './Controls';
+import { type FrameClient, addFrameClient, frameClients, frameEnv as env, kickFrames as kick } from './frameLoop';
 
 export type ScopeView = 'wave' | 'spectrum' | 'both' | 'waterfall';
 
@@ -128,54 +129,12 @@ export function heatScale(stops: readonly string[], n = 32): string[] {
 }
 
 /* ----------------------------------------------------------------------------------------------------------------
- * Page-wide state: comfort and performance attributes, one ticker, one IntersectionObserver
+ * Cost report (the ticker, visibility and comfort attributes live in frameLoop.ts)
  * -------------------------------------------------------------------------------------------------------------- */
-
-const env = { reduceMotion: false, calm: false, performance: false };
-let envInstalled = false;
-function readEnv() {
-  const el = typeof document === 'undefined' ? null : document.documentElement;
-  const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  const motion = el?.getAttribute('data-motion');
-  env.reduceMotion = motion ? motion === 'reduce' : !!mq?.matches;
-  env.calm = el?.getAttribute('data-calm') === 'on';
-  const perf = el?.getAttribute('data-performance') ?? el?.getAttribute('data-perf');
-  env.performance = perf === 'on' || perf === 'true';
-  for (const r of renderers) r.wake();
-}
-function installEnv() {
-  if (envInstalled || typeof document === 'undefined') return;
-  envInstalled = true;
-  readEnv();
-  new MutationObserver(readEnv).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-calm', 'data-performance', 'data-perf'] });
-  if (typeof matchMedia === 'function') matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', readEnv);
-  document.addEventListener('visibilitychange', () => { for (const r of renderers) r.wake(); });
-}
-
-const renderers = new Set<ScopeRenderer>();
-let raf = 0;
-function tick(now: number) {
-  raf = 0;
-  let any = false;
-  if (typeof document === 'undefined' || !document.hidden) {
-    for (const r of renderers) if (r.step(now)) any = true;
-  }
-  if (any) raf = requestAnimationFrame(tick);
-}
-function kick() { if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(tick); }
-
-let io: IntersectionObserver | null = null;
-const byCanvas = new WeakMap<Element, ScopeRenderer>();
-function observe(c: HTMLCanvasElement, r: ScopeRenderer) {
-  if (typeof IntersectionObserver !== 'function') return;
-  io ??= new IntersectionObserver((es) => { for (const e of es) byCanvas.get(e.target)?.setVisible(e.isIntersecting); });
-  byCanvas.set(c, r);
-  io.observe(c);
-}
 
 /** Draw cost of every live scope on the page: average ms per drawn frame and frames per second, over the last second. */
 export function outputScopeCost(): { label: string; ms: number; fps: number }[] {
-  return [...renderers].map((r) => ({ label: r.label, ms: +r.costMs.toFixed(3), fps: r.costFps }));
+  return [...frameClients()].filter((c): c is ScopeRenderer => c instanceof ScopeRenderer).map((r) => ({ label: r.label, ms: +r.costMs.toFixed(3), fps: r.costFps }));
 }
 
 /* ----------------------------------------------------------------------------------------------------------------
@@ -194,7 +153,7 @@ export interface ScopeRendererOptions {
   readout?: (short: string, spoken: string, db: number) => void;
 }
 
-export class ScopeRenderer {
+export class ScopeRenderer implements FrameClient {
   label: string;
   view: ScopeView;
   live = false;
@@ -229,16 +188,15 @@ export class ScopeRenderer {
   private heat: string[] = [];
   private core = '#fff'; private dim = 'rgba(255,255,255,0.35)';
   private ro: ResizeObserver | null = null;
+  private off: () => void = () => {};
   private costAcc = 0; private costN = 0; private costAt = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement, private opts: ScopeRendererOptions) {
     this.label = opts.label;
     this.view = opts.view;
     this.g = canvas.getContext('2d');
-    installEnv();
     if (typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(() => { this.dirty = true; this.wake(); }); this.ro.observe(canvas); }
-    observe(canvas, this);
-    renderers.add(this);
+    this.off = addFrameClient(canvas, this);
     this.wake();
   }
 
@@ -256,9 +214,8 @@ export class ScopeRenderer {
   wake() { this.drewIdle = false; this.nextAt = 0; kick(); }
 
   dispose() {
-    renderers.delete(this);
+    this.off();
     this.ro?.disconnect();
-    io?.unobserve(this.canvas);
   }
 
   private mode(now: number): ScopeMode {
@@ -366,7 +323,7 @@ export class ScopeRenderer {
     if (this.view === 'wave') this.drawWave(g, a, b, 0, h, m, sheen);
     else if (this.view === 'spectrum') this.drawSpectrum(g, a, 0, h, m, sheen, dt, now);
     else {
-      const split = Math.round(h * 0.52);
+      const split = Math.round(h * 0.5);
       this.drawWave(g, a, b, 0, split, m, sheen);
       g.globalAlpha = 0.5; g.fillStyle = this.dim; g.fillRect(0, split, w, Math.max(1, Math.round(this.dpr * 0.5))); g.globalAlpha = 1;
       this.drawSpectrum(g, a, split, h, m, sheen, dt, now);
@@ -527,7 +484,7 @@ export interface OutputScopeProps {
   height?: number;
   /** Controlled view. */
   view?: ScopeView;
-  /** Starting view (default: both when height ≥ 96, else wave). */
+  /** Starting view (default: both when height ≥ 120, else wave). */
   defaultView?: ScopeView;
   onViewChange?: (v: ScopeView) => void;
   /** Views offered in the toggle (default all four). One or none hides the toggle. */
@@ -542,6 +499,11 @@ export interface OutputScopeProps {
   readout?: boolean;
   /** A small caption in the screen's corner. */
   caption?: string;
+  /** Show a drag handle under the screen to change its height (remembered under storageKey + ':h'). */
+  resizable?: boolean;
+  /** Limits for the handle (default 72 and 420 px). */
+  minHeight?: number;
+  maxHeight?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -553,13 +515,24 @@ const readStored = (key?: string): ScopeView | null => {
 
 export function OutputScope({
   sources, live, label, height = 96, view, defaultView, onViewChange, views = SCOPE_VIEWS, storageKey, palette, performance,
-  readout = true, caption, className, style,
+  readout = true, caption, className, style, resizable = false, minHeight = 72, maxHeight = 420,
 }: OutputScopeProps) {
+  const [h, setH] = useState(height);
+  useEffect(() => {
+    if (!storageKey || !resizable) { setH(height); return; }
+    try { const v = Number(localStorage.getItem(`${storageKey}:h`)); setH(v >= minHeight && v <= maxHeight ? v : height); } catch { setH(height); }
+  }, [height, storageKey, resizable, minHeight, maxHeight]);
+  const keepH = (v: number) => {
+    const c = Math.round(Math.max(minHeight, Math.min(maxHeight, v)));
+    setH(c);
+    if (storageKey) { try { localStorage.setItem(`${storageKey}:h`, String(c)); } catch { /* private mode */ } }
+  };
+  const drag = useRef<{ y: number; h: number } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const meter = useRef<HTMLSpanElement>(null);
   const text = useRef<HTMLSpanElement>(null);
   const r = useRef<ScopeRenderer | null>(null);
-  const fallback = defaultView ?? (height >= 96 && views.includes('both') ? 'both' : views[0] ?? 'wave');
+  const fallback = defaultView ?? (height >= 120 && views.includes('both') ? 'both' : views[0] ?? 'wave');
   const [own, setOwn] = useState<ScopeView>(fallback);
   useEffect(() => { const s = readStored(storageKey); if (s && views.includes(s)) setOwn(s); }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = view ?? own;
@@ -593,10 +566,26 @@ export function OutputScope({
   return (
     <div className={['output-scope', className].filter(Boolean).join(' ')} style={style} role="group" aria-label={label}
       data-view={current} data-performance={performance ? 'on' : undefined}>
-      <div className="output-scope-screen" style={{ height }}>
+      <div className="output-scope-screen" style={{ height: h }}>
         <canvas ref={canvas} role="img" aria-label={`${label}: ${VIEW_SPOKEN[current]}${live ? '' : ', idle'}`} />
         {caption ? <span className="output-scope-caption" aria-hidden="true">{caption}</span> : null}
       </div>
+      {resizable ? (
+        <div className="output-scope-grip" role="separator" aria-orientation="horizontal" tabIndex={0}
+          aria-label={`${label} height`} aria-valuemin={minHeight} aria-valuemax={maxHeight} aria-valuenow={h}
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, h }; }}
+          onPointerMove={(e) => { const d = drag.current; if (d) setH(Math.max(minHeight, Math.min(maxHeight, d.h + e.clientY - d.y))); }}
+          onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d) keepH(d.h + e.clientY - d.y); }}
+          onPointerCancel={() => { drag.current = null; }}
+          onDoubleClick={() => keepH(height)}
+          onKeyDown={(e) => {
+            const step = e.shiftKey ? 40 : 10;
+            if (e.key === 'ArrowDown') { e.preventDefault(); keepH(h + step); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); keepH(h - step); }
+            else if (e.key === 'Home') { e.preventDefault(); keepH(minHeight); }
+            else if (e.key === 'End') { e.preventDefault(); keepH(maxHeight); }
+          }} />
+      ) : null}
       {(
         <div className="output-scope-foot" data-quiet={toggle || readout ? undefined : ''}>
           {toggle ? <Segmented label={`${label} view`} value={current} options={views.map((v) => ({ value: v, label: VIEW_LABEL[v] }))} onChange={choose} /> : null}

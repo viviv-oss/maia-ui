@@ -110,3 +110,28 @@
 :root[data-transparency="reduce"] .output-scope-screen::after { display: none; }
 :root[data-contrast="more"] .output-scope { --os-edge: var(--hairline-strong); --os-dim: var(--ink-dim); }
 @media (prefers-contrast: more) { .output-scope { --os-edge: var(--hairline-strong); --os-dim: var(--ink-dim); } }
+/* the height handle: a slim pill under the screen; a bigger target on touch */
+.output-scope-grip {
+  position: relative;
+  height: 10px;
+  margin: -4px auto -2px;
+  width: 56px;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: var(--radius-pill);
+}
+.output-scope-grip::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 4px;
+  height: 3px;
+  border-radius: inherit;
+  background: var(--os-dim);
+  opacity: 0.6;
+}
+.output-scope-grip:hover::before,
+.output-scope-grip:focus-visible::before { opacity: 1; background: var(--os-core); }
+.output-scope-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .output-scope-grip { height: 24px; width: 88px; margin: -8px auto -6px; } .output-scope-grip::before { top: 10px; } }

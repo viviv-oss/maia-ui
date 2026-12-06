@@ -300,3 +300,22 @@ beside `CommandPalette` for when one list isn't enough. Brand-neutral: the app f
 
 Tests in `tests/search-deck.test.tsx`. Gallery: the SearchDeck card in `gallery/command.tsx`.
 Not checked: VoiceOver reading of the action menu; a real touch run on a phone.
+
+## OutputScope height handle, and the shared frame loop (6 Dec 2026)
+
+`resizable` puts a slim handle under the screen (a `separator`: drag, arrow keys in 10 px steps, Shift for 40, Home
+and End, double-click to reset), clamped to `minHeight` and `maxHeight` (72 and 420) and remembered under
+`storageKey + ':h'`. Both mode now splits the height half and half, and starts from 120 px. The ticker, the
+visibility observer and the comfort and Performance attributes moved to `frameLoop.ts`, shared with ClipView.
+
+## ClipView (6 Dec 2026)
+
+A recorded clip's waveform (a sample, a loop, a chopped break, a capture) in one canvas: `channels`, `markers`
+(slice lines as faint hairlines), `regions` (each optionally `tint`ed, e.g. reversed slices, or `faded`, e.g. muted),
+`selected` (washed and underlined) and `position()` (the playhead, read per frame; pass `playing` so it wakes). The
+waveform is a filled min/max shape (`clipPeaks`) swept with the palette's stops, with a soft glow and an outline,
+drawn once into an offscreen layer and rebuilt only when the clip, size, palette or regions change. While playing each
+frame is one drawImage, the region under the playhead brightened (its slice of the layer added again, a slow pulse)
+and the playhead as a glowing line. 30 fps cap on the shared ticker; nothing runs when stopped, offscreen or hidden.
+Reduce Motion: 4 fps, no pulse. Performance mode: a flat fill and a thin playhead at 8 fps. Colours from `palette` or
+`--cv-*`. Tests in `tests/clip-view.test.tsx`; gallery card in `gallery/kit.tsx`. For samplers, loopers, capture bars.

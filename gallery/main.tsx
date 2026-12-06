@@ -20,6 +20,7 @@ import { LoopRingSection } from './loop-ring';
 import { ModSection } from './mod';
 import { SessionSection } from './session';
 import { SplitPaneSection } from './split-pane';
+import { TileGridSection } from './tile-grid';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -634,6 +635,7 @@ function Gallery() {
         <ModSection />
         <SessionSection />
         <SplitPaneSection />
+        <TileGridSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

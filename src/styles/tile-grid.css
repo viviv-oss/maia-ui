@@ -1,0 +1,13 @@
+/* TileGrid (new in maia-ui): a grid of tiles to pick one from. The app styles what is inside a tile; the grid gives the
+   layout, the hover, the picked edge and the focus ring. No motion beyond a short colour change, off under Reduce Motion. */
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min, 220px), 100%), 1fr)); gap: var(--panel-gap, 12px); }
+.tile-grid-item {
+  position: relative; min-width: 0; border-radius: var(--radius-card); border: 1px solid var(--hairline-soft);
+  background: var(--glass); cursor: pointer; outline: none;
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.tile-grid-item:hover { border-color: var(--hairline-hover); }
+.tile-grid-item[data-selected] { border-color: var(--accent); background: var(--surface-raised); }
+.tile-grid-item:focus-visible { box-shadow: 0 0 0 2px var(--field), 0 0 0 4px var(--focus); }
+.tile-grid-empty { padding: 24px; color: var(--ink-dim); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .tile-grid-item { transition: none; } }

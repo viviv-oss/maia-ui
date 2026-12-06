@@ -1,3 +1,4 @@
+/* New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). */
 /* MediaFrame and MonthCalendar (src/components/Media.tsx). New in maia-ui, on the ink, hairline and --live tokens. */
 .media-frame { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; min-width: 0; max-width: 100%; }
 .media-frame-box { display: block; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--surface-raised, #0c0c0f); line-height: 0; }
@@ -23,3 +24,4 @@
 .month-cal-day.done .month-cal-dots i { background: var(--ink-dim); }
 .month-cal-day.tone-warn .month-cal-dots i { background: var(--warn, #e8b04a); }
 .month-cal-day.tone-good .month-cal-dots i { background: #6fd6a0; }
+.month-cal-num { line-height: 1; font-variant-numeric: tabular-nums; }

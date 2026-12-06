@@ -1,3 +1,4 @@
+// New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e).
 // MediaFrame and MonthCalendar. New in maia-ui (6 Dec 2026), built for ozo's command center marketing section:
 // MediaFrame previews one still or loop at its own aspect ratio with its size under it; MonthCalendar is a month of
 // days with marks (planned posts, say) that you pick a day from. Both sit on the hairline and ink tokens.

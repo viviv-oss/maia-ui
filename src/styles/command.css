@@ -1,3 +1,4 @@
+/* New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). */
 /* Commands and panels: Kbd, ShortcutRecorder, CommandPalette, ContextMenu, DockPanel. Dark glass, like the menus. */
 
 .kbd { display: inline-flex; gap: 2px; align-items: center; font: inherit; background: none; border: 0; padding: 0; }
@@ -67,3 +68,4 @@
 .dock-body { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; }
 
 @media (prefers-reduced-motion: reduce) { .command-palette { animation: none; } }
+.context-title { padding-bottom: 2px; }

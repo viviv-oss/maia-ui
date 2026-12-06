@@ -1,3 +1,4 @@
+// New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e).
 // Commands and panels: Kbd (a chord as keycaps), ShortcutRecorder (press the new keys), CommandPalette (search and
 // run), ContextMenu (sections at the pointer, with a find field), DockPanel (left, right, bottom, a corner or floating;
 // a tab, open or full). Brand-neutral: they take plain data and callbacks and know nothing of the app's commands.

@@ -198,3 +198,13 @@ Built for ozo's command center marketing section (the promo gallery and its post
   title. Previous and next month are IconButtons. `today` is passed in; weeks start on Monday unless `weekStart={0}`.
   `monthDays(month)` and `shiftMonth(month, n)` are exported for tests and callers.
 - Styles: `src/styles/media.css`. Gallery: `gallery/media.tsx`. Tests: `tests/media.test.tsx`.
+
+## OrbitView (6 Dec 2026)
+
+Built for ozo's Space panel (experimental 4D spatial mode). `OrbitView` shows where each voice sits around the
+listener, from above: a room circle, a head with its nose to the front (up), a dot per voice by x (left/right) and z
+(front -1, back +1), sized and lit by height y. `dots` is polled every animation frame while on screen; with Reduce
+Motion (`useReducedMotion`) or `still` it draws once per prop change and runs no loop (the sound is unaffected). Canvas
+in the page's colours (dots default to the `--track-N` palette). `role="img"`, named "Space: lead left front, pad right
+back", updated at most once a second. Pure helpers `orbitPoint(dot, size)` (clamped to the room circle), `orbitRoom`
+and `orbitWords`. Styles in `glass.css` beside XYPad; tests in `tests/orbit.test.tsx`; gallery card in `gallery/kit.tsx`.

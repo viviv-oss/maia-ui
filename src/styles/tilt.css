@@ -1,0 +1,12 @@
+/* TiltCard (src/components/Tilt.tsx). New in maia-ui; shadow and easing from merope src/styles/base.css
+   @ snapshot/flow-engine (df1621e). The component writes --tilt-rx/--tilt-ry/--tilt-lift (and --tilt-x, --tilt-y,
+   --tilt-on for layers an app adds); this file only turns them into a transform and a shadow. No colour of its own. */
+.tilt { display: inline-block; perspective: 520px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.tilt-card {
+  position: relative; transform-style: preserve-3d; will-change: auto; border-radius: inherit;
+  transform: translateZ(var(--tilt-lift, 0px)) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  box-shadow: 0 calc(2px + var(--tilt-on, 0) * 10px) calc(4px + var(--tilt-on, 0) * 22px) rgb(0 0 0 / calc(0.18 + var(--tilt-on, 0) * 0.3));
+}
+.tilt[data-tilt-active="true"] .tilt-card { will-change: transform; }
+.tilt.is-still .tilt-card, .tilt.is-disabled .tilt-card { transform: none; }
+@media (prefers-reduced-motion: reduce) { .tilt-card { transform: none; } }

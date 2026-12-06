@@ -40,7 +40,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--hairline-soft);
+  border: 1px solid var(--hairline);
   border-radius: 7px;
   background: transparent;
   color: inherit;
@@ -89,3 +89,5 @@
 .channel-strip-body .meter { height: auto; }
 .channel-strip-still { align-self: end; min-width: 22px; font-family: var(--mono); font-size: var(--control-value); color: var(--ink-dim); text-align: center; }
 .channel-strip-buttons { display: flex; gap: var(--space-1); }
+.channel-strip .send-row { flex-direction: column; align-items: center; }
+.channel-strip .select-row, .channel-strip .select-wrap, .channel-strip select { width: 100%; max-width: 100%; min-width: 0; }

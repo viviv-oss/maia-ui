@@ -9,6 +9,8 @@
 }
 .search-deck[data-mode="overlay"] {
   width: min(980px, calc(100vw - 24px)); height: min(640px, 80vh);
+  /* Mostly opaque, like DockPanel: it sits over busy pages (a live background) and has to stay readable. */
+  background: color-mix(in srgb, var(--glass-strong) 25%, rgb(9 9 13));
   backdrop-filter: blur(var(--blur-sheet)); box-shadow: var(--shadow-sheet); animation: maia-pop 110ms var(--ease);
 }
 .search-deck[data-mode="page"] { width: 100%; height: min(720px, calc(100vh - 160px)); min-height: 420px; }

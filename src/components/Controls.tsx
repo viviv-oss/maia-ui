@@ -2,7 +2,7 @@
 // TextField, SearchField, Chip: merope prefs.css / player.css markup. Select, Segmented, NumberField, XYPad: new in maia-ui.
 // Slider gained (new here) fine Shift+drag, double-click reset, big steps and a vertical form.
 
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useEffectLayer } from './Effects';
 import { ChevronUpIcon, SearchIcon } from './Icons';
 
@@ -344,6 +344,12 @@ export interface XYMark {
   x: number;
   /** 0..1 from bottom to top. */
   y: number;
+  /** 0..1: how present the mark is (fades and scales; 0 is gone). Default 1. See `zoomMarks` for semantic zoom. */
+  presence?: number;
+  /** 'parent' marks are larger and brighter; 'child' marks smaller. Default: neither. */
+  tier?: 'parent' | 'child';
+  /** false hides the label but keeps the dot (collision avoidance). Default true. */
+  showLabel?: boolean;
 }
 
 export interface XYPadProps {
@@ -430,7 +436,8 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
         onKeyDown={onKey}
       >
         {marks.map((m) => (
-          <span key={m.id} className="xy-mark" style={{ left: `${m.x * 100}%`, bottom: `${m.y * 100}%` }}>
+          <span key={m.id} className={m.tier ? `xy-mark ${m.tier}` : 'xy-mark'} data-label={m.showLabel === false ? 'off' : undefined}
+            style={{ left: `${m.x * 100}%`, bottom: `${m.y * 100}%`, ...(m.presence === undefined ? {} : { '--presence': Math.max(0, Math.min(1, m.presence)).toFixed(3) }) } as CSSProperties}>
             <span className="xy-mark-label">{m.label}</span>
           </span>
         ))}

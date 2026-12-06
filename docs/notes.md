@@ -142,3 +142,13 @@ app decides what is allowed: `allowed(row, col)` returns `true` or the reason, a
 `ChannelStrip` stacks name, inserts, sends, pan, a vertical `Meter` beside the `Fader`, M and S, and the output slot;
 `still` (pass `useReducedMotion()`) swaps the moving bar for a rounded dB reading. Tests in `tests/routing.test.tsx`;
 the gallery's Routing section.
+
+## XYPad semantic zoom: zoomMarks, mark presence and tiers (6 Dec 2026)
+
+Asked for by ozo fm's genre matrix ("make it dynamic so subgenres phase in and out as it could get dense but as the
+cursor gets closer"). `XYMark` takes `presence` (0..1: opacity, and a scale from 0.5 to 1), `tier` ('parent' marks
+are bigger and brighter, 'child' smaller) and `showLabel: false` (the dot stays, the label fades). `zoomMarks(points,
+cursor, options)` is the pure helper: parents always show, a child fades in as the cursor comes within `reach` (fully
+in at `near`), labels go to the parents and the nearest `labels` children, nearest first, and any label that would
+overlap one already placed is hidden. Reduce Motion drops the scaling and keeps the fade. Tests in
+`tests/xyzoom.test.tsx`; the gallery's XY pad card has a semantic-zoom pad.

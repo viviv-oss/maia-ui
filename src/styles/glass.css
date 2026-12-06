@@ -322,6 +322,47 @@
   color: var(--ink-faint);
 }
 
+/* Semantic zoom (zoomMarks): presence fades and scales a mark; tiers size it; data-label="off" hides a crowded label. */
+.xy-mark {
+  opacity: var(--presence, 1);
+  transform: scale(calc(0.5 + 0.5 * var(--presence, 1)));
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.xy-mark.parent {
+  width: 6px;
+  height: 6px;
+  margin: 0 0 -3px -3px;
+  background: var(--ink-dim);
+}
+
+.xy-mark.parent .xy-mark-label {
+  bottom: 9px;
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+
+.xy-mark.child {
+  width: 3px;
+  height: 3px;
+  margin: 0 0 -1.5px -1.5px;
+}
+
+.xy-mark .xy-mark-label {
+  transition: opacity 0.25s var(--ease);
+}
+
+.xy-mark[data-label="off"] .xy-mark-label {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-mark {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}
+
 .xy-axes {
   display: flex;
   justify-content: space-between;

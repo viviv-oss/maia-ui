@@ -10,7 +10,7 @@ import {
   BarDraw, SectionHeading, Select, StepPads, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, Slider, StatusPill, StopIcon,
   TextButton, TextField, TextLink, Toggle, Transport, VolumeIcon,
   TrackerGrid, MacroGraph, ClipLanes, SongMap, TrackerStack, TrackerBar, type GridPos, type GridSel, type Clip,
-  CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip,
+  CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { KitSection } from './kit';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
@@ -555,14 +555,27 @@ function SignalSection() {
   );
 }
 
+// Parents always show; their children fade in as the thumb comes near (zoomMarks).
+const ZOOM_POINTS: ZoomPoint[] = [
+  { id: 'house', label: 'House', x: 0.35, y: 0.55 }, { id: 'deep', label: 'Deep house', x: 0.28, y: 0.45, parent: 'house' },
+  { id: 'tech', label: 'Tech house', x: 0.42, y: 0.62, parent: 'house' }, { id: 'acid', label: 'Acid', x: 0.4, y: 0.4, parent: 'house' },
+  { id: 'dnb', label: 'Drum and bass', x: 0.85, y: 0.45 }, { id: 'liquid', label: 'Liquid', x: 0.8, y: 0.6, parent: 'dnb' },
+  { id: 'neuro', label: 'Neurofunk', x: 0.9, y: 0.3, parent: 'dnb' }, { id: 'ambient', label: 'Ambient', x: 0.1, y: 0.7 },
+  { id: 'drone', label: 'Drone', x: 0.06, y: 0.55, parent: 'ambient' },
+];
+
 function PadCard() {
   const [pt, setPt] = useState({ x: 0.4, y: 0.6 });
+  const [zpt, setZpt] = useState({ x: 0.3, y: 0.5 });
   return (
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="XY pad" meta="new" />
       <XYPad label="Place" x={pt.x} y={pt.y} display={`${Math.round(pt.x * 100)} · ${Math.round(pt.y * 100)}`}
         onChange={(x, y) => setPt({ x, y })} xAxis={['calm', 'driving']} yAxis={['warm', 'synthetic']}
         marks={[{ id: 'a', label: 'Ambient', x: 0.1, y: 0.35 }, { id: 't', label: 'Techno', x: 0.8, y: 0.6 }]} />
+      <SectionHeading title="XY pad, semantic zoom" meta="zoomMarks" />
+      <XYPad label="Genre" x={zpt.x} y={zpt.y} display={`${Math.round(zpt.x * 100)} · ${Math.round(zpt.y * 100)}`}
+        onChange={(x, y) => setZpt({ x, y })} xAxis={['slow', 'fast']} yAxis={['dark', 'bright']} marks={zoomMarks(ZOOM_POINTS, zpt)} />
     </GlassCard>
   );
 }

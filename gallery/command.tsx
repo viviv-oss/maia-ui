@@ -3,6 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { GlassCard, PillButton, SectionHeading } from '../src/index';
 import { CommandPalette, ContextMenu, DockPanel, Kbd, ShortcutRecorder, type DockSide, type DockState } from '../src/components/Command';
 import { normalizeChord } from '../src/keys';
+import { SearchDeck, type DeckItem } from '../src/components/SearchDeck';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 const ROW: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 };
@@ -55,6 +56,36 @@ export function CommandSection() {
         sides={['top-left', 'top-right', 'bottom-left', 'bottom-right', 'left', 'right', 'bottom', 'floating']} onClose={() => setDock(false)}>
         <p>Drag the header: near a corner or an edge it docks there, else it floats. Collapse it to a strip, expand it to full.</p>
       </DockPanel>}
+      <SearchDeckCard />
     </>
+  );
+}
+
+const DECK: DeckItem[] = [
+  { id: 'p:mixer', label: 'Mixer', sub: 'Faders, sends, buses', section: 'Pages', kind: 'page' },
+  { id: 'c:hud', label: 'Performance HUD', section: 'Commands', kind: 'command', chord: 'Mod+Shift+.' },
+  { id: 's:loop', label: 'Deep house loop', sub: '121 BPM · B minor', section: 'Sounds', kind: 'sound', pinned: true },
+  { id: 's:break', label: 'Amen-ish break', sub: '172 BPM', section: 'Sounds', kind: 'sound' },
+  { id: 'd:guide', label: 'Getting started', sub: 'Docs', section: 'Docs', kind: 'doc' },
+];
+const DECK_SCOPES = [{ id: 'Pages', label: 'Pages', prefix: '/' }, { id: 'Commands', label: 'Commands', prefix: '>' }, { id: 'Sounds', label: 'Sounds', prefix: '~' }, { id: 'Docs', label: 'Docs', prefix: '?' }];
+
+/** SearchDeck: overlay and page modes, scopes, preview and actions. */
+function SearchDeckCard() {
+  const [open, setOpen] = useState(false), [q, setQ] = useState(''), [scope, setScope] = useState<string | null>(null), [ran, setRan] = useState('');
+  const shown = DECK.filter((i) => (!scope || i.section === scope) && i.label.toLowerCase().includes(q.toLowerCase()));
+  const deck = (mode: 'overlay' | 'page') => (
+    <SearchDeck mode={mode} open={open} onClose={() => setOpen(false)} query={q} onQuery={setQ} items={shown} scopes={DECK_SCOPES} scope={scope} onScope={setScope}
+      onRun={(i, a) => { setRan(`${a ?? 'run'}: ${i.label}`); if (mode === 'overlay') setOpen(false); }}
+      actions={(i) => [{ id: 'open', label: 'Open' }, ...(i.kind === 'sound' ? [{ id: 'play', label: 'Play preview', chord: 'Alt+Enter' }] : []), { id: 'copy', label: 'Copy link', chord: 'Mod+Alt+c' }, { id: 'pin', label: i.pinned ? 'Unpin' : 'Pin', chord: 'Alt+p' }]}
+      preview={(i) => <div><strong>{i.label}</strong><p style={{ color: 'var(--ink-dim)' }}>{i.sub ?? 'No details.'}</p><small>{i.kind}</small></div>} />
+  );
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="SearchDeck" meta={ran ? `ran ${ran}` : 'dense search with scopes, preview and actions; Tab cycles scopes, Right opens actions'} />
+      <div style={{ ...ROW, margin: '12px 0' }}><PillButton onClick={() => setOpen(true)}>Open as overlay</PillButton></div>
+      <div style={{ height: 440 }}>{deck('page')}</div>
+      {open && deck('overlay')}
+    </GlassCard>
   );
 }

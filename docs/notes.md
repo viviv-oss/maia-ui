@@ -253,3 +253,24 @@ no drift; Calm visuals (`data-calm="on"`) stops the drift; Performance mode (`pe
 Accessibility: a labelled group; the canvas is an image named for its view; a `role="meter"` level readout (dB RMS and
 peak) updates four times a second (`readout={false}` keeps it for screen readers only). Tests in
 `tests/output-scope.test.tsx`; gallery card in `gallery/kit.tsx`.
+
+## SearchDeck (6 Dec 2026)
+
+A dense, keyboard-first search surface for power users (`src/components/SearchDeck.tsx`, `src/styles/search-deck.css`),
+beside `CommandPalette` for when one list isn't enough. Brand-neutral: the app finds, ranks, previews and runs.
+
+- **Modes:** `mode="overlay"` (a modal dialog over a scrim; `open`, `onClose`) or `mode="page"` (an inline region).
+- **Results:** `items` already ranked; `section` groups them (first-seen order, sticky titles), `kind` is a right-hand
+  tag, `pinned` marks a pin, `chord` shows a key. `deckSections()` is exported.
+- **Scopes:** `scopes` (`{ id, label, prefix?, count? }`) draw as chips; the active one shows in the field. Typed
+  prefixes are the app's to parse (call `onScope`). Tab and Shift+Tab cycle; Backspace in an empty field leaves it.
+- **Preview and actions:** `preview(item)` draws the pane beside the list (under it below 720 px). `actions(item)`
+  lists what the active result can do: Enter runs the first, Mod+Enter the second, Right (caret at the end) or Mod+.
+  opens the list for Up/Down/Enter, and any action's own `chord` runs it directly.
+- **Keys:** Up/Down, Ctrl+N/P, PageUp/PageDown (five), Mod+Up/Down (ends). Escape backs out one level at a time:
+  action list, typed text, scope, crumb (`onBack`), then close.
+- **Comfort:** Performance mode (`data-performance="on"`) drops the blur and the pop for a solid ground; Reduce
+  transparency makes it opaque; Reduce Motion is global. Rows are 28 px (36 px under 720 px for touch).
+
+Tests in `tests/search-deck.test.tsx`. Gallery: the SearchDeck card in `gallery/command.tsx`.
+Not checked: VoiceOver reading of the action menu; a real touch run on a phone.

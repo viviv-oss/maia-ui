@@ -26,6 +26,7 @@ export { qrMatrix, qrSvg, qrText } from './qr.js';
 export * from './components/Tilt';
 export * from './keys';
 export * from './components/Command';
+export * from './components/SearchDeck';
 export * from './theme';
 export * from './components/Theme';
 export * from './components/Media';

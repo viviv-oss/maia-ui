@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { ShareLink } from '../src/index';
 import { OrbitView, Toggle, type OrbitDot } from '../src/index';
-import { DiffView, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
+import { DiffView, TiltCard, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
   Badge, Checkbox, Combobox, ConfirmDialog, ControlGrid, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
   Param, PillButton, PlusIcon, PrimaryButton, Progress, ProgressRing, RadioGroup, RangeSlider, SectionHeading, Select,
@@ -258,6 +258,31 @@ function ShareCard() {
   );
 }
 
+
+function TiltDemo() {
+  // The tile only leans; the light on it is the app's own layer, driven by the --tilt-x / --tilt-y / --tilt-on vars.
+  const tile: CSSProperties = { width: 96, height: 120, borderRadius: 14, display: 'grid', placeItems: 'center', background: 'var(--glass-strong)', border: '1px solid var(--hairline)', fontWeight: 600 };
+  const light: CSSProperties = { position: 'absolute', inset: 0, borderRadius: 14, pointerEvents: 'none', opacity: 'var(--tilt-on)', background: 'radial-gradient(circle at calc(var(--tilt-x) * 100%) calc(var(--tilt-y) * 100%), color-mix(in srgb, var(--ink) 22%, transparent), transparent 60%)' };
+  const [last, setLast] = useState('rest');
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="TiltCard" meta="leans toward the pointer, springs back; drag on touch; gentle tilt on keyboard focus" />
+      <div style={{ ...ROW, gap: 22, marginTop: 12 }}>
+        <TiltCard label="Plain tile" onTilt={(t) => setLast(t.active ? `${t.source} ${t.rx.toFixed(0)}°, ${t.ry.toFixed(0)}°` : 'rest')} style={{ borderRadius: 14 }}>
+          <div style={tile}>Hover</div>
+        </TiltCard>
+        <TiltCard label="Tile with a light layer" max={18} lift={10} style={{ borderRadius: 14 }}>
+          <div style={tile}>Light</div><div style={light} />
+        </TiltCard>
+        <TiltCard label="Still tile" reducedMotion style={{ borderRadius: 14 }}>
+          <div style={tile}>Still</div><div style={light} />
+        </TiltCard>
+        <span className="effects-note" aria-live="off">{last}</span>
+      </div>
+    </GlassCard>
+  );
+}
+
 function OrbitCard() {
   // Three voices on sine paths around the listener; the view polls them every frame (still: once per change).
   const [still, setStill] = useState(false);
@@ -285,6 +310,7 @@ export function KitSection() {
   return (
     <>
       <PadsCard />
+      <TiltDemo />
       <LevelCard />
       <OrbitCard />
       <DiffCard />

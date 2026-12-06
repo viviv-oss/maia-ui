@@ -165,6 +165,21 @@ this machine's own name whose `Tailscale-User-Login` (set by Tailscale, client c
 machine is signed in as; `originHere` passes write Origins on loopback or https on the tailnet name. Tailnet only:
 never Funnel.
 
+## TiltCard (6 Dec 2026)
+
+A tile that leans toward the pointer in 3D (perspective, a little lift and shadow) and springs back; a finger dragging
+across it tilts it on touch, and keyboard focus inside it (or inside `focusRoot`, such as the card it sits in) holds a
+gentle fixed tilt. It draws no colour: apps add their own light through the CSS variables it writes (`--tilt-x`,
+`--tilt-y`, `--tilt-on`, plus `--tilt-rx`, `--tilt-ry`, `--tilt-lift`) or the `onTilt` hook, which a shader can follow.
+
+Decisions:
+- The spring runs on requestAnimationFrame only while the tile moves, and writes the variables straight onto the
+  element, so a grid of tiles is free while idle and React never re-renders per frame.
+- Reduce Motion: no tilt or lift; `onTilt` still reports active, so the app can show a static highlight instead.
+- Decorative unless given `label` (then `role="img"`).
+
+Not checked: Safari's 3D transforms on very old versions; a stylus held without pressure.
+
 ## Commands and panels (6 Dec 2026)
 
 For shortcuts, command palettes, right-click menus and cheat sheets in the viviv tools (first user: ozo).

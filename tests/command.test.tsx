@@ -106,3 +106,11 @@ describe('DockPanel', () => {
     expect(open).toContain('aria-label="Expand to full"');
   });
 });
+
+describe('platform', () => {
+  test('isMacLike reads userAgentData.platform "macOS" (lower-case m) as a Mac', () => {
+    const nav = globalThis.navigator;
+    Object.defineProperty(globalThis, 'navigator', { value: { userAgentData: { platform: 'macOS' }, platform: 'MacIntel', userAgent: '' }, configurable: true });
+    try { expect(ui.isMacLike()).toBe(true); } finally { Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true }); }
+  });
+});

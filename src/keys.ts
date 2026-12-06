@@ -9,7 +9,7 @@ export interface Chord { mod: boolean; ctrl: boolean; alt: boolean; shift: boole
 export interface KeyEventLike { key: string; code?: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }
 
 export const isMacLike = (): boolean =>
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? navigator.userAgent);
+  typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? navigator.userAgent);
 
 const MODS = ['Mod', 'Ctrl', 'Alt', 'Shift', 'Meta'] as const;
 const ALIAS: Record<string, string> = {

@@ -62,21 +62,23 @@ export function Collapsible({ title, meta, defaultOpen = false, lazy = true, chi
   const id = useId();
   return (
     <div className="collapsible">
-      <button
-        type="button"
-        className="collapsible-head"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-labelledby={`${id}-title`}
-        aria-describedby={meta ? `${id}-meta` : undefined}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <h3 id={`${id}-title`}>{title}</h3>
-        {meta ? <span className="collapsible-meta" id={`${id}-meta`}>{meta}</span> : null}
-        <span className="collapsible-chevron" aria-hidden="true">
-          <ChevronUpIcon size={12} />
-        </span>
-      </button>
+      <h3 className="collapsible-heading">
+        <button
+          type="button"
+          className="collapsible-head"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-labelledby={`${id}-title`}
+          aria-describedby={meta ? `${id}-meta` : undefined}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className="collapsible-title" id={`${id}-title`}>{title}</span>
+          {meta ? <span className="collapsible-meta" id={`${id}-meta`}>{meta}</span> : null}
+          <span className="collapsible-chevron" aria-hidden="true">
+            <ChevronUpIcon size={12} />
+          </span>
+        </button>
+      </h3>
       <div className="collapsible-body" id={id} data-open={open} inert={!open}>
         <div>{!lazy || open ? children : null}</div>
       </div>

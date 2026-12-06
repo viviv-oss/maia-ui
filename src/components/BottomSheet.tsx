@@ -12,7 +12,7 @@
 //   peek). The body is `inert` and hidden from screen readers while it is closed.
 // - Safe areas: padding from env(safe-area-inset-*) on the bottom and the right (the page needs viewport-fit=cover).
 // - Reduce Motion (the OS, or the comfort setting) and Performance mode snap between detents instead of sliding.
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
 export type SheetDetent = 'hidden' | 'peek' | 'half' | 'full';
 export const SHEET_DETENTS: readonly SheetDetent[] = ['hidden', 'peek', 'half', 'full'];
@@ -44,6 +44,19 @@ export function keyDetent(d: SheetDetent, key: string): SheetDetent | null {
 export const SIDE_QUERY = '(orientation: landscape) and (max-height: 500px)';
 /** The handle's tap in the side layout: there is no half, so it opens fully or closes to the pill. */
 export const stepSide = (d: SheetDetent): SheetDetent => (d === 'half' || d === 'full' ? 'peek' : 'full');
+
+/** Where the handle's tap goes: the side layout's step there, the portrait step otherwise. */
+export const handleStep = (d: SheetDetent, side: boolean): SheetDetent => (side ? stepSide(d) : stepDetent(d));
+
+// Whether the side layout is in force, kept live so the handle's name and its tap agree (false on the server).
+const sideQuery = () => (typeof matchMedia === 'function' ? matchMedia(SIDE_QUERY) : null);
+const subscribeSide = (f: () => void) => {
+  const q = sideQuery();
+  q?.addEventListener('change', f);
+  return () => q?.removeEventListener('change', f);
+};
+const isSide = () => sideQuery()?.matches ?? false;
+const notSide = () => false;
 
 const DETENT_WORDS: Record<SheetDetent, string> = { hidden: 'hidden', peek: 'closed', half: 'half open', full: 'open' };
 
@@ -86,6 +99,8 @@ export function BottomSheet({ label, detent, onDetent, peek, children, className
   const drag = useRef<{ y: number; t: number; id: number; moved: boolean } | null>(null);
   const [dy, setDy] = useState(0);
   const open = detent === 'half' || detent === 'full';
+  const side = useSyncExternalStore(subscribeSide, isSide, notSide);
+  const next = handleStep(detent, side);
 
   const down = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button:not(.bsheet-handle), a, input, select, textarea, [role=slider]')) return;
@@ -118,8 +133,8 @@ export function BottomSheet({ label, detent, onDetent, peek, children, className
     <div ref={root} className={['bsheet', className].filter(Boolean).join(' ')} data-detent={detent} data-dragging={dy !== 0 || undefined}
       role="region" aria-label={label} style={dy ? { ['--bsheet-drag' as string]: `${dy}px` } : undefined}>
       <div className="bsheet-bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <button type="button" className="bsheet-handle" aria-expanded={open} aria-label={`${label}: ${DETENT_WORDS[detent]}. Show ${stepDetent(detent) === 'peek' ? 'less' : 'more'}`}
-          onClick={() => { if (!drag.current) onDetent(typeof matchMedia === 'function' && matchMedia(SIDE_QUERY).matches ? stepSide(detent) : stepDetent(detent)); }} onKeyDown={key}>
+        <button type="button" className="bsheet-handle" aria-expanded={open} aria-label={`${label}: ${DETENT_WORDS[detent]}. Show ${next === 'peek' ? 'less' : 'more'}`}
+          onClick={() => { if (!drag.current) onDetent(next); }} onKeyDown={key}>
           <span aria-hidden className="bsheet-grip" />
         </button>
         <div className="bsheet-peek">{peek}</div>

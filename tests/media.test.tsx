@@ -20,6 +20,13 @@ describe('MediaFrame', () => {
     expect(out).toMatch(/loop=""/);
     expect(out.toLowerCase()).toContain('playsinline');
     expect(out).toContain('>story<');
+    // A looping, moving video must be pausable (WCAG 2.2.2).
+    expect(out).toContain('aria-label="Pause Holo swirl loop"');
+  });
+  test('a still has no pause button, and with onOpen the pause button sits beside the open button, not inside it', () => {
+    expect(renderToStaticMarkup(<ui.MediaFrame src="/a.png" alt="A" />)).not.toContain('media-frame-pause');
+    const out = renderToStaticMarkup(<ui.MediaFrame src="/a.mp4" alt="Loop" onOpen={() => {}} />);
+    expect(out).toMatch(/<\/button><button[^>]*class="[^"]*media-frame-pause/);
   });
   test('with onOpen it is a pressed-state button', () => {
     const out = renderToStaticMarkup(<ui.MediaFrame src="/a.png" alt="A" onOpen={() => {}} selected />);

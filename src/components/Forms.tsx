@@ -705,7 +705,14 @@ export function Table<R>({ label, columns, rows, rowKey, empty, selected, onRowC
               key={rowKey(r, i)}
               aria-selected={selected ? selected(r) : undefined}
               data-clickable={onRowClick ? true : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
+              onKeyDown={onRowClick ? (e) => {
+                // Enter or Space on the row itself (not on a control inside a cell) does what a click does.
+                if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                onRowClick(r);
+              } : undefined}
             >
               {columns.map((c) => (
                 <td key={c.key} data-align={c.align} data-numeric={c.numeric || undefined} data-truncate={c.truncate || undefined}>

@@ -2,9 +2,10 @@
 // MediaFrame and MonthCalendar. New in maia-ui (6 Dec 2026), built for ozo's command center marketing section:
 // MediaFrame previews one still or loop at its own aspect ratio with its size under it; MonthCalendar is a month of
 // days with marks (planned posts, say) that you pick a day from. Both sit on the hairline and ink tokens.
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from './Buttons';
 import { useReducedMotion } from './Effects';
+import { PauseIcon, PlayIcon } from './Icons';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -28,19 +29,31 @@ export interface MediaFrameProps {
   className?: string;
 }
 
-/** One still or loop at its own ratio. Loops play muted and inline; with reduced motion they hold still with controls. */
+/** One still or loop at its own ratio. Loops play muted and inline with a Pause button over them (WCAG 2.2.2); with
+ *  reduced motion they hold still with controls. */
 export function MediaFrame({ src, alt, kind, width, height, label, maxHeight = 260, onOpen, selected = false, className }: MediaFrameProps) {
   const still = useReducedMotion();
+  const video = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
   const isVideo = (kind ?? (VIDEO.test(src) ? 'video' : 'image')) === 'video';
   const ratio = width && height ? `${width} / ${height}` : undefined;
   const caption = label ?? (width && height ? `${width}×${height}` : null);
   const media = isVideo
-    ? <video className="media-frame-media" src={src} aria-label={alt} muted loop playsInline autoPlay={!still} controls={still} preload="metadata" />
+    ? <video ref={video} className="media-frame-media" src={src} aria-label={alt} muted loop playsInline autoPlay={!still} controls={still} preload="metadata"
+        onPlay={() => setPaused(false)} onPause={() => setPaused(true)} />
     : <img className="media-frame-media" src={src} alt={alt} loading="lazy" decoding="async" />;
   const box = <span className="media-frame-box" style={{ aspectRatio: ratio, maxHeight, maxWidth: ratio ? `calc(${maxHeight}px * ${width} / ${height})` : undefined }}>{media}</span>;
   return (
     <figure className={cx('media-frame', selected && 'selected', className)}>
-      {onOpen ? <button type="button" className="media-frame-open" onClick={onOpen} aria-pressed={selected} aria-label={`Open ${alt}`}>{box}</button> : box}
+      <span className="media-frame-stage">
+        {onOpen ? <button type="button" className="media-frame-open" onClick={onOpen} aria-pressed={selected} aria-label={`Open ${alt}`}>{box}</button> : box}
+        {isVideo && !still ? (
+          <IconButton size="sm" className="media-frame-pause" aria-label={paused ? `Play ${alt}` : `Pause ${alt}`}
+            onClick={() => { const v = video.current; if (!v) return; if (v.paused) void v.play().catch(() => {}); else v.pause(); }}>
+            {paused ? <PlayIcon size={12} /> : <PauseIcon size={12} />}
+          </IconButton>
+        ) : null}
+      </span>
       {caption ? <figcaption className="media-frame-caption">{caption}</figcaption> : null}
     </figure>
   );

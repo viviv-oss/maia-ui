@@ -46,8 +46,8 @@ export function strokeBars(values: readonly number[], i0: number, v0: number, i1
 }
 
 /** A row of bars drawn with the pointer: press and drag across to draw a shape. One tab stop; Left and Right move
- *  between bars, Up and Down change the focused bar (Shift or Page Up/Down a tenth), Home and End set it to full or
- *  off. Each bar is a `role="slider"` with its own name and value text. */
+ *  between bars, Up and Down change the focused bar (Shift or Page Up/Down a tenth), Home and End set it to off or
+ *  full. Each bar is a `role="slider"` with its own name and value text. */
 export function BarDraw({ label, values, onChange, onCommit, ghost, dimFrom, barLabel, format = pct, step = 0.01, height = 120, color }: BarDrawProps) {
   const field = useRef<HTMLDivElement>(null);
   const last = useRef<[number, number] | null>(null);
@@ -101,8 +101,8 @@ export function BarDraw({ label, values, onChange, onCommit, ghost, dimFrom, bar
       case 'ArrowDown': next = v - (e.shiftKey ? big : step); break;
       case 'PageUp': next = v + big; break;
       case 'PageDown': next = v - big; break;
-      case 'Home': next = 1; break;
-      case 'End': next = 0; break;
+      case 'Home': next = 0; break;
+      case 'End': next = 1; break;
       default: return;
     }
     e.preventDefault();

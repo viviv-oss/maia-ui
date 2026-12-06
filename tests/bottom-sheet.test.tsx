@@ -1,7 +1,7 @@
 // BottomSheet: detent maths (drag, flick, handle, keys, backdrop taps, double tap) and the markup's accessibility.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BottomSheet, backdropTap, isDoubleTap, keyDetent, snapDetent, stepDetent, stepSide } from '../src/components/BottomSheet';
+import { BottomSheet, backdropTap, isDoubleTap, handleStep, keyDetent, snapDetent, stepDetent, stepSide } from '../src/components/BottomSheet';
 
 describe('detents', () => {
   test('a slow drag settles by distance (30% of the screen a detent), clamped to peek..full', () => {
@@ -22,6 +22,11 @@ describe('detents', () => {
     expect(stepDetent('hidden')).toBe('half');
     expect(stepSide('peek')).toBe('full');
     expect(stepSide('half')).toBe('peek');
+  });
+  test('the handle\'s next detent follows the layout (its name and its tap use the same one)', () => {
+    expect(handleStep('half', false)).toBe('full');
+    expect(handleStep('half', true)).toBe('peek');
+    expect(handleStep('peek', true)).toBe('full');
   });
   test('keys: up and down move a detent, Escape goes to peek, others are ignored', () => {
     expect(keyDetent('peek', 'ArrowUp')).toBe('half');

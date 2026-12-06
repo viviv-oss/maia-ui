@@ -1,6 +1,8 @@
 /* New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). */
 /* MediaFrame and MonthCalendar (src/components/Media.tsx). New in maia-ui, on the ink, hairline and --live tokens. */
 .media-frame { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; min-width: 0; max-width: 100%; }
+.media-frame-stage { position: relative; display: block; max-width: 100%; line-height: 0; }
+.media-frame-pause { position: absolute; right: 8px; bottom: 8px; }
 .media-frame-box { display: block; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--surface-raised, #0c0c0f); line-height: 0; }
 .media-frame-media { display: block; width: 100%; height: 100%; object-fit: contain; }
 .media-frame-open { all: unset; cursor: pointer; display: block; max-width: 100%; border-radius: 10px; }

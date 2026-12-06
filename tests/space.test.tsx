@@ -137,6 +137,7 @@ describe('markup', () => {
   test('SpacePad: a named slider whose valuetext includes z, and a depth slider', () => {
     const html = renderToStaticMarkup(<SpacePad label="Genre matrix" x={0.5} y={0.5} z={0.7} display="Techno" onChange={() => {}} points={PTS} xAxis={['slow', 'fast']} yAxis={['dark', 'bright']} zAxis={['sparse', 'dense']} wAxis={['dry', 'airy']} />);
     expect(html).toContain('aria-label="Genre matrix (space)"');
+    expect(html).toContain('aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"');
     expect(html).toContain('aria-valuetext="Techno. slow to fast 50%, dark to bright 50%, sparse to dense 70%"');
     expect(html).toContain('sparse → dense');
     expect(html).toContain('dry <i');

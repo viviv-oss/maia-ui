@@ -400,6 +400,10 @@ export function SpacePad({
         role="slider"
         tabIndex={0}
         aria-label={`${label} (space)`}
+        // A slider needs a number: it is the left-right axis (what the plain arrows move first); the text carries all three.
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(clamp01(x) * 100)}
         aria-valuetext={valuetext}
         aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Alt+ArrowLeft Alt+ArrowRight Home"
         data-glow={comfort.still ? 'off' : 'on'}

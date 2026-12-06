@@ -226,6 +226,11 @@
 
 /* Collapsible ------------------------------------------------------------- */
 
+/* The h3 only carries the heading level; its type comes from .collapsible-title. */
+.collapsible-heading {
+  font: inherit;
+}
+
 .collapsible-head {
   display: flex;
   align-items: center;
@@ -243,7 +248,7 @@
   margin-left: auto;
 }
 
-.collapsible-head h3 {
+.collapsible-head .collapsible-title {
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -252,8 +257,8 @@
   transition: color 0.2s ease;
 }
 
-.collapsible-head:hover h3,
-.collapsible-head[aria-expanded="true"] h3 {
+.collapsible-head:hover .collapsible-title,
+.collapsible-head[aria-expanded="true"] .collapsible-title {
   color: var(--ink-dim);
 }
 

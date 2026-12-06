@@ -55,6 +55,9 @@ describe('ChannelStrip', () => {
     expect(out).toContain('aria-label="Mute Kick"');
     expect(out).toContain('L25');
     expect(out).toContain('-10.0 dB');
+    // The meter and the fader have different names.
+    expect(out).toContain('aria-label="Kick level"');
+    expect(out).toContain('aria-label="Kick volume"');
   });
   test('Reduce Motion: a still reading instead of a moving bar', () => {
     const out = html(<ui.ChannelStrip {...props} still level={{ rms: 0.1, peak: 0.5 }} />);

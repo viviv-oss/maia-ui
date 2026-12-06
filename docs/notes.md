@@ -84,7 +84,7 @@ BarDraw: a row of bars you draw with the pointer (a harmonic spectrum, a drawbar
 and drag across to draw; a fast stroke fills every bar it passed along a line (`strokeBars`, exported). A
 `role="group"` with one tab stop; each bar is a vertical `role="slider"` with its own name (`barLabel`) and value
 text (`format`). Left and Right move between bars, Up and Down change one (Shift or Page Up/Down a tenth), Home and
-End set full or off. `ghost` draws a second set faintly behind (spectrum B under A), `dimFrom` dims bars past a
+End set off or full. `ghost` draws a second set faintly behind (spectrum B under A), `dimFrom` dims bars past a
 count, `color` takes an app's colour, `onCommit` fires once per stroke. Without `onChange` it is read-only.
 
 ## Built here for a music tracker (6 Dec 2026)

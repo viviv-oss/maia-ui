@@ -165,7 +165,7 @@ export function ChannelStrip({ name, kind, level, still = false, fader, pan, mut
         {still
           ? <span className="channel-strip-still" role="meter" aria-label={`${name} level`} aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.round(db)}>{db <= -60 ? '−∞' : Math.round(db)}</span>
           : <Meter label={`${name} level`} orientation="vertical" value={levelPosition(db)} peak={levelPosition(pk)} />}
-        <Fader label={`${name} level`} value={fader.value} min={fader.min} max={fader.max} step={fader.step} display={fader.display} defaultValue={fader.defaultValue} onChange={fader.onChange} />
+        <Fader label={`${name} volume`} value={fader.value} min={fader.min} max={fader.max} step={fader.step} display={fader.display} defaultValue={fader.defaultValue} onChange={fader.onChange} />
       </div>
       {mute || solo ? (
         <div className="channel-strip-buttons">

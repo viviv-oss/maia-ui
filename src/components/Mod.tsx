@@ -82,7 +82,7 @@ export interface ModMeterProps {
 
 export function ModMeter({ label, base, value, on, span, still, caption, colour }: ModMeterProps) {
   const { state } = useComfort();
-  const calm = still ?? state.reduceMotion;
+  const calm = !!still || state.reduceMotion;
   const g = modGeometry(base, value, on, calm, span);
   const style = (colour ? { '--mod-colour': colour } : {}) as CSSProperties;
   return (
@@ -117,7 +117,7 @@ export interface LfoScopeProps {
 
 export function LfoScope({ label, points, phase, still, off, width = 96, height = 32, colour }: LfoScopeProps) {
   const { state } = useComfort();
-  const calm = still ?? state.reduceMotion;
+  const calm = !!still || state.reduceMotion;
   const n = points.length;
   let dot: { x: number; y: number } | null = null;
   if (!calm && !off && phase !== undefined && Number.isFinite(phase) && n > 0) {

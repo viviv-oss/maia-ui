@@ -68,6 +68,18 @@ describe('components', () => {
     const f = html(<ui.Fader label="Pad" value={0.25} min={0} max={1} display="25%" onChange={noop} />);
     expect(f).toContain('aria-orientation="vertical"');
     expect(f).toContain('bottom:25%');
+    const off = html(<ui.Fader label="Pad" value={0.25} min={0} max={1} display="25%" onChange={noop} disabled />);
+    expect(off).toContain('tabindex="-1"');
+    expect(off).toContain('aria-disabled="true"');
+  });
+
+  test('Table rows with onRowClick are tab stops (Enter and Space click them); plain rows are not', () => {
+    const cols = [{ key: 'n', label: 'Name' }];
+    const rows = [{ n: 'Kick' }, { n: 'Snare' }];
+    const on = html(<ui.Table label="Sounds" columns={cols} rows={rows} rowKey={(r: { n: string }) => r.n} onRowClick={noop} />);
+    expect(on.match(/<tr[^>]*tabindex="0"/g)?.length).toBe(2);
+    const plain = html(<ui.Table label="Sounds" columns={cols} rows={rows} rowKey={(r: { n: string }) => r.n} />);
+    expect(plain).not.toContain('tabindex');
   });
 
   test('BlockQueue sizes blocks by minutes and fills the active one', () => {
@@ -139,7 +151,10 @@ describe('components', () => {
     const out = html(<ui.Collapsible title="Network" meta={<ui.Badge tone="warn">2 flagged</ui.Badge>}><p>inside</p></ui.Collapsible>);
     const id = /aria-labelledby="([^"]+)-title"/.exec(out)?.[1];
     expect(id).toBeTruthy();
-    expect(out).toContain(`<h3 id="${id}-title">Network</h3>`);
+    expect(out).toContain(`<span class="collapsible-title" id="${id}-title">Network</span>`);
+    // The heading wraps the button (a heading inside a button is invalid).
+    expect(out).toMatch(/<h3 class="collapsible-heading"><button[^>]*class="collapsible-head"/);
+    expect(out).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<h3/);
     expect(out).toContain(`aria-describedby="${id}-meta"`);
     expect(out).toContain('class="collapsible-meta"');
     expect(out).toContain('2 flagged');

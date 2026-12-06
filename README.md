@@ -1,4 +1,8 @@
+<p align="center"><img src=".github/banner.png" alt="maia-ui: calm dark glass controls for React" width="100%"></p>
+
 # maia-ui
+
+In plain words: calm, dark glass controls for React (buttons, sliders, menus, dialogs and more), the design tokens behind them, and a gallery to try them in.
 
 Maia's design library and its **source of truth** for look and feel. Tokens and React components taken from Merope (`~/sandbox/merope`, tag `snapshot/flow-engine`, commit `df1621e`): calm dark glass over a living background, soft hairlines, generous radii, one easing curve (`--ease`), quiet motion.
 
@@ -121,3 +125,11 @@ allow it to be used without the global reset.
 ## Dependencies
 
 React and React DOM (peer dependencies; the dialog and toasts portal to `<body>`). Everything else is dev tooling for the gallery and checks.
+
+## Licence
+
+Not chosen yet.
+
+## Credits
+
+React and React DOM, as peer dependencies. Vite, TypeScript and Bun for the gallery and checks. The look started from Merope, as each file's header says.

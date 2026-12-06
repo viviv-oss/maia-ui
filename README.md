@@ -57,6 +57,10 @@ Components (`src/index.ts`):
   rows of `same`, `changed`, `removed` and `added` with line numbers on each side; `DiffView` draws them as a labelled table, and
   `context={n}` folds long unchanged runs to a count. A page without React can draw the same markup with `diff.css`:
   `.diff-view > .diff-head + .diff-row[data-kind] > .diff-cell[data-side] > .diff-n + .diff-text`, and `.diff-fold` for a folded run.
+- **PlayOrb (new here):** a large round play/pause button with a level ring, a status line, an idle hint and a slow
+  pulse that the comfort settings still; skins go in its children. **AudioStatsCollector + AudioStatsReadout:** measured
+  audio and page numbers from the visitor's browser (downloads, time to first sound, audio load, sample rate, latency,
+  memory and more), Simple and Full. See `docs/play-orb.md`.
 - **Collapsible** takes `meta` (badges or a count on the right of its header); the plain-text `title` stays the button's name and `meta` is its description.
 - **Badge** takes `variant="outline"` (edge only) and `color` (any CSS colour or var()) for an app's own brand colour; maia-ui carries no brand colours.
 - **Marks and cards:** `BrandMark` draws any logo file in the text colour (`size`, and `aspect` for a wordmark wider

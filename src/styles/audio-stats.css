@@ -1,0 +1,28 @@
+/* AudioStatsReadout (src/components/AudioStats.tsx). New in maia-ui, in the style of merope @ snapshot/flow-engine (df1621e). A thin glass strip that opens to a panel of
+   measured numbers. Tabular figures so nothing jumps; nothing animates. Brand-neutral: --as-accent (default the
+   theme accent) marks the figures. */
+.audio-stats { --as-accent: var(--accent, #8fb3ff); width: 100%; max-width: 640px; font-size: 12.5px; color: var(--ink-dim, rgba(246, 246, 243, 0.6)); text-align: left; }
+.audio-stats-strip { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--hairline, rgba(255, 255, 255, 0.1)); background: var(--glass, rgba(255, 255, 255, 0.04)); color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.audio-stats.is-open .audio-stats-strip { border-color: var(--hairline-strong, rgba(255, 255, 255, 0.18)); }
+.audio-stats-strip:hover { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.22)); }
+.audio-stats-strip:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
+.audio-stats-title { flex: none; font-weight: 650; color: var(--ink, #f6f6f3); }
+.audio-stats-line { flex: 1; min-width: 0; display: flex; gap: 12px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.audio-stats-line b { color: var(--as-accent); font-weight: 600; }
+.audio-stats-chev { flex: none; font-family: var(--mono, monospace); color: var(--ink, #f6f6f3); }
+.audio-stats-panel { margin-top: 8px; padding: 12px 14px; border-radius: var(--radius-card, 14px); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.1));
+  background: var(--glass-strong, rgba(14, 14, 18, 0.82)); backdrop-filter: blur(var(--blur-glass, 14px)); }
+.audio-stats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.audio-stats-src { font-size: 11px; color: var(--ink-faint, rgba(246, 246, 243, 0.4)); }
+.audio-stats h4 { margin: 10px 0 4px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint, rgba(246, 246, 243, 0.45)); }
+.audio-stats dl { margin: 0; display: grid; gap: 2px; }
+.audio-stats-row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 10px; padding: 3px 0; border-top: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.05)); }
+.audio-stats-row dt { color: var(--ink-dim, rgba(246, 246, 243, 0.6)); }
+.audio-stats-row dd { margin: 0; color: var(--ink, #f6f6f3); font-family: var(--mono, monospace); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.audio-stats-note { margin: 10px 0 0; font-size: 12px; color: var(--ink-dim, rgba(246, 246, 243, 0.6)); }
+@media (max-width: 520px) {
+  .audio-stats-line span:nth-child(n+3) { display: none; }
+  .audio-stats-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (pointer: coarse) { .audio-stats-strip { min-height: 44px; } }

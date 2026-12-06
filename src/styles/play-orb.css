@@ -1,0 +1,44 @@
+/* PlayOrb (src/components/PlayOrb.tsx). New in maia-ui, in the style of merope's play-button @ snapshot/flow-engine
+   (df1621e). Brand-neutral: an app sets --orb-a (main), --orb-b (second), --orb-face (the disc), --orb-ink (the icon)
+   and skins the .play-orb-skin slot. --orb-level (0..1) is written while playing. The pulse is one slow swell every
+   --orb-pulse (default 5 s); comfort settings and Reduce Motion stop it and leave a still glow. */
+.play-orb { --orb-a: var(--accent, #8fb3ff); --orb-b: var(--accent-2, #c79bff); --orb-face: rgba(12, 12, 16, 0.72);
+  --orb-ink: var(--ink, #f6f6f3); --orb-level: 0; --orb-pulse: 5s;
+  display: inline-grid; justify-items: center; gap: 10px; }
+.play-orb-button { position: relative; width: var(--orb-size, 120px); height: var(--orb-size, 120px); min-width: 44px; min-height: 44px;
+  display: grid; place-items: center; border-radius: 50%; padding: 0; border: 0; cursor: pointer; color: var(--orb-ink);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--orb-a) 18%, var(--orb-face)), var(--orb-face) 70%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--orb-a) 55%, transparent), 0 0 calc(18px + var(--orb-level) * 26px) color-mix(in srgb, var(--orb-a) 40%, transparent);
+  transition: transform 0.25s var(--ease, ease), box-shadow 0.12s linear; isolation: isolate; }
+.play-orb-button:hover { transform: scale(1.03); }
+.play-orb-button:active { transform: scale(0.97); }
+.play-orb-button:focus-visible { outline: 2px solid var(--orb-ink); outline-offset: 5px; }
+.play-orb-skin { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
+.play-orb-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; }
+.play-orb-ring circle { fill: none; stroke-width: 2.4; }
+.play-orb-track { stroke: color-mix(in srgb, var(--orb-ink) 12%, transparent); }
+.play-orb-level { stroke: var(--orb-a); stroke-linecap: round; transition: stroke-dashoffset 60ms linear; }
+.play-orb.is-busy .play-orb-level { stroke-dashoffset: 220 !important; animation: play-orb-spin 1.2s linear infinite; transform-origin: 50% 50%; }
+.play-orb-icon { display: grid; place-items: center; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--orb-a) 60%, transparent)); }
+.play-orb-status { min-height: 1.3em; margin: 0; font-size: 13px; color: var(--ink-dim, rgba(246, 246, 243, 0.6)); text-align: center; max-width: 32ch; }
+.play-orb-status:empty { display: none; }
+.play-orb-hint { margin: 0; font-size: 13px; color: var(--orb-ink); opacity: 0; transform: translateY(4px); transition: opacity 0.8s ease, transform 0.8s ease; pointer-events: none; text-align: center; }
+.play-orb-hint.is-shown { opacity: 0.85; transform: none; }
+
+/* The pulse: one slow swell of the halo, far under 3 flashes a second. */
+.play-orb.is-pulsing .play-orb-button { animation: play-orb-pulse var(--orb-pulse) ease-in-out infinite; }
+@keyframes play-orb-pulse {
+  0%, 70%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--orb-a) 55%, transparent), 0 0 18px color-mix(in srgb, var(--orb-a) 35%, transparent); }
+  85% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--orb-b) 70%, transparent), 0 0 36px color-mix(in srgb, var(--orb-b) 50%, transparent); }
+}
+@keyframes play-orb-spin { to { transform: rotate(360deg); } }
+
+/* Comfort: Reduce Motion (OS or maia-ui's setting), Calm visuals and Performance mode keep a still glow. */
+@media (prefers-reduced-motion: reduce) {
+  .play-orb .play-orb-button, .play-orb.is-busy .play-orb-level { animation: none !important; transition: none; }
+  .play-orb-hint { transition: none; transform: none; }
+}
+:is([data-motion='reduce'], [data-calm='on'], [data-performance='on']) .play-orb .play-orb-button,
+:is([data-motion='reduce'], [data-calm='on'], [data-performance='on']) .play-orb.is-busy .play-orb-level { animation: none !important; }
+:is([data-motion='reduce'], [data-calm='on'], [data-performance='on']) .play-orb-hint { transition: none; transform: none; }
+:is([data-motion='reduce']) .play-orb-button:hover { transform: none; }

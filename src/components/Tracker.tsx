@@ -664,7 +664,8 @@ export function SongMap({ label, lanes, playhead = null, lens = null, marks = []
     g.clearRect(0, 0, w, h);
     const bandH = h / Math.max(1, lanes.length), uw = w / units;
     lanes.forEach((l, li) => {
-      g.fillStyle = l.color || accent;
+      // no colour given: the theme's clip palette (--track-N), so song maps match the arrangement
+      g.fillStyle = l.color || css.getPropertyValue(`--track-${li % 12}`).trim() || accent;
       for (let u = 0; u < l.values.length; u++) {
         const v = clamp(l.values[u] ?? 0, 0, 1);
         if (v <= 0) continue;

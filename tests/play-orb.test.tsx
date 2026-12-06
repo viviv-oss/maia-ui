@@ -67,8 +67,11 @@ describe('audio stats maths', () => {
   });
   test('clock dropouts count seconds that lose more than 5 ms', () => {
     const d = new ui.ClockDropouts();
-    d.push(0, 0, true); d.push(1, 1, true); d.push(2, 1.99, true); d.push(3, 2.99, true);
+    d.push(0, 1, true); d.push(1, 2, true); d.push(2, 2.99, true); d.push(3, 3.99, true);
     expect(d.count).toBe(1);
+    const w = new ui.ClockDropouts();
+    w.push(0, 0, true); w.push(1, 0.2, true); w.push(2, 1.1, true);
+    expect(w.count).toBe(0);
   });
   test('frame rate over the last second', () => {
     const f = new ui.FrameRate();

@@ -69,9 +69,11 @@ export class ClockDropouts {
   count = 0;
   drift: number | null = null;
   private last: { wall: number; audio: number } | null = null;
-  constructor(private lossMs = 5) {}
+  /** lossMs: how much a second may lose; warmS: audio seconds to skip at the start. */
+  constructor(private lossMs = 5, private warmS = 1) {}
   push(wallS: number, audioS: number, running: boolean) {
-    if (!running) { this.last = null; return; }
+    // Not yet sounding (or just resumed: the clock starts a moment after 'running'): start a fresh window.
+    if (!running || audioS < this.warmS) { this.last = null; return; }
     if (!this.last) { this.last = { wall: wallS, audio: audioS }; return; }
     const dw = wallS - this.last.wall;
     if (dw < 1) return;

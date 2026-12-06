@@ -23,6 +23,7 @@ import { GlyphSection } from './glyph';
 import { SplitPaneSection } from './split-pane';
 import { PianoRollSection } from './piano-roll';
 import { TileGridSection } from './tile-grid';
+import { LiveInputSection } from './live-input';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -640,6 +641,7 @@ function Gallery() {
         <SplitPaneSection />
         <PianoRollSection />
         <TileGridSection />
+        <LiveInputSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

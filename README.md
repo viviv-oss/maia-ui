@@ -87,6 +87,10 @@ Components (`src/index.ts`):
   `orbitFieldMode`, `spectrumAt`. 30 fps cap on the shared ticker; Performance and Reduce Motion: plain dots at 6 fps.
   See `docs/orbit-field.md`.
 
+- **LiveInputBadge (new here):** the privacy light while a mic, line, tab or system sound is live: what is live, where
+  the sound goes ("In memory only. Nothing leaves this device."), a Stop per input; red for the outside world, still
+  under Reduce Motion, a polite live region. Pure helpers `liveInputSummary`, `liveIsPrivate`. See `docs/live-input.md`.
+
 Every control grows to a 44 px target on touch screens (`pointer: coarse`).
 
 ## Effects

@@ -163,12 +163,25 @@ const kick = () => { if (!raf && typeof requestAnimationFrame === 'function') ra
  * The component
  * -------------------------------------------------------------------------------------------------------------- */
 
-interface Palette { grid: string; gridMajor: string; text: string; accent: string; dim: string; spectrumPre: string; spectrumPost: string; mark: string; bg: string; focus: string }
+interface Palette { resolve(c: string): string; grid: string; gridMajor: string; text: string; accent: string; dim: string; spectrumPre: string; spectrumPost: string; mark: string; bg: string; focus: string }
 function readPalette(el: Element): Palette {
   const cs = getComputedStyle(el);
   const v = (name: string, d: string) => cs.getPropertyValue(name).trim() || d;
   const accent = v('--rg-accent', v('--accent', '#7cc4ff'));
+  // Canvas can't read CSS variables: resolve "var(--name)" (and "var(--name, fallback)") once per palette read.
+  const cache = new Map<string, string>();
+  const resolve = (c: string): string => {
+    if (!c.startsWith('var(')) return c;
+    let r = cache.get(c);
+    if (r === undefined) {
+      const m = /^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/.exec(c);
+      r = (m && cs.getPropertyValue(m[1]!).trim()) || m?.[2]?.trim() || accent;
+      cache.set(c, r);
+    }
+    return r;
+  };
   return {
+    resolve,
     grid: v('--rg-grid', v('--hairline-soft', 'rgba(255,255,255,0.06)')), gridMajor: v('--rg-grid-major', v('--hairline', 'rgba(255,255,255,0.12)')),
     text: v('--rg-text', v('--ink-faint', 'rgba(255,255,255,0.45)')), accent, dim: v('--rg-dim', v('--ink-dim', 'rgba(255,255,255,0.6)')),
     spectrumPre: v('--rg-spectrum-pre', 'rgba(150,160,180,0.16)'), spectrumPost: v('--rg-spectrum-post', accent),
@@ -373,18 +386,18 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
     g.beginPath(); path(g, sp.freqs, sp.db, s, ySp);
     if (sp.fill && !perf) {
       g.lineTo(w, h); g.lineTo(0, h); g.closePath();
-      g.fillStyle = sp.color ?? pal.spectrumPre; g.fill();
+      g.fillStyle = pal.resolve(sp.color ?? pal.spectrumPre); g.fill();
     } else {
-      g.strokeStyle = sp.color ?? pal.spectrumPost; g.globalAlpha = sp.fill ? 0.5 : 0.7; g.stroke(); g.globalAlpha = 1;
+      g.strokeStyle = pal.resolve(sp.color ?? pal.spectrumPost); g.globalAlpha = sp.fill ? 0.5 : 0.7; g.stroke(); g.globalAlpha = 1;
     }
   }
 
   // Marks (collision hints).
   for (const m of [...(p.marks ?? []), ...(live?.marks ?? [])]) {
     const x0 = freqToX(Math.max(s.minHz, m.lo), s), x1 = freqToX(Math.min(s.maxHz, m.hi), s);
-    g.fillStyle = m.color ?? pal.mark; g.globalAlpha = perf ? 0.12 : 0.1; g.fillRect(x0, 0, x1 - x0, h); g.globalAlpha = 1;
-    g.strokeStyle = m.color ?? pal.mark; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x1, 0); g.lineWidth = 3; g.stroke(); g.lineWidth = 1; g.globalAlpha = 1;
-    if (m.label) { g.fillStyle = m.color ?? pal.mark; g.fillText(m.label, x0 + 3, 14); }
+    g.fillStyle = pal.resolve(m.color ?? pal.mark); g.globalAlpha = perf ? 0.12 : 0.1; g.fillRect(x0, 0, x1 - x0, h); g.globalAlpha = 1;
+    g.strokeStyle = pal.resolve(m.color ?? pal.mark); g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x1, 0); g.lineWidth = 3; g.stroke(); g.lineWidth = 1; g.globalAlpha = 1;
+    if (m.label) { g.fillStyle = pal.resolve(m.color ?? pal.mark); g.fillText(m.label, x0 + 3, 14); }
   }
 
   // Shades (a dynamic band's travel).
@@ -393,14 +406,14 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
     path(g, p.freqs, sh.hi, s, yDb);
     for (let i = p.freqs.length - 1; i >= 0; i--) g.lineTo(freqToX(p.freqs[i]!, s), yDb(sh.lo[i]!));
     g.closePath();
-    g.fillStyle = sh.color ?? pal.accent; g.globalAlpha = perf ? 0.14 : 0.2; g.fill(); g.globalAlpha = 1;
+    g.fillStyle = pal.resolve(sh.color ?? pal.accent); g.globalAlpha = perf ? 0.14 : 0.2; g.fill(); g.globalAlpha = 1;
   }
 
   // Curves: dim per-node first, the main one last.
   const curves = [...(p.curves ?? []), ...(live?.curves ?? [])].sort((a, b) => Number(!!a.main) - Number(!!b.main));
   for (const c of curves) {
     g.beginPath(); path(g, p.freqs, c.db, s, yDb);
-    g.strokeStyle = c.color ?? (c.main ? pal.accent : pal.dim);
+    g.strokeStyle = pal.resolve(c.color ?? (c.main ? pal.accent : pal.dim));
     g.lineWidth = c.width ?? (c.main ? 2 : 1);
     g.globalAlpha = c.dim ? 0.45 : 1;
     if (c.main && !perf && !reduceMotion) { g.shadowColor = g.strokeStyle as string; g.shadowBlur = 10; }
@@ -415,7 +428,7 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
   // Nodes.
   const dyn = live?.dynamic ?? {};
   for (const n of p.nodes) {
-    const x = freqToX(n.freq, s), y = yDb(n.gain), col = n.color ?? pal.accent;
+    const x = freqToX(n.freq, s), y = yDb(n.gain), col = pal.resolve(n.color ?? pal.accent);
     const moving = dyn[String(n.id)] ?? n.dynamic ?? 0;
     if (Math.abs(moving) > 0.05) {
       const y2 = yDb(n.gain + moving);

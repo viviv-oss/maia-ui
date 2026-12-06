@@ -185,3 +185,16 @@ For shortcuts, command palettes, right-click menus and cheat sheets in the viviv
 
 Tests in `tests/command.test.tsx` (they import the two files directly). Gallery: `gallery/command.tsx`.
 Not checked: VoiceOver reading of the palette's active option; non-US keyboard layouts beyond the physical-key rule.
+
+## MediaFrame and MonthCalendar (6 Dec 2026)
+
+Built for ozo's command center marketing section (the promo gallery and its post calendar).
+- `MediaFrame`: one still or loop at its own aspect ratio (from `width` and `height`, so the box holds its shape before
+  it loads), its size under it. `alt` is required. Loops (`.mp4`, `.webm`, `.mov`, or `kind="video"`) play muted,
+  looped and inline; with reduced motion they hold still and show controls. `onOpen` makes the frame a button with
+  `aria-pressed` for `selected`. `maxHeight` caps the drawn height and the width follows the ratio.
+- `MonthCalendar`: a month of day buttons (44 px tall) with marks by `YYYY-MM-DD` (`count` dots, `done`, a `tone`, a
+  `title`), today outlined, the picked day lit. Each day's name says the date, today, how many are planned and the
+  title. Previous and next month are IconButtons. `today` is passed in; weeks start on Monday unless `weekStart={0}`.
+  `monthDays(month)` and `shiftMonth(month, n)` are exported for tests and callers.
+- Styles: `src/styles/media.css`. Gallery: `gallery/media.tsx`. Tests: `tests/media.test.tsx`.

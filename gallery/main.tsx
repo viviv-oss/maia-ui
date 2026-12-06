@@ -15,6 +15,7 @@ import {
 import { KitSection } from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
+import { MediaSection } from './media';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
 const engine = createMoteEngine();
@@ -616,6 +617,7 @@ function Gallery() {
         <PadCard />
         <KitSection />
         <CommandSection />
+        <MediaSection />
       </div>
     </>
   );

@@ -1,0 +1,25 @@
+/* MediaFrame and MonthCalendar (src/components/Media.tsx). New in maia-ui, on the ink, hairline and --live tokens. */
+.media-frame { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; min-width: 0; max-width: 100%; }
+.media-frame-box { display: block; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--surface-raised, #0c0c0f); line-height: 0; }
+.media-frame-media { display: block; width: 100%; height: 100%; object-fit: contain; }
+.media-frame-open { all: unset; cursor: pointer; display: block; max-width: 100%; border-radius: 10px; }
+.media-frame-open:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
+.media-frame.selected .media-frame-box { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); }
+.media-frame-caption { color: var(--ink-dim); font-family: var(--mono); font-size: 11px; }
+
+.month-cal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.month-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.month-cal-title { color: var(--ink); font-size: 14px; font-weight: 600; }
+.month-cal-grid { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.month-cal-grid th { color: var(--ink-dim); font-size: 11px; font-weight: 500; text-align: center; padding-bottom: 2px; }
+.month-cal-day { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid transparent; color: var(--ink-dim); cursor: pointer; font-size: 13px; }
+.month-cal-day:hover { background: rgba(255, 255, 255, .05); color: var(--ink); }
+.month-cal-day:focus-visible { outline: 2px solid var(--live); outline-offset: 1px; }
+.month-cal-day.today { border-color: var(--hairline); color: var(--ink); }
+.month-cal-day.on { background: rgba(255, 255, 255, .1); border-color: var(--live); color: var(--ink); }
+.month-cal-day.marked { color: var(--ink); }
+.month-cal-dots { display: flex; gap: 3px; }
+.month-cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
+.month-cal-day.done .month-cal-dots i { background: var(--ink-dim); }
+.month-cal-day.tone-warn .month-cal-dots i { background: var(--warn, #e8b04a); }
+.month-cal-day.tone-good .month-cal-dots i { background: #6fd6a0; }

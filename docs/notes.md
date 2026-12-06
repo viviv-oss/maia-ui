@@ -372,7 +372,7 @@ playhead as a dot and a fading tail. States: `empty`, `armed` (a dashed ring: wa
 (the record colour; with `progress()` an arc that grows to the length), `overdub` (a tinted ring), `playing`,
 `stopped` and `muted` (dimmed). `reverse` runs it the other way; `variant="strip"` draws the same as a flat strip for
 narrow panels and phones. Colours: `colour` (or `--lr-wave`, else `--live`), `--lr-rec` (else `--error`), `--lr-dub`
-(else `--warn`), so each track can wear a spectrum colour. Reads `peaks()`, `position()` and `progress()` on the shared
+(else `--warn`), so each track can wear a spectrum colour. `onPress` makes the ring a toggle button (`pressed`, `title`), named for the ring and its state, with an optional `caption` under it (the track number and its state); without `onPress` a `caption` still sits under it. Reads `peaks()`, `position()` and `progress()` on the shared
 frame loop: 30 fps while moving, 4 under Reduce Motion or Calm visuals (no tail), 2 in Performance mode (no glow, a
 plain tick), none when stopped, empty, hidden or offscreen; bump `version` to redraw a still one. Tests in
 `tests/loop-ring.test.tsx`; gallery card `gallery/loop-ring.tsx`.

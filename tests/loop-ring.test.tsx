@@ -39,3 +39,14 @@ describe('LoopRing', () => {
     expect(r.ringWords('armed')).toBe('waiting to record');
   });
 });
+
+describe('LoopRing as a button', () => {
+  test('onPress makes one toggle button named for the ring, with its caption', () => {
+    const h = renderToStaticMarkup(<r.LoopRing peaks={() => null} state="playing" label="Track 1" detail="2 bars" onPress={() => {}} pressed caption="1 play" title="Select" />);
+    expect(h).toContain('<button');
+    expect(h).toContain('aria-pressed="true"');
+    expect(h).toContain('aria-label="Track 1: playing, 2 bars"');
+    expect(h).toContain('loop-ring-cap');
+    expect(h).not.toContain('role="img"');
+  });
+});

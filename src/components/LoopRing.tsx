@@ -9,7 +9,7 @@
 //
 // Calm: 30 fps while it plays or records; 4 under Reduce Motion or Calm visuals (no tail); 2 in Performance mode (no
 // glow, no tail, a plain tick for the playhead); nothing while stopped, empty, hidden or offscreen (one still frame).
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { addFrameClient, frameEnv, kickFrames, type FrameClient } from './frameLoop';
 
 /* ---------- maths (pure, tested) ---------- */
@@ -78,6 +78,14 @@ export interface LoopRingProps {
   version?: number;
   className?: string;
   style?: CSSProperties;
+  /** Makes the ring a button (select a track, press record): the ring and its caption in one toggle button. */
+  onPress?: () => void;
+  /** With onPress: shown as pressed (the selected track). */
+  pressed?: boolean;
+  /** A line under the ring (the track number and its state). */
+  caption?: ReactNode;
+  /** Hover text for the button. */
+  title?: string;
 }
 
 interface Opts { peaks: () => LoopPeaks | null; position?: () => number | null; progress?: () => number | null; state: LoopRingState; variant: 'ring' | 'strip'; reverse: boolean }
@@ -186,7 +194,7 @@ class RingRenderer implements FrameClient {
 }
 
 /** One loop as a ring (or a strip) with a playhead. Colours: `colour`, or --lr-wave; --lr-rec and --lr-dub. */
-export function LoopRing({ peaks, position, progress, state, label, detail, variant = 'ring', size = 96, colour, reverse = false, version = 0, className, style }: LoopRingProps) {
+export function LoopRing({ peaks, position, progress, state, label, detail, variant = 'ring', size = 96, colour, reverse = false, version = 0, className, style, onPress, pressed, caption, title }: LoopRingProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const r = useRef<RingRenderer | null>(null);
   const live = useRef({ peaks, position, progress }); live.current = { peaks, position, progress };
@@ -201,9 +209,16 @@ export function LoopRing({ peaks, position, progress, state, label, detail, vari
   useEffect(() => { const rr = r.current; if (rr) { rr.o.state = state; rr.o.variant = variant; rr.o.reverse = reverse; rr.wake(); } }, [state, variant, reverse, version]);
   const dims: CSSProperties = variant === 'ring' ? { width: size, height: size } : { height: size };
   const st = { ...dims, ...(colour ? { ['--lr-wave' as string]: colour } : {}), ...style } as CSSProperties;
-  return (
-    <div className={['loop-ring', className].filter(Boolean).join(' ')} data-variant={variant} data-state={state} style={st}>
-      <canvas ref={canvas} role="img" aria-label={`${label}: ${ringWords(state)}${detail ? `, ${detail}` : ''}`} />
+  const name = `${label}: ${ringWords(state)}${detail ? `, ${detail}` : ''}`;
+  const ring = (
+    <div className={onPress ? 'loop-ring' : ['loop-ring', className].filter(Boolean).join(' ')} data-variant={variant} data-state={state} style={st}>
+      <canvas ref={canvas} role={onPress ? undefined : 'img'} aria-hidden={onPress ? true : undefined} aria-label={onPress ? undefined : name} />
     </div>
+  );
+  if (!onPress) return caption ? <span className={['loop-ring-wrap', className].filter(Boolean).join(' ')} data-variant={variant}>{ring}<span className="loop-ring-cap">{caption}</span></span> : ring;
+  return (
+    <button type="button" className={['loop-ring-btn', className].filter(Boolean).join(' ')} data-variant={variant} aria-pressed={pressed ?? undefined} aria-label={name} title={title} onClick={onPress}>
+      {ring}{caption && <span className="loop-ring-cap" aria-hidden="true">{caption}</span>}
+    </button>
   );
 }

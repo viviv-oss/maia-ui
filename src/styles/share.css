@@ -1,0 +1,10 @@
+/* ShareLink (src/components/Share.tsx). New in maia-ui, on the ink, hairline and --live tokens of merope
+   src/styles/base.css @ snapshot/flow-engine (df1621e). A link with Copy and a QR code. */
+.share-link { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.share-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.share-link-url { color: var(--ink); font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; min-width: 0; text-decoration: none; border-bottom: 1px dotted var(--ink-dim); }
+.share-link-url:hover, .share-link-url:focus-visible { color: var(--live); }
+.share-link.compact .share-link-url { font-size: 11px; }
+.share-link-qr-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.share-link-qr { align-self: flex-start; line-height: 0; padding: 0; border-radius: 8px; overflow: hidden; }
+.share-link-qr svg { display: block; }

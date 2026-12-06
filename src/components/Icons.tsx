@@ -158,3 +158,15 @@ export function StarIcon({ filled = false, ...props }: IconProps & { filled?: bo
     </svg>
   );
 }
+
+/** A QR code (three corner squares and a few modules): "show the code for a phone". */
+export function QrIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
+      <path d="M14 14h2.5v2.5M19.5 14v.01M14 19.5h.01M17 19.5h2.5V17" />
+    </svg>
+  );
+}

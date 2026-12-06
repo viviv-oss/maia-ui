@@ -152,3 +152,15 @@ cursor, options)` is the pure helper: parents always show, a child fades in as t
 in at `near`), labels go to the parents and the nearest `labels` children, nearest first, and any label that would
 overlap one already placed is hidden. Reduce Motion drops the scaling and keeps the fade. Tests in
 `tests/xyzoom.test.tsx`; the gallery's XY pad card has a semantic-zoom pad.
+
+## Built here for phone testing over Tailscale (6 Dec 2026)
+
+ShareLink: a link to open on another device, with Copy and a QR toggle (the code is dark on light, so a phone camera
+reads it on a dark page), and QrIcon. `maia-ui/qr` (`qrMatrix`, `qrSvg`, `qrText`): a dependency-free QR encoder (byte
+mode, level M, up to 213 bytes), plain JavaScript so pages without a build step can load it; `qrText` prints a code in
+a dark terminal. `maia-ui/tailnet` (server only): this machine's tailnet name read at runtime from
+`tailscale status --json` (cached, never written in a repo), `shareUrl` and `links` for a port, and the guard for
+owner-only routes: `localOrOwner(hostname, headers)` passes a loopback request, or one through `tailscale serve` to
+this machine's own name whose `Tailscale-User-Login` (set by Tailscale, client copies overwritten) is the login this
+machine is signed in as; `originHere` passes write Origins on loopback or https on the tailnet name. Tailnet only:
+never Funnel.

@@ -1,6 +1,7 @@
 // maia-ui gallery: the pieces built here after Merope (forms, overlays, size scale, Param). New in maia-ui; styles from
 // merope @ snapshot/flow-engine (df1621e).
 import { useEffect, useState, type CSSProperties } from 'react';
+import { ShareLink } from '../src/index';
 import { DiffView, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
   Badge, Checkbox, Combobox, ConfirmDialog, ControlGrid, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
@@ -244,6 +245,18 @@ function LevelCard() {
   );
 }
 
+function ShareCard() {
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="ShareLink" meta="open it on a phone: link, Copy, QR" />
+      <div style={{ display: 'grid', gap: 14 }}>
+        <ShareLink url="https://box.tail0000.ts.net:5847/" label="dev server" defaultOpen />
+        <ShareLink url="https://box.tail0000.ts.net:1112/#/parcels" label="docs" compact />
+      </div>
+    </GlassCard>
+  );
+}
+
 export function KitSection() {
   return (
     <>
@@ -256,6 +269,7 @@ export function KitSection() {
       <FormsCard />
       <ParamsCard />
       <StatusCard />
+      <ShareCard />
     </>
   );
 }

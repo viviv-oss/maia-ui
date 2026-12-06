@@ -21,3 +21,5 @@ export * from './components/Tracker';
 export * from './components/Capture';
 export * from './components/Routing';
 export * from './components/Perform';
+export * from './components/Share';
+export { qrMatrix, qrSvg, qrText } from './qr.js';

@@ -1,0 +1,326 @@
+// Commands and panels: Kbd (a chord as keycaps), ShortcutRecorder (press the new keys), CommandPalette (search and
+// run), ContextMenu (sections at the pointer, with a find field), DockPanel (left, right, bottom, a corner or floating;
+// a tab, open or full). Brand-neutral: they take plain data and callbacks and know nothing of the app's commands.
+import {
+  useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode,
+} from 'react';
+import { chordFromEvent, chordParts, isMacLike } from '../keys';
+
+/* Kbd ---------------------------------------------------------------------- */
+
+/** A key chord drawn as keycaps: "Mod+Shift+." is ⌘⇧. on a Mac and Ctrl Shift . elsewhere. */
+export function Kbd({ chord, mac, className }: { chord: string; mac?: boolean; className?: string }) {
+  const m = mac ?? isMacLike();
+  const parts = chordParts(chord, m);
+  return (
+    <kbd className={`kbd ${className ?? ''}`} aria-label={parts.join(' ')} data-chord={chord}>
+      {parts.map((p, i) => <kbd key={i} className="keycap">{p}</kbd>)}
+    </kbd>
+  );
+}
+
+/* ShortcutRecorder ----------------------------------------------------------- */
+
+export interface ShortcutRecorderProps {
+  label: string;
+  /** Current chord, or null when unbound. */
+  value: string | null;
+  /** A new chord, or null to clear. */
+  onChange: (chord: string | null) => void;
+  /** Return a warning (a clash) for a chord, shown under the field; the app decides whether to keep it. */
+  check?: (chord: string) => string | null;
+  /** The default, for a Reset button when the value differs. */
+  defaultValue?: string | null;
+  mac?: boolean;
+}
+
+/** Click, press the new keys, done. Escape cancels; Backspace alone clears. */
+export function ShortcutRecorder({ label, value, onChange, check, defaultValue, mac }: ShortcutRecorderProps) {
+  const [rec, setRec] = useState(false);
+  const [warn, setWarn] = useState<string | null>(null);
+  const id = useId();
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!rec) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === 'Escape' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { setRec(false); return; }
+    if (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { setRec(false); setWarn(null); onChange(null); return; }
+    const c = chordFromEvent(e, mac);
+    if (!c) return;
+    setRec(false);
+    setWarn(check?.(c) ?? null);
+    onChange(c);
+  };
+  return (
+    <span className="shortcut-recorder" data-recording={rec || undefined}>
+      <button type="button" className="shortcut-field" aria-label={`${label}: ${rec ? 'press the new keys' : value ? chordParts(value, mac).join(' ') : 'not set'}`}
+        aria-describedby={warn ? `${id}-warn` : undefined} onClick={() => setRec(true)} onBlur={() => setRec(false)} onKeyDown={onKey}>
+        {rec ? <span className="shortcut-prompt">Press keys…</span> : value ? <Kbd chord={value} mac={mac} /> : <span className="shortcut-prompt">Not set</span>}
+      </button>
+      {defaultValue !== undefined && value !== defaultValue && (
+        <button type="button" className="shortcut-reset" onClick={() => { setWarn(null); onChange(defaultValue ?? null); }}>Reset</button>
+      )}
+      {warn && <small id={`${id}-warn`} className="shortcut-warn" role="status">{warn}</small>}
+    </span>
+  );
+}
+
+/* CommandPalette ------------------------------------------------------------- */
+
+export interface PaletteItem {
+  id: string;
+  label: string;
+  /** A second line, e.g. what it does. */
+  sub?: string;
+  /** Right-hand group name. */
+  group?: string;
+  /** Chord to show (the app runs it). */
+  chord?: string;
+  icon?: ReactNode;
+  /** Extra nodes before the group (a badge). */
+  meta?: ReactNode;
+  disabled?: boolean;
+}
+
+export interface CommandPaletteProps {
+  open: boolean;
+  onClose: () => void;
+  /** Already filtered and ranked by the app. */
+  items: readonly PaletteItem[];
+  query: string;
+  onQuery: (q: string) => void;
+  onRun: (item: PaletteItem) => void;
+  placeholder?: string;
+  /** Shown before the field's text (a breadcrumb while picking). */
+  crumb?: ReactNode;
+  /** Extra controls at the field's end (a filter). */
+  tools?: ReactNode;
+  /** Backspace in an empty field (leave a sub-list). */
+  onBack?: () => void;
+  empty?: ReactNode;
+  mac?: boolean;
+}
+
+/** A search box over a list of commands. Up/Down move, Return runs, Escape closes. */
+export function CommandPalette({ open, onClose, items, query, onQuery, onRun, placeholder = 'Search commands', crumb, tools, onBack, empty = 'Nothing matches.', mac }: CommandPaletteProps) {
+  const [active, setActive] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const uid = useId();
+  useEffect(() => setActive(0), [query, items.length]);
+  useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 0); }, [open]);
+  useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' }); }, [active]);
+  if (!open) return null;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(items.length - 1, a + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); const it = items[active]; if (it && !it.disabled) onRun(it); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onBack && crumb ? onBack() : onClose(); }
+    else if (e.key === 'Backspace' && !query && onBack) onBack();
+  };
+  return (
+    <div className="command-scrim" onPointerDown={onClose}>
+      <div className="command-palette" role="dialog" aria-label="Command palette" onPointerDown={(e) => e.stopPropagation()} onKeyDown={onKey}>
+        <div className="command-field">
+          {crumb && <span className="command-crumb">{crumb}</span>}
+          <input ref={input} value={query} onChange={(e) => onQuery(e.target.value)} placeholder={placeholder} spellCheck={false}
+            role="combobox" aria-expanded="true" aria-controls={`${uid}-list`} aria-activedescendant={items[active] ? `${uid}-${active}` : undefined} aria-label={placeholder} />
+          {tools}
+          <Kbd chord="Escape" mac={mac} />
+        </div>
+        <div ref={list} id={`${uid}-list`} className="command-list" role="listbox" aria-label="Commands">
+          {items.map((it, i) => (
+            <div key={it.id} id={`${uid}-${i}`} data-index={i} role="option" aria-selected={i === active} aria-disabled={it.disabled || undefined}
+              className="command-row" data-active={i === active || undefined} onPointerMove={() => setActive(i)} onClick={() => !it.disabled && onRun(it)}>
+              <span className="command-icon" aria-hidden="true">{it.icon}</span>
+              <span className="command-label">{it.label}{it.sub && <small>{it.sub}</small>}</span>
+              {it.meta}
+              {it.chord && <Kbd chord={it.chord} mac={mac} />}
+              {it.group && <small className="command-group">{it.group}</small>}
+            </div>
+          ))}
+          {!items.length && <p className="command-empty">{empty}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ContextMenu ---------------------------------------------------------------- */
+
+export interface ContextMenuItem {
+  id: string;
+  label: string;
+  run: () => void;
+  icon?: ReactNode;
+  /** A quiet second line (where a found item came from). */
+  sub?: string;
+  /** Right-hand text, e.g. a chord drawn with Kbd. */
+  hint?: ReactNode;
+  danger?: boolean;
+  disabled?: boolean;
+  checked?: boolean;
+}
+export interface ContextMenuSection { title?: string; items: readonly ContextMenuItem[] }
+
+export interface ContextMenuProps {
+  at: { x: number; y: number };
+  sections: readonly ContextMenuSection[];
+  onClose: () => void;
+  title?: string;
+  /** With it, a find field sits on top: it returns the items to show for the text (the app ranks them). */
+  find?: (q: string) => readonly ContextMenuItem[];
+  findPlaceholder?: string;
+}
+
+/** A right-click menu at a point that flips to stay on screen. Arrows move, Return runs, Escape or Tab closes. */
+export function ContextMenu({ at, sections, onClose, title, find, findPlaceholder = 'Find an action' }: ContextMenuProps) {
+  const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
+  const close = useRef(onClose); close.current = onClose;
+  const [q, setQ] = useState(''), [active, setActive] = useState(0), [pos, setPos] = useState(at);
+  useLayoutEffect(() => {
+    const r = box.current!.getBoundingClientRect();
+    setPos({ x: Math.max(6, Math.min(at.x, innerWidth - r.width - 6)), y: Math.max(6, at.y + r.height > innerHeight - 6 ? at.y - r.height : at.y) });
+    (input.current ?? box.current)?.focus();
+  }, [at.x, at.y]);
+  useEffect(() => {
+    const down = (e: Event) => { if (!box.current?.contains(e.target as Node)) close.current(); };
+    const blur = () => close.current();
+    addEventListener('pointerdown', down, true); addEventListener('blur', blur); addEventListener('resize', blur);
+    return () => { removeEventListener('pointerdown', down, true); removeEventListener('blur', blur); removeEventListener('resize', blur); };
+  }, []);
+  const found = useMemo(() => (find && q.trim() ? find(q) : null), [q, find]);
+  const flat = found ?? sections.flatMap((s) => s.items);
+  const runnable = flat.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0);
+  const cur = runnable.includes(active) ? active : runnable[0] ?? -1;
+  const run = (it: ContextMenuItem) => { close.current(); it.run(); };
+  const onKey = (e: KeyboardEvent) => {
+    const i = runnable.indexOf(cur);
+    const step = (d: number) => { e.preventDefault(); if (runnable.length) setActive(runnable[(i + d + runnable.length) % runnable.length]); };
+    if (e.key === 'ArrowDown') step(1); else if (e.key === 'ArrowUp') step(-1);
+    else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); run(flat[cur]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); close.current(); }
+  };
+  let n = 0;
+  const row = (it: ContextMenuItem, i: number) => (
+    <div key={`${it.id}-${i}`} role={it.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'} aria-checked={it.checked} aria-disabled={it.disabled || undefined}
+      className="popover-item" data-active={i === cur || undefined} data-danger={it.danger || undefined}
+      onPointerMove={() => !it.disabled && setActive(i)} onClick={() => !it.disabled && run(it)}>
+      <span className="popover-icon" aria-hidden="true">{it.icon ?? (it.checked ? '✓︎' : null)}</span>
+      <span className="popover-label">{it.label}{it.sub && <small>{it.sub}</small>}</span>
+      {it.hint ? <span className="popover-hint">{it.hint}</span> : null}
+    </div>
+  );
+  return (
+    <div ref={box} className="popover-menu at-point context-menu" role="menu" aria-label={title || 'Actions'} tabIndex={-1}
+      style={{ position: 'fixed', left: pos.x, top: pos.y }} onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
+      {title && <div className="popover-heading context-title">{title}</div>}
+      {find && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
+      {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
+        : sections.map((s, si) => (
+          <div key={si} role="group" aria-label={s.title}>
+            {si > 0 && <hr className="popover-separator" />}
+            {s.title && <div className="popover-heading" role="presentation">{s.title}</div>}
+            {s.items.map((it) => row(it, n++))}
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/* DockPanel ------------------------------------------------------------------ */
+
+export type DockSide = 'left' | 'right' | 'bottom' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'floating';
+export type DockState = 'tab' | 'open' | 'full';
+
+/** Where a panel dropped at (x, y) with size (w, h) docks in a (vw, vh) view: a corner or edge within `snap` px, else floating. */
+export function snapDock(x: number, y: number, w: number, h: number, vw: number, vh: number, opts: { snap?: number; edges?: boolean } = {}): DockSide {
+  const s = opts.snap ?? 48;
+  const left = x <= s, right = x + w >= vw - s, top = y <= s, bottom = y + h >= vh - s;
+  if (top && left) return 'top-left';
+  if (top && right) return 'top-right';
+  if (bottom && left) return 'bottom-left';
+  if (bottom && right) return 'bottom-right';
+  if (opts.edges !== false) {
+    if (left) return 'left';
+    if (right) return 'right';
+    if (bottom) return 'bottom';
+  }
+  return 'floating';
+}
+
+export interface DockPanelProps {
+  title: ReactNode;
+  side: DockSide;
+  state: DockState;
+  onSide: (side: DockSide) => void;
+  onState: (state: DockState) => void;
+  /** Floating position (top-left), used when side is 'floating'. */
+  at?: { x: number; y: number };
+  onMove?: (at: { x: number; y: number }) => void;
+  /** Sides offered in the dock menu; default all edges and floating. */
+  sides?: readonly DockSide[];
+  /** Drag the header to move; dropping near an edge or corner docks there. */
+  draggable?: boolean;
+  /** Allow edges (left, right, bottom) when snapping; corner-only panels (a HUD) set false. */
+  edges?: boolean;
+  /** Text on the collapsed tab. */
+  tabLabel?: ReactNode;
+  /** One line shown in the header when collapsed to a strip ('tab' with a strip). */
+  strip?: ReactNode;
+  tools?: ReactNode;
+  onClose?: () => void;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}
+
+const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bottom: 'Bottom', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right', floating: 'Floating' };
+
+/** A panel that docks to an edge or corner, or floats. Collapsed it is a tab (or a one-line strip); open it shows its
+ *  body; full fills the view. The app keeps side, state and position (and saves them). */
+export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, children }: DockPanelProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ dx: number; dy: number; id: number } | null>(null);
+  const [live, setLive] = useState<{ x: number; y: number } | null>(null);
+  const bodyId = useId();
+  const down = (e: RPointerEvent) => {
+    if (!draggable || state === 'full' || (e.target as HTMLElement).closest('button, input, select, a')) return;
+    const r = box.current!.getBoundingClientRect();
+    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const move = (e: RPointerEvent) => { const d = drag.current; if (d) setLive({ x: e.clientX - d.dx, y: e.clientY - d.dy }); };
+  const up = () => {
+    const d = drag.current; drag.current = null;
+    if (!d || !live) return;
+    const r = box.current!.getBoundingClientRect();
+    const x = Math.max(0, Math.min(live.x, innerWidth - r.width)), y = Math.max(0, Math.min(live.y, innerHeight - r.height));
+    const to = snapDock(x, y, r.width, r.height, innerWidth, innerHeight, { edges });
+    setLive(null);
+    onSide(sides.includes(to) ? to : 'floating');
+    if (to === 'floating' || !sides.includes(to)) onMove?.({ x, y });
+  };
+  const nextSide = () => onSide(sides[(sides.indexOf(side) + 1) % sides.length]);
+  const pos: CSSProperties = live ? { left: live.x, top: live.y } : side === 'floating' && at ? { left: at.x, top: at.y } : {};
+  const collapsed = state === 'tab';
+  return (
+    <section ref={box} className={`dock-panel ${className ?? ''}`} data-side={live ? 'floating' : side} data-state={state} data-dragging={live ? true : undefined}
+      aria-label={typeof title === 'string' ? title : undefined} style={{ ...style, ...pos }}>
+      <header className="dock-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLive(null); }}>
+        <button type="button" className="dock-title" aria-expanded={!collapsed} aria-controls={bodyId} onClick={() => onState(collapsed ? 'open' : 'tab')}>
+          {collapsed && tabLabel ? tabLabel : title}
+        </button>
+        {collapsed && strip ? <span className="dock-strip">{strip}</span> : null}
+        <span className="dock-tools">
+          {!collapsed && tools}
+          <button type="button" className="dock-btn" onClick={nextSide} aria-label={`Dock: ${SIDE_NAME[side]}. Move to ${SIDE_NAME[sides[(sides.indexOf(side) + 1) % sides.length]]}`} title="Move">⇆</button>
+          <button type="button" className="dock-btn" onClick={() => onState(state === 'full' ? 'open' : 'full')} aria-label={state === 'full' ? 'Restore size' : 'Expand to full'} title={state === 'full' ? 'Restore' : 'Expand'}>{state === 'full' ? '⤡' : '⤢'}</button>
+          <button type="button" className="dock-btn" onClick={() => onState(collapsed ? 'open' : 'tab')} aria-label={collapsed ? 'Open' : 'Collapse'} title={collapsed ? 'Open' : 'Collapse'}>{collapsed ? '▴' : '▾'}</button>
+          {onClose && <button type="button" className="dock-btn" onClick={onClose} aria-label="Close">×</button>}
+        </span>
+      </header>
+      <div id={bodyId} className="dock-body" hidden={collapsed}>{!collapsed && children}</div>
+    </section>
+  );
+}

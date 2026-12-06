@@ -13,6 +13,7 @@ import {
   CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { KitSection } from './kit';
+import { CommandSection } from './command';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
 const engine = createMoteEngine();
@@ -612,6 +613,7 @@ function Gallery() {
         <SignalSection />
         <PadCard />
         <KitSection />
+        <CommandSection />
       </div>
     </>
   );

@@ -164,3 +164,24 @@ owner-only routes: `localOrOwner(hostname, headers)` passes a loopback request, 
 this machine's own name whose `Tailscale-User-Login` (set by Tailscale, client copies overwritten) is the login this
 machine is signed in as; `originHere` passes write Origins on loopback or https on the tailnet name. Tailnet only:
 never Funnel.
+
+## Commands and panels (6 Dec 2026)
+
+For shortcuts, command palettes, right-click menus and cheat sheets in the viviv tools (first user: ozo).
+
+- `maia-ui/src/keys.ts`: chords as strings ("Mod+Shift+."). `parseChord`, `normalizeChord`, `chordFromEvent`,
+  `chordMatches`, `chordParts`, `formatChord`, `isMacLike`. Mod is Command on a Mac and Control elsewhere; letters,
+  digits and punctuation come from `event.code`, so Option or Shift never change the key ("?" is stored as Shift+/).
+- `Kbd`: a chord as keycaps (⌘⇧. on a Mac, Ctrl Shift . elsewhere).
+- `ShortcutRecorder`: click, press the new keys; Escape cancels, Backspace clears, Reset when it differs from the
+  default; `check` returns a clash warning the app writes.
+- `CommandPalette`: a controlled dialog (combobox + listbox). The app filters and ranks; the palette shows chords,
+  groups, a breadcrumb for a sub-list and extra field tools.
+- `ContextMenu`: sections at a point, flipped to stay on screen, with an optional find field the app answers.
+  (`Menu` with `at` stays for plain menus.)
+- `DockPanel` and `snapDock`: a panel docked left, right, bottom, in a corner or floating; a tab (or a one-line strip),
+  open, or full. Dragging the header snaps it to the nearest corner or edge; `edges={false}` keeps a HUD to corners.
+  The app keeps side, state and position.
+
+Tests in `tests/command.test.tsx` (they import the two files directly). Gallery: `gallery/command.tsx`.
+Not checked: VoiceOver reading of the palette's active option; non-US keyboard layouts beyond the physical-key rule.

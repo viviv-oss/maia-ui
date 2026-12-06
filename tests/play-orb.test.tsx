@@ -94,11 +94,18 @@ const SNAP: ui.AudioStatsSnapshot = {
   fps: 60, voices: 5, engines: 3, memory: { bytes: null, source: 'none' }, cores: 8, isolated: false,
 };
 
+test('callback jitter leaves out broken timestamps', () => {
+  const j = new ui.CallbackJitter();
+  j.push(0, 0); j.push(0.5, 501); j.push(1, 1001); j.push(1.5, 4000); j.push(2, 4502);
+  expect(j.value()).toBeCloseTo(1, 5);
+});
+
 describe('audio stats rows', () => {
   test('simple view: four numbers; dropouts stand in when there is no load figure', () => {
     const r = ui.simpleRows(SNAP);
     expect(r.map((x) => x.key)).toEqual(['downloaded', 'first', 'drops', 'fps']);
     expect(r[1].value).toBe('212 ms');
+    expect(ui.simpleRows({ ...SNAP, downloads: { ...SNAP.downloads, cached: 4 } })[0].value).toBe('600 kB (+4 cached)');
     expect(ui.simpleRows({ ...SNAP, audio: { ...SNAP.audio, load: 0.12 } })[2]).toMatchObject({ key: 'load', value: '12%' });
   });
   test('full view: the audio facts, honest labels for what this browser does not show', () => {
@@ -107,6 +114,7 @@ describe('audio stats rows', () => {
     expect(r.quantum).toBe('128 frames · 2.67 ms');
     expect(r.format).toContain('32-bit float · 2 ch out');
     expect(r.load).toContain('(estimate)');
+    expect(r.state).toBe('running · 3 worklets');
     expect(r.memory).toBe('not shown in this browser');
     expect(r.device).toBe('not shown (no permission asked)');
     expect(r.compare).toBe('1.20 MB in 1:00 · this page: 600 kB in all');

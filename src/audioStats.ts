@@ -89,8 +89,9 @@ export class CallbackJitter {
   private last: { c: number; p: number } | null = null;
   push(contextTime: number, performanceTime: number) {
     if (this.last && contextTime > this.last.c) {
-      const d = (performanceTime - this.last.p) - (contextTime - this.last.c) * 1000;
-      this.gaps.push(Math.abs(d)); if (this.gaps.length > 20) this.gaps.shift();
+      const d = Math.abs((performanceTime - this.last.p) - (contextTime - this.last.c) * 1000);
+      // Over 200 ms is a broken timestamp (no real output device, a stalled tab), not timing: leave it out.
+      if (d <= 200) { this.gaps.push(d); if (this.gaps.length > 20) this.gaps.shift(); }
     }
     this.last = { c: contextTime, p: performanceTime };
   }
@@ -279,7 +280,7 @@ const or = (v: string | null | undefined, fallback = 'not shown in this browser'
 /** The simple view: four numbers anyone can read. */
 export function simpleRows(s: AudioStatsSnapshot): StatRow[] {
   return [
-    { key: 'downloaded', group: 'page', label: 'Downloaded', value: fmtBytes(s.downloads.total), hint: 'Everything this page has fetched so far, over the wire (Resource Timing)' },
+    { key: 'downloaded', group: 'page', label: 'Downloaded', value: `${fmtBytes(s.downloads.total)}${s.downloads.cached ? ` (+${s.downloads.cached} cached)` : ''}`, hint: 'Everything this page has fetched so far, over the wire (Resource Timing)' },
     { key: 'first', group: 'sound', label: 'First sound', value: s.firstSoundMs == null ? '–' : fmtMs(s.firstSoundMs), hint: 'From your press to the first audio at the output' },
     s.audio.load != null
       ? { key: 'load', group: 'audio', label: 'Audio load', value: fmtPct(s.audio.load), hint: 'The browser’s own render-capacity figure' }
@@ -295,16 +296,16 @@ export function fullRows(s: AudioStatsSnapshot, o: { kbps?: number } = {}): Stat
     : `${fmtBytes(s.memory.bytes)}${s.memory.source === 'heap' ? ' (JS heap, approximate)' : ''}`;
   const rows: StatRow[] = [
     { key: 'first', group: 'sound', label: 'Time to first sound', value: s.firstSoundMs == null ? '–' : fmtMs(s.firstSoundMs), hint: 'From your press to the first non-silent output sample' },
-    { key: 'voices', group: 'sound', label: 'Voices · engines', value: `${s.voices ?? '–'} · ${s.engines ?? '–'}` },
+    { key: 'voices', group: 'sound', label: 'Voices · engines', value: `${s.voices ?? 'not reported'} · ${s.engines ?? 'not reported'}` },
     { key: 'lufs', group: 'sound', label: 'Loudness', value: a.lufs == null ? 'no meter on this page' : `${Number.isFinite(a.lufs) ? a.lufs.toFixed(1) : '–∞'} LUFS short-term` },
     { key: 'compare', group: 'sound', label: `vs a ${kbps} kbps stream`, value: `${fmtBytes(streamBytes(s.listenedS, kbps))} in ${fmtClock(s.listenedS)} · this page: ${fmtBytes(d.total)} in all`, hint: `A ${kbps} kbps stream uses about ${fmtBytes(streamBytes(60, kbps))} a minute` },
-    { key: 'load', group: 'audio', label: 'Audio load', value: a.load != null ? `${fmtPct(a.load)} avg · ${fmtPct(a.peak)} peak` : a.jitterMs != null ? `≈ ${fmtMs(a.jitterMs, 1)} callback jitter (estimate)` : 'not shown in this browser', hint: a.load != null ? 'AudioContext.renderCapacity' : 'Estimated from the output clock (getOutputTimestamp); the browser gives no load figure' },
+    { key: 'load', group: 'audio', label: 'Audio load', value: a.load != null ? `${fmtPct(a.load)} avg · ${fmtPct(a.peak)} peak` : a.jitterMs != null ? `not reported here · output clock jitter ≈ ${fmtMs(a.jitterMs, 1)} (estimate)` : 'not shown in this browser', hint: a.load != null ? 'AudioContext.renderCapacity' : 'Estimated from the output clock (getOutputTimestamp); the browser gives no load figure' },
     { key: 'drops', group: 'audio', label: 'Dropouts', value: `${a.dropouts}${a.underruns != null ? ` · ${a.underruns} underruns` : ''}${a.driftMs != null ? ` · drift ${a.driftMs.toFixed(1)} ms/s` : ''}` },
     { key: 'rate', group: 'audio', label: 'Sample rate', value: a.sampleRate == null ? '–' : `${(a.sampleRate / 1000).toFixed(a.sampleRate % 1000 ? 1 : 0)} kHz` },
     { key: 'latency', group: 'audio', label: 'Latency base · output', value: `${fmtMs(a.baseLatencyMs, 1)} · ${a.outputLatencyMs == null ? 'not reported' : fmtMs(a.outputLatencyMs, 1)}` },
     { key: 'quantum', group: 'audio', label: 'Render quantum', value: `${a.quantumFrames} frames${a.quantumMs != null ? ` · ${a.quantumMs.toFixed(2)} ms` : ''}` },
     { key: 'format', group: 'audio', label: 'Processing', value: `${a.format}${a.channels != null ? ` · ${a.channels} ch out${a.maxChannels ? ` (device ${a.maxChannels})` : ''}` : ''}` },
-    { key: 'state', group: 'audio', label: 'Context · worklets', value: `${a.state ?? '–'} · ${a.worklets ?? '–'}` },
+    { key: 'state', group: 'audio', label: 'Context · worklets', value: `${a.state ?? '–'} · ${a.worklets == null ? 'worklets not reported' : `${a.worklets} worklet${a.worklets === 1 ? '' : 's'}`}` },
     { key: 'device', group: 'audio', label: 'Output device', value: or(a.device, 'not shown (no permission asked)') },
     { key: 'downloads', group: 'page', label: 'Downloaded', value: `${fmtBytes(d.total)} · page ${fmtBytes(d.page)} · engine ${fmtBytes(d.engine)} · sounds ${fmtBytes(d.sounds)}`, hint: `${d.files} files${d.cached ? `, ${d.cached} from cache` : ''}${d.opaque ? `, ${d.opaque} not reported` : ''}` },
     { key: 'fps', group: 'page', label: 'Frame rate', value: s.fps == null ? '–' : `${Math.round(s.fps)} fps` },

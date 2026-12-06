@@ -1,0 +1,16 @@
+/* OfflineBadge (src/components/Offline.tsx). New in maia-ui, in the style of merope's status pill @ snapshot/flow-engine
+   (df1621e). Brand-neutral: --ob-accent (default --live) colours the dot once it works offline. Nothing animates. */
+.offline-badge { --ob-accent: var(--live, #8affc1); position: relative; display: inline-flex; vertical-align: middle; }
+.offline-badge-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px; border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--hairline, rgba(255, 255, 255, 0.12)); background: var(--glass, rgba(255, 255, 255, 0.04)); color: var(--ink, #f6f6f3);
+  font: inherit; font-size: 12.5px; cursor: help; font-variant-numeric: tabular-nums; }
+.offline-badge-pill:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
+.offline-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint, rgba(246, 246, 243, 0.4)); }
+.offline-badge.is-ready .offline-badge-dot { background: var(--ob-accent); box-shadow: 0 0 6px var(--ob-accent); }
+.offline-badge.is-ready .offline-badge-pill { border-color: color-mix(in srgb, var(--ob-accent) 45%, transparent); }
+.offline-badge-note { position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(300px, 80vw);
+  padding: 8px 11px; border-radius: var(--radius-field, 10px); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.12));
+  background: var(--glass-strong, rgba(14, 14, 18, 0.94)); color: var(--ink, #f6f6f3); font-size: 12.5px; line-height: 1.4; text-align: left;
+  opacity: 0; visibility: hidden; pointer-events: none; }
+.offline-badge-note[data-shown] { opacity: 1; visibility: visible; }
+@media (pointer: coarse) { .offline-badge-pill { min-height: 44px; } }

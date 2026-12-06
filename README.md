@@ -60,7 +60,9 @@ Components (`src/index.ts`):
 - **PlayOrb (new here):** a large round play/pause button with a level ring, a status line, an idle hint and a slow
   pulse that the comfort settings still; skins go in its children. **AudioStatsCollector + AudioStatsReadout:** measured
   audio and page numbers from the visitor's browser (downloads, time to first sound, audio load, sample rate, latency,
-  memory and more), Simple and Full. See `docs/play-orb.md`.
+  memory and more), Simple and Full, inline or as a corner overlay, with live status lines (Ready offline, Running on
+  this device, Nothing uploaded) shown only when measured true. **OfflineBadge:** "Works offline" only when a service
+  worker controls the page and every asset is cached ("Saving for offline… n/m" before). See `docs/play-orb.md`.
 - **Collapsible** takes `meta` (badges or a count on the right of its header); the plain-text `title` stays the button's name and `meta` is its description.
 - **Badge** takes `variant="outline"` (edge only) and `color` (any CSS colour or var()) for an app's own brand colour; maia-ui carries no brand colours.
 - **Marks and cards:** `BrandMark` draws any logo file in the text colour (`size`, and `aspect` for a wordmark wider

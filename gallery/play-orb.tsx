@@ -1,7 +1,7 @@
 // Gallery: PlayOrb and AudioStatsReadout. New in maia-ui. Pressing the orb plays a quiet test tone through a real
 // AudioContext, so the readout's numbers are this browser's own.
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { AudioStatsCollector, AudioStatsReadout, GlassCard, PlayOrb, SectionHeading } from '../src/index';
+import { AudioStatsCollector, AudioStatsReadout, GlassCard, OfflineBadge, PlayOrb, SectionHeading } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -41,6 +41,17 @@ export function PlayOrbSection() {
       </div>
       <div style={{ marginTop: 16 }}>
         <AudioStatsReadout collector={collector} active={ever} note="The tone is made here: nothing is streamed." />
+      </div>
+      <div style={{ position: 'relative', height: 260, marginTop: 16, borderRadius: 14, overflow: 'hidden', background: 'radial-gradient(circle at 30% 40%, #2a2350, #07070d 70%)' }}>
+        <p style={{ position: 'absolute', left: 16, top: 12, fontSize: 12, color: 'var(--ink-dim)' }}>Overlay mode on a visual (within its parent, top right); press the orb above for live numbers</p>
+        <AudioStatsReadout collector={collector} active={ever} mode="overlay" corner="top-right" within="parent" title="Performance" />
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 24 }}>
+        <span style={{ fontSize: 12, color: 'var(--ink-dim)' }}>OfflineBadge (fixed states for the gallery):</span>
+        <OfflineBadge state={{ kind: 'saving', cached: 7, total: 19 }} explainer="Everything you hear is made on your device; no connection needed after the first load." />
+        <OfflineBadge state={{ kind: 'ready', total: 19 }} explainer="Everything you hear is made on your device; no connection needed after the first load." />
+        <span style={{ fontSize: 12, color: 'var(--ink-dim)' }}>Live check of this page (nothing shows: the gallery has no service worker):</span>
+        <OfflineBadge explainer="This page works offline." />
       </div>
       <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>Skins go in the orb's children (behind the icon); colours come from --orb-a, --orb-b, --orb-face and --orb-ink. Reduce motion, Calm visuals and Performance mode stop the pulse.</p>
     </GlassCard>

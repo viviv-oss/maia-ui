@@ -35,6 +35,8 @@ export * from './components/Media';
 export * from './components/SpectrumBars';
 export * from './components/PlayOrb';
 export * from './audioStats';
+export * from './offline';
+export * from './components/Offline';
 export * from './components/AudioStats';
 export * from './components/Comfort';
 export * from './components/OutputScope';

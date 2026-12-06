@@ -9,6 +9,8 @@
 // one, and the rest read only when snapshot() is called (the readout calls it at most twice a second, never while the
 // tab is hidden). stop() ends all of it. Memory via measureUserAgentSpecificMemory() is read at most every 20 s.
 
+import { watchOffline, uploadsSoFar, type OfflineOptions, type OfflineState } from './offline';
+
 export type TransferKind = 'page' | 'engine' | 'sounds';
 export interface TransferSplit { page: number; engine: number; sounds: number; total: number; files: number; cached: number; opaque: number }
 
@@ -110,6 +112,15 @@ export interface AudioStatsSources {
   lufs?: () => number | null;
   /** Sort downloads into page, engine and sounds. */
   classify?: (url: string) => TransferKind;
+  /** The offline check (the service worker's asset list); false to leave "Ready offline" out. */
+  offline?: OfflineOptions | false;
+}
+
+/** Audio fetched over the network since the press: sound files, or media elements loading. */
+export function audioRequestsSince(entries: readonly { name: string; startTime: number; initiatorType?: string }[], since: number, classify: (u: string) => TransferKind): number {
+  let n = 0;
+  for (const e of entries) if (e.startTime >= since && (classify(e.name) === 'sounds' || e.initiatorType === 'audio' || e.initiatorType === 'video' || e.initiatorType === 'media')) n++;
+  return n;
 }
 
 export interface AudioStatsSnapshot {
@@ -129,6 +140,13 @@ export interface AudioStatsSnapshot {
   memory: { bytes: number | null; source: MemorySource };
   cores: number | null;
   isolated: boolean;
+  status: {
+    offline: OfflineState;
+    /** Audio requests over the network since the press (null before a press). */
+    audioRequests: number | null;
+    /** Requests that sent a body since load (null when the counter isn't installed). */
+    uploads: number | null;
+  };
 }
 
 type RC = EventTarget & { start(o: { updateInterval: number }): void; stop(): void };
@@ -150,6 +168,8 @@ export class AudioStatsCollector {
   private mem: { bytes: number | null; at: number; busy: boolean } = { bytes: null, at: -Infinity, busy: false };
   private device: { ctx: Ctx; label: string | null } | null = null;
   private buf: Float32Array<ArrayBuffer> | null = null;
+  private offline: OfflineState = { kind: 'none' };
+  private unwatch: (() => void) | null = null;
 
   constructor(private src: AudioStatsSources = {}) {}
 
@@ -163,9 +183,11 @@ export class AudioStatsCollector {
     this.running = true;
     const tick = (t: number) => { this.frames.push(t); if (this.running) this.raf = requestAnimationFrame(tick); };
     this.raf = requestAnimationFrame(tick);
+    if (this.src.offline !== false) this.unwatch = watchOffline((s) => { this.offline = s; }, this.src.offline ?? {});
   }
   stop() {
     this.running = false; cancelAnimationFrame(this.raf); this.frames.clear();
+    this.unwatch?.(); this.unwatch = null;
     this.cap?.stop(); this.cap = null;
   }
 
@@ -267,6 +289,11 @@ export class AudioStatsCollector {
       memory: this.readMemory(),
       cores: typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : null,
       isolated: globalThis.crossOriginIsolated === true,
+      status: {
+        offline: this.offline,
+        audioRequests: this.pressAt == null ? null : audioRequestsSince(entries, this.pressAt, this.src.classify ?? defaultClassify),
+        uploads: uploadsSoFar(),
+      },
     };
   }
 }
@@ -314,6 +341,19 @@ export function fullRows(s: AudioStatsSnapshot, o: { kbps?: number } = {}): Stat
     { key: 'isolated', group: 'device', label: 'Cross-origin isolated', value: s.isolated ? 'yes' : 'no' },
   ];
   return rows;
+}
+
+export interface StatusLine { key: 'offline' | 'local' | 'uploads'; text: string; hint: string; tone: 'ok' | 'pending' }
+
+/** Live status lines, each only when it is measured true (or, for offline, while saving). */
+export function statusLines(s: AudioStatsSnapshot): StatusLine[] {
+  const out: StatusLine[] = [];
+  const o = s.status.offline;
+  if (o.kind === 'ready') out.push({ key: 'offline', tone: 'ok', text: 'Ready offline', hint: `A service worker controls this page and all ${o.total} files it needs are cached` });
+  else if (o.kind === 'saving') out.push({ key: 'offline', tone: 'pending', text: `Saving for offline… ${o.cached}/${o.total}`, hint: 'The service worker is caching what this page needs' });
+  if (s.status.audioRequests === 0 && s.audio.state === 'running') out.push({ key: 'local', tone: 'ok', text: 'Running on this device', hint: 'No audio fetched over the network since you pressed play (Resource Timing)' });
+  if (s.status.uploads === 0) out.push({ key: 'uploads', tone: 'ok', text: 'Nothing uploaded', hint: 'No request with a body has left this page since it loaded (fetch, XHR and beacons counted)' });
+  return out;
 }
 
 /** The one-line strip. */

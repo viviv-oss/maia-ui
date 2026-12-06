@@ -1,4 +1,4 @@
-# PlayOrb and audio stats
+# PlayOrb, audio stats and OfflineBadge
 
 New in maia-ui, 6 Dec 2026. Two brand-neutral pieces for pages that make sound in the browser: a large play/pause
 button that invites a press, and an honest "under the hood" readout of measured numbers.
@@ -64,3 +64,33 @@ second (once a second under the comfort settings), never while hidden or off scr
 Pure helpers for other UIs (the ozo HUD draws the same rows): `simpleRows`, `fullRows`, `statsStrip`, `splitTransfers`,
 `defaultClassify`, `streamBytes`, `quantumMs`, `memorySource`, `fmtBytes`, `fmtMs`, `FrameRate`, `ClockDropouts`,
 `CallbackJitter`.
+
+## Overlay mode
+
+`<AudioStatsReadout mode="overlay" corner="top-right" within="screen" | "parent" />` puts the strip (and its panel) in
+a corner on top of visuals, on glass so it stays readable. `within="parent"` pins it inside the nearest positioned
+parent (a canvas frame) instead of the screen. The status chips sit above the strip.
+
+## Live status lines
+
+Each appears only when it is measured true (`statusLines(snapshot)`):
+
+| Line | When |
+|---|---|
+| **Ready offline** | a service worker controls the page and every asset it needs answers from `caches.match` (see below). While caching: **Saving for offline… n/m**. No service worker: nothing. |
+| **Running on this device** | the context is running and Resource Timing shows no audio fetched since the press (sound files, or `audio`/`video` initiators). The engine's own code may load once at the first press; that is code, not audio. |
+| **Nothing uploaded** | zero requests with a body since the counter was installed: `installUploadCounter()` wraps `fetch`, `XMLHttpRequest.send` and `navigator.sendBeacon` to count only (it never blocks or changes a request). Install it as early as the page can; without it the line is left out. |
+
+## OfflineBadge
+
+```tsx
+<OfflineBadge explainer="Everything you hear is made on your device; no connection needed after the first load." />
+<OfflineBadge assets={() => fetch('/sw-assets.json').then((r) => r.json())} />   // the service worker's own list
+```
+
+"Works offline" only when it is true: a service worker controls the page and every asset is in the Cache Storage.
+"Saving for offline… n/m" while it caches (`showSaving={false}` hides that), and nothing at all otherwise. Never
+hard-coded. The explainer shows on hover, keyboard focus and tap. The asset list defaults to the page plus every
+same-origin file it loaded (`pageAssets`); pass the service worker's precache list when it has one. `useOfflineState`,
+`checkOffline`, `watchOffline` (re-checks every 2 s while saving, on `controllerchange`, and stops once ready) and
+`offlineState` are the pieces underneath. `--ob-accent` (default `--live`) colours the dot.

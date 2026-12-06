@@ -92,6 +92,7 @@ const SNAP: ui.AudioStatsSnapshot = {
   audio: { load: null, peak: null, loadSource: 'none', jitterMs: 0.8, driftMs: -0.1, dropouts: 0, underruns: null, sampleRate: 48000, baseLatencyMs: 10, outputLatencyMs: null,
     quantumFrames: 128, quantumMs: 2.667, format: '32-bit float', channels: 2, maxChannels: 2, state: 'running', device: null, worklets: 3, lufs: -14.2 },
   fps: 60, voices: 5, engines: 3, memory: { bytes: null, source: 'none' }, cores: 8, isolated: false,
+  status: { offline: { kind: 'none' }, audioRequests: 0, uploads: 0 },
 };
 
 test('callback jitter leaves out broken timestamps', () => {
@@ -140,5 +141,59 @@ describe('AudioStatsReadout', () => {
     const out = renderToStaticMarkup(<ui.AudioStatsReadout collector={new ui.AudioStatsCollector()} defaultOpen note="Nothing is streamed." />);
     expect(out).toContain('role="radiogroup" aria-label="Detail"');
     expect(out).toContain('Nothing is streamed.');
+  });
+});
+
+describe('status lines', () => {
+  test('each only when measured true', () => {
+    expect(ui.statusLines(SNAP).map((l) => l.text)).toEqual(['Running on this device', 'Nothing uploaded']);
+    expect(ui.statusLines({ ...SNAP, status: { offline: { kind: 'saving', cached: 3, total: 9 }, audioRequests: 2, uploads: 1 } }).map((l) => l.text)).toEqual(['Saving for offline… 3/9']);
+    expect(ui.statusLines({ ...SNAP, status: { offline: { kind: 'ready', total: 9 }, audioRequests: null, uploads: null } }).map((l) => l.text)).toEqual(['Ready offline']);
+    expect(ui.statusLines({ ...SNAP, audio: { ...SNAP.audio, state: 'suspended' } }).map((l) => l.key)).toEqual(['uploads']);
+  });
+  test('audio requests since the press: sound files and media only', () => {
+    const e = [{ name: '/a/kick.wav', startTime: 50 }, { name: '/a/hat.wav', startTime: 500 }, { name: '/fm-engine/x.js', startTime: 600 }, { name: '/s', startTime: 700, initiatorType: 'audio' }];
+    expect(ui.audioRequestsSince(e, 100, ui.defaultClassify)).toBe(2);
+  });
+});
+
+describe('offline', () => {
+  test('state: none without a controller or a list; saving until every file is cached', () => {
+    expect(ui.offlineState(false, 5, 5)).toEqual({ kind: 'none' });
+    expect(ui.offlineState(true, 0, 0)).toEqual({ kind: 'none' });
+    expect(ui.offlineState(true, 3, 5)).toEqual({ kind: 'saving', cached: 3, total: 5 });
+    expect(ui.offlineState(true, 5, 5)).toEqual({ kind: 'ready', total: 5 });
+  });
+  test('default asset list: the page and its same-origin files, no API calls', () => {
+    const list = ui.pageAssets([
+      { name: 'https://x.io/assets/a.js', initiatorType: 'script' }, { name: 'https://x.io/assets/a.js#h', initiatorType: 'script' },
+      { name: 'https://cdn.io/f.woff2', initiatorType: 'css' }, { name: 'https://x.io/api/save', initiatorType: 'fetch' },
+    ], 'https://x.io', 'https://x.io/#top');
+    expect(list).toEqual(['https://x.io/', 'https://x.io/assets/a.js']);
+  });
+  test('no service worker here: none', async () => {
+    expect(await ui.checkOffline()).toEqual({ kind: 'none' });
+  });
+  test('uploads: only requests with a body count', () => {
+    expect(ui.sendsBody('POST', 'x')).toBe(true);
+    expect(ui.sendsBody('GET', 'x')).toBe(false);
+    expect(ui.sendsBody('post', null)).toBe(false);
+    expect(ui.sendsBody(undefined, undefined)).toBe(false);
+  });
+  test('the badge shows nothing unless true', () => {
+    expect(renderToStaticMarkup(<ui.OfflineBadge />)).toBe('');
+    expect(renderToStaticMarkup(<ui.OfflineBadge state={{ kind: 'saving', cached: 2, total: 7 }} />)).toContain('Saving for offline… 2/7');
+    expect(renderToStaticMarkup(<ui.OfflineBadge state={{ kind: 'saving', cached: 2, total: 7 }} showSaving={false} />)).toBe('');
+    const ready = renderToStaticMarkup(<ui.OfflineBadge state={{ kind: 'ready', total: 7 }} explainer="Made on your device." />);
+    expect(ready).toContain('Works offline');
+    expect(ready).toContain('<button type="button" class="offline-badge-pill" aria-describedby=');
+    expect(ready).toContain('role="tooltip"');
+  });
+});
+
+describe('overlay', () => {
+  test('a corner overlay', () => {
+    const out = renderToStaticMarkup(<ui.AudioStatsReadout collector={new ui.AudioStatsCollector()} mode="overlay" corner="top-left" within="parent" />);
+    expect(out).toContain('audio-stats is-overlay at-top-left in-parent');
   });
 });

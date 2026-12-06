@@ -3,7 +3,7 @@
 // fact, downloads, memory, device), remembered per browser. Reads at most twice a second (once a second under the
 // comfort settings), only while on screen and the tab is visible; the numbers never animate.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AudioStatsCollector, fullRows, simpleRows, type AudioStatsSnapshot, type StatRow } from '../audioStats';
+import { AudioStatsCollector, fullRows, simpleRows, statusLines, type AudioStatsSnapshot, type StatRow } from '../audioStats';
 import { Segmented } from './Controls';
 
 export type StatsLevel = 'simple' | 'full';
@@ -26,6 +26,11 @@ export interface AudioStatsReadoutProps {
   /** The comparison stream's bitrate. */
   kbps?: number;
   refreshMs?: number;
+  /** inline (a strip in the flow, default) or overlay (a corner of the screen, on top of visuals). */
+  mode?: 'inline' | 'overlay';
+  corner?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  /** overlay only: fixed to the screen (default) or absolute inside the nearest positioned parent. */
+  within?: 'screen' | 'parent';
   className?: string;
 }
 
@@ -36,7 +41,7 @@ const calmNow = () => {
     || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 };
 
-export function AudioStatsReadout({ collector, active = true, defaultOpen = false, title = 'Under the hood', note, kbps = 160, refreshMs = 500, className }: AudioStatsReadoutProps) {
+export function AudioStatsReadout({ collector, active = true, defaultOpen = false, title = 'Under the hood', note, kbps = 160, refreshMs = 500, mode = 'inline', corner = 'bottom-right', within = 'screen', className }: AudioStatsReadoutProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [level, setLevel] = useState<StatsLevel>('simple');
   const [snap, setSnap] = useState<AudioStatsSnapshot | null>(null);
@@ -62,12 +67,20 @@ export function AudioStatsReadout({ collector, active = true, defaultOpen = fals
   }, [collector, active, refreshMs]);
 
   if (!active) return null;
+  const overlay = mode === 'overlay';
   const simple = snap ? simpleRows(snap) : [];
+  const lines = snap ? statusLines(snap) : [];
+  const chips = lines.length ? (
+    <ul className="audio-stats-status" aria-label="Status">
+      {lines.map((l) => <li key={l.key} className={`audio-stats-chip is-${l.tone}`} title={l.hint}><span aria-hidden="true" />{l.text}</li>)}
+    </ul>
+  ) : null;
   const rows = snap ? (level === 'full' ? fullRows(snap, { kbps }) : simple) : [];
   const pick = (l: StatsLevel) => { setLevel(l); saveLevel(l); };
 
   return (
-    <div ref={root} className={['audio-stats', open && 'is-open', className].filter(Boolean).join(' ')}>
+    <div ref={root} className={['audio-stats', open && 'is-open', overlay && `is-overlay at-${corner} in-${within}`, className].filter(Boolean).join(' ')}>
+      {overlay ? chips : null}
       <button type="button" className="audio-stats-strip" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
         <span className="audio-stats-title">{title}</span>
         <span className="audio-stats-line">
@@ -81,6 +94,7 @@ export function AudioStatsReadout({ collector, active = true, defaultOpen = fals
             <Segmented label="Detail" value={level} onChange={pick} options={[{ value: 'simple', label: 'Simple' }, { value: 'full', label: 'Full' }]} />
             <span className="audio-stats-src">measured in this browser</span>
           </div>
+          {overlay ? null : chips}
           {level === 'full'
             ? GROUPS.map((g) => {
               const list = rows.filter((r) => r.group === g.id);

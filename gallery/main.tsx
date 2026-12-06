@@ -18,6 +18,7 @@ import { CommandSection } from './command';
 import { DockSection } from './dock';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
+import { BottomSheetSection } from './bottom-sheet';
 import { ComfortSection } from './comfort';
 import { ExperimentalSection } from './experimental';
 import { SpaceSection } from './space';
@@ -627,6 +628,7 @@ function Gallery() {
         <DockSection />
         <MediaSection />
         <PlayOrbSection />
+        <BottomSheetSection />
         <SpaceSection />
       </div>
     </>

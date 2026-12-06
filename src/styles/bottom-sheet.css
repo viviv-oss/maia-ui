@@ -1,0 +1,52 @@
+/* BottomSheet (src/components/BottomSheet.tsx): detents on a phone, a slim side sheet in short landscape. New in maia-ui,
+   in the style of merope's sheets @ snapshot/flow-engine (df1621e). */
+.bsheet {
+  --bsheet-peek: 64px;
+  --bsheet-drag: 0px;
+  --bsheet-side: 288px;
+  --bsheet-h: calc(var(--bsheet-peek) + env(safe-area-inset-bottom, 0px));
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--bsheet-z, 40);
+  display: flex; flex-direction: column; min-height: 0;
+  height: clamp(var(--bsheet-peek), calc(var(--bsheet-h) - var(--bsheet-drag)), 100dvh);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--glass-strong); backdrop-filter: var(--blur-sheet); -webkit-backdrop-filter: var(--blur-sheet);
+  border: 1px solid var(--hairline); border-bottom: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-sheet); color: var(--ink);
+  transition: height 260ms var(--ease), transform 260ms var(--ease), border-radius 260ms var(--ease);
+}
+.bsheet[data-detent="half"] { --bsheet-h: 52dvh; }
+.bsheet[data-detent="full"] { --bsheet-h: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); }
+.bsheet[data-detent="hidden"] { transform: translateY(calc(100% + 8px)); }
+.bsheet[data-dragging] { transition: none; }
+
+.bsheet-bar { position: relative; flex: none; display: flex; align-items: center; gap: var(--space-2, 8px);
+  min-height: var(--bsheet-peek); padding: 10px var(--space-3, 12px) 0; touch-action: none; user-select: none; }
+.bsheet-handle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 64px; height: 22px; padding: 0;
+  display: grid; place-items: center; background: none; border: 0; cursor: grab; }
+.bsheet-handle::after { content: ""; position: absolute; inset: -11px -8px; } /* a 44 px tall target */
+.bsheet-grip { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-faint); }
+.bsheet-handle:focus-visible { outline: none; }
+.bsheet-handle:focus-visible .bsheet-grip { background: var(--ink); box-shadow: 0 0 0 3px var(--hairline-strong); }
+.bsheet-peek { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2, 8px); }
+.bsheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: var(--space-2, 8px) var(--space-4, 16px) var(--space-4, 16px); }
+.bsheet:is([data-detent="peek"], [data-detent="hidden"]) .bsheet-body { visibility: hidden; }
+
+/* Short landscape: a slim sheet on the right; peek is a pill in the bottom-right corner. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bsheet { left: auto; top: 0; width: calc(var(--bsheet-side) + env(safe-area-inset-right, 0px)); height: auto;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0;
+    border: 0; border-left: 1px solid var(--hairline); border-radius: var(--radius-sheet) 0 0 var(--radius-sheet); }
+  .bsheet-bar { min-height: 52px; padding: 6px var(--space-3, 12px) 0 var(--space-5, 28px); }
+  .bsheet-handle { top: 50%; left: 0; transform: translateY(-50%); width: 22px; height: 44px; }
+  .bsheet-handle::after { inset: -4px -11px; }
+  .bsheet-grip { width: 5px; height: 28px; }
+  .bsheet:is([data-detent="peek"], [data-detent="hidden"]) { top: auto; width: auto; max-width: min(70vw, 460px);
+    right: calc(var(--space-3, 12px) + env(safe-area-inset-right, 0px)); bottom: calc(var(--space-3, 12px) + env(safe-area-inset-bottom, 0px));
+    padding: 0; border: 1px solid var(--hairline); border-radius: 999px; }
+  .bsheet:is([data-detent="peek"], [data-detent="hidden"]) .bsheet-body { display: none; }
+  .bsheet[data-detent="hidden"] { transform: translateX(calc(100% + 24px + env(safe-area-inset-right, 0px))); }
+}
+
+@media (prefers-reduced-motion: reduce) { .bsheet { transition: none; } }
+html[data-motion="reduce"] .bsheet, html[data-performance="on"] .bsheet { transition: none; }

@@ -11,6 +11,12 @@ body,
   height: 100%;
 }
 
+/* iOS Safari inflates text in narrow columns (and every control with it); text sizes are the app's own. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--field);

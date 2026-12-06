@@ -34,7 +34,9 @@ export function tailnetSelf(maxAgeMs = 5 * 60_000): TailnetSelf | null {
   let self: TailnetSelf | null = null;
   const cli = process.env.TAILSCALE_CLI || CLIS.find((c) => existsSync(c)) || 'tailscale';
   try {
-    const r = spawnSync(cli, ['status', '--json'], { encoding: 'utf8', timeout: 3000 });
+    // TAILSCALE_BE_CLI: the macOS app's binary starts its GUI instead of acting as the CLI when it is run without a
+    // terminal (a login item, a server started by launchd); this tells it to be the CLI.
+    const r = spawnSync(cli, ['status', '--json'], { encoding: 'utf8', timeout: 3000, env: { ...process.env, TAILSCALE_BE_CLI: '1' } });
     if (r.status === 0) self = parseStatus(JSON.parse(r.stdout));
   } catch { self = null; }
   cache = { at: Date.now(), self };

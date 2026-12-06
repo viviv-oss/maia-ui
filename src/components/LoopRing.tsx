@@ -141,6 +141,7 @@ class RingRenderer implements FrameClient {
       return;
     }
     const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 3 * dpr;
+    if (R <= 2 * dpr) return; // too small to draw (folded or not laid out yet): a negative radius throws
     const r0 = R * 0.72, amp = R * 0.24;
     // the ring itself
     g.strokeStyle = faint; g.lineWidth = Math.max(1, dpr);

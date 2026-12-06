@@ -1,0 +1,102 @@
+# maia-ui
+
+Maia's design library and its **source of truth** for look and feel. Tokens and React components taken from Merope (`~/sandbox/merope`, tag `snapshot/flow-engine`, commit `df1621e`): calm dark glass over a living background, soft hairlines, generous radii, one easing curve (`--ease`), quiet motion.
+
+    bun run setup      # install locked dependencies
+    bun run dev        # gallery: http://127.0.0.1:5351
+    tools/check.sh     # types + tests
+
+## The rule
+
+Use maia-ui before writing UI in any Maia tool. If a component you need is missing, **build it here first**, in this style (tokens only, hairlines not fills, `--ease` for movement, small caps for section heads), add it to the gallery, then use it. Don't fork the look inside a project. Every file starts with a header naming its Merope source (or saying it is new here).
+
+## What's in it
+
+| File | What |
+| --- | --- |
+| `src/styles/tokens.css` | `--field`, `--ink*`, `--hairline*`, `--glass*`, `--radius-*`, `--ease`, `--font`, `--mono`, plus named values Merope repeats inline |
+| `src/styles/reset.css` | Merope's reset and base; reduced-motion kill switch. Add `maia-fullbleed` to `<body>` for a no-scroll app |
+| `src/styles/chrome.css` | field backdrop, brand, icon button, pills, primary button, status pill, transport, chips, search, equalizer |
+| `src/styles/glass.css` | glass card, sheet (Merope's preferences panel), sections, toggle, slider, text field, notes, links |
+| `src/styles/extras.css` | components built here: select, segmented, number field, keycap, choice list, collapsible, copy button, meter, scope frame |
+| `src/styles/forms.css` | tabs, checkbox, radio group, range slider, stepper, progress bar and ring (glow and motes), badge, empty state, dropzone, table |
+| `src/styles/overlays.css` | dialog, solid pill, popover menu and dropdown, tooltip, toasts, combobox |
+| `src/styles/effects.css` | effect canvases and the effects toggle |
+| `src/styles/lists.css` | thin dark scrollbars everywhere, ScrollArea's drawn bar and fades, PickList rows |
+| `src/styles/diff.css` | DiffView: two texts side by side, line by line (removed tints the left, added the right, changed both) |
+| `src/styles/scale.css` | the size scale: buttons sm/md/lg on one baseline, controls read `--control-*`, form rhythm (`--card-pad`, `--form-gap`, `--group-gap`, `--label-gap`, `--panel-gap`), the Sliders/Dials grid |
+
+Components (`src/index.ts`):
+
+- **From Merope:** all icons (Play, Pause, Previous, Next, ChevronUp, Close, Gear, Search, ArrowUpRight); `Toggle`, `Slider`; `IconButton`, `PillButton`, `PrimaryButton`, `TextButton`, `TextLink`, `PresetPill`; `GlassCard`, `Sheet`, `SheetSection`, `SectionHead`, `SectionHeading`, `Note`, `Help`, `CodeBlock`; `TextField`, `SearchField`, `Chip`, `ChipRow`; `Brand`, `Eyebrow`, `StatusPill`, `Equalizer`, `FieldBackdrop`; `PlayButton`, `Transport` (Merope's CSS, wrapped as components here).
+- **New here:** icons Stop, Copy, Check, Shuffle, Plus, Volume; `Select`, `Segmented`, `NumberField`, `Keycap`, `ChoiceList` (mood or preset picker), `Collapsible`, `GroupLabel`, `CopyButton`, `Meter`, `LevelMeter` (audio level in dBFS with a peak tick), `ScopeFrame`.
+- **ColorPicker:** a controlled six-digit hex picker with a saturation/brightness field, accessible sliders and a hex input.
+- **Forms (new here):** `Tabs` + `TabPanel` (ARIA tablist, arrows, Home/End), `Checkbox`, `RadioGroup` (native inputs),
+  `RangeSlider` (two thumbs), `Stepper`, `Progress` and `ProgressRing` (a soft glow and motes at the head; `glow={false}`
+  turns it off; Reduce Motion keeps the glow, drops the motes), `Badge`, `EmptyState`, `Dropzone`, `Table`.
+- **Overlays (new here):** `Dialog` and `ConfirmDialog` (focus trap, Escape, focus returns; portalled to `<body>`),
+  `Menu` and `Dropdown` (arrows, Home/End, typeahead), `Tooltip`, `ToastStack` + `useToasts`, `Combobox` (searchable
+  select, optional free text).
+- **Parameters:** `Param` draws one value as a `Slider` or a `Knob` with the same props (label, value, min/max/step,
+  `defaultValue` for double-click reset, `unit` or `format`). `ControlGrid` (`title`, `storageKey`, `display`,
+  `columns` 2–4 or `'auto'` with `minColumn`) shows a Sliders / Dials switch and remembers it; `ParamDisplayProvider`
+  sets the app default. Knobs turn on both axes (up or right raises; `axis` limits it), with the wheel, Shift for ten
+  times finer, and the same keys as a Slider (arrows, Shift+arrows and Page Up/Down a tenth, Home/End).
+- **Scrolling and lists (new here):** `ScrollArea` keeps native scrolling but hides the native bar and draws a thin
+  one (fades in while scrolling or hovered, the thumb drags, the rail pages, edge fades show there is more; vertical,
+  horizontal or both). `PickList` is a listbox of rows with a highlighted current row, arrows, Home/End and typeahead.
+  Everything else that scrolls gets a thin dark bar from `lists.css`.
+- **DiffView (new here):** two texts side by side for a review. `diffRows(a, b)` (`src/diff.ts`, plain data, fine on a server) gives
+  rows of `same`, `changed`, `removed` and `added` with line numbers on each side; `DiffView` draws them as a labelled table, and
+  `context={n}` folds long unchanged runs to a count. A page without React can draw the same markup with `diff.css`:
+  `.diff-view > .diff-head + .diff-row[data-kind] > .diff-cell[data-side] > .diff-n + .diff-text`, and `.diff-fold` for a folded run.
+- **Collapsible** takes `meta` (badges or a count on the right of its header); the plain-text `title` stays the button's name and `meta` is its description.
+- **Badge** takes `variant="outline"` (edge only) and `color` (any CSS colour or var()) for an app's own brand colour; maia-ui carries no brand colours.
+- **Marks and cards:** `BrandMark` draws any logo file in the text colour (`size`, and `aspect` for a wordmark wider
+  than it is tall). `GlassCard` takes `variant="panel"` for a padded block and an extra `className`.
+- **Buttons:** `PrimaryButton`, `PillButton`, `IconButton`, `TextButton` and `LinkButton` share `size` sm/md/lg and one
+  baseline; `PillButton` and `IconButton` take `pressed`, `PillButton` and `PrimaryButton` take `danger`. `StarIcon`.
+
+Every control grows to a 44 px target on touch screens (`pointer: coarse`).
+
+## Effects
+
+Optional engine light on the XY pad (a live field and a thumb trail), Progress and ProgressRing, Slider and Knob fills.
+maia-ui depends on no engine: an app registers one with `<EffectsProvider engine={...}>` (an `EffectsEngine`:
+`attach(host, { kind, level, color })` returning `{ update(state), detach() }`, called only while the control is on
+screen; share one rendering context across layers). `createMoteEngine()` is the small built-in 2D engine (one
+animation loop for every layer, a fresh canvas per attach, idle when nothing moves). With no provider the controls keep
+their CSS look, Progress motes included.
+
+Three switches: the saved preference `setEffectsLevel('off' | 'subtle' | 'full')` (localStorage `maia-ui.effects`,
+default subtle; `EffectsToggle` is the control for a settings page), a per-control `effects={false}`, and Reduce Motion,
+which always turns them off. `EffectsProvider level=` pins a level for one subtree.
+
+## Tokens an app can raise
+
+Type: `--text-xs` … `--text-xl`. Controls: `--control-label`, `--control-value`, `--control-text`, `--control-height`.
+Space: `--space-1` … `--space-7`, and the form rhythm above. Status hues: `--info`, `--warn`, `--error` (with `--live`).
+Set them once on `:root` to give every control more room.
+
+## Use it from another project
+
+    "dependencies": { "maia-ui": "link:../maia-ui" }
+
+```tsx
+import 'maia-ui/styles.css';
+import { Sheet, SheetSection, Slider } from 'maia-ui';
+```
+
+The package ships TypeScript source; the app's Vite compiles it. Because maia-ui has its own dev copy of React, the app needs:
+
+- `vite.config.ts`: `resolve: { dedupe: ['react', 'react-dom'] }` and `server.fs.allow: ['.', '../maia-ui']`
+- `tsconfig.json`: `"paths": { "react": ["./node_modules/@types/react"], "react/*": ["./node_modules/@types/react/*"] }`
+
+Apps that only need `ColorPicker` can import `maia-ui/color-picker.css` instead of the full stylesheet; its token fallbacks
+allow it to be used without the global reset.
+
+`~/sandbox/flow-lab` is the first consumer.
+
+## Dependencies
+
+React and React DOM (peer dependencies; the dialog and toasts portal to `<body>`). Everything else is dev tooling for the gallery and checks.

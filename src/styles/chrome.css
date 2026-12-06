@@ -1,0 +1,445 @@
+/* maia-ui chrome: field, brand, buttons, pills. Source: merope src/styles/base.css + player.css (transport, chips, search, equalizer) @ snapshot/flow-engine (df1621e). */
+/* Full-bleed field ------------------------------------------------------- */
+
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #050506;
+}
+
+.field-fallback {
+  background:
+    radial-gradient(circle at 28% 36%, rgba(34, 211, 197, 0.22), transparent 46%),
+    radial-gradient(circle at 72% 62%, rgba(63, 107, 255, 0.24), transparent 52%),
+    radial-gradient(circle at 52% 82%, rgba(217, 77, 255, 0.16), transparent 46%),
+    #050506;
+  animation: field-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes field-drift {
+  from {
+    filter: saturate(1) brightness(1);
+    transform: scale(1);
+  }
+  to {
+    filter: saturate(1.2) brightness(1.08);
+    transform: scale(1.04);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+
+.brand-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.08),
+    0 0 16px rgba(255, 255, 255, 0.65);
+}
+
+.preset-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(8, 8, 10, 0.4);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--ink-dim);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.preset-pill:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(22, 22, 26, 0.52);
+}
+
+.preset-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.preset-index {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.preset-name {
+  white-space: nowrap;
+}
+
+.icon-button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: rgba(8, 8, 10, 0.4);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink-dim);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.icon-button:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(24, 24, 28, 0.55);
+}
+
+.eyebrow {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.hero-cta {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #f5f5f2;
+  color: #08080a;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: auto;
+  transition:
+    transform 0.24s var(--ease),
+    background 0.24s ease;
+}
+
+.hero-cta:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.hero-cta svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* LinkButton (new in maia-ui): an anchor in button clothes, and its disabled state with a tooltip. */
+.link-button {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.link-plain {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+}
+
+.link-button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+.link-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.link-button.is-disabled:hover .link-tip,
+.link-button.is-disabled:focus-visible .link-tip {
+  opacity: 1;
+}
+
+.link-button.is-disabled:hover,
+.link-button.is-disabled:focus-visible {
+  opacity: 0.75;
+}
+
+/* Shared small chrome ---------------------------------------------------- */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.status-pill.is-on {
+  color: rgba(246, 246, 243, 0.78);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.status-dot.is-on,
+.status-pill.is-on .status-dot {
+  background: #8affc1;
+  box-shadow: 0 0 8px rgba(138, 255, 193, 0.7);
+}
+
+.outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.outline-pill:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.outline-pill:disabled {
+  opacity: 0.45;
+}
+
+.outline-pill.wide {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.transport-button {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink-dim);
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.transport-button:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.play-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f4f0;
+  color: #08080a;
+  transition:
+    transform 0.2s var(--ease),
+    background 0.2s ease;
+}
+
+.play-button:hover {
+  background: #fff;
+  transform: scale(1.04);
+}
+
+.play-button:active {
+  transform: scale(0.97);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink-faint);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.search-field:focus-within {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.search-field input::placeholder {
+  color: var(--ink-faint);
+}
+
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.chip span {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--ink-faint);
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.chip[data-active="true"] {
+  background: rgba(246, 246, 243, 0.94);
+  border-color: transparent;
+  color: #08080a;
+}
+
+.chip[data-active="true"] span {
+  color: rgba(8, 8, 10, 0.55);
+}
+
+.equalizer {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 10px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.equalizer i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+  animation: equalize 0.85s ease-in-out infinite alternate;
+}
+
+.equalizer i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.equalizer i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+@keyframes equalize {
+  from {
+    height: 2px;
+  }
+  to {
+    height: 10px;
+  }
+}
+

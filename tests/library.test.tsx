@@ -1,0 +1,235 @@
+// maia-ui tests: markup contracts, CSS coverage and source headers. New in maia-ui (Merope has no UI tests).
+import { describe, expect, test } from 'bun:test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as ui from '../src/index';
+import { hexToHsv, hsvToHex } from '../src/color';
+
+const root = join(import.meta.dir, '..');
+const css = readdirSync(join(root, 'src/styles'))
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => readFileSync(join(root, 'src/styles', f), 'utf8'))
+  .join('\n');
+const html = (el: React.ReactElement) => renderToStaticMarkup(el);
+const noop = () => {};
+
+describe('components', () => {
+  test('ColorPicker exposes its label, current hex, and collapsed state', () => {
+    const out = html(<ui.ColorPicker label="Accent" value="#86c068" onChange={noop} />);
+    expect(out).toContain('Accent');
+    expect(out).toContain('#86C068');
+    expect(out).toContain('aria-expanded="false"');
+  });
+  test('SettingsShell is a dialog with a vertical tab rail grouped by type', () => {
+    const out = html(
+      <ui.SettingsShell title="Settings" active="b" onActive={noop} onClose={noop}
+        categories={[{ id: 'a', label: 'Mood', group: 'Listen' }, { id: 'b', label: 'Harmony', group: 'Music', hint: 'Keys' }]}>
+        <p>pane</p>
+      </ui.SettingsShell>,
+    );
+    expect(out).toContain('role="dialog"');
+    expect(out).toContain('aria-orientation="vertical"');
+    expect(out).toContain('Listen');
+    expect(out).toMatch(/aria-selected="true"[^>]*>Harmony/);
+    expect(out).toContain('Keys');
+  });
+
+  test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
+    const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
+    expect(on).toContain('<a class="link-button hero-cta btn-md"');
+    expect(on).toContain('rel="noopener noreferrer"');
+    const off = html(<ui.LinkButton href="" variant="pill" disabledReason="coming soon">Go</ui.LinkButton>);
+    expect(off).not.toContain('<a');
+    expect(off).not.toContain('href');
+    expect(off).toContain('aria-disabled="true"');
+    expect(off).toContain('role="tooltip"');
+    expect(off).toContain('coming soon');
+    expect(off).toMatch(/aria-describedby="([^"]+)"[^]*id="\1"/);
+  });
+
+  describe('colour conversion', () => {
+    test('round-trips saturated, grey, and dark colours', () => {
+      for (const colour of ['#ff0000', '#00ff00', '#0000ff', '#808080', '#000000', '#293f21']) {
+        expect(hsvToHex(hexToHsv(colour))).toBe(colour);
+      }
+    });
+
+    test('wraps hue and rejects invalid hex values', () => {
+      expect(hsvToHex({ h: 360, s: 1, v: 1 })).toBe('#ff0000');
+      expect(() => hexToHsv('#oops')).toThrow('six-digit');
+    });
+  });
+
+  test('Knob and Fader are sliders carrying their value', () => {
+    const k = html(<ui.Knob label="Space" value={0.5} min={0} max={1} display="50%" onChange={noop} />);
+    expect(k).toContain('role="slider"');
+    expect(k).toContain('aria-valuetext="50%"');
+    const f = html(<ui.Fader label="Pad" value={0.25} min={0} max={1} display="25%" onChange={noop} />);
+    expect(f).toContain('aria-orientation="vertical"');
+    expect(f).toContain('bottom:25%');
+  });
+
+  test('BlockQueue sizes blocks by minutes and fills the active one', () => {
+    const out = html(<ui.BlockQueue onMove={noop} onRemove={noop}
+      blocks={[{ id: '1', label: 'Focus', minutes: 25, active: true, progress: 0.5 }, { id: '2', label: 'Rest', minutes: 5 }]} />);
+    expect(out).toContain('flex-grow:25');
+    expect(out).toContain('width:50%');
+    expect(out).toContain('aria-label="Remove Rest"');
+  });
+
+  test('ColumnList marks the selected row', () => {
+    const out = html(<ui.ColumnList label="Genres" value="b" onChange={noop} items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B', meta: '40%' }]} />);
+    expect(out).toMatch(/aria-selected="true"[^>]*><span>B/);
+  });
+
+  test('XYPad is a labelled slider with marks and a thumb placed from the bottom-left', () => {
+    const out = html(
+      <ui.XYPad label="Place" x={0.25} y={0.75} display="E 25 · W 75" onChange={noop}
+        marks={[{ id: 'a', label: 'Ambient', x: 0.1, y: 0.3 }]} xAxis={['calm', 'driving']} />,
+    );
+    expect(out).toContain('role="slider"');
+    expect(out).toContain('aria-valuetext="E 25 · W 75"');
+    expect(out).toContain('left:25%;bottom:75%');
+    expect(out).toContain('Ambient');
+  });
+
+  test('Toggle is a switch carrying its state', () => {
+    const out = html(<ui.Toggle label="Meld" checked onChange={noop} />);
+    expect(out).toContain('role="switch"');
+    expect(out).toContain('aria-checked="true"');
+  });
+
+  test('PlayButton names the action it will take', () => {
+    expect(html(<ui.PlayButton playing={false} onClick={noop} />)).toContain('aria-label="Play"');
+    expect(html(<ui.PlayButton playing onClick={noop} stopKind="stop" />)).toContain('aria-label="Stop"');
+  });
+
+  test('ChoiceList marks only the chosen item pressed and shows keycaps', () => {
+    const out = html(
+      <ui.ChoiceList
+        label="Mood"
+        value="b"
+        onChange={noop}
+        choices={[
+          { id: 'a', name: 'A', key: '1' },
+          { id: 'b', name: 'B', key: '2' },
+        ]}
+      />,
+    );
+    expect(out.match(/aria-pressed="true"/g)?.length).toBe(1);
+    expect(out).toContain('<kbd class="keycap">2</kbd>');
+  });
+
+  test('Segmented is a radiogroup', () => {
+    const out = html(
+      <ui.Segmented label="Speed" value="x" onChange={noop} options={[{ value: 'x', label: 'X' }, { value: 'y', label: 'Y' }]} />,
+    );
+    expect(out).toContain('role="radiogroup"');
+    expect(out.match(/aria-checked="true"/g)?.length).toBe(1);
+  });
+
+  test('Collapsible starts closed and lazy', () => {
+    const out = html(<ui.Collapsible title="Tune"><p>inside</p></ui.Collapsible>);
+    expect(out).toContain('aria-expanded="false"');
+    expect(out).not.toContain('inside');
+  });
+
+  test('Collapsible meta sits in the header as a description, the title stays the name', () => {
+    const out = html(<ui.Collapsible title="Network" meta={<ui.Badge tone="warn">2 flagged</ui.Badge>}><p>inside</p></ui.Collapsible>);
+    const id = /aria-labelledby="([^"]+)-title"/.exec(out)?.[1];
+    expect(id).toBeTruthy();
+    expect(out).toContain(`<h3 id="${id}-title">Network</h3>`);
+    expect(out).toContain(`aria-describedby="${id}-meta"`);
+    expect(out).toContain('class="collapsible-meta"');
+    expect(out).toContain('2 flagged');
+  });
+
+  test('LevelMeter reads in dBFS with a peak, and says silent at the floor', () => {
+    expect(ui.levelDb(1)).toBe(0);
+    expect(Math.round(ui.levelDb(0.1))).toBe(-20);
+    expect(ui.levelDb(0)).toBe(-60);
+    expect(ui.levelDb(0.0001, -48)).toBe(-48);
+    expect(ui.levelPosition(-30)).toBeCloseTo(0.5);
+    const out = html(<ui.LevelMeter label="Output level" level={0.1} peak={0.5} />);
+    expect(out).toContain('role="meter"');
+    expect(out).toContain('aria-label="Output level"');
+    expect(out).toContain('aria-valuenow="-20"');
+    expect(out).toContain('aria-valuetext="-20 dB, peak -6 dB"');
+    expect(out).toContain('level-meter-peak');
+    expect(out).not.toContain('data-hot');
+    expect(html(<ui.LevelMeter label="L" level={0.9} />)).toContain('data-hot');
+    expect(html(<ui.LevelMeter label="L" level={0} />)).toContain('aria-valuetext="silent"');
+  });
+
+  test('Meter clamps to 0..1', () => {
+    expect(html(<ui.Meter label="Level" value={3} />)).toContain('aria-valuenow="1"');
+  });
+});
+
+describe('DiffView', () => {
+  test('diffRows pairs a rewritten line with its original and keeps line numbers on both sides', () => {
+    const rows = ui.diffRows('a\nmail me at x\nc\nold only', 'a\nmail me at [email]\nc\nnew one\nnew two');
+    expect(rows.map((r) => r.kind)).toEqual(['same', 'changed', 'same', 'changed', 'added']);
+    expect(rows[1]).toEqual({ kind: 'changed', left: { n: 2, text: 'mail me at x' }, right: { n: 2, text: 'mail me at [email]' } });
+    expect(rows[4]!.left).toBeNull();
+    expect(ui.diffCounts(rows)).toEqual({ same: 2, changed: 2, removed: 0, added: 1 });
+  });
+  test('diffRows marks lines only on the left as removed', () => {
+    const rows = ui.diffRows('a\nsecret\nb', 'a\nb');
+    expect(rows.map((r) => r.kind)).toEqual(['same', 'removed', 'same']);
+    expect(rows[1]!.right).toBeNull();
+  });
+  test('DiffView is a labelled table with a row per line and the kind on each row', () => {
+    const out = html(<ui.DiffView label="Private and public" leftLabel="Private" rightLabel="Public" rows={ui.diffRows('a\nb', 'a\nc')} />);
+    expect(out).toContain('role="table"');
+    expect(out).toContain('aria-label="Private and public"');
+    expect(out).toContain('Private</span>');
+    expect(out).toContain('data-kind="changed"');
+    expect(out).toContain('data-side="left"');
+    expect(out).toMatch(/class="diff-text">c</);
+  });
+  test('context folds long unchanged runs into a count', () => {
+    const a = Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n');
+    const out = html(<ui.DiffView label="x" context={2} rows={ui.diffRows(a, a.replace('l10', 'L10'))} />);
+    expect(out).toContain('8 unchanged lines');
+    expect(out).toContain('7 unchanged lines');
+    expect(ui.foldRows(ui.diffRows('a', 'a'), 0)).toHaveLength(1);
+  });
+});
+
+describe('styles', () => {
+  test('every class the components render has a rule', () => {
+    const src = readdirSync(join(root, 'src/components'))
+      .map((f) => readFileSync(join(root, 'src/components', f), 'utf8'))
+      .join('\n');
+    const classes = new Set<string>();
+    // Every quoted string inside className="..." or className={...} or cx(...), ternaries included.
+    for (const m of src.matchAll(/className=("[^"]+"|\{[^}]*\})|cx\(([^)]*)\)/g)) {
+      for (const q of (m[1] ?? m[2]).matchAll(/['"]([a-z][a-z0-9- ]*)['"]/g)) q[1].split(/\s+/).forEach((c) => classes.add(c));
+    }
+    const missing = [...classes].filter((c) => c && !css.includes(`.${c}`));
+    expect(missing).toEqual([]);
+  });
+
+  test('tokens define the Merope core', () => {
+    for (const t of ['--field', '--ink', '--ink-dim', '--ink-faint', '--hairline', '--hairline-soft', '--glass', '--glass-strong', '--radius-card', '--radius-panel', '--ease', '--font', '--mono']) {
+      expect(css).toContain(`${t}:`);
+    }
+  });
+});
+
+describe('provenance', () => {
+  test('every source file names its Merope source and tag', () => {
+    const files = [
+      ...readdirSync(join(root, 'src/components')).map((f) => `src/components/${f}`),
+      ...readdirSync(join(root, 'src/styles')).map((f) => `src/styles/${f}`),
+      'src/index.ts',
+    ];
+    for (const f of files) {
+      const head = readFileSync(join(root, f), 'utf8').split('\n').slice(0, 3).join('\n');
+      expect(head, f).toContain('merope');
+      expect(head, f).toContain('snapshot/flow-engine');
+    }
+  });
+});

@@ -1,0 +1,144 @@
+# maia-ui notes
+
+Material for the real docs later. Written 4 Dec 2026.
+
+## Why it exists
+
+The author named Merope the gold standard for the UX these tools should feel like. maia-ui holds Merope's tokens, styles and
+generic components so every tool (Maia, Sterope, the labs) shares one look, and Merope's player stays its own.
+The rule is in `~/sandbox/AGENTS.md` and `~/.config/opencode/AGENTS.md`: use maia-ui first; build a missing component
+here, in Merope's style, then use it.
+
+## Decisions
+
+- Copied from Merope at `df1621e` (tag `snapshot/flow-engine`); every file names its source, and a test enforces it.
+- Renamed Merope-specific classes: `.player-card` → `.glass-card`, `.prefs-panel` → `.glass-sheet`, `.prefs-*` →
+  `.sheet-*`. The sheet no longer floats by default (`--float` pins it top-right as in Merope).
+- The body no longer hides overflow; full-bleed apps add the `maia-fullbleed` class.
+- New named tokens for values Merope repeated inline (`--live`, `--ink-solid`, `--shadow-sheet`).
+- React is a peer dependency only.
+
+## Using it
+
+Projects link it (`"maia-ui": "link:../maia-ui"`, Bun makes a symlink). With Vite, dedupe React
+(`resolve.dedupe: ['react', 'react-dom']`), allow the folder (`server.fs.allow: ['.', '../maia-ui']`) and point React's
+types at the project's own copy in `tsconfig.json` `paths`. Sterope is the working example.
+
+## Built here for Sterope
+
+Select, Segmented, NumberField, Keycap, ChoiceList (mood picker), Collapsible, GroupLabel, CopyButton, Meter,
+ScopeFrame, and the icons Stop, Copy, Check, Shuffle, Plus, Volume.
+
+## Built here for the splash site
+
+LinkButton: an anchor styled as the primary CTA, the hairline pill or no chrome; with no href it renders disabled
+(focusable, `aria-disabled`, a tooltip saying why) instead of a broken link.
+
+## Built here for ava (6 Dec 2026)
+
+Tabs, Checkbox, RadioGroup, RangeSlider, Stepper, Progress and ProgressRing, Badge, EmptyState, Dropzone, Table, Dialog,
+ConfirmDialog, Menu, Dropdown, Tooltip, ToastStack, Combobox, Param; Slider gained fine Shift+drag, double-click reset,
+big key steps and a vertical form; Select gained stacked and bare layouts; ControlGrid gained the Sliders / Dials switch
+and auto columns; Knob turns on both axes and with the wheel.
+
+Decisions:
+- One size scale (`scale.css`) instead of editing Merope's rules in place, so the Merope files stay close to their
+  source. Sized buttons drop Merope's built-in `margin-top` on `.hero-cta` and `.text-button`; the bare classes keep it.
+- Type and spacing are tokens; ava raises them for more room (asked for "more room to breathe").
+- New class names avoid ones apps already use (`.menu`, `.toast`, `.dialog`, `.tag`): `popover-*`, `toast-card`,
+  `modal`, `badge`.
+- Progress motes are CSS only (four tiny dots per bar) so many can be on screen.
+
+## Not checked yet
+
+Narrow widths, the Tauri shell, reduced motion in the OS.
+
+## Built here for ozo's command center (6 Dec 2026)
+
+OutputLog: a command's live output. Monospace body that stays on the newest line while the reader is at the bottom
+(scroll up and it stops following), keyboard-scrollable (the body takes focus), a status line that is the only thing
+announced (`role="status"`; the log itself is `aria-live="off"`, so a screen reader is not flooded), and a running dot
+that holds still under Reduce Motion. It keeps the last `max` lines.
+
+## Built here for pipip's tracker (6 Dec 2026)
+
+StepPads: lanes of toggle pads (a drum machine or grid controller's view). A `role="grid"` with one tab stop; arrows
+move between pads, Home and End go to a lane's ends, Space or Enter presses. Each pad is a button with `aria-pressed`
+and a name ("Kick, step 5"). A step's value 0..1 is drawn as brightness (a velocity); `playhead` lights a column,
+`beat` accents the first pad of each beat, a lane can be `muted` (dimmed) or take its own `color`. Without `onToggle`
+the grid is read-only (`aria-readonly`, pads `aria-disabled`).
+
+Meter takes `orientation="vertical"` (a channel VU, filling from the bottom, height from its parent or `length`) and
+a `peak` hold line. Pads and meter fills hold still under Reduce Motion.
+
+## Built here for ozo's Instruments page (6 Dec 2026)
+
+LevelMeter: an audio level in dBFS. The bar is the RMS on a -60..0 dB scale (`floor` changes it), a 2px tick marks the
+peak, and a readout sits beside it. It turns warm (`--warn`) from -3 dBFS. Read-only, `role="meter"` with the dB value
+and an `aria-valuetext` such as "-18 dB, peak -9 dB" (or "silent"), so a screen reader hears the level, not a fraction.
+`levelDb` and `levelPosition` are exported for pages that draw their own. Reduced motion drops the bar's transition.
+
+## Built here for ozo's additive synth (6 Dec 2026)
+
+BarDraw: a row of bars you draw with the pointer (a harmonic spectrum, a drawbar set, a row of step values). Press
+and drag across to draw; a fast stroke fills every bar it passed along a line (`strokeBars`, exported). A
+`role="group"` with one tab stop; each bar is a vertical `role="slider"` with its own name (`barLabel`) and value
+text (`format`). Left and Right move between bars, Up and Down change one (Shift or Page Up/Down a tenth), Home and
+End set full or off. `ghost` draws a second set faintly behind (spectrum B under A), `dimFrom` dims bars past a
+count, `color` takes an app's colour, `onCommit` fires once per stroke. Without `onChange` it is read-only.
+
+## Built here for a music tracker (6 Dec 2026)
+
+Four pieces in `Tracker.tsx` / `tracker.css`, brand-neutral (colours by prop or CSS var: `--tg-col`, `--macro-on`,
+`--clip`, `--map-on`):
+
+- **TrackerGrid**: the pattern grid. Rows of columns (channels), each split into fields (note, instrument, volume,
+  effects). One focusable `role="grid"` that names the cursor's field with `aria-activedescendant`; each field is a
+  `gridcell` read as "Pulse 1 Note C-4" or "… empty" (dots and dashes are empty, `isEmptyField`). The app handles
+  every key through `onKeyDown`; the grid handles the pointer: click sets the cursor, drag or Shift-click selects.
+  `focusRow` stays centred (FT2 style, padding above and below), or with `centred={false}` is only scrolled into
+  view. Beat and bar accents, a lit playhead row, an edit-mode cursor colour, and a `header(col)` slot for mute, solo,
+  scopes and meters. Rows are memoised on their text and flags, so a moving playhead redraws two rows.
+- **MacroGraph**: a per-tick sequence (volume, arp, pitch, duty) of integers in `min..max`, drawn with the pointer
+  (`strokeSteps`, exported), `bipolar` from a zero line. A strip under the bars places the loop (click) and release
+  (Shift- or Alt-click) markers; on the keyboard, L and R at the focused step. Each step is a vertical slider; one
+  tab stop. `playStep` lights the step a playing note is on.
+- **ClipLanes**: an arrangement. Lanes on a unit timeline, clips as buttons (one tab stop) with a mini piano roll,
+  an optional effect lane and repeat seams. Drag to move (between lanes too) or drag the right edge to resize; a
+  ghost follows and `onMove`/`onResize` fire only on drop. Keys: arrows move, Up/Down change lane, Shift+arrows
+  resize, Alt+arrows walk between clips, Enter opens, Cmd/Ctrl+D duplicates, Delete removes. The ruler seeks on a
+  click and sets a loop on a drag (Alt-click clears). Snap to a step or to the app's own boundaries (`snapTo`). The
+  playhead and loop run down every lane.
+- **SongMap**: a whole song as a heat map on a canvas, a band per lane, frame marks, a lens rectangle and the
+  playhead. One `role="slider"`: arrows move a focus mark (Shift 16), Home/End, Enter seeks; a click seeks.
+
+Reduced motion: no smooth scrolling and no transitions (the grid jumps to the row).
+
+Spacing pass (6 Dec 2026, "more padding", "especially around the play button"): every gap in the tracker pieces uses
+the spacing tokens. Grid rows are 22px, fields sit 1.2ch apart (`--tg-gap`), columns have `--space-3` side padding and
+roomier headers; MacroGraph shows its label (turn off with `showLabel={false}`) with room around bars, strip and
+caption; ClipLanes lanes default to 72px with a 28px ruler and padded clip labels; SongMap defaults to 88px with
+padding. New layout pieces: **TrackerStack** (pieces `--space-5` apart, a following Note or Help sits `--space-3`
+under its piece as a caption) and **TrackerBar** (the transport row: PlayButton and note centred, `--space-4` apart,
+on the content's left edge).
+
+## CaptureButton (6 Dec 2026)
+
+Asked for by ozo's capture (a look-back buffer on every synth page, "really like how daws let you capture midi"). A
+record-style `outline-pill` with a ring around its dot: the ring fills with `held / window` and glows `--live` while
+the buffer listens. Under it a quiet caption ("listening back 42 s of 60 · Shift+R", or `offText` when the buffer is
+off) that is the button's `aria-describedby`; it is not a live region because it ticks every second, so the app
+announces the saved result. `busy` shows "Saving…" and disables it; `verb="watching back"` for video. `captureFill`
+is exported for custom meters. Reduced motion drops the glow.
+
+## Routing: RoutingMatrix, SendKnobRow, ChannelStrip (6 Dec 2026)
+
+Asked for by ozo's bus and routing core ("build an entire bus and routing system"). `RoutingMatrix` puts sources
+down the side and destinations across the top: one tab stop, arrow keys, Home/End, Enter or Space to toggle. A filled
+dot is the main output, a ring is a send (its arc is the level; blue when pre-fader), a diamond a sidechain key. The
+app decides what is allowed: `allowed(row, col)` returns `true` or the reason, and a refused cell is hatched,
+`aria-disabled` and titled with that reason (a loop, a channel as a target). Dragging a routed cell along its row calls
+`onMove` (the app crossfades the route). `SendKnobRow` is a strip's sends as `Knob`s, each with a Pre toggle.
+`ChannelStrip` stacks name, inserts, sends, pan, a vertical `Meter` beside the `Fader`, M and S, and the output slot;
+`still` (pass `useReducedMotion()`) swaps the moving bar for a rounded dB reading. Tests in `tests/routing.test.tsx`;
+the gallery's Routing section.

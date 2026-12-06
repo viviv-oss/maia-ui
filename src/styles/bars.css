@@ -1,0 +1,56 @@
+/* BarDraw (src/components/Bars.tsx): a row of bars drawn with the pointer. New in maia-ui, on the tokens of
+   merope @ snapshot/flow-engine (df1621e). */
+
+.bar-draw {
+  --bar-on: var(--ink-solid);
+  display: grid;
+  grid-template-columns: repeat(var(--bars), minmax(0, 1fr));
+  gap: 2px;
+  height: var(--bar-height);
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-field);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.bar-draw[data-readonly] { cursor: default; }
+.bar-draw-cell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.bar-draw-cell[data-dim] { opacity: 0.35; }
+.bar-draw-bar,
+.bar-draw-ghost {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 2px;
+}
+.bar-draw-bar::before,
+.bar-draw-ghost::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--bar-level) * 100%);
+  border-radius: 2px 2px 1px 1px;
+}
+.bar-draw-bar::before {
+  background: color-mix(in srgb, var(--bar-on) 70%, transparent);
+  border-top: 2px solid var(--bar-on);
+  transition: height 0.05s linear;
+}
+.bar-draw-ghost::before {
+  border-top: 1px dashed var(--ink-faint);
+  background: rgba(255, 255, 255, 0.05);
+}
+.bar-draw-bar:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .bar-draw-bar::before { transition: none; }
+}

@@ -1,0 +1,60 @@
+/* maia-ui tokens. Source: merope src/styles/base.css @ snapshot/flow-engine (df1621e). The one place colours, radii, easing and fonts live. */
+:root {
+  color-scheme: dark;
+  --field: #040405;
+  --ink: #f6f6f3;
+  --ink-dim: rgba(246, 246, 243, 0.58);
+  --ink-faint: rgba(246, 246, 243, 0.34);
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-soft: rgba(255, 255, 255, 0.075);
+  --glass: rgba(12, 12, 15, 0.55);
+  --glass-strong: rgba(9, 9, 11, 0.84);
+  --radius-card: 22px;
+  --radius-panel: 28px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    sans-serif;
+  --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Derived from values Merope repeats inline (player.css, prefs.css); named here so new components reuse them. */
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --hairline-hover: rgba(255, 255, 255, 0.3);
+  --ink-solid: #f4f4f0;
+  --ink-on-solid: #08080a;
+  --live: #8affc1;
+  --radius-sheet: 24px;
+  --radius-field: 12px;
+  --radius-pill: 999px;
+  --blur-glass: blur(30px) saturate(1.5);
+  --blur-sheet: blur(40px) saturate(1.3);
+  --shadow-card: 0 24px 60px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-sheet: 0 40px 90px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* Status hues (new in maia-ui, shared with the badge, toast and dialog). */
+  --info: #8fb3ff;
+  --warn: #ffc97a;
+  --error: #ff8f8f;
+  /* Type and spacing scale (new in maia-ui). Controls read these, so an app can give everything more room in one place. */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --control-label: 12.5px;
+  --control-value: 10.5px;
+  --control-text: 11.5px;
+  --control-height: 30px;
+  --scroll-thumb: rgba(255, 255, 255, 0.22);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.42);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  /* Form rhythm (new in maia-ui): card padding, row and group gaps, label to control, tabs to panel. */
+  --card-pad: 30px;
+  --form-gap: 16px;
+  --group-gap: 28px;
+  --label-gap: 8px;
+  --panel-gap: 12px;
+}

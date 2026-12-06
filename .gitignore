@@ -1,0 +1,9 @@
+node_modules
+dist
+*.tsbuildinfo
+.DS_Store
+
+# secrets and tool caches
+.env
+.env.*
+!.env.example

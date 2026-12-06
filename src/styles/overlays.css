@@ -1,0 +1,487 @@
+/* maia-ui overlays built here, not in Merope, in its style: dialog, solid pill, popover menu, dropdown, tooltip,
+   toasts, combobox. Style source: merope src/styles/prefs.css (.prefs-panel glass, now .glass-sheet) @ snapshot/flow-engine
+   (df1621e). Uses tokens.css only. */
+
+/* Dialog ------------------------------------------------------------------ */
+
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  animation: maia-fade 0.2s ease;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-sheet);
+  -webkit-backdrop-filter: var(--blur-sheet);
+  box-shadow: var(--shadow-sheet);
+  outline: none;
+  animation: maia-rise 0.32s var(--ease);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.modal-text {
+  margin-bottom: 4px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.solid-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-solid);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-on-solid);
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+
+.solid-pill:hover {
+  background: #ffffff;
+}
+
+.solid-pill:active {
+  transform: scale(0.97);
+}
+
+.solid-pill.danger {
+  background: color-mix(in srgb, var(--error) 88%, white);
+}
+
+.solid-pill:disabled {
+  opacity: 0.45;
+}
+
+@keyframes maia-fade {
+  from { opacity: 0; }
+}
+
+@keyframes maia-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+
+/* Popover menu and dropdown ---------------------------------------------- */
+
+.dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.dropdown-chevron {
+  display: inline-grid;
+  transform: rotate(180deg);
+  color: var(--ink-faint);
+}
+
+.popover-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 50;
+  min-width: 200px;
+  max-width: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-sheet);
+  -webkit-backdrop-filter: var(--blur-sheet);
+  box-shadow: var(--shadow-sheet);
+  outline: none;
+  animation: maia-pop 0.18s var(--ease);
+}
+
+.popover-menu.at-point {
+  top: auto;
+}
+
+@keyframes maia-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.popover-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.popover-item[data-active] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.popover-item[data-danger] {
+  color: color-mix(in srgb, var(--error) 70%, white);
+}
+
+.popover-item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.popover-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  color: var(--ink-dim);
+}
+
+.popover-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popover-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.popover-separator {
+  margin: 4px 2px;
+  border: 0;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.popover-heading {
+  padding: 6px 9px 3px;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Tooltip ----------------------------------------------------------------- */
+
+.tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 55;
+  width: max-content;
+  max-width: 260px;
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.2s var(--ease),
+    visibility 0s linear 0.16s;
+}
+
+.tooltip-bubble[data-side="bottom"] {
+  top: calc(100% + 8px);
+  bottom: auto;
+  transform: translate(-50%, -3px);
+}
+
+.tooltip-bubble[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.16s ease,
+    transform 0.2s var(--ease);
+}
+
+/* Toasts ------------------------------------------------------------------ */
+
+.toast-stack {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.toast-stack > div {
+  display: contents;
+}
+
+.toast-stack[data-placement="top-right"] { top: 14px; right: 14px; }
+.toast-stack[data-placement="bottom-right"] { bottom: 14px; right: 14px; flex-direction: column-reverse; }
+.toast-stack[data-placement="bottom"] { bottom: 14px; left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
+
+.toast-card {
+  --toast: var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--toast);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8);
+  font-size: 13px;
+  color: var(--ink);
+  pointer-events: auto;
+  animation: maia-toast 0.3s var(--ease);
+}
+
+.toast-card[data-tone="live"] { --toast: color-mix(in srgb, var(--live) 55%, transparent); }
+.toast-card[data-tone="info"] { --toast: color-mix(in srgb, var(--info) 55%, transparent); }
+.toast-card[data-tone="warn"] { --toast: color-mix(in srgb, var(--warn) 60%, transparent); }
+.toast-card[data-tone="error"] { --toast: color-mix(in srgb, var(--error) 70%, transparent); }
+
+@keyframes maia-toast {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.toast-action {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+}
+
+.toast-close:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Combobox ---------------------------------------------------------------- */
+
+.combobox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.combobox-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.combobox-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.combobox-field input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-field);
+  background: rgba(0, 0, 0, 0.28);
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.combobox-field input:focus {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(0, 0, 0, 0.38);
+}
+
+.combobox-field input::placeholder {
+  color: var(--ink-faint);
+}
+
+.combobox-chevron {
+  position: absolute;
+  right: 10px;
+  display: inline-grid;
+  transform: rotate(180deg);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.combobox-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 260px;
+  margin: 6px 0 0;
+  padding: 5px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur-sheet);
+  -webkit-backdrop-filter: var(--blur-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+.combobox-list[hidden] {
+  display: none;
+}
+
+.combobox-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.combobox-option[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+
+.combobox-option[data-chosen] .combobox-option-label::after {
+  content: " ✓︎";
+  color: var(--ink-faint);
+}
+
+.combobox-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combobox-option-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.combobox-empty {
+  padding: 6px 9px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* Touch: every target at least 44 px ------------------------------------- */
+
+@media (pointer: coarse) {
+  .popover-item,
+  .combobox-option {
+    min-height: 44px;
+  }
+  .solid-pill,
+  .combobox-field input {
+    height: 44px;
+  }
+  .toast-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-scrim,
+  .modal,
+  .popover-menu,
+  .toast-card {
+    animation: none;
+  }
+}

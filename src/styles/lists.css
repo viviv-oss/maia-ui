@@ -1,0 +1,238 @@
+/* maia-ui scrolling and lists, new in maia-ui, in the style of merope src/styles/prefs.css (choice rows, hairlines)
+   @ snapshot/flow-engine (df1621e): thin dark scrollbars for anything that scrolls, ScrollArea's drawn overlay bar and
+   edge fades, PickList rows. Uses tokens.css only. */
+
+/* Anything that scrolls and isn't in a ScrollArea yet: a thin dark bar, no track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--scroll-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover) padding-box;
+}
+
+/* ScrollArea -------------------------------------------------------------- */
+
+.scroll-area {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.scroll-view {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline-offset: -2px;
+  height: 100%;
+}
+
+.scroll-content {
+  min-width: 0;
+}
+
+.scroll-view::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-view[data-direction="vertical"] {
+  overflow-x: hidden;
+}
+
+.scroll-view[data-direction="horizontal"] {
+  overflow-y: hidden;
+}
+
+.scroll-area[data-fade] .scroll-view {
+  --fade-t: 0px;
+  --fade-b: 0px;
+  --fade-l: 0px;
+  --fade-r: 0px;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%),
+    linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.scroll-area[data-edge-top] .scroll-view { --fade-t: 22px; }
+.scroll-area[data-edge-bottom] .scroll-view { --fade-b: 22px; }
+.scroll-area[data-edge-left] .scroll-view { --fade-l: 22px; }
+.scroll-area[data-edge-right] .scroll-view { --fade-r: 22px; }
+
+.scroll-rail {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.scroll-rail[data-axis="y"] {
+  top: 2px;
+  right: 1px;
+  bottom: 2px;
+  width: 12px;
+}
+
+.scroll-rail[data-axis="x"] {
+  left: 2px;
+  right: 2px;
+  bottom: 1px;
+  height: 12px;
+}
+
+.scroll-area[data-awake] > .scroll-rail,
+.scroll-rail:hover {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+
+.scroll-thumb {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  background: var(--scroll-thumb);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: default;
+  transition:
+    width 0.18s var(--ease),
+    height 0.18s var(--ease),
+    background 0.18s ease;
+}
+
+.scroll-rail[data-axis="y"] .scroll-thumb {
+  top: 0;
+  right: 2px;
+  width: 4px;
+}
+
+.scroll-rail[data-axis="x"] .scroll-thumb {
+  left: 0;
+  bottom: 2px;
+  height: 4px;
+}
+
+.scroll-rail[data-axis="y"]:hover .scroll-thumb,
+.scroll-rail[data-axis="y"] .scroll-thumb:active {
+  width: 8px;
+}
+
+.scroll-rail[data-axis="x"]:hover .scroll-thumb,
+.scroll-rail[data-axis="x"] .scroll-thumb:active {
+  height: 8px;
+}
+
+.scroll-rail:hover .scroll-thumb,
+.scroll-thumb:active {
+  background: var(--scroll-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail,
+  .scroll-thumb {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .scroll-rail {
+    display: none; /* touch scrolls the content; the OS shows its own indicator */
+  }
+}
+
+/* PickList ---------------------------------------------------------------- */
+
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+
+.pick-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  font-size: var(--control-text);
+  color: var(--ink-dim);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.18s ease,
+    background 0.22s var(--ease);
+}
+
+.pick-item:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pick-item[aria-selected="true"] {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px var(--hairline-soft);
+}
+
+.pick-list:focus-visible .pick-item[data-focus] {
+  outline: 1.5px solid rgba(255, 255, 255, 0.7);
+  outline-offset: -1.5px;
+}
+
+.pick-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pick-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  color: var(--ink-faint);
+}
+
+.pick-item[aria-selected="true"] .pick-icon {
+  color: var(--live);
+}
+
+.pick-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-meta {
+  flex: none;
+  font-size: var(--control-value);
+  color: var(--ink-faint);
+}
+
+@media (pointer: coarse) {
+  .pick-item {
+    min-height: 44px;
+  }
+}

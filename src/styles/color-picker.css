@@ -1,0 +1,32 @@
+/* Color picker is new in maia-ui, using merope tokens @ snapshot/flow-engine (df1621e). */
+.maia-color-picker { min-width: 0; color: var(--ink, #f6f6f3); font: inherit; }
+.maia-color-trigger {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
+  border: 1px solid var(--hairline-soft, rgba(255,255,255,.075)); border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.maia-color-trigger:hover, .maia-color-trigger[aria-expanded="true"] { border-color: var(--hairline-hover, rgba(255,255,255,.3)); }
+.maia-color-trigger:focus-visible, .maia-color-panel input:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
+.maia-color-swatch { flex: none; width: 20px; height: 20px; border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 6px; }
+.maia-color-name { flex: 1; min-width: 0; color: var(--ink-dim, rgba(246,246,243,.58)); }
+.maia-color-value { color: var(--ink-dim, rgba(246,246,243,.58)); font: 10px var(--mono, monospace); }
+.maia-color-panel { display: flex; flex-direction: column; gap: 8px; padding: 10px 2px; }
+.maia-color-field {
+  position: relative; box-sizing: border-box; height: 110px; margin: 3px;
+  border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 8px; cursor: crosshair;
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  touch-action: none;
+}
+.maia-color-marker {
+  position: absolute; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid white;
+  border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.7); transform: translate(-50%, -50%); pointer-events: none;
+}
+.maia-color-slider { display: grid; grid-template-columns: 1fr auto; gap: 3px; color: var(--ink-dim, rgba(246,246,243,.58)); }
+.maia-color-slider input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--ink, #f6f6f3); cursor: pointer; }
+.maia-color-hue { appearance: none; height: 12px; border-radius: 999px; background: linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.maia-color-hue::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 2px solid white; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.maia-color-hue::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid white; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.maia-color-hex { display: flex; align-items: center; gap: 10px; color: var(--ink-dim, rgba(246,246,243,.58)); }
+.maia-color-hex input { box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 6px; background: var(--glass-strong, rgba(9,9,11,.84)); color: var(--ink, #f6f6f3); font: 12px var(--mono, monospace); }
+.maia-color-hex input[aria-invalid="true"] { border-color: #ff9a88; }
+.maia-color-error { color: #ff9a88; font-size: 11px; }

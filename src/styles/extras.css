@@ -1,0 +1,567 @@
+/* maia-ui components built here, not in Merope, in its style: select, segmented, number field, choice list,
+   keycap, collapsible, copy button, meter, scope frame. Style source: merope src/styles/prefs.css + player.css
+   (chip, play-button, text-field, section-heading) @ snapshot/flow-engine (df1621e). Uses tokens.css only. */
+
+/* Select ------------------------------------------------------------------ */
+
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.select-row > label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-faint);
+}
+
+.select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 30px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.02);
+  font: inherit;
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.select-wrap select:hover {
+  color: var(--ink);
+  border-color: var(--hairline-hover);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.select-wrap svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+
+.select-wrap option {
+  background: #121215;
+  color: var(--ink);
+}
+
+/* Segmented --------------------------------------------------------------- */
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.segmented.wide {
+  display: flex;
+  width: 100%;
+}
+
+.segment {
+  flex: 1;
+  height: 24px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  transition:
+    color 0.18s ease,
+    background 0.24s var(--ease);
+}
+
+.segment:hover {
+  color: var(--ink);
+}
+
+.segment[aria-checked="true"] {
+  background: rgba(246, 246, 243, 0.94);
+  color: var(--ink-on-solid);
+}
+
+/* Number field ------------------------------------------------------------ */
+
+.number-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.number-field input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.number-field input:focus {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(0, 0, 0, 0.38);
+}
+
+.number-field input::-webkit-inner-spin-button {
+  opacity: 0.35;
+}
+
+/* Keycap ------------------------------------------------------------------ */
+
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--hairline-soft);
+  border-bottom-color: var(--hairline);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ink-faint);
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+/* Choice list (pick one of a few named things, each with a dot and a key) -- */
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink-dim);
+  transition:
+    color 0.18s ease,
+    background 0.24s var(--ease);
+}
+
+.choice:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.choice[aria-pressed="true"] {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px var(--hairline-soft);
+}
+
+.choice-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  transition:
+    background 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.choice[aria-pressed="true"] .choice-dot {
+  background: var(--choice-color, var(--ink));
+  box-shadow: 0 0 10px var(--choice-color, rgba(255, 255, 255, 0.65));
+}
+
+.choice-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice[aria-pressed="true"] .keycap {
+  color: var(--ink-dim);
+  border-color: var(--hairline);
+}
+
+/* Collapsible ------------------------------------------------------------- */
+
+.collapsible-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.collapsible-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.collapsible-head h3 {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  transition: color 0.2s ease;
+}
+
+.collapsible-head:hover h3,
+.collapsible-head[aria-expanded="true"] h3 {
+  color: var(--ink-dim);
+}
+
+.collapsible-chevron {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 50%;
+  color: var(--ink-faint);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.collapsible-chevron svg {
+  transform: rotate(180deg);
+  transition: transform 0.35s var(--ease);
+}
+
+.collapsible-head[aria-expanded="true"] .collapsible-chevron svg {
+  transform: rotate(0deg);
+}
+
+.collapsible-head:hover .collapsible-chevron {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.collapsible-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s var(--ease),
+    opacity 0.26s ease;
+}
+
+.collapsible-body[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapsible-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.group-label {
+  margin: 14px 0 0;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(246, 246, 243, 0.24);
+}
+
+/* Copy button (an outline pill that confirms) ----------------------------- */
+
+.copy-button[data-done="true"] {
+  color: var(--live);
+  border-color: rgba(138, 255, 193, 0.32);
+}
+
+/* Meter ------------------------------------------------------------------- */
+
+.meter {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--ink-solid);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
+.meter[data-orientation="vertical"] {
+  width: 6px;
+  height: 100%;
+  min-height: 24px;
+}
+.meter[data-orientation="vertical"] .meter-fill {
+  inset: auto 0 0 0;
+  height: 100%;
+  transform-origin: center bottom;
+}
+.meter-peak {
+  position: absolute;
+  background: var(--live);
+}
+.meter:not([data-orientation]) .meter-peak { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.meter[data-orientation="vertical"] .meter-peak { left: 0; right: 0; height: 2px; margin-bottom: -1px; }
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill { transition: none; }
+}
+
+/* Step pads (lanes of toggle pads, a grid controller's view) -------------- */
+
+.step-pads {
+  --pad-on: var(--ink-solid);
+  display: grid;
+  gap: 6px;
+  overflow-x: auto;
+}
+.step-lane {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) repeat(var(--pad-steps), var(--pad));
+  align-items: center;
+  gap: 4px;
+}
+.step-lane[data-muted] { opacity: 0.45; }
+.step-lane-label {
+  padding-right: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.step-cell { display: block; }
+.step-pad {
+  display: block;
+  width: var(--pad);
+  height: var(--pad);
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background-color 0.08s linear, border-color 0.08s linear;
+}
+.step-pad[data-beat] { border-color: var(--hairline-hover); }
+.step-pad[data-on] {
+  border-color: var(--pad-on);
+  background: color-mix(in srgb, var(--pad-on) calc(35% + var(--pad-level) * 60%), transparent);
+}
+.step-pad[data-now] { box-shadow: inset 0 0 0 2px var(--live); }
+.step-pad[data-now][data-on] { background: var(--live); border-color: var(--live); }
+.step-pad[aria-disabled="true"] { cursor: default; }
+.step-pad:hover:not([aria-disabled="true"]) { border-color: var(--ink-dim); }
+.step-pad:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .step-pad { transition: none; }
+}
+
+/* Level meter (dBFS bar, peak tick, readout) ------------------------------ */
+
+.level-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.level-meter-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.level-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--live);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+
+.level-meter-peak {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.level-meter[data-hot] .level-meter-fill,
+.level-meter[data-hot] .level-meter-peak {
+  background: var(--warn);
+}
+
+.level-meter-value {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-meter-fill { transition: none; }
+}
+
+/* Scope frame (a quiet glass window for a canvas: spectrum, wave) --------- */
+
+.scope-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-card);
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.scope-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scope-label {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+/* Compact play button (36px is Merope's; 30px for dense panels) ----------- */
+
+.play-button.small {
+  width: 30px;
+  height: 30px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Output log: a command's live output (OutputLog) -------------------------- */
+
+.output-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.output-log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  min-width: 0;
+}
+
+.output-log-title {
+  font-family: var(--mono);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.output-log-status { white-space: nowrap; }
+.output-log-actions { margin-left: auto; display: inline-flex; gap: 6px; }
+
+.output-log-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+}
+.output-log[data-status="running"] .output-log-dot { background: var(--info); animation: output-log-pulse 1.2s var(--ease) infinite alternate; }
+.output-log[data-status="done"] .output-log-dot { background: var(--live); }
+.output-log[data-status="failed"] .output-log-dot { background: var(--error); }
+.output-log[data-status="failed"] .output-log-status { color: var(--error); }
+
+@keyframes output-log-pulse { from { opacity: 1; } to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .output-log[data-status="running"] .output-log-dot { animation: none; }
+}
+
+.output-log-body {
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.output-log-body:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.output-log-empty { color: var(--ink-dim); font-family: var(--font); }

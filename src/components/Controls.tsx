@@ -1,0 +1,447 @@
+// maia-ui form controls. Toggle and Slider: merope src/ui/Controls.tsx @ snapshot/flow-engine (df1621e).
+// TextField, SearchField, Chip: merope prefs.css / player.css markup. Select, Segmented, NumberField, XYPad: new in maia-ui.
+// Slider gained (new here) fine Shift+drag, double-click reset, big steps and a vertical form.
+
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffectLayer } from './Effects';
+import { ChevronUpIcon, SearchIcon } from './Icons';
+
+export interface ToggleProps {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+export function Toggle({ label, description, checked, onChange }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      className="toggle-row"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="toggle-copy">
+        <span className="toggle-label">{label}</span>
+        {description ? <span className="toggle-description">{description}</span> : null}
+      </span>
+      <span className="switch" data-on={checked} aria-hidden="true">
+        <span className="switch-knob" />
+      </span>
+    </button>
+  );
+}
+
+export interface SliderProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  /** The shown value; also read to screen readers. Defaults to the number. */
+  display?: string;
+  onChange: (value: number) => void;
+  /** Double-click resets to this. */
+  defaultValue?: number;
+  orientation?: 'horizontal' | 'vertical';
+  /** Hide the label row (the slider is still named). */
+  hideLabel?: boolean;
+  disabled?: boolean;
+  /** Effect layer on the fill while dragged (needs an EffectsProvider). Default true. */
+  effects?: boolean;
+}
+
+/** The value a key moves a slider to, or null when the key isn't a slider key. Shared by Slider, Knob and Fader:
+ *  arrows step, Shift+arrows and PageUp/PageDown move a tenth, Home/End go to the ends. */
+export function keyStep(key: string, shift: boolean, value: number, min: number, max: number, step: number): number | null {
+  const big = Math.max(step, (max - min) / 10);
+  const c = (v: number) => Math.min(max, Math.max(min, v));
+  switch (key) {
+    case 'ArrowUp': case 'ArrowRight': return c(value + (shift ? big : step));
+    case 'ArrowDown': case 'ArrowLeft': return c(value - (shift ? big : step));
+    case 'PageUp': return c(value + big);
+    case 'PageDown': return c(value - big);
+    case 'Home': return min;
+    case 'End': return max;
+    default: return null;
+  }
+}
+
+/** Merope's hairline slider (a native range, so it works everywhere), plus: Shift+drag for ten-times-finer moves,
+ *  double-click to reset, Shift+arrows for big steps, and a vertical form. */
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step = 0.05,
+  display,
+  onChange,
+  defaultValue,
+  orientation = 'horizontal',
+  hideLabel = false,
+  disabled,
+  effects = true,
+}: SliderProps) {
+  const fine = useRef<{ at: number; v: number; size: number } | null>(null);
+  const host = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState(false);
+  useEffectLayer(host, 'fill', { value: (value - min) / (max - min || 1), active }, effects && orientation === 'horizontal');
+  const snap = (v: number) => Math.min(max, Math.max(min, Number((Math.round((v - min) / step) * step + min).toFixed(6))));
+  const vertical = orientation === 'vertical';
+  const shown = display ?? String(value);
+  const onDown = (e: PointerEvent<HTMLInputElement>) => {
+    if (!e.shiftKey || disabled) return;
+    // Shift+drag: take over from the native thumb and move a tenth as far.
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const box = e.currentTarget.getBoundingClientRect();
+    fine.current = { at: vertical ? e.clientY : e.clientX, v: value, size: (vertical ? box.height : box.width) || 1 };
+  };
+  const onMove = (e: PointerEvent<HTMLInputElement>) => {
+    const f = fine.current;
+    if (!f) return;
+    const pos = vertical ? e.clientY : e.clientX;
+    const d = ((vertical ? f.at - pos : pos - f.at) / f.size) * (max - min) * (e.shiftKey ? 0.1 : 1);
+    f.at = pos;
+    f.v = Math.min(max, Math.max(min, f.v + d));
+    const n = snap(f.v);
+    if (n !== value) onChange(n);
+  };
+  const onUp = () => {
+    fine.current = null;
+  };
+  const cls = ['slider-row', vertical && 'vertical', hideLabel && 'bare'].filter(Boolean).join(' ');
+  return (
+    <label className={cls} data-disabled={disabled || undefined}>
+      {hideLabel ? null : (
+        <span className="slider-head">
+          <span className="slider-label">{label}</span>
+          <span className="slider-value">{shown}</span>
+        </span>
+      )}
+      <span className="slider-input" ref={host}>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        aria-valuetext={shown}
+        aria-orientation={vertical ? 'vertical' : undefined}
+        onChange={(event) => {
+          if (!fine.current) onChange(Number(event.target.value));
+        }}
+        onPointerDown={(e) => {
+          setActive(true);
+          onDown(e);
+        }}
+        onPointerMove={onMove}
+        onPointerUp={() => {
+          setActive(false);
+          onUp();
+        }}
+        onPointerCancel={() => {
+          setActive(false);
+          onUp();
+        }}
+        onDoubleClick={() => {
+          if (defaultValue !== undefined && !disabled) onChange(defaultValue);
+        }}
+        onKeyDown={(e) => {
+          if (!e.shiftKey && e.key !== 'PageUp' && e.key !== 'PageDown') return;
+          const next = keyStep(e.key, e.shiftKey, value, min, max, step);
+          if (next === null) return;
+          e.preventDefault();
+          onChange(snap(next));
+        }}
+      />
+      </span>
+    </label>
+  );
+}
+
+export interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}
+
+export function TextField({ label, value, onChange, placeholder }: TextFieldProps) {
+  return (
+    <label className="text-field">
+      <span>{label}</span>
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
+export interface SearchFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  label?: string;
+}
+
+export function SearchField({ value, onChange, placeholder = 'Search', label = 'Search' }: SearchFieldProps) {
+  return (
+    <label className="search-field">
+      <SearchIcon size={14} />
+      <input
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={label}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
+export interface ChipProps {
+  label: string;
+  count?: ReactNode;
+  active?: boolean;
+  onClick?: () => void;
+}
+
+export function Chip({ label, count, active = false, onClick }: ChipProps) {
+  return (
+    <button type="button" className="chip" data-active={active} aria-pressed={active} onClick={onClick}>
+      {label}
+      {count !== undefined ? <span>{count}</span> : null}
+    </button>
+  );
+}
+
+export function ChipRow({ children }: { children: ReactNode }) {
+  return <div className="chip-row">{children}</div>;
+}
+
+export interface Option<T extends string> {
+  value: T;
+  label: string;
+  disabled?: boolean;
+}
+
+export interface SelectProps<T extends string> {
+  label: string;
+  value: T;
+  options: readonly Option<T>[];
+  onChange: (value: T) => void;
+  /** row: label left, select right (Merope's prefs). stack: label above. bare: no visible label (still named). */
+  layout?: 'row' | 'stack' | 'bare';
+  disabled?: boolean;
+  /** Hover text. */
+  title?: string;
+  /** Stretch the select to the row's width. */
+  wide?: boolean;
+}
+
+/** A native select (so phones and tablets get their own picker) in a hairline pill. */
+export function Select<T extends string>({ label, value, options, onChange, layout = 'row', disabled, title, wide = false }: SelectProps<T>) {
+  const id = useId();
+  return (
+    <div className={`select-row ${layout}${wide ? ' wide' : ''}`} title={title}>
+      <label htmlFor={id} className={layout === 'bare' ? 'visually-hidden' : undefined}>{label}</label>
+      <span className="select-wrap">
+        <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as T)}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value} disabled={option.disabled}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronUpIcon size={12} />
+      </span>
+    </div>
+  );
+}
+
+export interface SegmentedProps<T extends string> {
+  label: string;
+  value: T;
+  options: readonly Option<T>[];
+  onChange: (value: T) => void;
+  wide?: boolean;
+}
+
+export function Segmented<T extends string>({ label, value, options, onChange, wide = false }: SegmentedProps<T>) {
+  return (
+    <div className={wide ? 'segmented wide' : 'segmented'} role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          className="segment"
+          aria-checked={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export interface NumberFieldProps {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange: (value: number) => void;
+  /** Sits to the right of the input, e.g. a Shuffle pill. */
+  action?: ReactNode;
+}
+
+/** A labelled number input. Ignores non-numbers so a half-typed value never reaches onChange. */
+export function NumberField({ label, value, min, max, step = 1, onChange, action }: NumberFieldProps) {
+  const id = useId();
+  return (
+    <div className="slider-row">
+      <span className="slider-head">
+        <label className="slider-label" htmlFor={id}>
+          {label}
+        </label>
+        <span className="slider-value">{value}</span>
+      </span>
+      <div className="number-field">
+        <input
+          id={id}
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(event) => {
+            const n = event.currentTarget.valueAsNumber;
+            if (Number.isFinite(n)) onChange(Math.trunc(n));
+          }}
+        />
+        {action}
+      </div>
+    </div>
+  );
+}
+
+export interface XYMark {
+  id: string;
+  label: string;
+  /** 0..1 from left to right. */
+  x: number;
+  /** 0..1 from bottom to top. */
+  y: number;
+}
+
+export interface XYPadProps {
+  label: string;
+  /** 0..1 from left to right. */
+  x: number;
+  /** 0..1 from bottom to top. */
+  y: number;
+  display: string;
+  /** Called while dragging and on arrow keys. */
+  onChange: (x: number, y: number) => void;
+  /** Called once when a drag or key press settles. */
+  onCommit?: (x: number, y: number) => void;
+  /** Axis names: [left, right] and [bottom, top]. */
+  xAxis?: [string, string];
+  yAxis?: [string, string];
+  /** Labelled points on the field, e.g. presets; clicking one moves there. */
+  marks?: readonly XYMark[];
+  /** Live field and thumb trail (needs an EffectsProvider). Default true. */
+  effects?: boolean;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** A two-axis slider: a quiet field with a thumb, optional labelled marks. Arrow keys move by 2% (Shift: 10%). */
+export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, marks = [], effects = true }: XYPadProps) {
+  const field = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+  useEffectLayer(field, 'field', { x, y, active }, effects);
+  const last = useRef({ x, y });
+  last.current = { x, y };
+
+  const at = (event: PointerEvent<HTMLDivElement>) => {
+    const box = field.current!.getBoundingClientRect();
+    return { x: clamp01((event.clientX - box.left) / box.width), y: clamp01(1 - (event.clientY - box.top) / box.height) };
+  };
+  const onDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setActive(true);
+    const p = at(event);
+    onChange(p.x, p.y);
+  };
+  const onMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const p = at(event);
+    onChange(p.x, p.y);
+  };
+  const onUp = (event: PointerEvent<HTMLDivElement>) => {
+    setActive(false);
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    const p = at(event);
+    onCommit?.(p.x, p.y);
+  };
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const d = event.shiftKey ? 0.1 : 0.02;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] };
+    const m = moves[event.key];
+    if (!m) return;
+    event.preventDefault();
+    const nx = clamp01(last.current.x + m[0]);
+    const ny = clamp01(last.current.y + m[1]);
+    onChange(nx, ny);
+    onCommit?.(nx, ny);
+  };
+
+  return (
+    <div className="xy-row">
+      <span className="slider-head">
+        <span className="slider-label">{label}</span>
+        <span className="slider-value">{display}</span>
+      </span>
+      <div
+        ref={field}
+        className="xy-field"
+        role="slider"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuetext={display}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onKeyDown={onKey}
+      >
+        {marks.map((m) => (
+          <span key={m.id} className="xy-mark" style={{ left: `${m.x * 100}%`, bottom: `${m.y * 100}%` }}>
+            <span className="xy-mark-label">{m.label}</span>
+          </span>
+        ))}
+        <span className="xy-thumb" style={{ left: `${x * 100}%`, bottom: `${y * 100}%` }} aria-hidden="true" />
+      </div>
+      {xAxis || yAxis ? (
+        <span className="xy-axes">
+          {xAxis ? <span>{xAxis[0]} → {xAxis[1]}</span> : <span />}
+          {yAxis ? <span>{yAxis[0]} ↑ {yAxis[1]}</span> : null}
+        </span>
+      ) : null}
+    </div>
+  );
+}

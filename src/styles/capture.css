@@ -1,0 +1,43 @@
+/* CaptureButton (src/components/Capture.tsx): a look-back buffer's capture button with a ring meter. New in maia-ui,
+   on the .outline-pill and --live tokens of merope src/styles/base.css @ snapshot/flow-engine (df1621e). */
+
+.capture {
+  --capture-fill: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.capture-button { gap: var(--space-2); }
+.capture-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--ink-faint) calc(var(--capture-fill) * 360deg), var(--hairline-soft) 0);
+}
+.capture[data-on] .capture-ring {
+  background: conic-gradient(var(--live) calc(var(--capture-fill) * 360deg), var(--hairline) 0);
+  box-shadow: 0 0 8px -2px var(--live);
+}
+.capture-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--error);
+  box-shadow: 0 0 0 2px var(--field);
+}
+.capture-button:disabled .capture-dot { background: var(--ink-faint); }
+.capture-label { white-space: nowrap; }
+.capture-caption {
+  color: var(--ink-dim);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capture[data-on] .capture-ring { box-shadow: none; }
+}

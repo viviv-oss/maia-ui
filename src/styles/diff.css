@@ -1,0 +1,65 @@
+/* DiffView (src/components/Diff.tsx): two texts side by side, line by line. New in maia-ui, on the tokens of
+   merope @ snapshot/flow-engine (df1621e). Removed lines tint the left in the error hue,
+   added lines tint the right in the live hue, and a changed row tints both. Monospace, wraps long lines, never scrolls sideways. */
+.diff-view {
+  --diff-left: var(--error);
+  --diff-right: var(--live);
+  display: grid;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-field);
+  overflow: hidden;
+  background: var(--glass);
+  font: 12px/1.55 var(--mono);
+}
+.diff-head,
+.diff-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.diff-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--glass-strong);
+  border-bottom: 1px solid var(--hairline);
+  font: 600 var(--text-sm)/1 var(--font);
+  color: var(--ink-dim);
+}
+.diff-head > span { padding: 9px 12px; }
+.diff-head > span + span,
+.diff-cell + .diff-cell { border-left: 1px solid var(--hairline-soft); }
+.diff-cell {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  min-height: 1.55em;
+}
+.diff-n {
+  padding: 0 8px 0 0;
+  text-align: right;
+  color: var(--ink-faint);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.diff-text {
+  padding: 0 10px 0 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.diff-row[data-kind="same"] .diff-text { color: var(--ink-dim); }
+.diff-row:is([data-kind="removed"], [data-kind="changed"]) .diff-cell[data-side="left"] {
+  background: color-mix(in srgb, var(--diff-left) 10%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--diff-left) 70%, transparent);
+}
+.diff-row:is([data-kind="added"], [data-kind="changed"]) .diff-cell[data-side="right"] {
+  background: color-mix(in srgb, var(--diff-right) 9%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--diff-right) 65%, transparent);
+}
+.diff-cell[data-empty="true"] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hairline-soft) 6px 7px); }
+.diff-fold {
+  padding: 4px 12px;
+  border-block: 1px dashed var(--hairline-soft);
+  color: var(--ink-faint);
+  font: var(--text-xs)/1.4 var(--font);
+  text-align: center;
+}

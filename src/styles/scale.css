@@ -1,0 +1,340 @@
+/* maia-ui size scale, new in maia-ui: one height, padding and type scale for buttons (sm, md, lg) and the control
+   tokens (--control-label, --control-value, --control-text, --control-height) applied to the controls taken from
+   merope src/styles/player.css + prefs.css @ snapshot/flow-engine (df1621e). Loaded last so an app can raise every
+   control by setting the tokens once. */
+
+/* Buttons: same heights, padding and type; they line up in a row --------- */
+
+.outline-pill,
+.hero-cta,
+.solid-pill,
+.icon-button,
+.text-button {
+  --btn-h: var(--control-height);
+  --btn-pad: var(--space-3);
+  --btn-text: var(--control-text);
+}
+
+.btn-sm {
+  --btn-h: calc(var(--control-height) - 6px);
+  --btn-pad: calc(var(--space-3) - 2px);
+  --btn-text: calc(var(--control-text) - 1px);
+}
+
+.btn-md {
+  --btn-h: var(--control-height);
+  --btn-pad: var(--space-3);
+  --btn-text: var(--control-text);
+}
+
+.btn-lg {
+  --btn-h: calc(var(--control-height) + 10px);
+  --btn-pad: calc(var(--space-4) + 2px);
+  --btn-text: calc(var(--control-text) + 1.5px);
+}
+
+:is(.outline-pill, .hero-cta, .solid-pill, .icon-button, .text-button):is(.btn-sm, .btn-md, .btn-lg) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--btn-h);
+  margin: 0;
+  font-size: var(--btn-text);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+:is(.outline-pill, .hero-cta, .solid-pill):is(.btn-sm, .btn-md, .btn-lg) {
+  padding: 0 var(--btn-pad);
+  border: 1px solid var(--hairline);
+}
+
+.hero-cta:is(.btn-sm, .btn-md, .btn-lg),
+.solid-pill:is(.btn-sm, .btn-md, .btn-lg) {
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.icon-button:is(.btn-sm, .btn-md, .btn-lg) {
+  width: var(--btn-h);
+  padding: 0;
+}
+
+.text-button:is(.btn-sm, .btn-md, .btn-lg) {
+  padding: 0 2px;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 4px;
+}
+
+.text-button:is(.btn-sm, .btn-md, .btn-lg):hover {
+  text-decoration-color: currentColor;
+}
+
+.hero-cta:is(.btn-sm, .btn-md, .btn-lg):hover {
+  transform: none;
+}
+
+.hero-cta:disabled,
+.icon-button:disabled,
+.text-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon-button[aria-pressed="true"] {
+  color: var(--live);
+  border-color: color-mix(in srgb, var(--live) 50%, transparent);
+}
+
+.outline-pill[aria-pressed="true"] {
+  color: var(--live);
+  border-color: color-mix(in srgb, var(--live) 55%, transparent);
+  background: color-mix(in srgb, var(--live) 7%, transparent);
+}
+
+.outline-pill.danger {
+  color: color-mix(in srgb, var(--error) 75%, white);
+  border-color: color-mix(in srgb, var(--error) 50%, transparent);
+}
+
+.hero-cta.danger {
+  background: color-mix(in srgb, var(--error) 88%, white);
+}
+
+/* Controls read the shared tokens ----------------------------------------- */
+
+.slider-label,
+.select-row > label,
+.toggle-label,
+.stepper-label,
+.combobox-label,
+.radio-legend {
+  font-size: var(--control-label);
+}
+
+.slider-value,
+.knob-value,
+.fader-value {
+  font-size: var(--control-value);
+}
+
+.knob-label,
+.fader-label {
+  font-size: calc(var(--control-label) - 1.5px);
+}
+
+.select-wrap select {
+  height: var(--control-height);
+  padding: 0 30px 0 var(--space-3);
+  font-size: var(--control-text);
+}
+
+.segment {
+  height: calc(var(--control-height) - 6px);
+  padding: 0 var(--space-3);
+  font-size: var(--control-text);
+}
+
+.chip {
+  height: calc(var(--control-height) - 3px);
+  padding: 0 var(--space-3);
+  font-size: var(--control-text);
+}
+
+.chip span {
+  font-size: var(--control-value);
+}
+
+.tab {
+  min-height: calc(var(--control-height) - 4px);
+  font-size: var(--control-text);
+}
+
+.check-row,
+.radio-row {
+  font-size: calc(var(--control-label) + 0.5px);
+}
+
+.stepper {
+  height: var(--control-height);
+}
+
+.stepper-input,
+.stepper-unit {
+  font-size: var(--control-value);
+}
+
+.combobox-field input {
+  height: var(--control-height);
+  font-size: calc(var(--control-text) + 0.5px);
+}
+
+.popover-item,
+.combobox-option {
+  font-size: calc(var(--control-text) + 1px);
+}
+
+/* Select layouts (new in maia-ui) */
+
+.select-row.stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.select-row.bare {
+  display: inline-flex;
+  padding: 0;
+}
+
+.select-row.wide .select-wrap,
+.select-row.stack .select-wrap,
+.select-row.wide select,
+.select-row.stack select {
+  width: 100%;
+}
+
+.select-wrap select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Control grid: header toggle; dials pack denser -------------------------- */
+
+.control-grid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.control-grid-head .pane-group-title {
+  margin: 0;
+}
+
+.control-grid[data-display="dial"] {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--space-4) var(--space-2);
+  justify-items: center;
+}
+
+.control-grid[data-display="dial"] .knob {
+  width: 100%;
+  max-width: 96px;
+}
+
+.control-grid[data-display="dial"] .knob-label,
+.control-grid[data-display="dial"] .knob-value {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.knob[data-disabled] {
+  opacity: 0.45;
+}
+
+/* Touch: 44 px targets ---------------------------------------------------- */
+
+@media (pointer: coarse) {
+  :is(.outline-pill, .hero-cta, .solid-pill, .icon-button):is(.btn-sm, .btn-md) {
+    min-height: 44px;
+  }
+  .icon-button:is(.btn-sm, .btn-md) {
+    min-width: 44px;
+  }
+  .select-wrap select,
+  .segment,
+  .chip {
+    min-height: 44px;
+  }
+  .knob-dial {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Form rhythm: card padding, row and group gaps, labels, panels ----------- */
+
+.glass-card.panel {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: var(--card-pad);
+}
+
+.glass-card.panel > .section-heading,
+.glass-card.panel > .section-head {
+  margin-bottom: var(--form-gap);
+}
+
+/* one row after another: the same gap whatever the controls are */
+:is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .progress, .toggle-row, .text-field)
+  + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .slider-row, .progress, .toggle-row, .text-field) {
+  margin-top: var(--form-gap);
+}
+
+.slider-row + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider) {
+  margin-top: calc(var(--form-gap) - 8px);
+}
+
+.check-row + .check-row {
+  margin-top: calc(var(--form-gap) / 2);
+}
+
+.check-row,
+.radio-row {
+  min-height: 28px;
+  padding: 4px 0;
+}
+
+.radio-group {
+  gap: 6px;
+}
+
+.radio-legend {
+  margin-bottom: var(--label-gap);
+}
+
+.select-row.stack,
+.combobox,
+.stepper-row {
+  gap: var(--label-gap);
+}
+
+.slider-row .slider-head + .slider-input input[type="range"],
+.range-slider .range-track {
+  margin-top: calc(var(--label-gap) + 8px);
+}
+
+.slider-row.vertical {
+  padding-top: var(--form-gap);
+}
+
+.tabs + .tab-panel,
+.tabs + * {
+  margin-top: var(--panel-gap);
+}
+
+.control-grid {
+  gap: var(--group-gap);
+}
+
+.control-grid[data-display="dial"] {
+  gap: var(--form-gap) var(--space-3);
+}
+
+.control-grid-head {
+  margin-bottom: var(--form-gap);
+}
+
+.pane-group {
+  padding: var(--space-4);
+}

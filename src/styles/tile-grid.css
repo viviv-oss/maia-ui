@@ -1,3 +1,4 @@
+/* tile-grid.css is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
 /* TileGrid (new in maia-ui): a grid of tiles to pick one from. The app styles what is inside a tile; the grid gives the
    layout, the hover, the picked edge and the focus ring. No motion beyond a short colour change, off under Reduce Motion. */
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min, 220px), 100%), 1fr)); gap: var(--panel-gap, 12px); }

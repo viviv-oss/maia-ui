@@ -1,3 +1,4 @@
+// GlyphMark is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
 // New in maia-ui (not in Merope), 6 Dec 2026. GlyphMark: a tiny one-idea icon drawn from shape data the app passes in,
 // in one of three looks: 'line' (strokes in one tint), 'duo' (two tones: tinted fills under the main strokes, the
 // back layers in the ink) and 'hub' (the glyph inside a small ring, like a reel seen through a cassette window; the

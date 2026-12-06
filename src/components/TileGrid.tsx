@@ -1,3 +1,4 @@
+// TileGrid is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
 // TileGrid (new in maia-ui, 6 Dec 2026, for ozo's plugin catalog): a grid of tiles to pick one from, such as a
 // storefront of cards. The whole grid is one tab stop (a listbox of options); arrows move across and down the grid as
 // it wraps, Home and End jump, Return or Space picks. Each tile's content comes from the app (render), so the app

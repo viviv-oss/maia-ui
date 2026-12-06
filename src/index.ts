@@ -50,3 +50,4 @@ export * from './components/BottomSheet';
 export * from './components/OrbitField';
 export * from './components/Experimental';
 export * from './components/Session';
+export * from './components/SplitPane';

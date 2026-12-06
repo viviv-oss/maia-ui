@@ -5,7 +5,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  comfort, comfortActive, comfortState, installComfort, subscribeComfort, togglePerformanceMode,
+  comfort, comfortActive, comfortState, defaultComfort, installComfort, resolveComfort, subscribeComfort, togglePerformanceMode,
   type ComfortFollow, type ComfortPrefs, type ComfortState,
 } from '../theme/comfort';
 import { chordMatches, formatChord } from '../keys';
@@ -19,13 +19,19 @@ const subscribe = (f: () => void) => {
   return () => { a(); b(); };
 };
 const getPrefs = () => comfort.get();
-const serverState = comfortState;
+// What a prerendered page was drawn with: the defaults, no OS settings and no saved choice. Hydration must match it,
+// so the server snapshot is this, never the live state (6 Dec 2026: an OS Reduce Motion lit the comfort dot during
+// hydration and React threw #418). The live state follows right after hydration.
+const SERVER_PREFS = defaultComfort();
+const SERVER_STATE = resolveComfort(SERVER_PREFS);
+const serverState = () => SERVER_STATE;
+const serverPrefs = () => SERVER_PREFS;
 
 /** The comfort settings: `state` is what is in force (OS folded in), `prefs` what was chosen, `set` changes them. */
 export function useComfort(): { state: ComfortState; prefs: ComfortPrefs; set: (p: Partial<ComfortPrefs>) => void } {
   useEffect(installComfort, []);
   const state = useSyncExternalStore(subscribe, comfortState, serverState);
-  const prefs = useSyncExternalStore(subscribe, getPrefs, getPrefs);
+  const prefs = useSyncExternalStore(subscribe, getPrefs, serverPrefs);
   return { state, prefs, set: comfort.set };
 }
 

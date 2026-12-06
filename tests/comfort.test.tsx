@@ -94,3 +94,17 @@ test('comfortMotionQuery follows the setting and fires change', () => {
   expect(n).toBe(2);
   ui.comfort.set(ui.defaultComfort());
 });
+
+describe('hydration', () => {
+  test('server markup is always the defaults, whatever is saved or set on this machine (no #418 on hydration)', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const m = await import('../src/index');
+    const before = m.comfort.get();
+    m.comfort.set({ motion: 'on', calm: true });
+    try {
+      const out = renderToStaticMarkup(<m.ComfortMenu />);
+      expect(out).not.toContain('comfort-dot');
+      expect(out).not.toContain('aria-pressed="true"');
+    } finally { m.comfort.set(before); }
+  });
+});

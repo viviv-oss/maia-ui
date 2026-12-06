@@ -351,6 +351,10 @@ export interface XYMark {
   tier?: 'parent' | 'child';
   /** false hides the label but keeps the dot (collision avoidance). Default true. */
   showLabel?: boolean;
+  /** 0..1 how visited (a soft glow behind the dot; a fog of war). Default: none. */
+  heat?: number;
+  /** A loved spot: a small star by the dot. */
+  loved?: boolean;
 }
 
 export interface XYPadProps {
@@ -371,12 +375,14 @@ export interface XYPadProps {
   marks?: readonly XYMark[];
   /** Live field and thumb trail (needs an EffectsProvider). Default true. */
   effects?: boolean;
+  /** Leave out the label and readout row (the field keeps its name); for a wrapper with its own header. */
+  bare?: boolean;
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** A two-axis slider: a quiet field with a thumb, optional labelled marks. Arrow keys move by 2% (Shift: 10%). */
-export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, marks = [], effects = true }: XYPadProps) {
+export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, marks = [], effects = true, bare = false }: XYPadProps) {
   const field = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   useEffectLayer(field, 'field', { x, y, active }, effects);
@@ -388,6 +394,9 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
     return { x: clamp01((event.clientX - box.left) / box.width), y: clamp01(1 - (event.clientY - box.top) / box.height) };
   };
   const onDown = (event: PointerEvent<HTMLDivElement>) => {
+    // no text selection while dragging; focus by hand, since preventDefault also skips the click's focus
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     setActive(true);
     const p = at(event);
@@ -418,11 +427,13 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
   };
 
   return (
-    <div className="xy-row">
-      <span className="slider-head">
-        <span className="slider-label">{label}</span>
-        <span className="slider-value">{display}</span>
-      </span>
+    <div className={bare ? 'xy-row bare' : 'xy-row'}>
+      {bare ? null : (
+        <span className="slider-head">
+          <span className="slider-label">{label}</span>
+          <span className="slider-value">{display}</span>
+        </span>
+      )}
       <div
         ref={field}
         className="xy-field"
@@ -438,7 +449,8 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
       >
         {marks.map((m) => (
           <span key={m.id} className={m.tier ? `xy-mark ${m.tier}` : 'xy-mark'} data-label={m.showLabel === false ? 'off' : undefined}
-            style={{ left: `${m.x * 100}%`, bottom: `${m.y * 100}%`, ...(m.presence === undefined ? {} : { '--presence': Math.max(0, Math.min(1, m.presence)).toFixed(3) }) } as CSSProperties}>
+            data-edge={m.x < 0.18 ? 'start' : m.x > 0.82 ? 'end' : undefined} data-loved={m.loved ? '' : undefined}
+            style={{ left: `${m.x * 100}%`, bottom: `${m.y * 100}%`, ...(m.presence === undefined ? {} : { '--presence': Math.max(0, Math.min(1, m.presence)).toFixed(3) }), ...(m.heat === undefined ? {} : { '--heat': Math.max(0, Math.min(1, m.heat)).toFixed(3) }) } as CSSProperties}>
             <span className="xy-mark-label">{m.label}</span>
           </span>
         ))}

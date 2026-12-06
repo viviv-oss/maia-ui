@@ -30,6 +30,9 @@ export interface ZoomOptions {
   /** A label's size in field units: width per character and height. Default 0.017 and 0.06. */
   charWidth?: number;
   lineHeight?: number;
+  /** The field's size in px, when known: label boxes are then sized from real 9-10 px type (narrow fields declutter
+   *  more). Overrides charWidth and lineHeight. */
+  fieldPx?: { width: number; height: number };
 }
 
 const smooth = (e0: number, e1: number, v: number) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
@@ -37,7 +40,8 @@ const smooth = (e0: number, e1: number, v: number) => { const t = Math.min(1, Ma
 /** The marks to draw for a cursor at (x, y): presence, tier and which labels show. */
 export function zoomMarks(points: readonly ZoomPoint[], at: { x: number; y: number }, o: ZoomOptions = {}): XYMark[] {
   const reach = o.reach ?? 0.3, near = o.near ?? 0.1, aspect = o.aspect ?? 4 / 3;
-  const cw = o.charWidth ?? 0.017, lh = o.lineHeight ?? 0.06;
+  const cw = o.fieldPx ? 5.6 / Math.max(80, o.fieldPx.width) : (o.charWidth ?? 0.017);
+  const lh = o.fieldPx ? 14 / Math.max(60, o.fieldPx.height) : (o.lineHeight ?? 0.06);
   const dist = (p: ZoomPoint) => Math.hypot((p.x - at.x) * aspect, p.y - at.y) / Math.max(1, aspect);
   const marks = points.map((p) => {
     const d = dist(p);
@@ -50,7 +54,9 @@ export function zoomMarks(points: readonly ZoomPoint[], at: { x: number; y: numb
   const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const labelled = new Set<string>();
   for (const m of order) {
-    const w = m.p.label.length * cw, box = { x0: m.p.x - w / 2, x1: m.p.x + w / 2, y0: m.p.y + 0.01, y1: m.p.y + 0.01 + lh };
+    // anchored as the CSS anchors it: inward near either edge (data-edge), centred elsewhere
+    const w = m.p.label.length * cw, x0 = m.p.x < 0.18 ? m.p.x : m.p.x > 0.82 ? m.p.x - w : m.p.x - w / 2;
+    const box = { x0, x1: x0 + w, y0: m.p.y + 0.01, y1: m.p.y + 0.01 + lh };
     if (placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
     placed.push(box);
     labelled.add(m.p.id);

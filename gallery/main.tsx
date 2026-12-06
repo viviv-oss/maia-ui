@@ -17,6 +17,7 @@ import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { MediaSection } from './media';
 import { ComfortSection } from './comfort';
+import { SpaceSection } from './space';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
 const engine = createMoteEngine();
@@ -620,6 +621,7 @@ function Gallery() {
         <KitSection />
         <CommandSection />
         <MediaSection />
+        <SpaceSection />
       </div>
     </>
   );

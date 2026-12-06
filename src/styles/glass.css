@@ -278,6 +278,21 @@
   touch-action: none;
   outline-offset: 4px;
   transition: border-color 0.2s var(--ease);
+  /* dragging never selects the marks' labels or page text, and a long press shows no callout */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.xy-field .xy-mark-label,
+.xy-axes,
+.space-field,
+.space-canvas,
+.space-axes,
+.space-hint {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .xy-field:hover {
@@ -371,6 +386,66 @@
   font-size: 9px;
   color: var(--ink-faint);
 }
+
+/* XYPad marks near an edge anchor their label inward, so it never runs past the field; a long readout wraps. */
+.xy-mark[data-edge="start"] .xy-mark-label { left: -2px; transform: none; }
+.xy-mark[data-edge="end"] .xy-mark-label { left: auto; right: -2px; transform: none; }
+.xy-row .slider-head { min-width: 0; }
+.xy-row .slider-value { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.xy-row.bare .xy-field { margin-top: 0; }
+
+/* Visited marks (heat 0..1): a soft glow behind the dot. Loved marks: a small star. */
+.xy-mark::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--xy-heat, var(--accent)) 0, transparent 70%);
+  opacity: calc(var(--heat, 0) * 0.55);
+  pointer-events: none;
+}
+.xy-mark[data-loved]::after {
+  content: "\2605";
+  position: absolute;
+  left: 5px;
+  bottom: 1px;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--xy-star, var(--accent));
+}
+:root[data-performance="on"] .xy-mark::before { background: var(--xy-heat, var(--accent)); inset: -1px; opacity: calc(var(--heat, 0) * 0.4); }
+
+/* MapSpacePad: one header (name, Map / Space, the readout) over either view. */
+.map-space { display: grid; gap: 8px; min-width: 0; padding: 11px 0; }
+.map-space-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.map-space-head .segmented { flex: none; }
+.map-space-head .segment { padding: 3px 10px; font-size: 11px; }
+.map-space-readout { margin: 0; min-width: 0; font-family: var(--mono); font-size: 10px; line-height: 1.35; color: var(--ink-dim); overflow-wrap: anywhere; }
+.map-space-note { margin: 0; font-size: 10px; color: var(--ink-faint); }
+.map-space .xy-row { padding: 0; }
+
+/* SpacePad: the 3D view, a canvas over a deep, faintly fogged field. */
+.space-pad { display: grid; gap: 4px; min-width: 0; }
+.space-field {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: var(--xy-max-height, 340px);
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-field);
+  background: radial-gradient(ellipse at 50% 58%, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.28) 78%), rgba(255, 255, 255, 0.015);
+  cursor: grab;
+  touch-action: none;
+  outline-offset: 4px;
+}
+.space-field:active { cursor: grabbing; }
+.space-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.space-depth .slider-row { padding: 4px 0 0; }
+.space-axes { flex-wrap: wrap; gap: 4px 10px; }
+.space-legend { display: inline-flex; align-items: center; gap: 4px; }
+.space-legend i { display: inline-block; width: 32px; height: 4px; border-radius: 2px; background: var(--space-legend, var(--accent)); }
+.space-hint { font-size: 9px; color: var(--ink-faint); }
 
 .note {
   margin-top: 12px;

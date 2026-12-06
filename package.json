@@ -10,7 +10,8 @@
     "./tokens.css": "./src/styles/tokens.css",
     "./color-picker.css": "./src/styles/color-picker.css",
     "./tailnet": "./src/server/tailnet.ts",
-    "./qr": "./src/qr.js"
+    "./qr": "./src/qr.js",
+    "./space-pad": "./src/components/SpacePad.tsx"
   },
   "scripts": {
     "setup": "bun install --frozen-lockfile",

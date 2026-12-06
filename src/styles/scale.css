@@ -258,7 +258,12 @@
   .knob-dial {
     width: 44px;
     height: 44px;
-  }  /* iOS Safari zooms the whole page into a field under 16 px when it takes focus, and stays zoomed. */
+  }
+  .play-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* iOS Safari zooms the whole page into a field under 16 px when it takes focus, and stays zoomed. */
   .text-field input,
   .select-wrap select,
   .combobox-field input,

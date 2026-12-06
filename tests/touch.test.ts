@@ -14,6 +14,11 @@ describe('touch', () => {
     expect(coarse).toMatch(/\.stepper-input \{\s*font-size: 16px;/);
   });
 
+  test('PlayButton is at least 44 px under a finger (36 px with a mouse)', () => {
+    const scale = sheets.find((s) => s.f === 'scale.css')!.css;
+    expect(scale.slice(scale.indexOf('@media (pointer: coarse)'))).toMatch(/\.play-button \{\s*min-width: 44px;\s*min-height: 44px;/);
+  });
+
   test('every 100vh height has a 100dvh line after it (the visible height under iOS toolbars)', () => {
     for (const { f, css } of sheets) {
       for (const rule of css.split('}')) {

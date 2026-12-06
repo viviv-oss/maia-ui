@@ -57,6 +57,14 @@ Components (`src/index.ts`):
 - **Buttons:** `PrimaryButton`, `PillButton`, `IconButton`, `TextButton` and `LinkButton` share `size` sm/md/lg and one
   baseline; `PillButton` and `IconButton` take `pressed`, `PillButton` and `PrimaryButton` take `danger`. `StarIcon`.
 
+- **OrbitField and OrbitTray (new here):** a top-down well (or several side by side) in one canvas: rings, gates on
+  each ring as spokes, a hole or wormhole at the centre, a purple funnel ground, bodies with motion trails and gates
+  that flash when the host says one was crossed. Drop bodies from an `OrbitTray` by dragging (the drag's last motion is
+  a flick for speed) or by arming a token and pressing-and-flicking in the field (touch); `drawGates` + `onGate` for
+  drawing gates. Pure helpers: `fieldLayout`, `fieldPolar`, `fieldPoint`, `flickSpeed`, `ringIndexAt`, `snapAngle`,
+  `orbitFieldMode`, `spectrumAt`. 30 fps cap on the shared ticker; Performance and Reduce Motion: plain dots at 6 fps.
+  See `docs/orbit-field.md`.
+
 Every control grows to a 44 px target on touch screens (`pointer: coarse`).
 
 ## Effects

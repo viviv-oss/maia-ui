@@ -1,0 +1,61 @@
+/* maia-ui OrbitField and OrbitTray: a top-down well of rings and gates, and tokens to drop into it. New in maia-ui, in
+   the style of merope @ snapshot/flow-engine (df1621e). The canvas draws the field; this only frames it. */
+.orbit-field {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.orbit-field-canvas {
+  display: block;
+  width: 100%;
+  border-radius: min(var(--radius-card), 14px);
+  background: radial-gradient(120% 100% at 50% 50%, rgba(109, 59, 216, 0.10), transparent 70%), rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--hairline-soft);
+  touch-action: none;
+  cursor: default;
+}
+.orbit-field[data-armed] .orbit-field-canvas { cursor: crosshair; border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
+.orbit-field[data-draw] .orbit-field-canvas { cursor: cell; }
+.orbit-field-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.orbit-field-caption {
+  color: var(--ink-dim);
+  font-size: var(--text-xs, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.orbit-token {
+  --orbit-token: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-sm, 30px);
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-soft);
+  background: var(--glass, rgba(255, 255, 255, 0.04));
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm, 13px);
+  cursor: grab;
+  transition: border-color 0.15s var(--ease, ease), background 0.15s var(--ease, ease);
+}
+.orbit-token:hover { border-color: color-mix(in oklab, var(--orbit-token) 60%, transparent); }
+.orbit-token:active { cursor: grabbing; }
+.orbit-token[data-armed] { border-color: var(--orbit-token); background: color-mix(in oklab, var(--orbit-token) 18%, transparent); }
+.orbit-token:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.orbit-token-coin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--orbit-token) 55%, color-mix(in oklab, var(--orbit-token) 40%, #000));
+  box-shadow: 0 0 8px color-mix(in oklab, var(--orbit-token) 70%, transparent);
+}
+@media (pointer: coarse) { .orbit-token { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .orbit-token { transition: none; } }
+:root[data-performance="on"] .orbit-token-coin { box-shadow: none; }

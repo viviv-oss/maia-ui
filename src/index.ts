@@ -37,4 +37,5 @@ export * from './components/Comfort';
 export * from './components/OutputScope';
 export * from './components/ResponseGraph';
 export * from './components/ClipView';
+export * from './components/OrbitField';
 export * from './components/Experimental';

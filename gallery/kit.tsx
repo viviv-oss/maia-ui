@@ -5,6 +5,7 @@ import { ShareLink } from '../src/index';
 import { OutputScope, outputScopeCost, type ScopePalette } from '../src/index';
 import { ClipView, type ClipRegion } from '../src/index';
 import { OrbitView, Toggle, type OrbitDot } from '../src/index';
+import { OrbitField, OrbitTray, type OrbitFieldDrop, type OrbitFieldFlash, type OrbitFieldWell } from '../src/index';
 import { ResponseGraph } from '../src/index';
 import { SpectrumBars, DiffView, TiltCard, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
@@ -309,6 +310,46 @@ function OrbitCard() {
   );
 }
 
+
+const FIELD_WELLS: OrbitFieldWell[] = [{ hole: 0.08, rings: [
+  { outer: 1, gates: [0, 0.25, 0.5, 0.75], label: '4/4' },
+  { outer: 0.66, gates: [0, 0.2, 0.4, 0.6, 0.8], label: '5:4' },
+  { outer: 0.38, gates: Array.from({ length: 7 }, (_, i) => i / 7), label: '7/8' },
+] }];
+const FIELD_TOKENS = [{ value: 'red', label: 'Coin', hue: 0.1 }, { value: 'blue', label: 'Planet', hue: 0.45 }, { value: 'gold', label: 'Comet', hue: 0.85 }];
+
+function OrbitFieldCard() {
+  // Bodies spiral in (speeding up as they fall), and each gate they pass flashes; drop more from the tray.
+  const [bodies, setBodies] = useState([{ id: 'a', hue: 0.1, r0: 0.95, th0: 0, born: 0 }]);
+  const [armed, setArmed] = useState<string | null>(null);
+  const [live, setLive] = useState(true);
+  const [perf, setPerf] = useState(false);
+  const flashList = useState<OrbitFieldFlash[]>([])[0];
+  const pos = useCallback(() => {
+    const now = performance.now() / 1000;
+    return bodies.map((b) => {
+      const t = (now - b.born) % 12, r = Math.max(0.09, b.r0 - t * 0.075);
+      return { id: b.id, well: 0, r, theta: b.th0 + t * 0.25 * (b.r0 / r) ** 1.5, hue: b.hue, size: 1 };
+    });
+  }, [bodies]);
+  const onDrop = (d: OrbitFieldDrop) => {
+    setBodies((x) => [...x.slice(-5), { id: `${d.payload}-${x.length}-${Date.now()}`, hue: FIELD_TOKENS.find((t) => t.value === d.payload)?.hue ?? 0, r0: d.r, th0: d.theta, born: performance.now() / 1000 }]);
+    setArmed(null);
+  };
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="OrbitField and OrbitTray" meta="a top-down well: rings, gates, a hole, bodies with trails; drag a token in, or press one and flick; 30 fps cap, plain dots in Performance mode" />
+      <div style={{ ...ROW, marginBottom: 12 }}>
+        <Toggle label="Live" description="Animate the bodies" checked={live} onChange={setLive} />
+        <Toggle label="Performance mode" description="Plain dots at 6 fps" checked={perf} onChange={setPerf} />
+      </div>
+      <OrbitTray label="Bodies to drop" tokens={FIELD_TOKENS} armed={armed} onArm={setArmed} />
+      <OrbitField label="Gallery well" wells={FIELD_WELLS} bodies={pos} flashes={() => flashList} live={live} height={300} performance={perf}
+        armed={armed} onDrop={onDrop} caption={armed ? 'Press in the well and flick' : '4/4 · 5:4 · 7/8 rings'} />
+    </GlassCard>
+  );
+}
+
 const SCOPE_PALETTE: ScopePalette = { stops: ['#8fb3ff', '#c79bff', '#ff9bd2', '#ffc97a'], core: '#f6f6f3' };
 
 /** A detuned saw through a sweeping filter with a slow swell, so every view has something to show (quiet passages
@@ -465,6 +506,7 @@ export function KitSection() {
       <ClipViewCard />
       <ResponseGraphCard />
       <OrbitCard />
+      <OrbitFieldCard />
       <DiffCard />
       <ScrollCard />
       <EffectsCard />

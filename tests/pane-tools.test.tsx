@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, SlideDeck, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -106,5 +106,25 @@ describe('SlideDeck', () => {
     expect(h).toContain('role="meter"');
     expect(h).toContain('slide-deck-notes');
     expect(h).toMatch(/aria-label="Previous slide"[^>]*disabled/);
+  });
+});
+
+describe('NoteField', () => {
+  test('a tag adds its words to the note, once', () => {
+    expect(addPhrase('', 'bigger')).toBe('bigger');
+    expect(addPhrase('B, but warmer', 'calmer')).toBe('B, but warmer, calmer');
+    expect(addPhrase('Keep the glow.', 'smaller')).toBe('Keep the glow. smaller');
+    expect(addPhrase('bigger', 'bigger')).toBe('bigger');
+    expect(NOTE_TAGS).toContain('more colour');
+  });
+  test('a labelled textarea with quick tags', () => {
+    const h = renderToStaticMarkup(<NoteField label="Note" value="x" onChange={() => {}} tags={NOTE_TAGS} rows={5} />);
+    expect(h).toContain('<textarea');
+    expect(h).toContain('rows="5"');
+    expect(h).toContain('>Note</label>');
+    expect(h).toContain('>calmer</button>');
+  });
+  test('expand on focus starts one line tall', () => {
+    expect(renderToStaticMarkup(<NoteField label="Note" value="" onChange={() => {}} expandOnFocus />)).toContain('rows="1"');
   });
 });

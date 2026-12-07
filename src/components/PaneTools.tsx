@@ -310,3 +310,55 @@ export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, act
     </div>
   );
 }
+
+// ---------------------------------------------------------------- NoteField: a big, growing note box with quick tags
+
+/** `phrase` added to the end of a note: after a comma, or on its own at the start; never twice in a row. */
+export function addPhrase(note: string, phrase: string): string {
+  const t = note.replace(/\s+$/, '');
+  if (!t) return phrase;
+  if (t.toLowerCase().endsWith(phrase.toLowerCase())) return note;
+  return /[.!?:;,]$/.test(t) ? `${t} ${phrase}` : `${t}, ${phrase}`;
+}
+export const NOTE_TAGS = ['bigger', 'smaller', 'calmer', 'more colour', 'keep', 'drop'];
+
+export interface NoteFieldProps {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  /** Lines tall when open (default 4). */
+  rows?: number;
+  /** Quick tags under the note; each appends its words to the note itself. Pass NOTE_TAGS, or your own. */
+  tags?: string[];
+  /** One line until it has focus, then it opens to `rows` (for a bar). */
+  expandOnFocus?: boolean;
+  className?: string;
+}
+/** A wide note box several lines tall that grows with what is typed and can be resized by its corner, in a font that
+ *  follows the control size (--control-text). Quick tags are plain buttons that add words to the note; nothing else is stored. */
+export function NoteField({ label, value, onChange, placeholder, rows = 4, tags, expandOnFocus = false, className }: NoteFieldProps) {
+  const id = useId();
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const [focused, setFocused] = useState(false);
+  const open = !expandOnFocus || focused || value.includes('\n') || value.length > 40;
+  useLayoutEffect(() => {
+    const el = ta.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const min = parseFloat(getComputedStyle(el).lineHeight) * (open ? rows : 1) + 18;
+    el.style.height = `${Math.max(min, el.scrollHeight + 2)}px`;
+  }, [value, open, rows]);
+  return (
+    <div className={`note-field${className ? ` ${className}` : ''}`} data-open={open}>
+      <label className="note-field-label" htmlFor={id}>{label}</label>
+      <textarea id={id} ref={ta} className="note-field-input" rows={open ? rows : 1} value={value} placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      {tags?.length ? (
+        <div className="note-field-tags" role="group" aria-label={`Quick tags for ${label}`}>
+          {tags.map((t) => <PillButton key={t} size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(addPhrase(value, t))}>{t}</PillButton>)}
+        </div>
+      ) : null}
+    </div>
+  );
+}

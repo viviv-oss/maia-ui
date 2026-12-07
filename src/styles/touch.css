@@ -1,0 +1,14 @@
+/* Touch behaviour for everything played or dragged (new in maia-ui, not in merope; tokens of merope @ snapshot/flow-engine (df1621e) unused).
+   On an iPad a long press or a drag across controls must never start a text selection, a callout or a double-tap zoom.
+   Controls and drag handles opt out of selection and callouts; real text (inputs, textareas, notes, docs) stays selectable
+   because it is not in these lists. :where keeps the specificity at zero, so a component can still override. */
+:where(button, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="menuitem"], [role="slider"],
+  [role="separator"], [role="spinbutton"], summary, select, label, .play-surface, .seg, .segment, .tab, .chip, .keycap, [draggable="true"]) {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+/* anything that is dragged owns the gesture */
+:where([role="slider"], [role="separator"][aria-orientation], [data-drag], [class*="grip"], [class*="handle"], [class*="knob"], [class*="xy-"], [class*="resize"]) { touch-action: none; }
+/* a number or text typed into a control is still selectable */
+:where(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea, [contenteditable="true"], .selectable) {
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto;
+}

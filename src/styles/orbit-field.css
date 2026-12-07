@@ -14,8 +14,7 @@
   background: radial-gradient(120% 100% at 50% 50%, rgba(109, 59, 216, 0.10), transparent 70%), rgba(0, 0, 0, 0.35);
   border: 1px solid var(--hairline-soft);
   touch-action: none;
-  cursor: default;
-}
+  cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .orbit-field[data-armed] .orbit-field-canvas { cursor: crosshair; border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
 .orbit-field[data-draw] .orbit-field-canvas { cursor: cell; }
 .orbit-field-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

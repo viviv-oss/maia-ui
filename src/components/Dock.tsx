@@ -342,6 +342,12 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
   }, [store, keys?.all, keys?.clean]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const layout = pageLayout(s, page);
+  // One stable ref callback per zone. An inline callback is called again (with null, then the element) on every
+  // render of the deck, which emptied the zone for a moment and remounted every window in it, losing the state of
+  // whatever it held whenever the page around the deck re-rendered.
+  const zoneRefs = useMemo(() => Object.fromEntries([...ZONE_SIDES, 'floating' as const].map((side) => [side, (el: HTMLDivElement | null) => {
+    setZones((z) => (z[side] === el ? z : { ...z, [side]: el }));
+  }])) as Record<(typeof ZONE_SIDES)[number] | 'floating', (el: HTMLDivElement | null) => void>, []);
   const anyOpen = order.some((id) => layout.items[id]?.open);
   const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register }), [store, dissolveColors, zones, order, register]);
   return (
@@ -369,11 +375,11 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
                     aria-label={mode === 'tabs' ? 'Stack these panels' : 'Show these panels as tabs'} title={mode === 'tabs' ? 'Stack' : 'Tabs'}>{mode === 'tabs' ? '☰' : '⧉'}</button>
                 </div>
               )}
-              <div className="dock-zone-body" ref={(el) => { if (zones[side] !== el) setZones((z) => (z[side] === el ? z : { ...z, [side]: el })); }} />
+              <div className="dock-zone-body" ref={zoneRefs[side]} />
             </div>
           );
         })}
-        <div className="dock-float" ref={(el) => { if (zones.floating !== el) setZones((z) => (z.floating === el ? z : { ...z, floating: el })); }} />
+        <div className="dock-float" ref={zoneRefs.floating} />
         {anyOpen && !s.clean && (s.hidden || idle) && (
           <button type="button" className="dock-peek outline-pill" onClick={() => { if (s.hidden) store.toggleAll(); else store.wake(); }}
             aria-label={s.hidden ? `Show ${peekLabel.toLowerCase()}` : `Bring back ${peekLabel.toLowerCase()}`}>{peekLabel}</button>

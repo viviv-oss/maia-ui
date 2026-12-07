@@ -61,6 +61,52 @@ export function usePinchZoom(zoom: number, onZoom: (z: number) => void, target?:
   }, [target]);
 }
 
+/** A media query as state (false on the server and until it is known). */
+export function useMedia(query: string): boolean {
+  const get = () => (typeof matchMedia === 'function' ? matchMedia(query).matches : false);
+  const [on, setOn] = useState(get);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const m = matchMedia(query);
+    const f = () => setOn(m.matches);
+    f();
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [query]);
+  return on;
+}
+/** A narrow pane (a phone): pass it to ZoomControl `compact`, and use it to drop what a thumb cannot use. */
+export const useNarrow = (maxWidth = 640) => useMedia(`(max-width: ${maxWidth}px)`);
+/** A device with no hover (a touch screen): keyboard hints mean nothing there. */
+export const useTouch = () => useMedia('(hover: none)');
+
+export interface OverflowMenuProps {
+  children: ReactNode;
+  label?: string;
+  /** Open downwards (for a bar at the top of the pane); the default opens upwards. */
+  down?: boolean;
+  className?: string;
+}
+/** A small ⋯ button that opens a menu of secondary actions. A click on an action, a click outside or Escape closes it. */
+export function OverflowMenu({ children, label = 'More', down = false, className }: OverflowMenuProps) {
+  const [more, setMore] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const close = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMore(false); } };
+    addEventListener('pointerdown', close, true);
+    addEventListener('keydown', esc, true);
+    return () => { removeEventListener('pointerdown', close, true); removeEventListener('keydown', esc, true); };
+  }, [more]);
+  return (
+    <div className={`pick-bar-more${className ? ` ${className}` : ''}`} ref={menu} data-down={down || undefined}>
+      <IconButton size="sm" aria-label={label} aria-haspopup="true" aria-expanded={more} title={label} onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span></IconButton>
+      {more ? <div className="pick-bar-menu" role="group" aria-label={`${label} actions`} onClick={() => setMore(false)}>{children}</div> : null}
+    </div>
+  );
+}
+
 export interface ZoomControlProps {
   zoom: number;
   onZoom: (z: number) => void;
@@ -70,9 +116,13 @@ export interface ZoomControlProps {
   /** Fit to width / height buttons: the page measures its content and calls onZoom with the level it works out. */
   onFitWidth?: () => void;
   onFitHeight?: () => void;
+  /** Narrow panes: only − 100% + and a ⋯ menu holding Fit and the fit buttons (and `more`). */
+  compact?: boolean;
+  /** Extra items for the compact ⋯ menu. */
+  more?: ReactNode;
 }
 /** − 100 % + Fit: the pane's zoom. The percentage button also resets to Fit. */
-export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom', onFitWidth, onFitHeight }: ZoomControlProps) {
+export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom', onFitWidth, onFitHeight, compact = false, more }: ZoomControlProps) {
   return (
     <div className="zoom-control" role="group" aria-label={label}>
       <IconButton size="sm" aria-label="Zoom out" title="Zoom out (⌘ −)" disabled={zoom <= ZOOM_MIN} onClick={() => onZoom(stepZoom(zoom, -1))}>
@@ -82,9 +132,20 @@ export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom', onFitWidth,
       <IconButton size="sm" aria-label="Zoom in" title="Zoom in (⌘ +)" disabled={zoom >= ZOOM_MAX} onClick={() => onZoom(stepZoom(zoom, 1))}>
         <span aria-hidden="true">+</span>
       </IconButton>
-      <PillButton size="sm" title="Back to fit (⌘ 0)" disabled={zoom === fit} onClick={() => onZoom(fit)}>Fit</PillButton>
-      {onFitWidth ? <PillButton size="sm" title="Zoom so the design fills the width" onClick={onFitWidth}>Fit Width</PillButton> : null}
-      {onFitHeight ? <PillButton size="sm" title="Zoom so a design fills the height" onClick={onFitHeight}>Fit Height</PillButton> : null}
+      {compact ? (
+        <OverflowMenu label="Zoom options" down>
+          <PillButton size="sm" disabled={zoom === fit} onClick={() => onZoom(fit)}>Fit</PillButton>
+          {onFitWidth ? <PillButton size="sm" onClick={onFitWidth}>Fit Width</PillButton> : null}
+          {onFitHeight ? <PillButton size="sm" onClick={onFitHeight}>Fit Height</PillButton> : null}
+          {more}
+        </OverflowMenu>
+      ) : (
+        <>
+          <PillButton size="sm" title="Back to fit (⌘ 0)" disabled={zoom === fit} onClick={() => onZoom(fit)}>Fit</PillButton>
+          {onFitWidth ? <PillButton size="sm" title="Zoom so the design fills the width" onClick={onFitWidth}>Fit Width</PillButton> : null}
+          {onFitHeight ? <PillButton size="sm" title="Zoom so a design fills the height" onClick={onFitHeight}>Fit Height</PillButton> : null}
+        </>
+      )}
     </div>
   );
 }
@@ -423,16 +484,6 @@ export interface PickBarProps {
  *  pickAction), never dead without saying why. Secondary actions live behind ⋯. Used in the header, the floating bar, the
  *  focus pop-up and the deck, so they cannot drift. */
 export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onSend, note = '', onNote, showNote = true, noteLabel = 'Feedback', notePlaceholder = 'Say what you like or don\'t like. There is no wrong answer; a pick is not needed to send it.', current, overflow, className }: PickBarProps) {
-  const [more, setMore] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!more) return;
-    const close = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMore(false); } };
-    addEventListener('pointerdown', close, true);
-    addEventListener('keydown', esc, true);
-    return () => { removeEventListener('pointerdown', close, true); removeEventListener('keydown', esc, true); };
-  }, [more]);
   const action = pickAction(chosen, current, note);
   const send = () => { if (!action.disabled) onSend(action); };
   const withNote = showNote && !!onNote;
@@ -449,12 +500,7 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onS
         </div>
         {chosen.length > 1 ? <Segmented label="Default" value={def} options={chosen.map((id) => ({ value: id, label: `★ ${id}` }))} onChange={onDefault} /> : null}
         <span className="pick-bar-grow" />
-        {overflow ? (
-          <div className="pick-bar-more" ref={menu}>
-            <IconButton size="sm" aria-label="More" aria-haspopup="true" aria-expanded={more} title="More" onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span></IconButton>
-            {more ? <div className="pick-bar-menu" role="group" aria-label="More actions" onClick={() => setMore(false)}>{overflow}</div> : null}
-          </div>
-        ) : null}
+        {overflow ? <OverflowMenu>{overflow}</OverflowMenu> : null}
         {withNote ? null : button}
       </div>
       {withNote ? (

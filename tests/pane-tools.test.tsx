@@ -168,3 +168,22 @@ describe('PickBar', () => {
     expect(renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />)).not.toContain('aria-label="More"');
   });
 });
+
+describe('narrow pane tools', () => {
+  test('compact ZoomControl keeps − % + and moves Fit and the fit buttons behind one menu button', () => {
+    const h = renderToStaticMarkup(<ZoomControl zoom={1} onZoom={() => {}} onFitWidth={() => {}} onFitHeight={() => {}} compact />);
+    expect(h).toContain('Zoom out');
+    expect(h).toContain('aria-label="Zoom options"');
+    expect(h).not.toContain('Fit Width');
+    const full = renderToStaticMarkup(<ZoomControl zoom={1} onZoom={() => {}} onFitWidth={() => {}} onFitHeight={() => {}} />);
+    expect(full).toContain('Fit Width');
+    expect(full).not.toContain('Zoom options');
+  });
+  test('the stylesheet respects a host bottom inset and stacks the pick bar on a phone', async () => {
+    const css = await Bun.file(new URL('../src/styles/pane-tools.css', import.meta.url)).text();
+    expect(css).toContain('--host-bottom-inset');
+    expect(css).toContain('env(safe-area-inset-bottom');
+    expect(css).toMatch(/max-width: 640px[\s\S]*pick-bar-notes \{ flex-direction: column/);
+    expect(css).toContain('.kbd-hint');
+  });
+});

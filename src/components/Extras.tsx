@@ -52,16 +52,38 @@ export interface CollapsibleProps {
   /** Shown on the right of the header before the chevron (badges, a count). Read as the button's description, not its name. */
   meta?: ReactNode;
   defaultOpen?: boolean;
+  /** Controlled: with `open`, the parent owns whether it is open and hears changes through `onOpenChange`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** A press outside it closes it (a picker that should get out of the way). */
+  closeOnOutside?: boolean;
   /** Mount children only while open (cheaper for long lists). Defaults to true. */
   lazy?: boolean;
   children: ReactNode;
 }
 
-export function Collapsible({ title, meta, defaultOpen = false, lazy = true, children }: CollapsibleProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function Collapsible({ title, meta, defaultOpen = false, open: openProp, onOpenChange, closeOnOutside = false, lazy = true, children }: CollapsibleProps) {
+  const [own, setOwn] = useState(defaultOpen);
+  const open = openProp ?? own;
+  const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
+    const next = typeof f === 'function' ? f(open) : f;
+    if (openProp === undefined) setOwn(next);
+    onOpenChange?.(next);
+  };
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!closeOnOutside || !open) return;
+    const away = (e: PointerEvent) => {
+      if (root.current?.contains(e.target as Node)) return;
+      if (openProp === undefined) setOwn(false);
+      onOpenChange?.(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [closeOnOutside, open, openProp, onOpenChange]);
   return (
-    <div className="collapsible">
+    <div className="collapsible" ref={root}>
       <h3 className="collapsible-heading">
         <button
           type="button"

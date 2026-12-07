@@ -576,3 +576,40 @@ export function ThumbRail({ onExpand, expandLabel = 'Expand the list', children,
 export function ThumbRailItem({ label, selected, onClick, children }: { label: string; selected?: boolean; onClick: () => void; children: ReactNode }) {
   return <button type="button" className="thumb-rail-item" data-on={selected || undefined} aria-label={label} title={label} onClick={onClick}>{children}</button>;
 }
+
+export interface FilmstripItem {
+  id: string;
+  /** Under the thumbnail. */
+  label: string;
+  /** The little picture of the slide (a ThumbTile, a screenshot, a scaled stage). */
+  thumb?: ReactNode;
+  /** A small mark at the corner (a tick for a pick, a dot for a note). */
+  mark?: ReactNode;
+}
+export interface FilmstripProps {
+  items: FilmstripItem[];
+  /** The id of the current slide. */
+  value: string;
+  onChange: (id: string) => void;
+  /** Down one side (default) or along the bottom. */
+  orientation?: 'vertical' | 'horizontal';
+  label?: string;
+  className?: string;
+}
+/** A filmstrip of slides: one small button per slide, the current one ringed and scrolled into view, with "2 / 7" progress
+ *  as the first thing a screen reader hears. The deck's map: what comes next, and where you are. */
+export function Filmstrip({ items, value, onChange, orientation = 'vertical', label = 'Slides', className }: FilmstripProps) {
+  const at = Math.max(0, items.findIndex((i) => i.id === value));
+  const cur = useRef<HTMLButtonElement>(null);
+  useEffect(() => { cur.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }, [value]);
+  return (
+    <div className={`filmstrip${className ? ` ${className}` : ''}`} data-orientation={orientation} role="group" aria-label={`${label}, ${at + 1} of ${items.length}`}>
+      {items.map((it, i) => (
+        <button key={it.id} ref={it.id === value ? cur : undefined} type="button" className="filmstrip-item" aria-current={it.id === value ? 'true' : undefined} aria-label={`${i + 1}, ${it.label}`} title={it.label} onClick={() => onChange(it.id)}>
+          <span className="filmstrip-thumb">{it.thumb}{it.mark ? <span className="filmstrip-mark">{it.mark}</span> : null}</span>
+          <span className="filmstrip-label"><span className="filmstrip-n">{i + 1}</span>{it.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

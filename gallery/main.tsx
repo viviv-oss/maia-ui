@@ -25,6 +25,7 @@ import { SplitPaneSection } from './split-pane';
 import { PaneToolsSection } from './pane-tools';
 import { RailSection } from './rail';
 import { ContextRailSection } from './context-rail';
+import { BottomTabBarSection } from './bottom-tab-bar';
 import { HoloFoilSection } from './holo-foil';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
@@ -661,6 +662,7 @@ function Gallery() {
         <PaneToolsSection />
         <RailSection />
         <ContextRailSection />
+        <BottomTabBarSection />
         <HoloFoilSection />
         <PianoRollSection />
         <ScaleKeysSection />

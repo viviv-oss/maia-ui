@@ -58,6 +58,7 @@ export * from './components/SplitPane';
 export * from './components/Rail';
 export * from './components/PianoRoll';
 export * from './components/ScaleKeys';
+export * from './components/Stage';
 export * from './components/TryBar';
 export * from './components/Pads';
 export * from './components/IconSelect';

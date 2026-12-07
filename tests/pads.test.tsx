@@ -153,3 +153,25 @@ describe('TryBar and Collapsible', () => {
     expect(shut).toContain('aria-expanded="false"');
   });
 });
+
+describe('play surface and FullscreenStage', () => {
+  test('keys and pads carry the play-surface class; the CSS turns off selection, callout and touch gestures', () => {
+    expect(html(<ui.ScaleKeys low={48} high={60} held={new Set()} />)).toContain('play-surface');
+    expect(html(<ui.NotePads held={new Set()} />)).toContain('play-surface');
+    expect(ui.PLAY_SURFACE).toBe('play-surface');
+    const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/stage.css'), 'utf8');
+    for (const p of ['-webkit-user-select: none', 'user-select: none', '-webkit-touch-callout: none', 'touch-action: none']) expect(css).toContain(p);
+  });
+
+  test('FullscreenStage draws nothing when off; on, it is a modal with Exit and (with controls) a Controls button', () => {
+    expect(html(<ui.FullscreenStage active={false} onExit={noop}><p>keys</p></ui.FullscreenStage>)).toBe('');
+    const out = html(<ui.FullscreenStage active onExit={noop} controls={<p>presets</p>}><p>keys</p></ui.FullscreenStage>);
+    expect(out).toContain('role="dialog"');
+    expect(out).toContain('aria-modal="true"');
+    expect(out).toContain('Exit full screen');
+    expect(out).toContain('Controls');
+    expect(out).toContain('keys');
+    expect(out).not.toContain('presets'); // popped down only on request
+    expect(html(<ui.FullscreenStage active onExit={noop}><p>keys</p></ui.FullscreenStage>)).not.toContain('Controls');
+  });
+});

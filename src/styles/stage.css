@@ -1,0 +1,17 @@
+/* FullscreenStage and the play-surface class are new in maia-ui (not in merope), on the field and hairline tokens of merope @ snapshot/flow-engine (df1621e). Dark only. */
+.play-surface, .play-surface * {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+.fs-stage { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg, #040405); color: var(--ink);
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.fs-rail { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 6px;
+  border: 1px solid var(--hairline-hover, var(--hairline)); border-radius: 999px; background: var(--field); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+.fs-btn { font: inherit; font-size: 13px; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--ink-dim); cursor: pointer; }
+.fs-btn:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.fs-exit { background: var(--ink); color: var(--ink-on-solid, var(--field)); border-color: transparent; font-weight: 600; }
+.fs-pop { position: absolute; z-index: 3; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(720px, calc(100vw - 24px));
+  max-height: calc(100% - 100px); overflow: auto; padding: 14px; border: 1px solid var(--hairline-hover, var(--hairline)); border-radius: 16px; background: var(--field);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55); display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.fs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 64px 8px 8px; box-sizing: border-box; }
+.fs-body > * { flex: 1; min-height: 0; }

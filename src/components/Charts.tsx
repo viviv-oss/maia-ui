@@ -253,7 +253,7 @@ export function RankedBars({ label, items, max = 8, format = compactNumber, shar
       {!rows.length ? <p className="chart-faint ranked-bars-empty">{empty}</p> : (
         <ol className="ranked-bars-list">
           {rows.map((r) => {
-            const words = `${r.name}: ${format(r.value)}${share && total ? `, ${pctText(r.value / total)}` : ''}`;
+            const words = `${r.name}: ${format(r.value)}${share && total ? `, ${pctText(r.value / total)}` : ''}${r.note ? ` (${r.note})` : ''}`;
             return (
               <li key={r.name} className="ranked-bars-row" title={words} aria-label={words} data-other={r.name === 'Other' && r.note ? 'true' : undefined}>
                 <span className={mono ? 'ranked-bars-name chart-mono' : 'ranked-bars-name'}>{r.name}{r.note ? <span className="chart-faint"> · {r.note}</span> : null}</span>

@@ -80,6 +80,7 @@ describe('chart markup', () => {
     expect(out).toContain('<ol');
     expect(out).toContain('aria-label="/: 30, 75%"');
     expect(out).toContain('chart-mono');
+    expect(html(<ui.RankedBars label="Hosts" items={[{ name: 'a.io', value: 9, note: '2 visits' }]} />)).toContain('aria-label="a.io: 9 (2 visits)"');
     expect(html(<ui.RankedBars label="Empty" items={[]} empty="None." />)).toContain('None.');
   });
   test('ShareBar: the bar names every part; the legend carries names and shares, not colour alone', () => {

@@ -398,6 +398,15 @@ describe('performance', () => {
     expect(held).toContain('class="hold-pad is-held is-learning" aria-pressed="true"');
     expect(html(<ui.HoldPad label="X" disabled onHold={noop} />)).toContain('disabled=""');
   });
+  test('XYPad with onHold: held shows as data-held and Space holds it; without onHold the markup is unchanged', () => {
+    const plain = html(<ui.XYPad label="Place" x={0.5} y={0.5} display="50 · 50" onChange={noop} effects={false} />);
+    expect(plain).not.toContain('data-held'); expect(plain).not.toContain('aria-keyshortcuts');
+    const idle = html(<ui.XYPad label="Mess" x={0.2} y={0.8} display="x" onChange={noop} onHold={noop} effects={false} />);
+    expect(idle).toContain('aria-keyshortcuts="Space"'); expect(idle).not.toContain('data-held');
+    const held = html(<ui.XYPad label="Mess" x={0.2} y={0.8} display="x" onChange={noop} onHold={noop} held effects={false} />);
+    expect(held).toContain('data-held="true"');
+    expect(readFileSync(join(root, 'src/styles/perform.css'), 'utf8')).toContain('.xy-field[data-held]');
+  });
   test('PadGrid is a labelled group with the given columns', () => {
     const g = html(<ui.PadGrid label="Pads" columns={2}><span /></ui.PadGrid>);
     expect(g).toContain('role="group" aria-label="Pads"');

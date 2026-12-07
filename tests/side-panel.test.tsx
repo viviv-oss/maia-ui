@@ -80,4 +80,12 @@ describe('SidePanel', () => {
     expect(h).toContain('data-side="panel"');
     expect(typeof dockDeck).toBe('function');
   });
+  test('a window that told the deck its default side opens there from a launcher', () => {
+    const st = dockDeck('t.deck.def.' + Math.random(), mem());
+    st.setPage('/t');
+    st.item('a', { side: 'panel', state: 'open' });
+    st.open('a');
+    expect(st.item('a').side).toBe('panel');
+    expect(st.item('a').open).toBe(true);
+  });
 });

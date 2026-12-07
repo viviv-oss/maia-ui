@@ -495,6 +495,8 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const def = useMemo(() => ({ side: defaultSide, state: defaultState }), [defaultSide, defaultState]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => register(id), [register, id]);
+  // the store learns the window's default side and state, so opening it from a launcher (store.open) docks it where the window says
+  useEffect(() => { store.item(id, def); }, [store, id, def]);
   const name = tabTitle ?? (typeof title === 'string' ? title : id);
   titles.set(id, name);
   const it = itemLayout(s, store.page(), id, def);

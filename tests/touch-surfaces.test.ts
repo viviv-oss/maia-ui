@@ -25,3 +25,12 @@ describe('touch surfaces', () => {
     expect(css).toContain('user-select: text');
   });
 });
+
+describe('touch targets and hover', () => {
+  test('hover-only controls are shown without hover, and tabs and heads are finger sized on a touch screen', () => {
+    const css = readFileSync(join(dir, 'touch.css'), 'utf8');
+    expect(css).toContain('@media (hover: none)');
+    expect(css).toContain('.launcher-pin');
+    expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*min-height: 40px/);
+  });
+});

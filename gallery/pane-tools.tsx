@@ -1,6 +1,6 @@
 // Gallery card for PaneTools (new in maia-ui): zoom control, collapsible cards, a floating bar and a pane pop-up.
 import { useState, type CSSProperties } from 'react';
-import { CollapseCard, FloatingBar, GlassCard, PaneOverlay, PillButton, SectionHeading, ZoomControl } from '../src/index';
+import { CollapseCard, FloatingBar, GlassCard, PaneOverlay, SlideDeck, PillButton, SectionHeading, ZoomControl } from '../src/index';
 
 const IDS = ['A', 'B', 'C'];
 
@@ -9,6 +9,7 @@ export function PaneToolsSection() {
   const [open, setOpen] = useState<Record<string, boolean>>({ A: true, B: true, C: false });
   const [picked, setPicked] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
+  const [deck, setDeck] = useState<number | null>(null);
   const at = focus ? IDS.indexOf(focus) : -1;
   const pane: CSSProperties = { position: 'relative', height: 280, overflow: 'auto', border: '1px solid var(--hairline)', borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 };
   return (
@@ -18,6 +19,7 @@ export function PaneToolsSection() {
         <ZoomControl zoom={zoom} onZoom={setZoom} />
         <PillButton size="sm" onClick={() => setOpen({ A: false, B: false, C: false })}>Collapse all</PillButton>
         <PillButton size="sm" onClick={() => setOpen({ A: true, B: true, C: true })}>Expand all</PillButton>
+        <PillButton size="sm" onClick={() => setDeck(0)}>Deck</PillButton>
       </div>
       <div style={pane}>
         {IDS.map((id) => (
@@ -30,6 +32,7 @@ export function PaneToolsSection() {
           {IDS.map((id) => <PillButton key={id} size="sm" pressed={picked.includes(id)} onClick={() => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])}>{id}</PillButton>)}
         </FloatingBar>
       </div>
+      {deck !== null ? <SlideDeck label="Gallery deck" index={deck} onIndex={setDeck} onExit={() => setDeck(null)} slides={['Overview', ...IDS].map((t) => ({ id: t, kicker: t === 'Overview' ? 'Overview' : t, title: `${t} · Variant`, content: <p>The slide for {t}, fitted to the pane.</p> }))} /> : null}
       <PaneOverlay open={focus !== null} title={`${focus} · Variant`} onClose={() => setFocus(null)} position={`${at + 1} of ${IDS.length}`} zoom={zoom}
         onPrev={at > 0 ? () => setFocus(IDS[at - 1]) : undefined} onNext={at < IDS.length - 1 ? () => setFocus(IDS[at + 1]) : undefined}>
         Focused variant {focus}. Esc closes; ← → step.

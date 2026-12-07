@@ -13,3 +13,7 @@ Dark only. Fades and the chevron turn are off under Reduce Motion and Performanc
 ## Control size
 
 `--pane-control-scale` (default `1.3`, set on `:root` or on the pane; `1` is the library's normal size) and `--pane-tap` (36 px, the least height or width of a tap target) scale the pane's own controls: the zoom control, card headers, floating bars, the pop-up header, and anything with the class `pane-scaled`. It sets the library's `--control-*` tokens inside those scopes, so buttons, Segmented and Select follow. The sidebar of an app is untouched unless it adds `pane-scaled`.
+
+## SlideDeck
+
+`<SlideDeck label slides index onIndex onExit actions />`: one slide at a time in the pane, in the look of viviv-docs' deck (the deep ground, a gradient progress meter, keycaps). `slides` is `{ id, kicker?, title, content, notes? }[]`; the content is laid out at the stage's width and scaled down (`fitScale`, never up, never below 0.3) so it needs no scrolling; `notes` sits under the stage, outside the fit. ← → ↑ ↓ PageUp PageDown Space Enter Backspace Home End step (`deckKey`), Escape exits (it first leaves a field you are typing in). Fades are off under Reduce Motion.

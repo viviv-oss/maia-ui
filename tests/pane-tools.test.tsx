@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, SlideDeck, deckKey, fitScale, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -59,5 +59,33 @@ describe('control size token', () => {
     expect(css).toMatch(/--pane-tap:\s*36px/);
     expect(css).toContain('.pane-scaled');
     expect(css).toContain('min-height: var(--pane-tap)');
+  });
+});
+
+describe('SlideDeck', () => {
+  test('fit scales down only, and never below 0.3', () => {
+    expect(fitScale(500, 1000)).toBe(1);
+    expect(fitScale(2000, 1000)).toBe(0.5);
+    expect(fitScale(100000, 1000)).toBe(0.3);
+    expect(fitScale(0, 1000)).toBe(1);
+  });
+  test('keys step, jump, exit, and ignore the rest', () => {
+    expect(deckKey('ArrowRight', 0, 3)).toBe(1);
+    expect(deckKey('ArrowRight', 2, 3)).toBe(2);
+    expect(deckKey('ArrowLeft', 0, 3)).toBe(0);
+    expect(deckKey('End', 0, 3)).toBe(2);
+    expect(deckKey('Home', 2, 3)).toBe(0);
+    expect(deckKey('Escape', 1, 3)).toBe('exit');
+    expect(deckKey('x', 1, 3)).toBeNull();
+  });
+  test('markup: a modal dialog, count, progress meter and a notes slot', () => {
+    const slides = [{ id: 'a', title: 'One', content: <p>1</p>, notes: <i>note</i> }, { id: 'b', title: 'Two', content: <p>2</p> }];
+    const h = renderToStaticMarkup(<SlideDeck label="Deck" slides={slides} index={0} onIndex={() => {}} onExit={() => {}} />);
+    expect(h).toContain('aria-modal="true"');
+    expect(h).toContain('1 / 2');
+    expect(h).toContain('aria-label="Next slide"');
+    expect(h).toContain('role="meter"');
+    expect(h).toContain('slide-deck-notes');
+    expect(h).toMatch(/aria-label="Previous slide"[^>]*disabled/);
   });
 });

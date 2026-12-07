@@ -1,5 +1,6 @@
 // PaneTools (new in maia-ui): zoom maths, and the names and state a screen reader hears.
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CollapseCard, FloatingBar, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
@@ -48,5 +49,15 @@ describe('PaneTools markup', () => {
     expect(h).toContain('aria-modal="true"');
     expect(h).toContain('aria-label="Next"');
     expect(h).toContain('--pane-zoom:1.5');
+  });
+});
+
+describe('control size token', () => {
+  test('a bigger default scale, a 36 px tap floor, scoped to the pane chrome', () => {
+    const css = readFileSync(new URL('../src/styles/pane-tools.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/--pane-control-scale:\s*1\.3/);
+    expect(css).toMatch(/--pane-tap:\s*36px/);
+    expect(css).toContain('.pane-scaled');
+    expect(css).toContain('min-height: var(--pane-tap)');
   });
 });

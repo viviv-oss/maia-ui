@@ -9,3 +9,7 @@ New in maia-ui, 7 Dec 2026. Controls for a page that fills one pane (an iframe, 
 - `PaneOverlay`: a focus pop-up centred in the pane (it is `position: fixed`, so in a frame's page that is the pane). Escape or the backdrop closes, ← → step (`onPrev`, `onNext`), `zoom` scales its content. Focus returns to what opened it.
 
 Dark only. Fades and the chevron turn are off under Reduce Motion and Performance mode.
+
+## Control size
+
+`--pane-control-scale` (default `1.3`, set on `:root` or on the pane; `1` is the library's normal size) and `--pane-tap` (36 px, the least height or width of a tap target) scale the pane's own controls: the zoom control, card headers, floating bars, the pop-up header, and anything with the class `pane-scaled`. It sets the library's `--control-*` tokens inside those scopes, so buttons, Segmented and Select follow. The sidebar of an app is untouched unless it adds `pane-scaled`.

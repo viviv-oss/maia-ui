@@ -215,6 +215,7 @@ function DiffCard() {
 function PadsCard() {
   const [log, setLog] = useState('Hold a pad (or press Q, W, E)');
   const pad = (name: string) => (held: boolean) => setLog(`${name} ${held ? 'held' : 'released'}`);
+  const [xy, setXy] = useState({ x: 0.5, y: 0.7 });
   return (
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="HoldPad" meta="on only while held, snaps back on release" />
@@ -225,6 +226,8 @@ function PadsCard() {
           <HoldPad label="Crush" hint="Listening…" learning hotkey="e" onHold={pad('Crush')} />
           <HoldPad label="Tape stop" hint="Not mapped" held onHold={pad('Tape stop')} />
         </PadGrid>
+        <XYPad label="Performance XY (hold to engage)" x={xy.x} y={xy.y} display={`${Math.round(xy.x * 100)} · ${Math.round(xy.y * 100)}`}
+          onChange={(x, y) => setXy({ x, y })} onHold={pad('XY pad')} xAxis={['1/4', '1/32']} yAxis={['dry', 'full']} />
         <p style={{ color: 'var(--ink-dim)', fontSize: 'var(--text-sm)' }}>{log}</p>
       </div>
     </GlassCard>

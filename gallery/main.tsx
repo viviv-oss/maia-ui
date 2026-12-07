@@ -27,6 +27,7 @@ import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
 import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
+import { MidiStatusSection } from './midi-status';
 import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
@@ -652,6 +653,7 @@ function Gallery() {
         <TileGridSection />
         <ChangeConfirmSection />
         <LiveInputSection />
+        <MidiStatusSection />
         <StationSection />
         <MediaSection />
         <PlayOrbSection />

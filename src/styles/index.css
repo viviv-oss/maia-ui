@@ -44,6 +44,7 @@
 @import "./piano-roll.css";
 @import "./tile-grid.css";
 @import "./live-input.css";
+@import "./midi-status.css";
 @import "./scale-keys.css";
 @import "./station.css";
 @import "./change-confirm.css";

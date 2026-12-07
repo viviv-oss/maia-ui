@@ -97,6 +97,10 @@ Components (`src/index.ts`):
   the sound goes ("In memory only. Nothing leaves this device."), a Stop per input; red for the outside world, still
   under Reduce Motion, a polite live region. Pure helpers `liveInputSummary`, `liveIsPrivate`. See `docs/live-input.md`.
 
+- **MidiStatusChip (new here):** the top-of-page MIDI pill for anything playable: "MIDI: KeyStep · ch 1" with a dot
+  that lights per note, or "Turn on MIDI" / "Connect a MIDI keyboard"; a button to the app's MIDI settings. Pure
+  helpers `midiChipLabel`, `midiChannelLabel`. See `docs/midi-status.md`.
+
 - **OnAirDot and StationCard (new here):** a station list: the on-air light (live red, synced green, off grey; still
   under Reduce Motion and Performance mode), and a card with the station's title, what it plays, what is on now, a loop
   bar and Tune in (a link or a button; `current` says Listening). StationTile and StationGrid: one tap target per

@@ -42,6 +42,7 @@
 @import "./experimental.css";
 @import "./session.css";
 @import "./split-pane.css";
+@import "./pane-tools.css";
 @import "./rail.css";
 @import "./piano-roll.css";
 @import "./tile-grid.css";

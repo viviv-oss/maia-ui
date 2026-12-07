@@ -1,0 +1,104 @@
+/* charts.css is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Charts (StatTile, Sparkline, TimeSeries, RankedBars, ShareBar). New in maia-ui, 7 Dec 2026.
+   Colours: --chart-1..5 is a categorical order validated as a set on the dark surface (OKLCH L 0.48-0.70, chroma
+   >= 0.1, adjacent CVD ΔE >= 10, normal-vision ΔE >= 21, every slot >= 3:1 on #0c0c0f). One series uses --chart-1.
+   Status steps (--chart-good/-warning/-serious/-critical) are kept apart from the categorical ones and always come
+   with a word. Text wears ink tokens only. Marks: 2 px lines, area washes at ~10 %, 4 px rounded data ends, hairline
+   solid grid, a 2 px surface gap between touching parts. */
+:root {
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-good: #0aac23;
+  --chart-warning: #fbb315;
+  --chart-serious: #f18a59;
+  --chart-critical: #dc3c3d;
+  --chart-neutral: rgba(246, 246, 243, 0.34);
+  --chart-grid: var(--hairline-soft, rgba(255, 255, 255, 0.075));
+  --chart-surface: var(--surface-raised, #0c0c0f);
+}
+
+/* StatTile */
+.stat-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: var(--radius-field, 8px); border: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.075)); }
+.stat-tile-label { font-size: 12px; color: var(--ink-dim); display: inline-flex; align-items: center; gap: 6px; }
+.stat-tile-value { font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+.stat-tile-delta, .stat-tile-note { font-size: 12px; color: var(--ink-dim); }
+.stat-tile-delta[data-good='true']::before { content: '▲ '; color: var(--chart-good); }
+.stat-tile-delta[data-good='false']::before { content: '▼ '; color: var(--chart-critical); }
+.stat-tile-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chart-neutral); flex: none; }
+.stat-tile[data-status='good'] .stat-tile-dot { background: var(--chart-good); }
+.stat-tile[data-status='warning'] .stat-tile-dot { background: var(--chart-warning); }
+.stat-tile[data-status='serious'] .stat-tile-dot { background: var(--chart-serious); }
+.stat-tile[data-status='critical'] .stat-tile-dot { background: var(--chart-critical); }
+.stat-tile .sparkline { margin-top: 4px; }
+
+/* Sparkline */
+.sparkline { display: block; overflow: visible; flex: none; }
+.sparkline-line { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sparkline-end { fill: var(--chart-1); stroke: var(--chart-surface); stroke-width: 2; }
+
+/* TimeSeries */
+.time-series { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.time-series-body { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.time-series-y { position: relative; height: var(--ts-h, 140px); min-width: 32px; font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.time-series-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.time-series-plot { position: relative; height: var(--ts-h, 140px); border-bottom: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); outline: none; border-radius: 2px; touch-action: pan-y; }
+.time-series-plot:focus-visible { box-shadow: 0 0 0 2px var(--focus, var(--accent, #8fb3ff)); }
+.time-series-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.time-series-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--chart-grid); pointer-events: none; }
+.time-series-area { fill: var(--chart-1); opacity: 0.1; }
+.time-series-line { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.time-series-end, .time-series-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--chart-1); box-shadow: 0 0 0 2px var(--chart-surface); transform: translate(-50%, -50%); pointer-events: none; }
+.time-series-cross { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--hairline-strong, rgba(255, 255, 255, 0.16)); pointer-events: none; }
+.time-series-tip { position: absolute; top: 0; transform: translateX(10px); display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: var(--radius-menu, 12px); background: var(--surface-overlay, #141418); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); font-size: 12px; color: var(--ink-dim); white-space: nowrap; pointer-events: none; z-index: 2; }
+.time-series-tip[data-side='left'] { transform: translateX(calc(-100% - 10px)); }
+.time-series-tip b { color: var(--ink); font-size: 14px; font-weight: 600; }
+.time-series-x { position: relative; height: 16px; margin-left: 40px; font-size: 11px; color: var(--ink-faint); }
+.time-series-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.time-series-x span[data-edge='start'] { transform: none; }
+.time-series-x span[data-edge='end'] { transform: translateX(-100%); }
+.time-series-foot { display: flex; justify-content: flex-end; font-size: 12px; }
+.time-series-empty { padding: 24px 0; font-size: 13px; }
+.chart-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: 3px 6px; border-bottom: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.075)); text-align: left; font-weight: 400; color: var(--ink-dim); }
+.chart-table td { text-align: right; color: var(--ink); }
+
+/* RankedBars */
+.ranked-bars, .share-bar { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ranked-bars-title { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-dim); }
+.ranked-bars-empty { margin: 0; font-size: 12.5px; }
+.ranked-bars-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ranked-bars-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 3px; font-size: 13px; color: var(--ink); border-radius: 4px; }
+.ranked-bars-row:hover .ranked-bars-fill { filter: brightness(1.2); }
+.ranked-bars-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ranked-bars-value { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ranked-bars-track { grid-column: 1 / -1; height: 6px; }
+.ranked-bars-fill { display: block; height: 6px; background: var(--chart-1); border-radius: 0 4px 4px 0; transition: filter 120ms; }
+.ranked-bars-row[data-other='true'] .ranked-bars-fill { background: var(--chart-neutral); }
+
+/* ShareBar */
+.share-bar-track { display: flex; gap: 2px; height: 8px; }
+.share-bar-part { min-width: 2px; height: 8px; border-radius: 4px; background: var(--chart-1); }
+.share-bar-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-dim); }
+.share-bar-legend b { color: var(--ink); font-weight: 600; }
+.share-bar-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--chart-1); }
+:is(.share-bar-part, .share-bar-key)[data-slot='2'] { background: var(--chart-2); }
+:is(.share-bar-part, .share-bar-key)[data-slot='3'] { background: var(--chart-3); }
+:is(.share-bar-part, .share-bar-key)[data-slot='4'] { background: var(--chart-4); }
+:is(.share-bar-part, .share-bar-key)[data-slot='5'] { background: var(--chart-5); }
+:is(.share-bar-part, .share-bar-key)[data-status='good'] { background: var(--chart-good); }
+:is(.share-bar-part, .share-bar-key)[data-status='warning'] { background: var(--chart-warning); }
+:is(.share-bar-part, .share-bar-key)[data-status='serious'] { background: var(--chart-serious); }
+:is(.share-bar-part, .share-bar-key)[data-status='critical'] { background: var(--chart-critical); }
+:is(.share-bar-part, .share-bar-key)[data-status='neutral'] { background: var(--chart-neutral); }
+
+@media (prefers-reduced-motion: reduce) { .ranked-bars-fill { transition: none; } }
+@media (forced-colors: active) {
+  .sparkline-line, .time-series-line { stroke: CanvasText; }
+  .ranked-bars-fill, .share-bar-part, .share-bar-key, .time-series-end, .time-series-dot { background: CanvasText; }
+}
+.chart-faint { color: var(--ink-faint); }
+.chart-mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12.5px; }
+.sparkline-empty { font-size: 12px; }

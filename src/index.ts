@@ -58,6 +58,7 @@ export * from './components/Rail';
 export * from './components/PianoRoll';
 export * from './components/ScaleKeys';
 export * from './components/TileGrid';
+export * from './components/Charts';
 export * from './components/LiveInput';
 export * from './components/MidiStatus';
 export * from './components/MiniTransport';

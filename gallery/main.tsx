@@ -26,6 +26,7 @@ import { RailSection } from './rail';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
+import { ChartsSection } from './charts';
 import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
@@ -654,6 +655,7 @@ function Gallery() {
         <PianoRollSection />
         <ScaleKeysSection />
         <TileGridSection />
+        <ChartsSection />
         <ChangeConfirmSection />
         <LiveInputSection />
         <MidiStatusSection />

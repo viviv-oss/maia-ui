@@ -1,4 +1,5 @@
-/* CommandLine: one line of a shell, on near-black glass, in the mono face. */
+/* CommandLine: one line of a shell, on near-black glass, in the mono face. New in maia-ui (not in Merope), in the style of
+   merope @ snapshot/flow-engine (df1621e). */
 .command-line {
   display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
   border-radius: 10px; background: rgba(4, 8, 8, 0.92); border: 1px solid var(--line, rgba(255, 255, 255, 0.1));

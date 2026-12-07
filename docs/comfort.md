@@ -64,3 +64,8 @@ turn one off, or another chord).
 - `data-contrast="more"`: brighter secondary ink and hairlines.
 
 Mark an app's decoration with these attributes instead of writing its own media queries.
+
+## Page weight
+
+`<ComfortPanel weight />`, `<ComfortMenu weight />` and `<ComfortControls weight />` add the Page weight row (the
+capability tier: Auto, Full, Lite, Basic). See docs/capability.md.

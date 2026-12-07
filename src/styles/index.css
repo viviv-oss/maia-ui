@@ -28,6 +28,7 @@
 @import "./audio-stats.css";
 @import "./offline.css";
 @import "./comfort.css";
+@import "./capability.css";
 @import "./output-scope.css";
 @import "./response-graph.css";
 @import "./clip-view.css";

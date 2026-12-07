@@ -12,6 +12,7 @@ import { chordMatches, formatChord } from '../keys';
 import { Segmented, Toggle } from './Controls';
 import { BoltIcon, ComfortIcon } from './Icons';
 import { IconButton } from './Buttons';
+import { CapabilityControl } from './Capability';
 
 const subscribe = (f: () => void) => {
   const a = subscribeComfort(f);
@@ -57,12 +58,14 @@ function FollowRow({ label, description, value, onChange, inForce }: {
 export interface ComfortPanelProps {
   /** Show the Quiet UI sounds switch (only where the app makes UI sounds). Default false. */
   sounds?: boolean;
+  /** Show the Page weight row (capability tier: Auto, Full, Lite, Basic; docs/capability.md). Default false. */
+  weight?: boolean;
   /** Extra rows an app adds (e.g. its own effects level). */
   children?: ReactNode;
 }
 
 /** Every comfort setting, for a settings page, Setup or the ComfortMenu popover. Changes apply at once. */
-export function ComfortPanel({ sounds = false, children }: ComfortPanelProps) {
+export function ComfortPanel({ sounds = false, weight = false, children }: ComfortPanelProps) {
   const { state, prefs, set } = useComfort();
   return (
     <div className="comfort-panel">
@@ -71,6 +74,7 @@ export function ComfortPanel({ sounds = false, children }: ComfortPanelProps) {
       <Toggle label="Calm visuals" description="Pauses background shaders and ambient effects." checked={prefs.calm} onChange={(calm) => set({ calm })} />
       <FollowRow label="Reduce transparency" description="Solid panels instead of glass and blur." value={prefs.transparency} inForce={state.reduceTransparency} onChange={(transparency) => set({ transparency })} />
       <FollowRow label="Higher contrast" description="Brighter text and stronger edges." value={prefs.contrast} inForce={state.moreContrast} onChange={(contrast) => set({ contrast })} />
+      {weight ? <CapabilityControl /> : null}
       {sounds ? <Toggle label="Quiet UI sounds" description="No clicks, ticks or chimes from the interface. Music still plays." checked={prefs.quietSounds} onChange={(quietSounds) => set({ quietSounds })} /> : null}
       {children}
     </div>
@@ -83,6 +87,8 @@ export const COMFORT_SHORTCUT = 'Mod+Alt+M';
 export interface ComfortMenuProps {
   /** Show the Quiet UI sounds switch. */
   sounds?: boolean;
+  /** Show the Page weight row (capability tier). */
+  weight?: boolean;
   /** Which way the popover opens from the button. Default 'end' (right-aligned). */
   align?: 'start' | 'end';
   /** Open upward (for a button at the bottom of a rail). */
@@ -96,7 +102,7 @@ export interface ComfortMenuProps {
 
 /** One-click comfort button for a header or rail: opens the ComfortPanel in a small glass popover. A dot on the button
  *  shows when any setting is turned on. Escape or a click outside closes it, and focus goes back to the button. */
-export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcut = COMFORT_SHORTCUT, size = 'md', className }: ComfortMenuProps) {
+export function ComfortMenu({ sounds = false, weight = false, align = 'end', up = false, shortcut = COMFORT_SHORTCUT, size = 'md', className }: ComfortMenuProps) {
   const [open, setOpen] = useState(false);
   const { state } = useComfort();
   const wrap = useRef<HTMLSpanElement>(null);
@@ -148,7 +154,7 @@ export function ComfortMenu({ sounds = false, align = 'end', up = false, shortcu
       {open && typeof document !== 'undefined' ? createPortal(
         <div ref={panel} id={id} role="dialog" aria-label="Comfort" className="comfort-popover" style={pos}>
           <div className="comfort-head">Comfort{hint ? <span className="comfort-hint">{formatChord(shortcut!)}</span> : null}</div>
-          <ComfortPanel sounds={sounds} />
+          <ComfortPanel sounds={sounds} weight={weight} />
         </div>, document.body,
       ) : null}
     </span>
@@ -192,11 +198,11 @@ export function PerformanceToggle({ shortcut = PERFORMANCE_SHORTCUT, size = 'md'
 }
 
 /** ComfortMenu and PerformanceToggle side by side: what a header or rail mounts. */
-export function ComfortControls({ sounds = false, size = 'md', align = 'end', up = false }: Pick<ComfortMenuProps, 'sounds' | 'size' | 'align' | 'up'>) {
+export function ComfortControls({ sounds = false, weight = false, size = 'md', align = 'end', up = false }: Pick<ComfortMenuProps, 'sounds' | 'weight' | 'size' | 'align' | 'up'>) {
   return (
     <span className="comfort-controls">
       <PerformanceToggle size={size} />
-      <ComfortMenu sounds={sounds} size={size} align={align} up={up} />
+      <ComfortMenu sounds={sounds} weight={weight} size={size} align={align} up={up} />
     </span>
   );
 }

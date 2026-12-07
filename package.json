@@ -11,7 +11,8 @@
     "./color-picker.css": "./src/styles/color-picker.css",
     "./tailnet": "./src/server/tailnet.ts",
     "./qr": "./src/qr.js",
-    "./space-pad": "./src/components/SpacePad.tsx"
+    "./space-pad": "./src/components/SpacePad.tsx",
+    "./capability-boot.js": "./src/capability-boot.js"
   },
   "scripts": {
     "setup": "bun install --frozen-lockfile",

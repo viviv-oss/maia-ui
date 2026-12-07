@@ -31,6 +31,7 @@ import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
 import { ComfortSection } from './comfort';
+import { CapabilitySection } from './capability';
 import { ExperimentalSection } from './experimental';
 import { SpaceSection } from './space';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
@@ -618,6 +619,7 @@ function Gallery() {
         </header>
         <TokensSection />
         <ComfortSection />
+        <CapabilitySection />
         <ExperimentalSection />
         <ThemesSection />
         <IconsSection />

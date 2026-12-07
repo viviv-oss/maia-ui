@@ -40,6 +40,7 @@ export * from './offline';
 export * from './components/Offline';
 export * from './components/AudioStats';
 export * from './components/Comfort';
+export * from './components/Capability';
 export * from './components/OutputScope';
 export * from './components/ResponseGraph';
 export * from './components/ClipView';

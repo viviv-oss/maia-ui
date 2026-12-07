@@ -1,0 +1,62 @@
+/* maia-ui capability tiers, new in maia-ui (not in merope; 7 Dec 2026), over merope's tokens @ snapshot/flow-engine (df1621e). The attributes on <html> come from the boot script
+   (src/capability-boot.js) before the first paint, and from theme/capability.ts after; see docs/capability.md.
+   Global rules, brand-neutral: apps add their own (a still picture in place of a shader, and so on). */
+
+/* Lite and basic: decoration stops the way Performance mode stops it, and glass is solid (blur is costly on older
+   GPUs). Apps mark decoration [data-decor], idle loops [data-idle] and glows [data-glow]. */
+html[data-tier="lite"] [data-decor],
+html[data-tier="basic"] [data-decor] {
+  animation-play-state: paused !important;
+}
+html[data-tier="lite"] [data-decor="hide"],
+html[data-tier="basic"] [data-decor="hide"],
+html[data-tier="basic"] [data-glow] {
+  visibility: hidden !important;
+}
+html[data-tier="lite"] [data-idle],
+html[data-tier="lite"] [data-idle]::before,
+html[data-tier="lite"] [data-idle]::after,
+html[data-tier="basic"] [data-idle],
+html[data-tier="basic"] [data-idle]::before,
+html[data-tier="basic"] [data-idle]::after {
+  animation: none !important;
+}
+html[data-tier="lite"],
+html[data-tier="basic"] {
+  --glass: rgba(12, 12, 15, 0.94);
+  --glass-strong: rgba(9, 9, 11, 0.98);
+  --blur-glass: none;
+  --blur-sheet: none;
+}
+html[data-tier="lite"] *,
+html[data-tier="basic"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Basic: no motion at all, like Reduce motion. */
+html[data-tier="basic"] *,
+html[data-tier="basic"] *::before,
+html[data-tier="basic"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Anything an app marks [data-tier-min="full"] shows only on full; [data-tier-min="lite"] hides on basic. */
+html[data-tier="lite"] [data-tier-min="full"],
+html[data-tier="basic"] [data-tier-min="full"],
+html[data-tier="basic"] [data-tier-min="lite"] {
+  display: none !important;
+}
+
+/* An older engine without color-mix(): a dark field under everything, so a background that used it never leaves white. */
+html.no-color-mix,
+html.no-color-mix body {
+  background-color: var(--field, #05050a);
+}
+
+/* The setting row (CapabilityControl) sits in a ComfortPanel; it only needs room for four segments. */
+.capability-row .segmented { flex-wrap: wrap; }

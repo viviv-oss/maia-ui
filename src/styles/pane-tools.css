@@ -16,7 +16,7 @@
 .collapse-card-body { padding: 16px; }
 .floating-bar { position: sticky; z-index: 20; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 16px); margin-inline: auto; padding: 8px 12px;
   border: 1px solid var(--hairline); border-radius: var(--radius-pill, 999px); background: rgba(14, 12, 22, .82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
-.floating-bar[data-edge="bottom"] { bottom: 12px; }
+.floating-bar[data-edge="bottom"] { bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--host-bottom-inset, 0px))); }
 .floating-bar[data-edge="top"] { top: 12px; }
 .pane-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 10, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: pane-overlay-in .14s var(--ease); }
 .pane-overlay-box { display: flex; flex-direction: column; width: min(100%, 1400px); max-height: 100%; border: 1px solid var(--hairline); border-radius: 18px; background: var(--field, #07070a); outline: none; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
@@ -90,10 +90,24 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .pick-chip:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
 .pick-bar-more { position: relative; }
 .pick-bar-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 70; display: flex; flex-direction: column; gap: 6px; min-width: 160px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: #0e0c16; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
-.pick-bar[data-down] .pick-bar-menu { top: calc(100% + 6px); bottom: auto; }
+.pick-bar-more[data-down] .pick-bar-menu { top: calc(100% + 6px); bottom: auto; }
 .pick-bar-notes { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .pick-bar-notes .pick-bar-note { flex: 1 1 auto; min-width: 0; }
 .pick-bar-notes .pick-bar-send { flex: none; align-self: flex-start; min-width: 12em; height: calc(var(--control-height, 30px) * 1.5); margin-top: 1.5em; font-weight: 700; }
 .pick-bar-send:disabled { opacity: .55; }
 .pick-bar-note[data-open="false"] .note-field-tags { display: none; }
 .pane-overlay-foot { padding: 10px 14px 14px; border-top: 1px solid var(--hairline-soft); }
+
+/* Narrow panes (a phone): one slim top row, the pick area stacked full width, no keyboard hints. --host-bottom-inset is the
+   height a host's own tab bar covers at the bottom (the page sets about 96px when it runs in a native web view). */
+@media (max-width: 640px) {
+  .floating-bar { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; border-radius: 22px; max-width: calc(100% - 12px); }
+  .floating-bar[data-edge="top"] { top: max(6px, env(safe-area-inset-top, 0px)); }
+  .floating-bar .zoom-control { gap: 4px; }
+  .floating-bar .zoom-control-value { min-width: 2.8em; }
+  .pick-bar-notes { flex-direction: column; align-items: stretch; gap: 10px; }
+  .pick-bar-notes .pick-bar-note { flex: none; width: 100%; }
+  .pick-bar-notes .pick-bar-send, .pick-bar-row > .pick-bar-send { flex: 1 1 100%; width: 100%; min-width: 0; margin-top: 0; }
+  .pick-bar-row { flex-wrap: wrap; }
+}
+@media (hover: none) { .kbd-hint { display: none !important; } }

@@ -59,3 +59,4 @@ export * from './components/ScaleKeys';
 export * from './components/TileGrid';
 export * from './components/LiveInput';
 export * from './components/Station';
+export * from './components/ChangeConfirm';

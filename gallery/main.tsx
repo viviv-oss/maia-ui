@@ -25,6 +25,7 @@ import { SplitPaneSection } from './split-pane';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
+import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
 import { StationSection } from './station';
 import { MediaSection } from './media';
@@ -649,6 +650,7 @@ function Gallery() {
         <PianoRollSection />
         <ScaleKeysSection />
         <TileGridSection />
+        <ChangeConfirmSection />
         <LiveInputSection />
         <StationSection />
         <MediaSection />

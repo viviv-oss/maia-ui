@@ -1,0 +1,16 @@
+/* ChangeConfirm: a confirm dialog that names what will change (new in maia-ui, 7 Dec 2026). Dark glass, theme inks. */
+.change-confirm { display: flex; flex-direction: column; gap: 10px; }
+.change-confirm-summary { margin: 0; color: var(--ink-dim); }
+.change-confirm-rows { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.change-confirm-row {
+  display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 10px; align-items: baseline;
+  padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-field);
+}
+.change-confirm-row dt { color: var(--ink-faint); font-size: 12px; }
+.change-confirm-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; color: var(--ink); font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+.change-confirm-from { color: var(--ink-dim); text-decoration: line-through; text-decoration-color: var(--ink-faint); }
+.change-confirm-arrow { color: var(--ink-faint); }
+.change-confirm-new { color: var(--live); font-family: var(--font); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.change-confirm-to { color: var(--ink); }
+.change-confirm-permanent { margin: 0; padding: 8px 10px; border-radius: var(--radius-field); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 45%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
+.change-confirm-error { margin: 0; color: var(--error); }

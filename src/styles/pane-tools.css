@@ -46,3 +46,21 @@ html[data-motion="reduce"] .collapse-card-chevron, html[data-performance="on"] .
 :is(.pane-scaled, .floating-bar, .pane-overlay-head) .segment { min-height: var(--pane-tap); }
 .zoom-control-value { font-size: calc(var(--text-sm, 12px) * var(--pane-control-scale)); }
 .collapse-card-note, .pane-overlay-pos { font-size: calc(var(--text-sm, 12px) * var(--pane-control-scale)); }
+
+/* SlideDeck: the deep ground, a bar, one fitted slide, notes, a progress strip (the look of viviv-docs' deck, dark only). */
+.slide-deck { position: fixed; inset: 0; z-index: 55; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; background: radial-gradient(ellipse at 20% 0%, #15122a, #05050a 62%); }
+.slide-deck-bar, .slide-deck-foot { display: flex; align-items: center; gap: 10px; padding: 10px 18px; flex-wrap: wrap; }
+.slide-deck-bar { --control-height: calc(30px * var(--pane-control-scale)); }
+.slide-deck-title { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; font-size: 15px; }
+.slide-deck-kicker { margin-right: 10px; color: var(--live, #7cf3ff); font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.slide-deck-count { color: var(--ink-dim); font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+.slide-deck-stage { position: relative; min-height: 0; overflow: auto; padding: 0 18px; display: grid; justify-items: center; align-items: start; }
+.slide-deck-fit { overflow: visible; }
+.slide-deck-inner { transform-origin: top left; animation: slide-deck-in .18s var(--ease); }
+.slide-deck-notes { padding: 8px 18px 0; }
+.slide-deck-foot .meter { flex: 1; height: 3px; }
+.slide-deck-foot .meter-fill { background: linear-gradient(90deg, #7cf3ff, #a99bff 55%, #ff8fd6); }
+.slide-deck-hint { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+@keyframes slide-deck-in { from { opacity: 0; translate: 12px 0; } }
+@media (prefers-reduced-motion: reduce) { .slide-deck-inner { animation: none; } }
+html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide-deck-inner { animation: none; }

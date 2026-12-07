@@ -2,9 +2,10 @@
 // pinch / ctrl+wheel zoom for just that pane, CollapseCard (a card whose header folds it), FloatingBar (a bar that
 // stays in view while the pane scrolls) and PaneOverlay (a focus pop-up centred in the pane, not the window).
 // Brand-neutral, dark by the tokens, quiet under Reduce Motion.
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronUpIcon, CloseIcon, NextIcon, PreviousIcon } from './Icons';
 import { IconButton, PillButton } from './Buttons';
+import { Keycap, Meter } from './Extras';
 
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 3;
@@ -176,6 +177,123 @@ export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, ac
         </header>
         <div className="pane-overlay-body" style={style}>{children}</div>
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- SlideDeck: one slide at a time, fitted to the pane
+
+/** The scale that fits content of `h` px (laid out at the stage's width) into `stageH`: never above 1, never below 0.3. */
+export function fitScale(h: number, stageH: number): number {
+  return h > 0 && stageH > 0 ? Math.max(0.3, Math.min(1, stageH / h)) : 1;
+}
+/** Where a key leads from slide i of n: the new index, 'exit' (Escape), or null when the key does nothing. */
+export function deckKey(key: string, i: number, n: number): number | 'exit' | null {
+  if (key === 'Escape') return 'exit';
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(key)) return Math.min(n - 1, i + 1);
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return Math.max(0, i - 1);
+  if (key === 'Home') return 0;
+  if (key === 'End') return n - 1;
+  return null;
+}
+
+export interface DeckSlide {
+  id: string;
+  /** Small caps line above the title (the variant id, the context). */
+  kicker?: ReactNode;
+  title: ReactNode;
+  content: ReactNode;
+  /** Under the stage, outside the fit: a notes field. */
+  notes?: ReactNode;
+}
+export interface SlideDeckProps {
+  label: string;
+  slides: DeckSlide[];
+  index: number;
+  onIndex: (i: number) => void;
+  /** Escape or the exit button. */
+  onExit: () => void;
+  /** Extra zoom on top of the fit (1 = just fitted; above 1 the stage scrolls). */
+  zoom?: number;
+  /** Controls in the bar, before the arrows. */
+  actions?: ReactNode;
+}
+/** A slide deck in the pane (the look of viviv-docs' deck: the deep ground, a progress strip, arrow keys): a bar with
+ *  title, count and arrows; one slide fitted to the stage so it needs no scrolling; a notes slot; a foot with the
+ *  progress meter and the keys. ← → Space Home End step, Escape exits. Typing in a field keeps its keys. */
+export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, actions }: SlideDeckProps) {
+  const n = slides.length;
+  const i = Math.min(Math.max(0, index), Math.max(0, n - 1));
+  const slide = slides[i];
+  const cb = useRef({ onIndex, onExit, i, n }); cb.current = { onIndex, onExit, i, n };
+  const stage = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ s: number; w: number; h: number }>({ s: 1, w: 0, h: 0 });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if ([...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some((d) => !d.classList.contains('slide-deck'))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (typing) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t!.blur(); } return; }
+      if ((e.key === ' ' || e.key === 'Enter') && t?.closest('button, a, [role="switch"], [role="radio"]')) return;
+      const to = deckKey(e.key, cb.current.i, cb.current.n);
+      if (to === null) return;
+      e.preventDefault(); e.stopPropagation();
+      if (to === 'exit') cb.current.onExit(); else cb.current.onIndex(to);
+    };
+    addEventListener('keydown', key, true);
+    return () => removeEventListener('keydown', key, true);
+  }, []);
+  // Fit: lay the slide out at the stage's width, and scale it down until it fits the height. A few passes settle it,
+  // since a narrower scale means a wider layout, which is shorter.
+  useLayoutEffect(() => {
+    const st = stage.current, el = inner.current;
+    if (!st || !el) return;
+    let raf = 0;
+    const run = () => {
+      const W = st.clientWidth, H = st.clientHeight;
+      if (!W || !H) return;
+      let f = 1, h = 0;
+      for (let k = 0; k < 4; k++) {
+        el.style.width = `${W / f}px`;
+        h = el.offsetHeight;
+        const nf = fitScale(h, H);
+        if (Math.abs(nf - f) < 0.005) break;
+        f = nf;
+      }
+      const s = f * zoom;
+      el.style.width = `${W / s}px`;
+      h = el.offsetHeight;
+      setBox((b) => (Math.abs(b.s - s) < 0.001 && b.w === W && Math.abs(b.h - h * s) < 1 ? b : { s, w: W, h: h * s }));
+    };
+    const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); };
+    run();
+    const ro = new ResizeObserver(again);
+    ro.observe(st); ro.observe(el);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [i, zoom, slide?.id]);
+  if (!slide) return null;
+  return (
+    <div className="slide-deck" role="dialog" aria-modal="true" aria-label={label}>
+      <header className="slide-deck-bar">
+        <span className="slide-deck-title">{slide.kicker ? <span className="slide-deck-kicker">{slide.kicker}</span> : null}{slide.title}</span>
+        {actions}
+        <span className="slide-deck-count" aria-live="polite">{i + 1} / {n}</span>
+        <IconButton size="sm" aria-label="Previous slide" title="Previous (←)" disabled={i === 0} onClick={() => onIndex(i - 1)}><PreviousIcon size={14} /></IconButton>
+        <IconButton size="sm" aria-label="Next slide" title="Next (→)" disabled={i >= n - 1} onClick={() => onIndex(i + 1)}><NextIcon size={14} /></IconButton>
+        <IconButton size="sm" aria-label="Leave the deck" title="Back to the stacked view (Esc)" onClick={onExit}><CloseIcon size={14} /></IconButton>
+      </header>
+      <div className="slide-deck-stage" ref={stage}>
+        <div className="slide-deck-fit" style={{ width: box.w || undefined, height: box.h || undefined }}>
+          <div className="slide-deck-inner" ref={inner} key={slide.id} style={{ transform: `scale(${box.s})` }}>{slide.content}</div>
+        </div>
+      </div>
+      {slide.notes ? <div className="slide-deck-notes">{slide.notes}</div> : null}
+      <footer className="slide-deck-foot">
+        <Meter value={n > 1 ? (i + 1) / n : 1} label={`Slide ${i + 1} of ${n}`} />
+        <span className="slide-deck-hint"><Keycap>←</Keycap><Keycap>→</Keycap> step <Keycap>Esc</Keycap> back</span>
+      </footer>
     </div>
   );
 }

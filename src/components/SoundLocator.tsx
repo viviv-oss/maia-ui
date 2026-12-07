@@ -6,6 +6,7 @@
 // Levels are read about 20 times a second from `getLevel(id)` (0..1, linear), only while the list is open and the tab is
 // visible, and written to a CSS variable on each row without re-rendering React.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { PanelPortal } from './PanelPortal';
 import { transportMeter } from './TransportButton';
 
 export interface LocatorRow {
@@ -93,17 +94,20 @@ export interface SoundLocatePopoverProps extends SoundLocatorProps {
   /** Fires as the panel opens, so the app can refresh its rows. */
   onOpen?: () => void;
   className?: string;
+  /** Draw the panel into document.body beside the button (for a container that clips, like a rail). Default false. */
+  portal?: boolean;
 }
 
 /** A small button (a search glass and the count) that opens the SoundLocator. Closes on Escape or a press outside. */
-export function SoundLocatePopover({ count, direction = 'down', onOpen, className, ...locator }: SoundLocatePopoverProps) {
+export function SoundLocatePopover({ count, direction = 'down', onOpen, className, portal = false, ...locator }: SoundLocatePopoverProps) {
   const [open, setOpen] = useState(false);
   const host = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const id = useId();
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => { if (host.current && !host.current.contains(e.target as Node)) setOpen(false); };
+    const down = (e: PointerEvent) => { const t = e.target as Node; if (host.current && !host.current.contains(t) && !panel.current?.contains(t)) setOpen(false); };
     addEventListener('pointerdown', down, true);
     return () => removeEventListener('pointerdown', down, true);
   }, [open]);
@@ -116,7 +120,9 @@ export function SoundLocatePopover({ count, direction = 'down', onOpen, classNam
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
         <span className="sound-locate-count">{count}</span>
       </button>
-      <div id={id} className="sound-locate-panel" hidden={!open}>{open ? <SoundLocator {...locator} /> : null}</div>
+      {portal
+        ? <PanelPortal open={open} anchor={btn} panelRef={panel} id={id} label="Locate sound" className="sound-locate-panel is-portal" width={360}><SoundLocator {...locator} /></PanelPortal>
+        : <div id={id} className="sound-locate-panel" hidden={!open}>{open ? <SoundLocator {...locator} /> : null}</div>}
     </span>
   );
 }

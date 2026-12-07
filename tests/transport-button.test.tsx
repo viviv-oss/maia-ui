@@ -102,3 +102,16 @@ describe('SoundLocator', () => {
     expect(html).toContain('hidden=""');
   });
 });
+
+describe('placePanel', () => {
+  const a = { left: 100, right: 130, top: 40, bottom: 70 };
+  test('opens below the anchor with a gap', () => {
+    expect(ui.placePanel(a, 360, 200, 1280, 800)).toEqual({ left: 100, top: 78 });
+  });
+  test('flips above when there is no room below, and stays inside the viewport', () => {
+    expect(ui.placePanel({ left: 1200, right: 1230, top: 700, bottom: 730 }, 360, 200, 1280, 800)).toEqual({ left: 912, top: 492 });
+  });
+  test('never leaves the top-left margin', () => {
+    expect(ui.placePanel({ left: -50, right: -20, top: 0, bottom: 4 }, 100, 100, 400, 300)).toEqual({ left: 8, top: 12 });
+  });
+});

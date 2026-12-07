@@ -58,6 +58,7 @@ export * from './components/SplitPane';
 export * from './components/PaneTools';
 export * from './components/Rail';
 export * from './components/ContextRail';
+export * from './components/RailColumns';
 export * from './components/BottomTabBar';
 export * from './components/HoloFoil';
 export { foilFromPoint, foilMode, foilTarget, FOIL_FRAG, FOIL_VERT } from './components/foilMath';

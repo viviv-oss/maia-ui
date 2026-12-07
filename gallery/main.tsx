@@ -34,6 +34,7 @@ import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
 import { TileGridSection } from './tile-grid';
 import { ChartsSection } from './charts';
+import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
@@ -673,6 +674,7 @@ function Gallery() {
         <ChordReadoutSection />
         <TileGridSection />
         <ChartsSection />
+        <WorkbenchSection />
         <ChangeConfirmSection />
         <LiveInputSection />
         <MidiStatusSection />

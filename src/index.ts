@@ -80,3 +80,4 @@ export * from './components/MidiStatus';
 export * from './components/MiniTransport';
 export * from './components/Station';
 export * from './components/ChangeConfirm';
+export * from './components/Workbench';

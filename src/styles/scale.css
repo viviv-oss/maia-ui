@@ -299,6 +299,11 @@
   margin-top: calc(var(--form-gap) - 8px);
 }
 
+/* Fields side by side (a picker grid): the grid's gap spaces them, so the row-after-row margin above is cancelled,
+   or every field but the first would sit lower than its neighbour. --field-cols sets the columns (default 2). */
+.field-grid { display: grid; grid-template-columns: repeat(var(--field-cols, 2), minmax(0, 1fr)); gap: 12px 12px; align-items: end; }
+.field-grid > :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .slider-row, .progress, .toggle-row, .text-field, .segmented-row, .segmented) { margin-top: 0; min-width: 0; }
+
 .check-row + .check-row {
   margin-top: calc(var(--form-gap) / 2);
 }

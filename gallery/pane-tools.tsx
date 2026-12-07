@@ -17,8 +17,8 @@ export function PaneToolsSection() {
       <SectionHeading title="PaneTools" meta="zoom, fold, float and focus inside one pane" />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
         <ZoomControl zoom={zoom} onZoom={setZoom} />
-        <PillButton size="sm" onClick={() => setOpen({ A: false, B: false, C: false })}>Collapse all</PillButton>
-        <PillButton size="sm" onClick={() => setOpen({ A: true, B: true, C: true })}>Expand all</PillButton>
+        <PillButton size="sm" onClick={() => setOpen({ A: false, B: false, C: false })}>Collapse All</PillButton>
+        <PillButton size="sm" onClick={() => setOpen({ A: true, B: true, C: true })}>Expand All</PillButton>
         <PillButton size="sm" onClick={() => setDeck(0)}>Deck</PillButton>
       </div>
       <div style={pane}>

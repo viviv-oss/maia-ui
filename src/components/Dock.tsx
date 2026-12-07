@@ -40,7 +40,7 @@ export interface DockDeckState {
   pages: Record<string, DockPageLayout>;
 }
 
-export const DOCK_SIDES: readonly DockSide[] = ['left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'floating'];
+export const DOCK_SIDES: readonly DockSide[] = ['left', 'right', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'panel', 'floating'];
 const ANY = '*';
 const emptyPage = (): DockPageLayout => ({ items: {}, zones: {} });
 export const emptyDeck = (): DockDeckState => ({ hidden: false, clean: false, pages: {} });
@@ -293,6 +293,9 @@ interface DeckCtx {
   zones: Partial<Record<DockSide, HTMLElement | null>>;
   order: string[];
   register(id: string): () => void;
+  hostPanel(el: HTMLElement | null): void;
+  /** The deck has a library (a SidePanel with a PanelDock): the 'panel' side exists. */
+  panel: boolean;
 }
 const Ctx = createContext<DeckCtx | null>(null);
 
@@ -314,7 +317,7 @@ export interface DockDeckProps {
   children?: ReactNode;
 }
 
-const ZONE_SIDES = DOCK_SIDES.filter((s) => s !== 'floating');
+const ZONE_SIDES = DOCK_SIDES.filter((s) => s !== 'floating' && s !== 'panel');
 
 /** The deck: zones for each edge and corner, the idle fade, the show-all and clean keys, and the peek button. */
 const INK: readonly string[] = ['var(--ink)'];
@@ -384,7 +387,8 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
     setZones((z) => (z[side] === el ? z : { ...z, [side]: el }));
   }])) as Record<(typeof ZONE_SIDES)[number] | 'floating', (el: HTMLDivElement | null) => void>, []);
   const anyOpen = order.some((id) => layout.items[id]?.open);
-  const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register }), [store, dissolveColors, zones, order, register]);
+  const hostPanel = useCallback((el: HTMLElement | null) => setZones((z) => (z.panel === el ? z : { ...z, panel: el })), []);
+  const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register, hostPanel, panel: !!library }), [store, dissolveColors, zones, order, register, hostPanel, library]);
   return (
     <Ctx.Provider value={ctx}>
       {children}
@@ -396,21 +400,7 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
           const front = zoneFront(layout, side, members);
           return (
             <div key={side} className="dock-zone" data-side={side} data-mode={mode} data-count={members.length || undefined}>
-              {members.length > 1 && (
-                <div className="dock-zone-bar">
-                  {mode === 'tabs' && (
-                    <div role="tablist" aria-label={`Panels docked ${side.replace('-', ' ')}`} className="dock-zone-tabs">
-                      {members.map((id) => (
-                        <button key={id} type="button" role="tab" aria-selected={id === front} className="dock-zone-tab"
-                          onClick={() => store.zone(side, { front: id })}>{titles.get(id) ?? id}</button>
-                      ))}
-                    </div>
-                  )}
-                  <button type="button" className="dock-btn dock-zone-mode" onClick={() => store.zone(side, { mode: mode === 'tabs' ? 'stack' : 'tabs' })}
-                    aria-label={mode === 'tabs' ? 'Stack these panels' : 'Show these panels as tabs'} title={mode === 'tabs' ? 'Stack' : 'Tabs'}>{mode === 'tabs' ? (library ? '▤' : '☰') : '⧉'}</button>
-                  {library && <button type="button" className="dock-btn dock-zone-mode dock-zone-library" onClick={library.onOpen} aria-label={library.label} title={library.label}>☰</button>}
-                </div>
-              )}
+              {members.length > 1 && <ZoneBar side={side} mode={mode} front={front} members={members} library={library} />}
               <div className="dock-zone-body" ref={zoneRefs[side]} />
             </div>
           );
@@ -427,6 +417,46 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
 
 // titles for zone tabs, set by each window (plain text)
 const titles = new Map<string, string>();
+
+/** The bar over a zone with two or more windows: tabs (in tabs mode), the stack-or-tabs switch and the library button. */
+function ZoneBar({ side, mode, front, members, library }: { side: DockSide; mode: 'stack' | 'tabs'; front?: string; members: readonly string[]; library?: { label: string; onOpen: () => void } }) {
+  const store = useContext(Ctx)!.store;
+  return (
+    <div className="dock-zone-bar">
+      {mode === 'tabs' && (
+        <div role="tablist" aria-label={`Panels docked ${side.replace('-', ' ')}`} className="dock-zone-tabs">
+          {members.map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={id === front} className="dock-zone-tab"
+              onClick={() => store.zone(side, { front: id })}>{titles.get(id) ?? id}</button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="dock-btn dock-zone-mode" onClick={() => store.zone(side, { mode: mode === 'tabs' ? 'stack' : 'tabs' })}
+        aria-label={mode === 'tabs' ? 'Stack these panels' : 'Show these panels as tabs'} title={mode === 'tabs' ? 'Stack' : 'Tabs'}>{mode === 'tabs' ? (library ? '▤' : '☰') : '⧉'}</button>
+      {library && <button type="button" className="dock-btn dock-zone-mode dock-zone-library" onClick={library.onOpen} aria-label={library.label} title={library.label}>☰</button>}
+    </div>
+  );
+}
+
+/** Where windows docked to the 'panel' side go: put it inside a SidePanel's body (or any container). Windows there
+ *  stack (or show as tabs); with no host mounted (the panel closed) they are simply not shown, and come back with it. */
+export function PanelDock({ className }: { className?: string }) {
+  const ctx = useContext(Ctx);
+  const s = useSyncExternalStore(ctx?.store.subscribe ?? (() => () => {}), ctx?.store.get ?? (() => null), ctx?.store.get ?? (() => null));
+  const host = ctx?.hostPanel;
+  const ref = useCallback((el: HTMLDivElement | null) => host?.(el), [host]);
+  if (!ctx || !s) return null;
+  const layout = pageLayout(s, ctx.store.page());
+  const members = zoneMembers(layout, 'panel', ctx.order);
+  const mode = layout.zones.panel?.mode ?? 'stack';
+  return (
+    <div className={['dock-panel-host', className].filter(Boolean).join(' ')} data-side="panel" data-mode={mode} data-count={members.length || undefined}>
+      {members.length > 1 && <ZoneBar side="panel" mode={mode} front={zoneFront(layout, 'panel', members)} members={members} />}
+      <div className="dock-zone-body" ref={ref} />
+    </div>
+  );
+}
+
 
 export interface DockWindowProps {
   id: string;
@@ -448,14 +478,16 @@ export interface DockWindowProps {
 
 /** One panel in a DockDeck. Shown while open (dockDeck(key).open(id) / toggle(id)); docks into the deck's zones.
  *  Outside a DockDeck it renders nothing. */
-export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides = DOCK_SIDES, accents, className, children }: DockWindowProps) {
+export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides, accents, className, children }: DockWindowProps) {
   const ctx = useContext(Ctx);
   // Without a DockDeck around it a window renders nothing (safe to mount before the app adds its deck).
   return ctx ? <DockWindowIn ctx={ctx} {...{ id, title, tabTitle, strip, tabLabel, tools, defaultSide, defaultState, sides, accents, className, children }} /> : null;
 }
 
-function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides = DOCK_SIDES, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
+function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides: sidesIn, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
   const { store, zones, order, register, colours } = ctx;
+  // the side panel is offered in the dock menu only where a PanelDock is mounted
+  const sides = sidesIn ?? (ctx.panel ? DOCK_SIDES : DOCK_SIDES.filter((x) => x !== 'panel'));
   const el = useRef<HTMLElement | null>(null);
   const [motion, setMotion] = useState<'opening' | 'closing' | undefined>(undefined);
   const wasShown = useRef(false);
@@ -463,6 +495,8 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const def = useMemo(() => ({ side: defaultSide, state: defaultState }), [defaultSide, defaultState]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => register(id), [register, id]);
+  // the store learns the window's default side and state, so opening it from a launcher (store.open) docks it where the window says
+  useEffect(() => { store.item(id, def); }, [store, id, def]);
   const name = tabTitle ?? (typeof title === 'string' ? title : id);
   titles.set(id, name);
   const it = itemLayout(s, store.page(), id, def);
@@ -486,7 +520,8 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const closing = !shown && (motion === 'closing' || (wasShown.current && !s.hidden && !s.clean));
   if (!shown && !closing) return null;
   const layout = pageLayout(s, store.page());
-  const zone = it.side === 'floating' ? 'floating' : it.side;
+  // a window docked to a side panel that this deck does not have (no `library`) docks to the right edge instead
+  const zone = it.side === 'floating' ? 'floating' : it.side === 'panel' && !ctx.panel ? 'right' : it.side;
   const target = zones[zone];
   if (!target) return null;
   const members = zone === 'floating' ? [id] : zoneMembers(layout, zone, order);

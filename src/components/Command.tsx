@@ -233,7 +233,7 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
 
 /* DockPanel ------------------------------------------------------------------ */
 
-export type DockSide = 'left' | 'right' | 'bottom' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'floating';
+export type DockSide = 'left' | 'right' | 'bottom' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'panel' | 'floating';
 export type DockState = 'tab' | 'open' | 'full';
 
 /** Where a panel dropped at (x, y) with size (w, h) docks in a (vw, vh) view: a corner or edge within `snap` px, else floating. */
@@ -294,7 +294,7 @@ export interface DockPanelProps {
 /** Four spectrum colours for colour-mapped controls: blue, gold, mint, pink. */
 export const DOCK_ACCENTS = ['var(--track-7)', 'var(--track-2)', 'var(--track-4)', 'var(--track-10)'] as const;
 
-const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bottom: 'Bottom', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right', floating: 'Floating' };
+const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bottom: 'Bottom', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right', panel: 'Side panel', floating: 'Floating' };
 
 /** One header control: a 15 px mark in a 28 px target (44 px on touch), named by a tooltip with its key. */
 function DockBtn({ label, chord, tip, danger, onClick, children }: { label: string; chord: string; tip: 'top' | 'bottom'; danger?: boolean; onClick: () => void; children: ReactNode }) {

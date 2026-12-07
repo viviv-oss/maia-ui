@@ -146,6 +146,8 @@ export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, ac
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
     const key = (e: KeyboardEvent) => {
+      // A dialog opened from inside the pop-up (Record picks) keeps its own Escape and arrows.
+      if ([...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some((d) => d !== box.current)) return;
       const t = e.target as HTMLElement | null;
       const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cbs.current.onClose(); }

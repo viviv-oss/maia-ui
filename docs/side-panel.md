@@ -59,6 +59,6 @@ wears a hue bar and `aria-pressed`. A `GlyphStripGap` sets the foot (Library, To
 
 DockDeck has a ninth side, `'panel'`. Mount `<PanelDock />` inside a SidePanel's body: every DockWindow whose side is
 `panel` renders there, stacked (or as tabs, with the same bar as any zone). With no PanelDock mounted (the panel closed)
-those windows are not shown and come back with it; the window's "Move to" menu offers "Side panel" only while a PanelDock
-is mounted. `defaultSide="panel"` on a window docks it there the first time. A window can still be moved out to any other
+those windows are not shown and come back with it. The panel side exists only on a deck given `library` (the same prop that
+adds the ☰ button): on a deck without it, a window docked to `panel` docks to the right edge instead, and the "Move to" menu does not offer it. `defaultSide="panel"` on a window docks it there the first time. A window can still be moved out to any other
 side or floated.

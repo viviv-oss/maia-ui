@@ -294,6 +294,8 @@ interface DeckCtx {
   order: string[];
   register(id: string): () => void;
   hostPanel(el: HTMLElement | null): void;
+  /** The deck has a library (a SidePanel with a PanelDock): the 'panel' side exists. */
+  panel: boolean;
 }
 const Ctx = createContext<DeckCtx | null>(null);
 
@@ -386,7 +388,7 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
   }])) as Record<(typeof ZONE_SIDES)[number] | 'floating', (el: HTMLDivElement | null) => void>, []);
   const anyOpen = order.some((id) => layout.items[id]?.open);
   const hostPanel = useCallback((el: HTMLElement | null) => setZones((z) => (z.panel === el ? z : { ...z, panel: el })), []);
-  const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register, hostPanel }), [store, dissolveColors, zones, order, register, hostPanel]);
+  const ctx = useMemo<DeckCtx>(() => ({ store, colours: dissolveColors, zones, order, register, hostPanel, panel: !!library }), [store, dissolveColors, zones, order, register, hostPanel, library]);
   return (
     <Ctx.Provider value={ctx}>
       {children}
@@ -485,7 +487,7 @@ export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaul
 function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides: sidesIn, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
   const { store, zones, order, register, colours } = ctx;
   // the side panel is offered in the dock menu only where a PanelDock is mounted
-  const sides = sidesIn ?? (zones.panel ? DOCK_SIDES : DOCK_SIDES.filter((x) => x !== 'panel'));
+  const sides = sidesIn ?? (ctx.panel ? DOCK_SIDES : DOCK_SIDES.filter((x) => x !== 'panel'));
   const el = useRef<HTMLElement | null>(null);
   const [motion, setMotion] = useState<'opening' | 'closing' | undefined>(undefined);
   const wasShown = useRef(false);
@@ -516,7 +518,8 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const closing = !shown && (motion === 'closing' || (wasShown.current && !s.hidden && !s.clean));
   if (!shown && !closing) return null;
   const layout = pageLayout(s, store.page());
-  const zone = it.side === 'floating' ? 'floating' : it.side;
+  // a window docked to a side panel that this deck does not have (no `library`) docks to the right edge instead
+  const zone = it.side === 'floating' ? 'floating' : it.side === 'panel' && !ctx.panel ? 'right' : it.side;
   const target = zones[zone];
   if (!target) return null;
   const members = zone === 'floating' ? [id] : zoneMembers(layout, zone, order);

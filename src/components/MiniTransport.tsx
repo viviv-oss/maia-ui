@@ -39,15 +39,18 @@ export interface VolumePopoverProps {
   hover?: boolean;
   label?: string;
   className?: string;
+  /** A Mute switch under the slider (the button shows the slash while muted). Both or neither. */
+  muted?: boolean;
+  onMute?: (muted: boolean) => void;
 }
 
-export function VolumePopover({ value, onChange, step = 0.05, defaultValue = 0.8, direction = 'up', hover = true, label = 'Volume', className }: VolumePopoverProps) {
+export function VolumePopover({ value, onChange, step = 0.05, defaultValue = 0.8, direction = 'up', hover = true, label = 'Volume', className, muted = false, onMute }: VolumePopoverProps) {
   const [open, setOpen] = useState(false);
   const host = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const leave = useRef(0);
   const id = useId();
-  const words = volumeWords(value);
+  const words = muted ? 'Muted' : volumeWords(value);
   useEffect(() => {
     if (!open) return;
     const down = (e: PointerEvent) => { if (host.current && !host.current.contains(e.target as Node)) setOpen(false); };
@@ -69,10 +72,11 @@ export function VolumePopover({ value, onChange, step = 0.05, defaultValue = 0.8
       <button ref={btn} type="button" className="volume-pop-button" aria-label={`${label}: ${words}. Arrow keys change it.`} aria-expanded={open} aria-controls={id}
         title={`${label} ${words}`} onClick={() => setOpen(!open)} onKeyDown={onKey}>
         <VolumeIcon size={18} />
-        <span className={value <= 0 ? 'volume-pop-mute is-on' : 'volume-pop-mute'} aria-hidden="true" />
+        <span className={value <= 0 || muted ? 'volume-pop-mute is-on' : 'volume-pop-mute'} aria-hidden="true" />
       </button>
       <span id={id} className="volume-pop-panel" role="group" aria-label={label} hidden={!open}>
         <Slider label={label} value={value} min={0} max={1} step={step} defaultValue={defaultValue} display={words} onChange={onChange} effects={false} />
+        {onMute ? <button type="button" className="volume-pop-mute-switch" aria-pressed={muted} onClick={() => onMute(!muted)}>{muted ? 'Unmute' : 'Mute'}</button> : null}
       </span>
     </span>
   );

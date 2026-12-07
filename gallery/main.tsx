@@ -40,6 +40,7 @@ import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { MiniTransportSection } from './mini-transport';
 import { TransportButtonSection } from './transport-button';
+import { SoundLocatorSection } from './sound-locator';
 import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
@@ -681,6 +682,7 @@ function Gallery() {
         <MidiStatusSection />
         <MiniTransportSection />
         <TransportButtonSection />
+        <SoundLocatorSection />
         <StationSection />
         <MediaSection />
         <PlayOrbSection />

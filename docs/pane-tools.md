@@ -31,3 +31,7 @@ The button never dies: `pickAction(chosen, current, note)` gives its words. One 
 ## ThumbCard, ThumbTile, ThumbRail
 
 A list of cards with a thumbnail, for a left column that has to carry status. `ThumbCard` is a link (`href`) or a button: `thumb` (a `ThumbTile hue` with a mark, or any picture), `title`, `badge` (the status chip at the end of the title line), `meta` (a dim line), `tags`, `selected`. `ThumbRail` is the slim form: an expand button over `ThumbRailItem` buttons (one small thumbnail each), with a `footer`. The page owns the list, search, filters and keyboard; the library owns how a card looks.
+
+## Filmstrip
+
+`<Filmstrip items value onChange orientation="vertical|horizontal" />`: the deck's map. One small button per slide (`id`, `label`, `thumb`, `mark`), the current one ringed and scrolled into view, "2 of 7" in its accessible name. Down one side or along the bottom. Spacing is the `--space-*` scale only.

@@ -442,8 +442,7 @@
   background: radial-gradient(ellipse at 50% 58%, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.28) 78%), rgba(255, 255, 255, 0.015);
   cursor: grab;
   touch-action: none;
-  outline-offset: 4px;
-}
+  outline-offset: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .space-field:active { cursor: grabbing; }
 .space-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .space-depth .slider-row { padding: 4px 0 0; }

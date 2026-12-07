@@ -34,7 +34,7 @@
 .np-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
 .np-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
 .np-grip { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--hairline); border-radius: 8px; background: transparent;
-  color: var(--ink-dim); cursor: grab; touch-action: none; }
+  color: var(--ink-dim); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .np-grip:active { cursor: grabbing; }
 .np-grip:focus-visible, .np-fold:focus-visible, .np-handle:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .np-fold { margin-left: auto; padding: 4px 10px; border: 1px solid var(--hairline); border-radius: 999px; background: transparent; color: var(--ink-dim); font: inherit; font-size: 12px; cursor: pointer; }

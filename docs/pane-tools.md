@@ -35,3 +35,7 @@ A list of cards with a thumbnail, for a left column that has to carry status. `T
 ## Filmstrip
 
 `<Filmstrip items value onChange orientation="vertical|horizontal" />`: the deck's map. One small button per slide (`id`, `label`, `thumb`, `mark`), the current one ringed and scrolled into view, "2 of 7" in its accessible name. Down one side or along the bottom. Spacing is the `--space-*` scale only.
+
+## DeviceFrame
+
+`<DeviceFrame device="iphone|ipad-744|ipad-1024|ipad-1133|mac|window" label title>`: a dark device frame for showing a piece in a real place. The content lays out at the device's real width (390, 744, 1024, 1133, 1440) and the whole frame scales down to fit its container; overflow is clipped by the screen, so nothing spills into the next piece. The label above says the place and size ("iPad · 744"). `window` is any other piece: its own width, a title bar. `deviceFromText("iPad mini portrait 744")` reads a device from a place's name (`'multi'` when a name lists several, `null` for none); `frameScale` is the scale rule.

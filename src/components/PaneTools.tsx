@@ -613,3 +613,76 @@ export function Filmstrip({ items, value, onChange, orientation = 'vertical', la
     </div>
   );
 }
+
+export type DeviceKind = 'iphone' | 'ipad-744' | 'ipad-1024' | 'ipad-1133' | 'mac' | 'window';
+/** The real layout size of each device, its words, and the bezel around the screen. `window` is any other piece: its own width, a title bar. */
+export const DEVICES: Record<DeviceKind, { w: number; h: number; label: string; bezel: number }> = {
+  iphone: { w: 390, h: 844, label: 'iPhone · 390', bezel: 10 },
+  'ipad-744': { w: 744, h: 1024, label: 'iPad · 744', bezel: 14 },
+  'ipad-1024': { w: 1024, h: 768, label: 'iPad · 1024', bezel: 14 },
+  'ipad-1133': { w: 1133, h: 744, label: 'iPad · 1133', bezel: 14 },
+  mac: { w: 1440, h: 900, label: 'Mac · 1440', bezel: 0 },
+  window: { w: 0, h: 0, label: 'Window', bezel: 0 },
+};
+/** Which device a place's name means: "iPhone home screen" → iphone, "iPad mini portrait 744" → ipad-744, "Mac window" → mac. A name that lists
+ *  several ("Mac, iPad and iPhone") draws its own frames: 'multi'. No device word: null. */
+export function deviceFromText(text: string): DeviceKind | 'multi' | null {
+  const t = text.toLowerCase();
+  const phone = /\biphone\b|\bphone\b/.test(t), pad = /\bipad\b/.test(t), mac = /\bmac\b|\bdesktop\b/.test(t);
+  if (Number(phone) + Number(pad) + Number(mac) > 1) return 'multi';
+  if (phone) return 'iphone';
+  if (pad) return /1133|pro/.test(t) ? 'ipad-1133' : /1024|landscape/.test(t) ? 'ipad-1024' : 'ipad-744';
+  if (mac) return 'mac';
+  return null;
+}
+/** Scale a frame to its container: never above 1. */
+export const frameScale = (available: number, frameWidth: number) => (frameWidth > 0 && available > 0 ? Math.min(1, available / frameWidth) : 1);
+
+export interface DeviceFrameProps {
+  device: DeviceKind;
+  /** Shown above the frame; defaults to the device's ("iPad · 744"). */
+  label?: ReactNode;
+  /** The title in a Mac or window title bar. */
+  title?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+/** A dark device frame: an iPhone, an iPad (744, 1024 or 1133 wide), a Mac window with a title bar, or a plain window at the piece's own
+ *  width. The layout inside runs at the device's real width and the whole frame scales down to fit its container; what overflows the
+ *  screen is clipped, so nothing spills into the next piece. Labelled with the place and size. */
+export function DeviceFrame({ device, label, title, children, className }: DeviceFrameProps) {
+  const spec = DEVICES[device];
+  const outer = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(1);
+  const [h, setH] = useState(0);
+  const natural = spec.w === 0;
+  const frameW = natural ? 0 : spec.w + spec.bezel * 2;
+  useLayoutEffect(() => {
+    const o = outer.current, b = body.current;
+    if (!o || !b) return;
+    const fit = () => {
+      const next = natural ? 1 : frameScale(o.clientWidth, frameW);
+      setK(next);
+      setH(b.offsetHeight * next);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(o); ro.observe(b);
+    return () => ro.disconnect();
+  }, [natural, frameW]);
+  const bar = device === 'mac' || device === 'window';
+  return (
+    <figure className={`device${className ? ` ${className}` : ''}`} data-device={device}>
+      <figcaption className="device-label">{label ?? spec.label}</figcaption>
+      <div className="device-outer" ref={outer} style={h ? { height: h } : undefined}>
+        <div className="device-body" ref={body} style={{ width: natural ? '100%' : frameW, padding: spec.bezel, transform: k < 1 ? `scale(${k})` : undefined }}>
+          {bar ? <div className="device-bar" aria-hidden="true"><i /><i /><i /><span>{title}</span></div> : null}
+          {device === 'iphone' ? <span className="device-island" aria-hidden="true" /> : null}
+          <div className="device-screen" style={natural ? undefined : { width: spec.w, maxHeight: spec.h }}>{children}</div>
+        </div>
+      </div>
+    </figure>
+  );
+}

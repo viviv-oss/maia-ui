@@ -22,6 +22,7 @@ import { SessionSection } from './session';
 import { GlyphSection } from './glyph';
 import { QrSection } from './qr';
 import { SplitPaneSection } from './split-pane';
+import { RailSection } from './rail';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
@@ -648,6 +649,7 @@ function Gallery() {
         <GlyphSection />
         <QrSection />
         <SplitPaneSection />
+        <RailSection />
         <PianoRollSection />
         <ScaleKeysSection />
         <TileGridSection />

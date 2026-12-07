@@ -54,6 +54,7 @@ export * from './components/Experimental';
 export * from './components/Session';
 export * from './components/Glyph';
 export * from './components/SplitPane';
+export * from './components/Rail';
 export * from './components/PianoRoll';
 export * from './components/ScaleKeys';
 export * from './components/TileGrid';

@@ -57,6 +57,7 @@ export * from './components/SplitPane';
 export * from './components/Rail';
 export * from './components/PianoRoll';
 export * from './components/ScaleKeys';
+export * from './components/ChordReadout';
 export * from './components/TileGrid';
 export * from './components/Charts';
 export * from './components/LiveInput';

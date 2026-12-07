@@ -26,6 +26,7 @@ import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
 import { LiveInputSection } from './live-input';
+import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -646,6 +647,7 @@ function Gallery() {
         <ScaleKeysSection />
         <TileGridSection />
         <LiveInputSection />
+        <StationSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

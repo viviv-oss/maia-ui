@@ -4,6 +4,7 @@
 export * from './components/Icons';
 export * from './components/Buttons';
 export * from './components/Controls';
+export * from './components/CommandLine';
 export * from './components/xyZoom';
 export * from './components/spaceMath';
 export * from './components/MapSpace';

@@ -111,3 +111,22 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
   .pick-bar-row { flex-wrap: wrap; }
 }
 @media (hover: none) { .kbd-hint { display: none !important; } }
+
+/* ThumbCard: a list of cards with a thumbnail (the Design Queue's left column). Rides the library tokens, dark by default. */
+.thumb-tile { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--hairline-soft); color: rgb(255 255 255 / .86);
+  background: linear-gradient(135deg, hsl(var(--thumb-hue) 60% 30%), hsl(calc(var(--thumb-hue) + 50) 55% 13%)); font-weight: 700; letter-spacing: .02em; overflow: hidden; }
+.thumb-card { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 14px);
+  background: var(--glass); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-height: var(--pane-tap, 36px); }
+.thumb-card:hover { border-color: var(--hairline-hover, var(--hairline)); }
+.thumb-card:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.thumb-card[data-on] { border-color: color-mix(in srgb, var(--live) 55%, transparent); background: var(--glass-strong, rgba(255,255,255,.05)); }
+.thumb-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.thumb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.thumb-card-title { font-size: var(--text-lg, 15px); overflow-wrap: anywhere; min-width: 0; }
+.thumb-card-meta { font-size: var(--text-xs, 11px); color: var(--ink-faint); overflow-wrap: anywhere; }
+.thumb-card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.thumb-rail { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 100%; min-height: 100%; box-sizing: border-box; }
+.thumb-rail-item { padding: 0; border: 1px solid var(--hairline-soft); border-radius: 11px; background: var(--glass); cursor: pointer; display: inline-flex; line-height: 0; }
+.thumb-rail-item[data-on] { border-color: var(--live); }
+.thumb-rail-item:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.thumb-rail-item .thumb-tile { border: 0; border-radius: 10px; }

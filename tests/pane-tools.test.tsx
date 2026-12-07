@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -185,5 +185,25 @@ describe('narrow pane tools', () => {
     expect(css).toContain('env(safe-area-inset-bottom');
     expect(css).toMatch(/max-width: 640px[\s\S]*pick-bar-notes \{ flex-direction: column/);
     expect(css).toContain('.kbd-hint');
+  });
+});
+
+describe('thumbnail cards', () => {
+  test('a card is a link with href and a button without; selected rings and marks aria-current', () => {
+    const a = renderToStaticMarkup(<ThumbCard href="/p/x/" thumb={<ThumbTile hue={200}>S</ThumbTile>} title="Sites" meta="starfield · layout" badge={<b>Waiting</b>} tags={<i>tag</i>} selected />);
+    expect(a).toMatch(/^<a /);
+    expect(a).toContain('aria-current="true"');
+    expect(a).toContain('data-on="true"');
+    expect(a).toContain('--thumb-hue:200');
+    expect(a).toContain('Waiting');
+    const b = renderToStaticMarkup(<ThumbCard thumb={null} title="Sites" />);
+    expect(b).toMatch(/^<button type="button"/);
+    expect(b).not.toContain('aria-current');
+  });
+  test('the slim rail: an expand button, items, a footer', () => {
+    const h = renderToStaticMarkup(<ThumbRail onExpand={() => {}} footer={<span>foot</span>}><ThumbRailItem label="Sites, Waiting" selected onClick={() => {}}>S</ThumbRailItem></ThumbRail>);
+    expect(h).toContain('aria-label="Expand the list"');
+    expect(h).toContain('aria-label="Sites, Waiting"');
+    expect(h).toContain('foot');
   });
 });

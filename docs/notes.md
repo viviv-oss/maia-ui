@@ -414,3 +414,21 @@ Fully collapsed (every panel hidden, `data-hidden` on the deck) the peek bubble 
 hue: the app sets `--dock-glow` and `--dock-glow-2` (maia-ui sets none, so without them the bubble is unchanged);
 dimmed in Performance mode, and still everywhere, so Reduce Motion needs nothing more. Tests in
 `tests/command.test.tsx`; the gallery's DockDeck card sets a glow from the spectrum.
+
+## Pops leave room for the page; one name per pop; TextField control labels (7 Dec 2026)
+
+**Room for the pops.** DockDeck now measures its docked zones and writes `--dock-reserve` (how far the bottom,
+bottom-left and bottom-right zones reach up from the bottom of the view) and `--dock-reserve-right` (a right-edge
+zone's width) on `<html>`, live through a ResizeObserver; both are 0 while every panel is hidden or in clean view. A
+page uses them as padding on its scroll container, e.g. `padding-bottom: max(96px, calc(var(--dock-reserve, 0px) + 16px))`,
+so the end of the page scrolls clear of the pops. The maths is `dockReserve(zones, vw, vh)` (pure, tested). A faded
+(idle) deck no longer catches clicks: its zones get `pointer-events: none` until the pointer comes near or the peek
+button wakes them.
+
+**One name per pop.** In a zone shown as tabs the selected tab sits right beside the front panel, so the panel's
+header drops its title (`DockPanel titleHidden`: the name stays for screen readers, the fold target and the quiet-row
+controls stay). Pop chrome pick A (quiet row) otherwise unchanged.
+
+**TextField `labelStyle="control"`**: the label of a Stepper, Select or Slider (sentence case, `--control-label`, no
+top margin), for a text field in a row of those controls. Default stays the small upper-case label.
+Tests: `tests/dock.test.tsx`, `tests/text-field.test.tsx`; gallery: the Sheet card's Fields section.

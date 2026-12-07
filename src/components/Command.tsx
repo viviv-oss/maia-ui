@@ -279,6 +279,9 @@ export interface DockPanelProps {
    *  data-accent="1".."4" (a control, and the value it changes on screen) wears that colour, so it is clear which
    *  control moves which value. DOCK_ACCENTS is a default set from the spectrum. */
   accents?: readonly string[];
+  /** Keep the title for screen readers but do not show it (a DockDeck zone in tabs mode, whose selected tab names the
+   *  panel right beside it). The header keeps its fold button and controls. */
+  titleHidden?: boolean;
   /** Kept mounted but not shown (a DockDeck tab that is not in front). */
   hidden?: boolean;
   /** Extra data-* state for styling (DockDeck's opening and closing motion). */
@@ -304,7 +307,7 @@ function DockBtn({ label, chord, tip, danger, onClick, children }: { label: stri
 
 /** A panel that docks to an edge or corner, or floats. Collapsed it is a tab (or a one-line strip); open it shows its
  *  body; full fills the view. The app keeps side, state and position (and saves them). */
-export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, motion, panelRef, children }: DockPanelProps) {
+export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, titleHidden, motion, panelRef, children }: DockPanelProps) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number; id: number } | null>(null);
   const [live, setLive] = useState<{ x: number; y: number } | null>(null);
@@ -347,8 +350,8 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
           const run = k === 'm' && !collapsed ? nextSide : k === 'f' && !collapsed ? toggleFull : k === 'c' ? fold : k === 'escape' && onClose ? onClose : null;
           if (run) { e.preventDefault(); e.stopPropagation(); run(); }
         }}>
-        <button type="button" className="dock-title" aria-expanded={!collapsed} aria-controls={bodyId} onClick={fold}>
-          {collapsed && tabLabel ? tabLabel : title}
+        <button type="button" className="dock-title" data-quiet={titleHidden ? '' : undefined} aria-expanded={!collapsed} aria-controls={bodyId} onClick={fold}>
+          {titleHidden ? <span className="visually-hidden">{typeof title === 'string' ? title : tabLabel ?? title}</span> : collapsed && tabLabel ? tabLabel : title}
         </button>
         {collapsed && strip ? <span className="dock-strip">{strip}</span> : null}
         <span className="dock-tools">

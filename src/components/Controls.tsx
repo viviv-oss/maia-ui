@@ -170,11 +170,14 @@ export interface TextFieldProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** 'caps' (default): the small upper-case label. 'control': the label of a Stepper, Select or Slider (sentence case,
+   *  control-label size, no top margin), for a text field in a row of those controls so the labels match. */
+  labelStyle?: 'caps' | 'control';
 }
 
-export function TextField({ label, value, onChange, placeholder }: TextFieldProps) {
+export function TextField({ label, value, onChange, placeholder, labelStyle = 'caps' }: TextFieldProps) {
   return (
-    <label className="text-field">
+    <label className="text-field" data-label={labelStyle === 'control' ? 'control' : undefined}>
       <span>{label}</span>
       <input
         type="text"

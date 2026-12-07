@@ -280,6 +280,7 @@ function PreferencesSection() {
           </SheetSection>
           <SheetSection title="Fields" meta="native types">
             <TextField label="Display name" value={name} onChange={setName} placeholder="Your name" />
+            <TextField label="Display name (labelStyle control)" labelStyle="control" value={name} onChange={setName} placeholder="Matches a Stepper's label" />
             <ColorPicker label="Accent colour" value={colour} onChange={setColour} />
             <SearchField value={query} onChange={setQuery} placeholder="Search presets" />
             <NumberField

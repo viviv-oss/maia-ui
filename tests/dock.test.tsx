@@ -113,3 +113,24 @@ test('full fills the view even when an app sizes its panel (Expand used to pin a
   const css = readFileSync(join(import.meta.dir, '..', 'src/styles/command.css'), 'utf8');
   expect(css).toMatch(/\.dock-panel\[data-state="full"\] \{[^}]*inset: 8px !important;[^}]*width: auto !important;[^}]*height: auto !important;[^}]*max-width: none !important;/);
 });
+
+describe('pages keep room for the pops (7 Dec 2026)', () => {
+  test('dockReserve: bottom zones reserve from their top to the bottom of the view, a right zone its width; empty zones nothing', () => {
+    const z = (side: d.DockItemLayout['side'], left: number, top: number, width: number, height: number) => ({ side, rect: { left, top, width, height } });
+    expect(d.dockReserve([], 1280, 800)).toEqual({ bottom: 0, right: 0 });
+    expect(d.dockReserve([z('bottom-right', 900, 700, 372, 92), z('bottom-left', 0, 0, 0, 0)], 1280, 800)).toEqual({ bottom: 108, right: 0 });
+    expect(d.dockReserve([z('bottom', 8, 600, 1264, 192), z('bottom-right', 900, 700, 372, 92)], 1280, 800).bottom).toBe(208);
+    expect(d.dockReserve([z('right', 912, 8, 360, 784), z('top-left', 8, 8, 200, 100)], 1280, 800)).toEqual({ bottom: 0, right: 376 });
+  });
+  test('a faded deck lets clicks through to the page', () => {
+    const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/dock.css'), 'utf8') as string;
+    expect(css).toContain('.dock-deck[data-idle] .dock-zone, .dock-deck[data-idle] .dock-float { pointer-events: none; }');
+  });
+  test('titleHidden: the header keeps the name for screen readers only (a tabbed zone names the panel once)', () => {
+    const h = renderToStaticMarkup(<DockPanel title="yoyoy · Tape looper" titleHidden side="bottom-right" state="open" onSide={() => {}} onState={() => {}}>x</DockPanel>);
+    expect(h).toContain('<span class="visually-hidden">yoyoy · Tape looper</span>');
+    expect(h).toContain('data-quiet=""');
+    const v = renderToStaticMarkup(<DockPanel title="yoyoy" side="bottom-right" state="open" onSide={() => {}} onState={() => {}}>x</DockPanel>);
+    expect(v).not.toContain('visually-hidden');
+  });
+});

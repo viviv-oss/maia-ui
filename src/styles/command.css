@@ -72,6 +72,8 @@
 .dock-title { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
   letter-spacing: 0.01em; cursor: pointer; padding: 0; border-radius: 6px; white-space: nowrap; }
 .dock-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* titleHidden (a tabbed zone's front panel): the tab beside it names it; the fold target stays, a small grip-sized spot */
+.dock-title[data-quiet] { min-width: 12px; min-height: var(--dock-hit); }
 /* the folded strip: the body's type, not small mono */
 .dock-strip { flex: 1; min-width: 0; max-width: 340px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font); font-size: 12px;
   color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

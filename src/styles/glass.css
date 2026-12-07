@@ -490,6 +490,16 @@
   color: var(--ink-faint);
 }
 
+/* labelStyle="control": the same label as a Stepper, Select or Slider beside it */
+.text-field[data-label="control"] { gap: 6px; margin-top: 0; }
+.text-field[data-label="control"] > span {
+  font-size: var(--control-label, 12px);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+
 .text-field input {
   height: 36px;
   padding: 0 11px;

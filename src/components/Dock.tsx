@@ -131,6 +131,20 @@ export function nearRect(x: number, y: number, r: { left: number; top: number; r
   return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
 }
 
+/** The room pages keep free for the deck, in px: `bottom` is how far the zones at the bottom edge (bottom, bottom-left,
+ *  bottom-right) reach up from the bottom of the view, `right` how far a right-edge zone reaches in. A rect of zero
+ *  size (an empty zone) counts for nothing. DockDeck writes them to --dock-reserve and --dock-reserve-right on <html>;
+ *  a page uses them as padding on its scroll container so the last of its content can scroll clear of the pops. */
+export function dockReserve(zones: readonly { side: DockSide; rect: { left: number; top: number; width: number; height: number } }[], vw: number, vh: number, gap = 8): { bottom: number; right: number } {
+  let bottom = 0, right = 0;
+  for (const { side, rect } of zones) {
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    if (side === 'bottom' || side === 'bottom-left' || side === 'bottom-right') bottom = Math.max(bottom, vh - rect.top + gap);
+    else if (side === 'right') right = Math.max(right, vw - rect.left + gap);
+  }
+  return { bottom: Math.max(0, Math.round(bottom)), right: Math.max(0, Math.round(right)) };
+}
+
 /* ---------- the store, one per key per page load ---------- */
 
 export interface DockDeckStore {
@@ -341,6 +355,24 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
     return () => removeEventListener('keydown', k);
   }, [store, keys?.all, keys?.clean]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the room pages keep free for the pops (--dock-reserve, --dock-reserve-right on <html>), kept live as zones change
+  // size; nothing reserved while every panel is hidden or in clean view
+  const off = s.hidden || s.clean;
+  useEffect(() => {
+    const el = root.current, html = typeof document === 'undefined' ? null : document.documentElement;
+    if (!el || !html) return;
+    const measure = () => {
+      const r = off ? { bottom: 0, right: 0 } : dockReserve([...el.querySelectorAll<HTMLElement>('.dock-zone')].map((z) => ({ side: z.dataset.side as DockSide, rect: z.getBoundingClientRect() })), innerWidth, innerHeight);
+      html.style.setProperty('--dock-reserve', `${r.bottom}px`);
+      html.style.setProperty('--dock-reserve-right', `${r.right}px`);
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    for (const z of el.querySelectorAll('.dock-zone, .dock-zone-body')) ro?.observe(z);
+    addEventListener('resize', measure);
+    return () => { ro?.disconnect(); removeEventListener('resize', measure); html.style.removeProperty('--dock-reserve'); html.style.removeProperty('--dock-reserve-right'); };
+  }, [off]);
+
   const layout = pageLayout(s, page);
   // One stable ref callback per zone. An inline callback is called again (with null, then the element) on every
   // render of the deck, which emptied the zone for a moment and remounted every window in it, losing the state of
@@ -457,7 +489,9 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   const tabbed = zone !== 'floating' && (layout.zones[zone]?.mode ?? 'stack') === 'tabs' && members.length > 1;
   const behind = tabbed && zoneFront(layout, zone, members) !== id;
   return createPortal(
-    <DockPanel className={`dock-window ${className ?? ''}`} title={title} tabLabel={tabLabel} strip={strip} tools={tools}
+    // in a tabbed zone the selected tab right beside the panel already names it: the header drops its title (kept for
+    // screen readers) instead of showing the name twice
+    <DockPanel className={`dock-window ${className ?? ''}`} title={title} titleHidden={tabbed} tabLabel={tabLabel} strip={strip} tools={tools}
       side={it.side} state={it.state} at={it.at} sides={sides} accents={accents} hidden={behind} motion={closing ? 'closing' : motion} panelRef={(e) => { el.current = e; }}
       onSide={(side) => store.set(id, { side }, def)} onState={(state) => store.set(id, { state }, def)}
       onMove={(at) => store.set(id, { at }, def)} onClose={() => store.close(id)}>

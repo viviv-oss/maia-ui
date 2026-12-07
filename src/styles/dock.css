@@ -44,6 +44,8 @@
 .dock-deck .dock-panel { transition: opacity 0.35s var(--ease, ease), filter 0.35s ease; }
 .dock-deck[data-idle] .dock-zone, .dock-deck[data-idle] .dock-float { opacity: 0.18; filter: saturate(0.4); }
 .dock-deck[data-idle] .dock-zone-bar { opacity: 0; }
+/* a faded deck never catches a click meant for the page under it: the pointer near it (or the peek button) wakes it first */
+.dock-deck[data-idle] .dock-zone, .dock-deck[data-idle] .dock-float { pointer-events: none; }
 .dock-deck[data-hidden] .dock-zone, .dock-deck[data-hidden] .dock-float,
 .dock-deck[data-clean] .dock-zone, .dock-deck[data-clean] .dock-float { display: none; }
 .dock-zone, .dock-float { transition: opacity 0.35s var(--ease, ease); }

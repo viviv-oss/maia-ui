@@ -1,25 +1,25 @@
 /* transport-button.css is new in maia-ui (not in merope), on the .play-button of merope player.css @ snapshot/flow-engine (df1621e). TransportButton (src/components/TransportButton.tsx): the global stop/start pill
    with a source count, a master meter and a Panic button. 44 px targets on touch; the only motion is the meter's fill,
    still under Reduce Motion, Calm visuals and Performance mode. */
-.transport-button { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); --transport-level: 0; }
-.transport-main {
+.master-transport { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); --master-transport-level: 0; }
+.master-transport-main {
   position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 3px 12px 3px 9px; box-sizing: border-box;
   border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: var(--glass-strong); color: inherit;
   font: inherit; font-size: var(--text-sm, 13px); cursor: pointer; overflow: hidden;
 }
-.transport-main:hover { border-color: var(--hairline-hover); }
-.transport-main:focus-visible, .transport-panic:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.transport-icon { display: grid; place-items: center; }
-.transport-words { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.transport-meter { position: relative; width: 34px; height: 4px; border-radius: 2px; background: var(--hairline); overflow: hidden; flex: none; }
-.transport-meter-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--transport-level)); background: var(--accent, currentColor); }
-.transport-button.is-compact .transport-meter { width: 22px; }
-.transport-button.is-stopped .transport-main { border-color: color-mix(in srgb, var(--warn, #e0a030) 55%, var(--hairline-strong)); }
-.transport-button.is-idle .transport-main { opacity: 0.6; cursor: default; }
-.transport-panic {
+.master-transport-main:hover { border-color: var(--hairline-hover); }
+.master-transport-main:focus-visible, .master-transport-panic:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.master-transport-icon { display: grid; place-items: center; }
+.master-transport-words { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.master-transport-meter { position: relative; width: 34px; height: 4px; border-radius: 2px; background: var(--hairline); overflow: hidden; flex: none; }
+.master-transport-meter-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--master-transport-level)); background: var(--accent, currentColor); }
+.master-transport.is-compact .master-transport-meter { width: 22px; }
+.master-transport.is-stopped .master-transport-main { border-color: color-mix(in srgb, var(--warn, #e0a030) 55%, var(--hairline-strong)); }
+.master-transport.is-idle .master-transport-main { opacity: 0.6; cursor: default; }
+.master-transport-panic {
   min-height: 28px; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--danger, #e05050) 60%, var(--hairline-strong));
   background: transparent; color: var(--danger, #e05050); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer;
 }
-.transport-panic:hover { background: color-mix(in srgb, var(--danger, #e05050) 14%, transparent); }
-@media (pointer: coarse) { .transport-main, .transport-panic { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .transport-meter-fill { transition: none; } }
+.master-transport-panic:hover { background: color-mix(in srgb, var(--danger, #e05050) 14%, transparent); }
+@media (pointer: coarse) { .master-transport-main, .master-transport-panic { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .master-transport-meter-fill { transition: none; } }

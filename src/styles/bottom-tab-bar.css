@@ -1,0 +1,10 @@
+/* BottomTabBar: new in maia-ui, in the style of merope @ snapshot/flow-engine. A phone's glyph-first bottom bar; tokens only. */
+.bottom-tab-bar { display: flex; justify-content: space-around; gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline); background: var(--glass-strong); backdrop-filter: blur(18px); }
+.bottom-tab { all: unset; box-sizing: border-box; position: relative; flex: 1; max-width: 120px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: var(--radius-field, 8px); color: var(--ink-dim); font-size: 11px; font-weight: 550; cursor: pointer; }
+.bottom-tab:hover { color: var(--ink); }
+.bottom-tab[aria-current='page'] { color: var(--bottom-tab-glow, var(--info)); }
+.bottom-tab:focus-visible { outline: 2px solid var(--bottom-tab-glow, var(--info)); outline-offset: -2px; }
+.bottom-tab:disabled { opacity: 0.45; cursor: default; }
+.bottom-tab-icon { display: inline-flex; }
+.bottom-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-tab-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--bottom-tab-glow, var(--info)); color: var(--ground, #05050a); font: 600 10.5px/16px var(--font-ui, system-ui); text-align: center; }

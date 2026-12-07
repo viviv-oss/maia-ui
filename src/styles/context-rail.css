@@ -1,0 +1,24 @@
+/* ContextRail: new in maia-ui (not in merope @ snapshot/flow-engine). A floating stack of tab rows; tokens only. */
+.context-rail { position: sticky; top: 8px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; margin: 0 auto 12px; width: fit-content; max-width: 100%;
+  border: 1px solid var(--hairline); border-radius: calc(var(--radius-field, 8px) + 6px); background: var(--glass-strong); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+.context-rail-level { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; max-width: 100%; flex-wrap: wrap; justify-content: center; animation: context-rail-in 0.2s var(--ease) both; }
+.context-rail-level + .context-rail-level { padding-top: 6px; border-top: 1px solid var(--hairline-soft, var(--hairline)); width: 100%; justify-content: center; }
+.context-rail-level > li { flex: none; }
+.context-rail-item { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 6px; height: var(--control-height, 32px); padding: 0 11px; border-radius: var(--radius-field, 8px); color: var(--ink-dim); font-size: 12.5px; font-weight: 550; white-space: nowrap; cursor: pointer; transition: color 0.15s var(--ease), background 0.15s var(--ease); }
+.context-rail-item:hover { color: var(--ink); background: var(--fill-hover, rgb(255 255 255 / 0.05)); }
+.context-rail-item[data-on] { color: var(--ink); background: var(--fill-on, rgb(255 255 255 / 0.1)); }
+.context-rail-item[data-on]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--context-rail-glow, var(--info)); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--context-rail-glow, var(--info)) 65%, transparent); }
+.context-rail-item[data-on] .context-rail-icon { color: var(--context-rail-glow, var(--info)); }
+.context-rail-item[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.context-rail-item[aria-disabled="true"]:hover { background: none; color: var(--ink-dim); }
+.context-rail-item:focus-visible { outline: 2px solid var(--context-rail-glow, var(--info)); outline-offset: -1px; }
+.context-rail-icon { display: inline-grid; place-items: center; flex: none; }
+.context-rail-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--context-rail-glow, var(--info)); color: #05050a; font: 600 10.5px/16px system-ui; text-align: center; }
+/* a folded row keeps only the item on the path, and opens while hovered or holding focus */
+.context-rail-level[data-folded] > li[data-folded-hide] { display: none; }
+.context-rail-level[data-folded]:hover > li[data-folded-hide], .context-rail-level[data-folded]:focus-within > li[data-folded-hide] { display: block; }
+@keyframes context-rail-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) { .context-rail-item { padding: 0 8px; } .context-rail-item:not([data-on]) .context-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .context-rail-level { animation: none; } .context-rail-item { transition: none; } }
+html[data-motion="reduce"] .context-rail-level, html[data-performance="on"] .context-rail-level { animation: none; }
+html[data-motion="reduce"] .context-rail-item, html[data-performance="on"] .context-rail-item { transition: none; }

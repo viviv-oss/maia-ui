@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, SlideDeck, deckKey, fitScale, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, SlideDeck, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -22,6 +22,25 @@ describe('zoom maths', () => {
     expect(wheelZoom(1, 10)).toBeLessThan(1);
     expect(wheelZoom(1, -100000)).toBeLessThanOrEqual(ZOOM_MAX);
     expect(zoomLabel(1.25)).toBe('125%');
+  });
+});
+
+describe('fit and default zoom', () => {
+  test('fit zoom fills the room, kept in range', () => {
+    expect(fitZoom(800, 1600)).toBe(2);
+    expect(fitZoom(2000, 1000)).toBe(0.5);
+    expect(fitZoom(100, 5000)).toBe(ZOOM_MAX);
+    expect(fitZoom(0, 1000)).toBe(1);
+  });
+  test('a bigger first zoom on a bigger pane', () => {
+    expect(defaultZoom(1000)).toBe(1);
+    expect(defaultZoom(1600)).toBe(1.25);
+    expect(defaultZoom(2400)).toBe(1.5);
+  });
+  test('ZoomControl shows Fit Width and Fit Height when asked', () => {
+    const h = renderToStaticMarkup(<ZoomControl zoom={1.25} onZoom={() => {}} onFitWidth={() => {}} onFitHeight={() => {}} />);
+    expect(h).toContain('Fit Width');
+    expect(h).toContain('Fit Height');
   });
 });
 

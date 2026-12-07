@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, Filmstrip, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, DeviceFrame, DEVICES, deviceFromText, frameScale, Filmstrip, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -216,5 +216,35 @@ describe('Filmstrip', () => {
     expect(h.match(/aria-current="true"/g)?.length).toBe(1);
     expect(h).toContain('filmstrip-mark');
     expect(renderToStaticMarkup(<Filmstrip items={items} value="o" onChange={() => {}} orientation="horizontal" />)).toContain('data-orientation="horizontal"');
+  });
+});
+
+describe('DeviceFrame', () => {
+  test('reads the device from a place name; several devices in one name means it draws its own', () => {
+    expect(deviceFromText('iPhone home screen')).toBe('iphone');
+    expect(deviceFromText('phone remote')).toBe('iphone');
+    expect(deviceFromText('iPad mini portrait 744')).toBe('ipad-744');
+    expect(deviceFromText('iPad (744 wide)')).toBe('ipad-744');
+    expect(deviceFromText('iPad and iPad Pro landscape 1133')).toBe('ipad-1133');
+    expect(deviceFromText('iPad landscape 1024')).toBe('ipad-1024');
+    expect(deviceFromText('Mac window')).toBe('mac');
+    expect(deviceFromText('Mac, iPad and iPhone')).toBe('multi');
+    expect(deviceFromText('ozo rail')).toBeNull();
+  });
+  test('scale never grows, and a frame says the place and size', () => {
+    expect(frameScale(500, 1000)).toBe(0.5);
+    expect(frameScale(2000, 1000)).toBe(1);
+    expect(frameScale(0, 1000)).toBe(1);
+    expect(DEVICES.iphone.w).toBe(390);
+    expect(DEVICES['ipad-744'].w).toBe(744);
+    expect(DEVICES['ipad-1024'].w).toBe(1024);
+    const h = renderToStaticMarkup(<DeviceFrame device="ipad-744"><p>hi</p></DeviceFrame>);
+    expect(h).toContain('iPad · 744');
+    expect(h).toContain('device-screen');
+    expect(h).toContain('width:744px');
+    const m = renderToStaticMarkup(<DeviceFrame device="mac" title="ozo" label="Mac · ozo"><p>x</p></DeviceFrame>);
+    expect(m).toContain('device-bar');
+    expect(m).toContain('Mac · ozo');
+    expect(renderToStaticMarkup(<DeviceFrame device="iphone"><p>x</p></DeviceFrame>)).toContain('device-island');
   });
 });

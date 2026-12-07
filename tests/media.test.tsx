@@ -28,6 +28,29 @@ describe('MediaFrame', () => {
     const out = renderToStaticMarkup(<ui.MediaFrame src="/a.mp4" alt="Loop" onOpen={() => {}} />);
     expect(out).toMatch(/<\/button><button[^>]*class="[^"]*media-frame-pause/);
   });
+  test('a loop with a poster: the poster while it loads, and under reduced motion only the still (no video, no pause)', () => {
+    const moving = renderToStaticMarkup(<ui.MediaFrame src="/a.mp4" alt="ziriz playing" poster="/a.jpg" reducedMotion={false} />);
+    expect(moving).toContain('<video');
+    expect(moving).toContain('poster="/a.jpg"');
+    const still = renderToStaticMarkup(<ui.MediaFrame src="/a.mp4" alt="ziriz playing" poster="/a.jpg" reducedMotion />);
+    expect(still).not.toContain('<video');
+    expect(still).toContain('<img');
+    expect(still).toContain('src="/a.jpg"');
+    expect(still).toContain('alt="ziriz playing"');
+    expect(still).not.toContain('media-frame-pause');
+  });
+  test('reduced motion without a poster keeps the video, still, with controls', () => {
+    const out = renderToStaticMarkup(<ui.MediaFrame src="/a.mp4" alt="Loop" reducedMotion />);
+    expect(out).toContain('<video');
+    expect(out).toContain('controls=""');
+    expect(out).not.toContain('autoPlay');
+  });
+  test('fill: full width, cropped, no maxHeight cap', () => {
+    const out = renderToStaticMarkup(<ui.MediaFrame src="/a.png" alt="A" width={16} height={9} fill />);
+    expect(out).toContain('media-frame is-fill');
+    expect(out).toContain('aspect-ratio:16 / 9');
+    expect(out).not.toContain('max-height');
+  });
   test('with onOpen it is a pressed-state button', () => {
     const out = renderToStaticMarkup(<ui.MediaFrame src="/a.png" alt="A" onOpen={() => {}} selected />);
     expect(out).toContain('<button type="button" class="media-frame-open" aria-pressed="true" aria-label="Open A"');

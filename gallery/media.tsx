@@ -20,6 +20,13 @@ export function MediaSection() {
           ))}
         </div>
       </GlassCard>
+      <GlassCard variant="panel" style={{ ...CARD, maxWidth: 520 }}>
+        <SectionHeading title="MediaFrame: fill, poster and a still mode" meta="fills a card, crops to its ratio; under Reduce Motion a loop with a poster is its still" />
+        <div style={{ ...ROW, flexWrap: 'nowrap' }}>
+          <div style={{ flex: 1, minWidth: 0 }}><MediaFrame src={swatch(1600, 900, '#7fe0d0', '#c79bff')} alt="wide sample, filling" width={16} height={9} fill label="fill, 16:9" /></div>
+          <div style={{ flex: 1, minWidth: 0 }}><MediaFrame src="/missing-loop.mp4" kind="video" poster={swatch(1600, 900, '#c79bff', '#8fb3ff')} alt="a loop shown as its still" width={16} height={9} fill reducedMotion label="loop, held still" /></div>
+        </div>
+      </GlassCard>
       <GlassCard variant="panel" style={{ ...CARD, maxWidth: 380 }}>
         <SectionHeading title="MonthCalendar" meta="days with marks (planned posts); pick a day" />
         <div style={{ marginTop: 12 }}>

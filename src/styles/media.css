@@ -8,6 +8,9 @@
 .media-frame-open { all: unset; cursor: pointer; display: block; max-width: 100%; border-radius: 10px; }
 .media-frame-open:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
 .media-frame.selected .media-frame-box { border-color: var(--live); box-shadow: 0 0 0 1px var(--live); }
+.media-frame.is-fill { display: flex; width: 100%; align-items: stretch; }
+.media-frame.is-fill :is(.media-frame-stage, .media-frame-open, .media-frame-box) { width: 100%; }
+.media-frame.is-fill .media-frame-media { object-fit: cover; }
 .media-frame-caption { color: var(--ink-dim); font-family: var(--mono); font-size: 11px; }
 
 .month-cal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

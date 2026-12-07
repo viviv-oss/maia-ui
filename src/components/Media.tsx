@@ -27,27 +27,40 @@ export interface MediaFrameProps {
   onOpen?: () => void;
   selected?: boolean;
   className?: string;
+  /** A still frame of the loop: shown while it loads, and instead of the loop under reduced motion (an image with the
+   *  same alt, no video and no controls), so a page full of loops holds still as one picture each. */
+  poster?: string;
+  /** Overrides the OS and comfort Reduce Motion setting (previews, tests, a page's own still mode). */
+  reducedMotion?: boolean;
+  /** Fill the parent's width and crop to it (object-fit: cover) instead of fitting inside maxHeight: for a preview that
+   *  sits in a card or a banner. Keeps the ratio from width and height when given. */
+  fill?: boolean;
 }
 
 /** One still or loop at its own ratio. Loops play muted and inline with a Pause button over them (WCAG 2.2.2); with
  *  reduced motion they hold still with controls. */
-export function MediaFrame({ src, alt, kind, width, height, label, maxHeight = 260, onOpen, selected = false, className }: MediaFrameProps) {
-  const still = useReducedMotion();
+export function MediaFrame({ src, alt, kind, width, height, label, maxHeight = 260, onOpen, selected = false, className, poster, reducedMotion, fill = false }: MediaFrameProps) {
+  const osStill = useReducedMotion();
+  const still = reducedMotion ?? osStill;
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   const isVideo = (kind ?? (VIDEO.test(src) ? 'video' : 'image')) === 'video';
   const ratio = width && height ? `${width} / ${height}` : undefined;
   const caption = label ?? (width && height ? `${width}×${height}` : null);
-  const media = isVideo
-    ? <video ref={video} className="media-frame-media" src={src} aria-label={alt} muted loop playsInline autoPlay={!still} controls={still} preload="metadata"
+  // Under reduced motion a loop with a poster is just its still: no video, so nothing moves and nothing loads.
+  const asStill = isVideo && still && !!poster;
+  const media = asStill
+    ? <img className="media-frame-media" src={poster} alt={alt} loading="lazy" decoding="async" />
+    : isVideo
+    ? <video ref={video} className="media-frame-media" src={src} aria-label={alt} muted loop playsInline autoPlay={!still} controls={still} preload="metadata" poster={poster}
         onPlay={() => setPaused(false)} onPause={() => setPaused(true)} />
     : <img className="media-frame-media" src={src} alt={alt} loading="lazy" decoding="async" />;
-  const box = <span className="media-frame-box" style={{ aspectRatio: ratio, maxHeight, maxWidth: ratio ? `calc(${maxHeight}px * ${width} / ${height})` : undefined }}>{media}</span>;
+  const box = <span className="media-frame-box" style={fill ? { aspectRatio: ratio } : { aspectRatio: ratio, maxHeight, maxWidth: ratio ? `calc(${maxHeight}px * ${width} / ${height})` : undefined }}>{media}</span>;
   return (
-    <figure className={cx('media-frame', selected && 'selected', className)}>
+    <figure className={cx('media-frame', fill && 'is-fill', selected && 'selected', className)}>
       <span className="media-frame-stage">
         {onOpen ? <button type="button" className="media-frame-open" onClick={onOpen} aria-pressed={selected} aria-label={`Open ${alt}`}>{box}</button> : box}
-        {isVideo && !still ? (
+        {isVideo && !still && !asStill ? (
           <IconButton size="sm" className="media-frame-pause" aria-label={paused ? `Play ${alt}` : `Pause ${alt}`}
             onClick={() => { const v = video.current; if (!v) return; if (v.paused) void v.play().catch(() => {}); else v.pause(); }}>
             {paused ? <PlayIcon size={12} /> : <PauseIcon size={12} />}

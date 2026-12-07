@@ -208,6 +208,10 @@ Built for ozo's command center marketing section (the promo gallery and its post
   it loads), its size under it. `alt` is required. Loops (`.mp4`, `.webm`, `.mov`, or `kind="video"`) play muted,
   looped and inline; with reduced motion they hold still and show controls. `onOpen` makes the frame a button with
   `aria-pressed` for `selected`. `maxHeight` caps the drawn height and the width follows the ratio.
+  Since 7 Dec 2026: `poster` (a still of the loop, shown while it loads and, under reduced motion, instead of the
+  loop: an image with the same alt, no video, no controls), `reducedMotion` (overrides the OS and comfort setting) and
+  `fill` (fills the parent's width and crops to the ratio, for previews in cards and banners). Made for viviv.io's
+  showcase passes, where every loop needs a still fallback.
 - `MonthCalendar`: a month of day buttons (44 px tall) with marks by `YYYY-MM-DD` (`count` dots, `done`, a `tone`, a
   `title`), today outlined, the picked day lit. Each day's name says the date, today, how many are planned and the
   title. Previous and next month are IconButtons. `today` is passed in; weeks start on Monday unless `weekStart={0}`.

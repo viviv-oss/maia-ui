@@ -1,6 +1,6 @@
 // Gallery card for PaneTools (new in maia-ui): zoom control, collapsible cards, a floating bar and a pane pop-up.
 import { useState, type CSSProperties } from 'react';
-import { CollapseCard, FloatingBar, GlassCard, PaneOverlay, SlideDeck, PillButton, SectionHeading, ZoomControl } from '../src/index';
+import { CollapseCard, DeviceFrame, Filmstrip, FloatingBar, ThumbCard, ThumbTile, GlassCard, PaneOverlay, SlideDeck, PillButton, SectionHeading, ZoomControl } from '../src/index';
 
 const IDS = ['A', 'B', 'C'];
 
@@ -10,6 +10,7 @@ export function PaneToolsSection() {
   const [picked, setPicked] = useState<string[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
   const [deck, setDeck] = useState<number | null>(null);
+  const [slide, setSlide] = useState('A');
   const at = focus ? IDS.indexOf(focus) : -1;
   const pane: CSSProperties = { position: 'relative', height: 280, overflow: 'auto', border: '1px solid var(--hairline)', borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 };
   return (
@@ -37,6 +38,16 @@ export function PaneToolsSection() {
         onPrev={at > 0 ? () => setFocus(IDS[at - 1]) : undefined} onNext={at < IDS.length - 1 ? () => setFocus(IDS[at + 1]) : undefined}>
         Focused variant {focus}. Esc closes; ← → step.
       </PaneOverlay>
+      <SectionHeading title="Frames, filmstrip, cards" meta="DeviceFrame, Filmstrip, ThumbCard" />
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div style={{ flex: '1 1 220px', maxWidth: 260 }}><DeviceFrame device="iphone"><div style={{ padding: 16 }}>An iPhone, 390 wide, scaled to fit.</div></DeviceFrame></div>
+        <div style={{ flex: '1 1 300px', maxWidth: 420 }}><DeviceFrame device="ipad-744"><div style={{ padding: 24 }}>An iPad, 744 wide.</div></DeviceFrame></div>
+        <div style={{ flex: '1 1 300px', maxWidth: 420 }}><DeviceFrame device="mac" title="A window"><div style={{ padding: 24 }}>A Mac window, 1440 wide.</div></DeviceFrame></div>
+      </div>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 16 }}>
+        <div style={{ width: 200 }}><Filmstrip items={IDS.map((id) => ({ id, label: `${id} · Variant`, thumb: <ThumbTile hue={id === 'A' ? 190 : id === 'B' ? 280 : 40} width={120}>{id}</ThumbTile> }))} value={slide} onChange={setSlide} /></div>
+        <div style={{ flex: 1, minWidth: 240 }}><ThumbCard thumb={<ThumbTile hue={190}>S</ThumbTile>} title="starfield: Sites" meta="starfield · layout · edited 2 min ago" selected /></div>
+      </div>
     </GlassCard>
   );
 }

@@ -24,6 +24,14 @@ export function stepZoom(z: number, dir: 1 | -1): number {
 export function wheelZoom(z: number, deltaY: number): number {
   return clampZoom(z * Math.exp(-Math.max(-60, Math.min(60, deltaY)) * 0.01));
 }
+/** The zoom that makes content `natural` px wide fill `avail` px (a pane with fixed-width columns), kept in range. */
+export function fitZoom(natural: number, avail: number): number {
+  return natural > 0 && avail > 0 ? clampZoom(avail / natural) : 1;
+}
+/** A first zoom for a pane `width` px wide, before anyone chose one: 1 up to 1500 px, 1.25 from 1500, 1.5 from 2000. */
+export function defaultZoom(width: number): number {
+  return width >= 2000 ? 1.5 : width >= 1500 ? 1.25 : 1;
+}
 export function zoomLabel(z: number): string { return `${Math.round(z * 100)}%`; }
 
 /** Pinch (ctrl+wheel, and Safari's gesture events) and ⌘/Ctrl + - 0 on the document it runs in, calling onZoom. It stops
@@ -58,9 +66,12 @@ export interface ZoomControlProps {
   /** The zoom "fit" goes to (default 1). */
   fit?: number;
   label?: string;
+  /** Fit to width / height buttons: the page measures its content and calls onZoom with the level it works out. */
+  onFitWidth?: () => void;
+  onFitHeight?: () => void;
 }
 /** − 100 % + Fit: the pane's zoom. The percentage button also resets to Fit. */
-export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom' }: ZoomControlProps) {
+export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom', onFitWidth, onFitHeight }: ZoomControlProps) {
   return (
     <div className="zoom-control" role="group" aria-label={label}>
       <IconButton size="sm" aria-label="Zoom out" title="Zoom out (⌘ −)" disabled={zoom <= ZOOM_MIN} onClick={() => onZoom(stepZoom(zoom, -1))}>
@@ -71,6 +82,8 @@ export function ZoomControl({ zoom, onZoom, fit = 1, label = 'Zoom' }: ZoomContr
         <span aria-hidden="true">+</span>
       </IconButton>
       <PillButton size="sm" title="Back to fit (⌘ 0)" disabled={zoom === fit} onClick={() => onZoom(fit)}>Fit</PillButton>
+      {onFitWidth ? <PillButton size="sm" title="Zoom so the design fills the width" onClick={onFitWidth}>Fit Width</PillButton> : null}
+      {onFitHeight ? <PillButton size="sm" title="Zoom so a design fills the height" onClick={onFitHeight}>Fit Height</PillButton> : null}
     </div>
   );
 }

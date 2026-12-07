@@ -105,6 +105,22 @@ describe('DockPanel', () => {
     expect(open).toContain('data-side="right"');
     expect(open).toContain('aria-label="Expand to full"');
   });
+  test('header (pop-chrome A): Move, Size, Fold | Close as icon buttons, each named with its key; folded keeps Fold | Close', () => {
+    const open = html(<ui.DockPanel title="Capture" side="bottom-right" state="open" onSide={noop} onState={noop} sides={['bottom-right', 'left']} onClose={noop}><p>body</p></ui.DockPanel>);
+    const labels = [...open.matchAll(/class="dock-btn"[^>]*aria-label="([^"]+)" aria-keyshortcuts="([^"]+)"/g)].map((m) => `${m[1]}:${m[2]}`);
+    expect(labels).toEqual(['Move to left:M', 'Expand to full:F', 'Fold to strip:C', 'Close:Escape']);
+    expect(open).toContain('class="dock-sep"');
+    expect(open).toContain('role="tooltip"');
+    expect(open).toContain('data-side="top"'); // a bottom-docked panel's tooltips open upward
+    expect(open).not.toMatch(/[⇆⤢⤡▾▴×]/);
+    const tab = html(<ui.DockPanel title="Capture" side="top-right" state="tab" onSide={noop} onState={noop} onClose={noop}>body</ui.DockPanel>);
+    const tabLabels = [...tab.matchAll(/class="dock-btn"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+    expect(tabLabels).toEqual(['Unfold', 'Close']);
+    expect(tab).toContain('data-side="bottom"');
+    const full = html(<ui.DockPanel title="x" side="right" state="full" onSide={noop} onState={noop}>body</ui.DockPanel>);
+    expect(full).toContain('aria-label="Restore size"');
+    expect(full).not.toContain('aria-label="Close"');
+  });
 });
 
 describe('platform', () => {

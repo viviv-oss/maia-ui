@@ -199,3 +199,33 @@ export function FlaskIcon(props: IconProps) {
     </svg>
   );
 }
+
+// Pop chrome (design pass pop-chrome, A): the DockPanel header's move and size marks. Drafted by qwen3:8b (Ollama), reviewed.
+/** Move a panel to its next dock side: a window with its docked edge marked. */
+export function DockSideIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M14.5 4.5v15" />
+      <path d="M17.5 9.5v5" strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+/** Expand to full: two corners pulled outward. */
+export function ExpandIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />
+    </svg>
+  );
+}
+
+/** Restore size: two corners pushed back in. */
+export function RestoreIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M20 10h-6V4M14 10l6.5-6.5M4 14h6v6M10 14l-6.5 6.5" />
+    </svg>
+  );
+}

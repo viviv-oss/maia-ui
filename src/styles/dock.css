@@ -50,6 +50,14 @@
 
 .dock-peek { position: fixed; right: 10px; bottom: 10px; height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
 @media (max-width: 700px) { .dock-peek { height: 44px; min-width: 44px; } }
+.dock-peek:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* fully collapsed (every panel hidden): the peek bubble gets a still, soft glow in the app's hue. --dock-glow and
+   --dock-glow-2 are app tokens (maia-ui sets none, so without them the bubble is as before); dimmed in Performance mode. */
+.dock-deck[data-hidden] .dock-peek { --glow-k: 1;
+  border-color: color-mix(in oklab, var(--dock-glow, var(--hairline)) calc(45% * var(--glow-k)), var(--hairline));
+  box-shadow: 0 0 14px 0 color-mix(in oklab, var(--dock-glow, transparent) calc(38% * var(--glow-k)), transparent),
+    0 0 34px -4px color-mix(in oklab, var(--dock-glow-2, var(--dock-glow, transparent)) calc(26% * var(--glow-k)), transparent); }
+html[data-performance="on"] .dock-deck[data-hidden] .dock-peek { --glow-k: 0.45; }
 
 /* colour-mapped controls: the control and the value it changes wear the same colour */
 .dock-panel[data-accents] [data-accent="1"] { --accent: var(--accent-1); }

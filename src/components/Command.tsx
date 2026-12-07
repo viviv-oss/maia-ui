@@ -7,6 +7,8 @@ import {
   type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode,
 } from 'react';
 import { chordFromEvent, chordParts, isMacLike } from '../keys';
+import { ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
+import { Tooltip } from './Overlays';
 
 /* Kbd ---------------------------------------------------------------------- */
 
@@ -291,6 +293,15 @@ export const DOCK_ACCENTS = ['var(--track-7)', 'var(--track-2)', 'var(--track-4)
 
 const SIDE_NAME: Record<DockSide, string> = { left: 'Left', right: 'Right', bottom: 'Bottom', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right', floating: 'Floating' };
 
+/** One header control: a 15 px mark in a 28 px target (44 px on touch), named by a tooltip with its key. */
+function DockBtn({ label, chord, tip, danger, onClick, children }: { label: string; chord: string; tip: 'top' | 'bottom'; danger?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <Tooltip side={tip} content={<span className="dock-tip">{label}<Kbd chord={chord} /></span>}>
+      <button type="button" className="dock-btn" data-danger={danger ? '' : undefined} aria-label={label} aria-keyshortcuts={chord} onClick={onClick}>{children}</button>
+    </Tooltip>
+  );
+}
+
 /** A panel that docks to an edge or corner, or floats. Collapsed it is a tab (or a one-line strip); open it shows its
  *  body; full fills the view. The app keeps side, state and position (and saves them). */
 export function DockPanel({ title, side, state, onSide, onState, at, onMove, sides = ['left', 'right', 'bottom', 'floating'], draggable = true, edges = true, tabLabel, strip, tools, onClose, className, style, accents, hidden, motion, panelRef, children }: DockPanelProps) {
@@ -315,25 +326,40 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
     onSide(sides.includes(to) ? to : 'floating');
     if (to === 'floating' || !sides.includes(to)) onMove?.({ x, y });
   };
-  const nextSide = () => onSide(sides[(sides.indexOf(side) + 1) % sides.length]);
+  const nextOf = sides[(sides.indexOf(side) + 1) % sides.length];
+  const nextSide = () => onSide(nextOf);
+  const toggleFull = () => onState(state === 'full' ? 'open' : 'full');
   const pos: CSSProperties = live ? { left: live.x, top: live.y } : side === 'floating' && at ? { left: at.x, top: at.y } : {};
   const collapsed = state === 'tab';
+  const fold = () => onState(collapsed ? 'open' : 'tab');
+  // tooltips open away from the edge the panel sits on
+  const tipSide = (live ? 'floating' : side).startsWith('bottom') ? 'top' : 'bottom';
   const tint = accents ? Object.fromEntries(accents.slice(0, 4).map((c, i) => [`--accent-${i + 1}`, c])) : null;
   return (
     <section ref={(el) => { box.current = el as HTMLDivElement | null; panelRef?.(el); }} data-motion={motion} className={`dock-panel ${className ?? ''}`} data-side={live ? 'floating' : side} data-state={state} data-dragging={live ? true : undefined}
       data-accents={accents ? '' : undefined} hidden={hidden || undefined}
       aria-label={typeof title === 'string' ? title : undefined} style={{ ...style, ...tint, ...pos }}>
-      <header className="dock-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLive(null); }}>
-        <button type="button" className="dock-title" aria-expanded={!collapsed} aria-controls={bodyId} onClick={() => onState(collapsed ? 'open' : 'tab')}>
+      <header className="dock-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setLive(null); }}
+        onKeyDown={(e) => {
+          // the header's own keys, only while focus is on the header (the body keeps every key for itself)
+          if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target as HTMLElement).closest('.dock-head')) return;
+          const k = e.key.toLowerCase();
+          const run = k === 'm' && !collapsed ? nextSide : k === 'f' && !collapsed ? toggleFull : k === 'c' ? fold : k === 'escape' && onClose ? onClose : null;
+          if (run) { e.preventDefault(); e.stopPropagation(); run(); }
+        }}>
+        <button type="button" className="dock-title" aria-expanded={!collapsed} aria-controls={bodyId} onClick={fold}>
           {collapsed && tabLabel ? tabLabel : title}
         </button>
         {collapsed && strip ? <span className="dock-strip">{strip}</span> : null}
         <span className="dock-tools">
           {!collapsed && tools}
-          <button type="button" className="dock-btn" onClick={nextSide} aria-label={`Dock: ${SIDE_NAME[side]}. Move to ${SIDE_NAME[sides[(sides.indexOf(side) + 1) % sides.length]]}`} title="Move">⇆</button>
-          <button type="button" className="dock-btn" onClick={() => onState(state === 'full' ? 'open' : 'full')} aria-label={state === 'full' ? 'Restore size' : 'Expand to full'} title={state === 'full' ? 'Restore' : 'Expand'}>{state === 'full' ? '⤡' : '⤢'}</button>
-          <button type="button" className="dock-btn" onClick={() => onState(collapsed ? 'open' : 'tab')} aria-label={collapsed ? 'Open' : 'Collapse'} title={collapsed ? 'Open' : 'Collapse'}>{collapsed ? '▴' : '▾'}</button>
-          {onClose && <button type="button" className="dock-btn" onClick={onClose} aria-label="Close">×</button>}
+          {/* the panel's own controls rest dim and light up when the pointer or focus reaches the header (always lit on touch) */}
+          <span className="dock-ctl">
+            {!collapsed && <DockBtn tip={tipSide} label={`Move to ${SIDE_NAME[nextOf].toLowerCase()}`} chord="M" onClick={nextSide}><DockSideIcon /></DockBtn>}
+            {!collapsed && <DockBtn tip={tipSide} label={state === 'full' ? 'Restore size' : 'Expand to full'} chord="F" onClick={toggleFull}>{state === 'full' ? <RestoreIcon /> : <ExpandIcon />}</DockBtn>}
+            <DockBtn tip={tipSide} label={collapsed ? 'Unfold' : 'Fold to strip'} chord="C" onClick={fold}><ChevronUpIcon style={{ rotate: collapsed ? '0deg' : '180deg' }} /></DockBtn>
+            {onClose && <><span className="dock-sep" aria-hidden="true" /><DockBtn tip={tipSide} label="Close" chord="Escape" danger onClick={onClose}><CloseIcon /></DockBtn></>}
+          </span>
         </span>
       </header>
       <div id={bodyId} className="dock-body" hidden={collapsed}>{!collapsed && children}</div>

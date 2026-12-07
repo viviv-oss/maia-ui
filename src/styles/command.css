@@ -59,14 +59,41 @@
 .dock-panel[data-side="bottom-left"][data-state="tab"] { left: 8px; }
 .dock-panel[data-state="full"] { inset: 8px !important; width: auto; height: auto; max-height: none; transform: none; }
 .dock-panel[data-dragging] { opacity: 0.85; bottom: auto; right: auto; transform: none; }
-.dock-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-bottom: 1px solid var(--hairline-soft); cursor: grab; user-select: none; touch-action: none; }
-.dock-panel[data-state="tab"] .dock-head { border-bottom: 0; }
-.dock-title { background: none; border: 0; color: var(--ink); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; padding: 4px 0; white-space: nowrap; }
-.dock-strip { flex: 1; min-width: 0; font-family: var(--mono); font-size: 10px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dock-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
-.dock-btn { width: 26px; height: 26px; border-radius: 7px; border: 0; background: none; color: var(--ink-dim); cursor: pointer; font-size: 13px; }
-.dock-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
-.dock-body { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; }
+/* The header (design pass pop-chrome, A "Quiet row"): one inner edge (--dock-pad) for the header, the folded strip and
+   the body; 15 px marks in 28 px targets (18 in 44 on touch); the controls rest dim and light up when the pointer or
+   focus reaches the header, always lit on touch; Move, Size, Fold | Close, each named by a tooltip with its key. */
+.dock-panel { --dock-pad: 14px; --dock-hit: 28px; --dock-icon: 15px; overflow: visible; }
+.dock-head { display: flex; align-items: center; gap: 8px; min-height: calc(var(--dock-hit) + 12px); padding: 6px 6px 6px var(--dock-pad);
+  border-bottom: 1px solid var(--hairline-soft); cursor: grab; user-select: none; touch-action: none; }
+.dock-panel[data-state="tab"] .dock-head { border-bottom: 0; padding-top: 4px; padding-bottom: 4px; min-height: calc(var(--dock-hit) + 8px); }
+.dock-title { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+  letter-spacing: 0.01em; cursor: pointer; padding: 0; border-radius: 6px; white-space: nowrap; }
+.dock-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* the folded strip: the body's type, not small mono */
+.dock-strip { flex: 1; min-width: 0; max-width: 340px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font); font-size: 12px;
+  color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.dock-ctl { display: inline-flex; align-items: center; gap: 2px; opacity: 0.55; transition: opacity 0.18s ease; }
+.dock-head:is(:hover, :focus-within) .dock-ctl { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .dock-ctl { opacity: 1; } }
+.dock-btn { flex: none; display: grid; place-items: center; width: var(--dock-hit); height: var(--dock-hit); padding: 0; border: 0; border-radius: 8px;
+  background: none; color: var(--ink-dim); cursor: pointer; font-size: 13px; transition: background 0.14s ease, color 0.14s ease; }
+.dock-btn svg { display: block; width: var(--dock-icon); height: var(--dock-icon); transition: rotate 0.18s ease; }
+.dock-btn:hover { background: rgb(255 255 255 / 0.09); color: var(--ink); }
+.dock-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); background: rgb(255 255 255 / 0.06); }
+.dock-btn[data-danger]:hover { background: rgb(255 107 107 / 0.16); color: #ffb3b3; }
+.dock-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--hairline); flex: none; }
+.dock-tip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dock-tip .kbd { font-size: 10px; }
+/* tooltips at the right end of a header align to the button's right edge, so they stay on screen */
+.dock-ctl .tooltip-bubble { left: auto; right: 0; transform: translate(0, 3px); }
+.dock-ctl .tooltip-bubble[data-shown] { transform: none; }
+@media (pointer: coarse) { .dock-panel { --dock-hit: 44px; --dock-icon: 18px; } .dock-ctl { gap: 0; } }
+.dock-body { flex: 1; min-height: 0; overflow: auto; padding: 10px var(--dock-pad) var(--dock-pad); }
+/* folded: no body, even where an app gives the body its own display (a grid) */
+.dock-panel .dock-body[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .dock-ctl, .dock-btn, .dock-btn svg { transition: none; } }
+html[data-motion="reduce"] :is(.dock-ctl, .dock-btn, .dock-btn svg), html[data-performance="on"] :is(.dock-ctl, .dock-btn, .dock-btn svg) { transition: none; }
 
 @media (prefers-reduced-motion: reduce) { .command-palette { animation: none; } }
 .context-title { padding-bottom: 2px; }

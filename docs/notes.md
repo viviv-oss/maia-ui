@@ -393,3 +393,20 @@ the pointer or tilt, on a dark ground, with an optional centre mark (level H). `
 `ShareLink` now shows a HoloQr (lit on dark) instead of the dark-on-light SVG; `qrSvg` stays for print and plain uses.
 All in `src/qr.js` so the Quark shell's `/maia-qr.js` carries it. Still under Reduce Motion, Calm and Performance
 mode. Decode-proven: `tests/qr-holo.test.tsx` and `bun run test:qr` (240 PNGs, jsQR and zbarimg). Docs: `docs/qr.md`.
+
+## DockPanel header: the quiet row (7 Dec 2026)
+
+The header from the design pass "pop-chrome", variant A (`src/components/Command.tsx`, `command.css`, `dock.css`).
+The unicode marks (⇆ ⤢ ▾ ×) at 13 px became real icons: `DockSideIcon`, `ExpandIcon`, `RestoreIcon` (new in
+`Icons.tsx`), `ChevronUpIcon` and `CloseIcon`, 15 px in 28 px targets (18 px in 44 px on touch, `pointer: coarse`).
+Order: Move · Size · Fold | Close (a hairline before Close); folded, only Fold | Close. The controls (`.dock-ctl`)
+rest at 55 % and light up when the pointer or focus reaches the header, always lit on touch. Each is named by a
+`Tooltip` with its key (`Kbd`), opening away from the docked edge, and carries `aria-keyshortcuts`; while focus is on
+the header, M moves, F sizes, C folds and Esc closes (the body keeps every key). One inner edge, `--dock-pad` (14 px),
+for the header, the folded strip and the body; the strip is the body's type (12 px), not 10 px mono. Tokens:
+`--dock-pad`, `--dock-hit`, `--dock-icon` on `.dock-panel`.
+
+Fully collapsed (every panel hidden, `data-hidden` on the deck) the peek bubble gets a still, soft glow in the app's
+hue: the app sets `--dock-glow` and `--dock-glow-2` (maia-ui sets none, so without them the bubble is unchanged);
+dimmed in Performance mode, and still everywhere, so Reduce Motion needs nothing more. Tests in
+`tests/command.test.tsx`; the gallery's DockDeck card sets a glow from the spectrum.

@@ -34,6 +34,8 @@ export function DockSection() {
   const clip = useMemo(() => { const n = 4000, l = new Float32Array(n), rr = new Float32Array(n); for (let i = 0; i < n; i++) { const e = Math.exp(-i / 1400); l[i] = Math.sin(i / 7) * e; rr[i] = Math.sin(i / 7.3) * e * 0.8; } return [l, rr]; }, []);
   const [marks, setMarks] = useState<TrimMarks>({ start: 0.05, loop: 0.3, end: 0.85, fade: 0.04 });
   return (
+    // --dock-glow / --dock-glow-2: the app's hue for the fully collapsed peek bubble (here two spectrum colours)
+    <div style={{ display: 'contents', '--dock-glow': 'var(--track-7)', '--dock-glow-2': 'var(--track-4)' } as CSSProperties}>
     <DockDeck page="/gallery" storageKey={KEY} dissolveColors={DOCK_ACCENTS}>
       <GlassCard variant="panel" style={CARD}>
         <SectionHeading title="DockDeck, BufferWave and TrimView" meta="H shows or hides every panel · Shift+H clean view" />
@@ -42,7 +44,7 @@ export function DockSection() {
           <PillButton onClick={() => deck.toggle('g-tools')}>Tools panel</PillButton>
           <PillButton onClick={() => deck.toggle('g-trim')}>Trim panel</PillButton>
         </div>
-        <p style={{ color: "var(--ink-dim)", fontSize: 12 }}>Close one with × to see it dissolve; open it to see it pop. Dock two on the same side to stack them; the ⧉ button turns the zone into tabs. Leave the pointer away for six seconds and they fade; move near them to bring them back.</p>
+        <p style={{ color: "var(--ink-dim)", fontSize: 12 }}>Each header: Move, Size, Fold | Close, dim until the pointer or focus reaches it (always lit on touch), each with a tooltip naming its key (M, F, C, Esc while the header has focus). Press H to hide them all: the Panels bubble glows in the app's hue. Close one to see it dissolve; open it to see it pop. Dock two on the same side to stack them; the ⧉ button turns the zone into tabs. Leave the pointer away for six seconds and they fade; move near them to bring them back.</p>
       </GlassCard>
       <DockWindow id="g-capture" title="Capture" defaultSide="bottom-right"
         strip={<><CaptureButton size="sm" onCapture={() => {}} held={seconds} window={on ? seconds : 0} /></>}>
@@ -61,5 +63,6 @@ export function DockSection() {
         <TrimView channels={clip} label="Demo take" seconds={2.5} tune={-3} gain={1.2} marks={marks} onMarks={setMarks} />
       </DockWindow>
     </DockDeck>
+    </div>
   );
 }

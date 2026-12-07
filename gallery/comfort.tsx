@@ -1,6 +1,6 @@
 // maia-ui gallery: comfort settings and Performance mode. New in maia-ui.
 import type { CSSProperties } from 'react';
-import { ComfortControls, ComfortPanel, GlassCard, PanelOpacityControl, SectionHeading, useComfort } from '../src/index';
+import { ComfortControls, ComfortPanel, CornerRoundnessControl, GlassCard, PanelOpacityControl, PickList, SectionHeading, useComfort } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -35,15 +35,16 @@ export function PanelOpacitySection() {
     display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, padding: 16, borderRadius: 'var(--radius-card)',
     background: 'repeating-linear-gradient(135deg, var(--accent) 0 8px, transparent 8px 20px), linear-gradient(90deg, var(--live), var(--accent-2))',
   };
-  const card = (bg: string): CSSProperties => ({ padding: 14, borderRadius: 14, background: bg, border: '1px solid var(--hairline)', backdropFilter: 'var(--blur-glass)', color: 'var(--ink)' });
+  const card = (bg: string): CSSProperties => ({ padding: 14, borderRadius: 'var(--radius-card)', background: bg, border: '1px solid var(--hairline)', backdropFilter: 'var(--blur-glass)', color: 'var(--ink)' });
   return (
     <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="Panel opacity" meta="PanelOpacityControl · --panel-opacity · --panel-opacity-strong" />
+      <SectionHeading title="Panel opacity and corners" meta="PanelOpacityControl · CornerRoundnessControl · --panel-opacity · --radius-scale" />
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 360px) minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
-        <PanelOpacityControl />
+        <div><PanelOpacityControl /><CornerRoundnessControl /></div>
         <div style={ground}>
           <div style={card('var(--glass)')}><b>--glass</b><p style={{ margin: '4px 0 0', color: 'var(--ink-dim)', fontSize: 12 }}>Cards, rails, docks: {state.panelOpacity}%</p></div>
           <div style={card('var(--glass-strong)')}><b>--glass-strong</b><p style={{ margin: '4px 0 0', color: 'var(--ink-dim)', fontSize: 12 }}>Menus, dialogs, sheets</p></div>
+          <div style={card('var(--glass-strong)')}><PickList label="Rows" value="b" onPick={() => {}} items={[{ id: 'a', label: 'A song', meta: 'spec' }, { id: 'b', label: 'Another song', meta: 'credited' }, { id: 'c', label: 'Third song' }]} /></div>
         </div>
       </div>
     </GlassCard>

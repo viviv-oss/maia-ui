@@ -5,8 +5,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  comfort, comfortActive, comfortState, defaultComfort, installComfort, resolveComfort, setPanelOpacity, subscribeComfort, togglePerformanceMode,
-  PANEL_OPACITY_DEFAULT, PANEL_OPACITY_MAX, PANEL_OPACITY_MIN, PANEL_OPACITY_STEP,
+  comfort, comfortActive, comfortState, defaultComfort, installComfort, resolveComfort, setCorners, setPanelOpacity, subscribeComfort, togglePerformanceMode,
+  CORNER_DEFAULT, CORNER_MAX, CORNER_MIN, CORNER_STEP, PANEL_OPACITY_DEFAULT, PANEL_OPACITY_MAX, PANEL_OPACITY_MIN, PANEL_OPACITY_STEP,
   type ComfortFollow, type ComfortPrefs, type ComfortState,
 } from '../theme/comfort';
 import { chordMatches, formatChord } from '../keys';
@@ -78,17 +78,37 @@ export function PanelOpacityControl() {
   );
 }
 
+/** Corner roundness: a slider from square (0 %) to rounder (150 %) over the radius tokens, step 10; double-click
+ *  resets to 100 %. Pills (chips, tags, the collapsed pop bubble) keep their shape. A live preview: a panel with rows. */
+export function CornerRoundnessControl() {
+  const { state } = useComfort();
+  const shown = `${state.corners}%`;
+  return (
+    <div className="comfort-row comfort-corners">
+      <Slider label="Corner roundness" value={state.corners} min={CORNER_MIN} max={CORNER_MAX} step={CORNER_STEP}
+        display={shown} defaultValue={CORNER_DEFAULT} effects={false} onChange={(v) => setCorners(v)} />
+      <span className="toggle-description">How rounded panels, dialogs, menus, cards and list rows are. Chips and tags stay pills.</span>
+      <div className="comfort-corners-preview" aria-hidden="true">
+        <span className="comfort-corners-row" data-on="">Selected row</span>
+        <span className="comfort-corners-row">Row</span>
+      </div>
+    </div>
+  );
+}
+
 export interface ComfortPanelProps {
   /** Show the Quiet UI sounds switch (only where the app makes UI sounds). Default false. */
   sounds?: boolean;
   /** Show the Page weight row (capability tier: Auto, Full, Lite, Basic; docs/capability.md). Default false. */
   weight?: boolean;
+  /** Show the Corner roundness row (a look setting rather than comfort; a Look and feel page shows it). Default false. */
+  corners?: boolean;
   /** Extra rows an app adds (e.g. its own effects level). */
   children?: ReactNode;
 }
 
 /** Every comfort setting, for a settings page, Setup or the ComfortMenu popover. Changes apply at once. */
-export function ComfortPanel({ sounds = false, weight = false, children }: ComfortPanelProps) {
+export function ComfortPanel({ sounds = false, weight = false, corners = false, children }: ComfortPanelProps) {
   const { state, prefs, set } = useComfort();
   return (
     <div className="comfort-panel">
@@ -97,6 +117,7 @@ export function ComfortPanel({ sounds = false, weight = false, children }: Comfo
       <Toggle label="Calm visuals" description="Pauses background shaders and ambient effects." checked={prefs.calm} onChange={(calm) => set({ calm })} />
       <FollowRow label="Reduce transparency" description="Solid panels instead of glass and blur." value={prefs.transparency} inForce={state.reduceTransparency} onChange={(transparency) => set({ transparency })} />
       <PanelOpacityControl />
+      {corners ? <CornerRoundnessControl /> : null}
       <FollowRow label="Higher contrast" description="Brighter text and stronger edges." value={prefs.contrast} inForce={state.moreContrast} onChange={(contrast) => set({ contrast })} />
       {weight ? <CapabilityControl /> : null}
       {sounds ? <Toggle label="Quiet UI sounds" description="No clicks, ticks or chimes from the interface. Music still plays." checked={prefs.quietSounds} onChange={(quietSounds) => set({ quietSounds })} /> : null}

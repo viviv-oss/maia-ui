@@ -52,6 +52,28 @@ An app that hard-codes its own translucent panel colour does not follow: draw pa
 
 Saved v1 state migrates field by field: every choice is kept, and `panelOpacity` starts at `'system'`.
 
+## Corner roundness
+
+New 7 Dec 2026, same store (`corners`, percent, 0 to 150, step 10, default 100). A look setting rather than a comfort
+one, so `ComfortPanel` shows it only with `corners` (`<ComfortPanel corners />`, an app's Look and feel page);
+`<CornerRoundnessControl />` on its own too; `setCorners(80)`.
+
+Written as `--radius-scale` (0 to 1.5) on `<html>`. Every radius token is `calc(Npx * var(--radius-scale, 1))`, and
+the defaults were lowered the same day (panels, dialogs, menus and rows read "a little too rounded"):
+
+| Token | Was | Now (at 100 %) | Used by |
+| --- | --- | --- | --- |
+| `--radius-card` | 22 | 14 | cards, GlassCard, station tiles, pane groups |
+| `--radius-panel` | 28 | 16 | docks |
+| `--radius-sheet` | 24 | 16 | sheets, dialogs, the command palette, the comfort popover |
+| `--radius-field` | 12 | 8 | fields, selects, small buttons |
+| `--radius-menu` | (14 inline) | 12 | popover menus, combobox lists, toasts (new) |
+| `--radius-row` | (8 to 10 inline) | 6 | list and menu rows: PickList, popover and combobox items, command rows (new) |
+| `--radius-pill` | 999 | 999 | never scales: chips, tags, pill buttons, the collapsed pop bubble |
+
+List rows are gently rounded rectangles, never capsules: a list of things to pick is a `PickList` (it takes
+`onItemContextMenu` for a right-click menu), not a column of pill buttons.
+
 ## Using it
 
 React:

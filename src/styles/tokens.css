@@ -13,8 +13,12 @@
   --panel-opacity-strong: 0.9;
   --glass: rgba(12, 12, 15, var(--panel-opacity, 0.8));
   --glass-strong: rgba(9, 9, 11, var(--panel-opacity-strong, 0.9));
-  --radius-card: 22px;
-  --radius-panel: 28px;
+  /* Corners (7 Dec 2026: lowered, "a little too rounded, it makes the text look weird"). Every radius below scales with
+     --radius-scale, the comfort Corner roundness (theme/comfort.ts writes it; 1 = these values, 0 = square). Pills stay
+     pills: --radius-pill is a deliberate shape (chips, tags, the collapsed pop bubble) and never scales. */
+  --radius-scale: 1;
+  --radius-card: calc(14px * var(--radius-scale, 1));
+  --radius-panel: calc(16px * var(--radius-scale, 1));
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
     sans-serif;
@@ -25,8 +29,11 @@
   --ink-solid: #f4f4f0;
   --ink-on-solid: #08080a;
   --live: #8affc1;
-  --radius-sheet: 24px;
-  --radius-field: 12px;
+  --radius-sheet: calc(16px * var(--radius-scale, 1));
+  --radius-field: calc(8px * var(--radius-scale, 1));
+  /* Menus and popovers, and the rows inside lists and menus: gently rounded rectangles, never capsules. */
+  --radius-menu: calc(12px * var(--radius-scale, 1));
+  --radius-row: calc(6px * var(--radius-scale, 1));
   --radius-pill: 999px;
   --blur-glass: blur(30px) saturate(1.5);
   --blur-sheet: blur(40px) saturate(1.3);

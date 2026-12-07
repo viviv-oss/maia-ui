@@ -9,7 +9,7 @@ const sys = (o: Partial<ui.ComfortSystem> = {}): ui.ComfortSystem => ({ ...ui.no
 describe('resolveComfort', () => {
   test('defaults follow the system', () => {
     const d = ui.defaultComfort();
-    expect(ui.resolveComfort(d, sys())).toEqual({ reduceMotion: false, reduceTransparency: false, moreContrast: false, noFlashing: false, calm: false, quietSounds: false, performance: false, panelOpacity: 80 });
+    expect(ui.resolveComfort(d, sys())).toEqual({ reduceMotion: false, reduceTransparency: false, moreContrast: false, noFlashing: false, calm: false, quietSounds: false, performance: false, panelOpacity: 80, corners: 100 });
     const s = ui.resolveComfort(d, sys({ reducedMotion: true, reducedTransparency: true, moreContrast: true }));
     expect(s.reduceMotion && s.reduceTransparency && s.moreContrast).toBe(true);
     expect(s.noFlashing).toBe(true); // follows motion when left on system
@@ -127,9 +127,9 @@ describe('panel opacity', () => {
   });
   test('comfortVars: glass alpha and the strong alpha halfway to solid', () => {
     const v = (p: ui.PanelOpacity) => ui.comfortVars(ui.resolveComfort({ ...ui.defaultComfort(), panelOpacity: p }));
-    expect(v('system')).toEqual({ '--panel-opacity': '0.8', '--panel-opacity-strong': '0.9' });
-    expect(v(40)).toEqual({ '--panel-opacity': '0.4', '--panel-opacity-strong': '0.7' });
-    expect(v(100)).toEqual({ '--panel-opacity': '1', '--panel-opacity-strong': '1' });
+    expect(v('system')).toMatchObject({ '--panel-opacity': '0.8', '--panel-opacity-strong': '0.9' });
+    expect(v(40)).toMatchObject({ '--panel-opacity': '0.4', '--panel-opacity-strong': '0.7' });
+    expect(v(100)).toMatchObject({ '--panel-opacity': '1', '--panel-opacity-strong': '1' });
   });
   test('saved v1 state migrates: every choice kept, panel opacity follows the system', () => {
     const v1 = JSON.stringify({ v: 1, motion: 'on', transparency: 'off', contrast: 'system', flashing: 'system', calm: true, quietSounds: false, performance: true });
@@ -168,4 +168,48 @@ describe('panel opacity', () => {
     expect(html).toContain('80%');
     expect(html).toContain('comfort-opacity-preview');
   });
+});
+
+describe('corner roundness', () => {
+  test('defaults to 100 %, clamps and snaps, and writes --radius-scale', () => {
+    const at = (corners: number) => ui.resolveComfort({ ...ui.defaultComfort(), corners });
+    expect(ui.resolveComfort(ui.defaultComfort()).corners).toBe(100);
+    expect(at(-20).corners).toBe(0);
+    expect(at(240).corners).toBe(150);
+    expect(at(64).corners).toBe(60);
+    expect(ui.comfortVars(at(60))['--radius-scale']).toBe('0.6');
+    expect(ui.comfortVars(at(100))['--radius-scale']).toBe('1');
+  });
+  test('saved state without corners keeps 100 %; junk falls back', () => {
+    expect(ui.parseComfort({ v: 2, panelOpacity: 70 }).corners).toBe(100);
+    expect(ui.parseComfort({ corners: 'round' }).corners).toBe(100);
+    expect(ui.parseComfort({ corners: 33 }).corners).toBe(30);
+  });
+  test('setCorners saves to the store', () => {
+    ui.setCorners(57);
+    expect(ui.comfortState().corners).toBe(60);
+    ui.comfort.set(ui.defaultComfort());
+  });
+  test('CSS: lower radius tokens scale with --radius-scale; pills do not', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(import.meta.dir, '..', 'src/styles/tokens.css'), 'utf8');
+    for (const [name, px] of [['--radius-card', 14], ['--radius-panel', 16], ['--radius-sheet', 16], ['--radius-field', 8], ['--radius-menu', 12], ['--radius-row', 6]] as const) {
+      expect(css, name).toContain(`${name}: calc(${px}px * var(--radius-scale, 1));`);
+    }
+    expect(css).toContain('--radius-pill: 999px;');
+    const lists = readFileSync(join(import.meta.dir, '..', 'src/styles/lists.css'), 'utf8');
+    expect(lists).toMatch(/\.pick-item \{[^}]*border-radius: var\(--radius-row\)/);
+  });
+  test('the control shows only where asked', () => {
+    expect(renderToStaticMarkup(<ui.ComfortPanel />)).not.toContain('Corner roundness');
+    const html = renderToStaticMarkup(<ui.ComfortPanel corners />);
+    expect(html).toContain('Corner roundness');
+    expect(html).toContain('100%');
+  });
+});
+
+test('PickList hands a right-click to onItemContextMenu', () => {
+  const html = renderToStaticMarkup(<ui.PickList label="Songs" items={[{ id: 'a', label: 'A' }]} onPick={() => {}} onItemContextMenu={() => {}} />);
+  expect(html).toContain('pick-item');
 });

@@ -92,7 +92,7 @@
   min-width: 0;
   padding: 14px 14px 12px;
   border: 1px solid var(--hairline-soft);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   background: rgba(255, 255, 255, 0.022);
 }
 

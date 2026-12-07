@@ -11,6 +11,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
@@ -208,11 +209,13 @@ export interface PickListProps {
   onPick: (id: string) => void;
   /** Text when there are no items. */
   empty?: ReactNode;
+  /** Right-click (or Ctrl-click) on a row: a context menu for that item. The row is picked first. */
+  onItemContextMenu?: (id: string, e: ReactMouseEvent<HTMLLIElement>) => void;
 }
 
 /** A list of rows to pick from: no underlines, a highlighted current row, a hover state. Up/Down move, Home/End jump,
  *  typing jumps by name, Return or Space picks. Put it in a ScrollArea for long lists. */
-export function PickList({ label, items, value, onPick, empty }: PickListProps) {
+export function PickList({ label, items, value, onPick, empty, onItemContextMenu }: PickListProps) {
   const id = useId();
   const box = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: '', at: 0 });
@@ -270,6 +273,7 @@ export function PickList({ label, items, value, onPick, empty }: PickListProps) 
           data-focus={i === at || undefined}
           onPointerDown={() => setFocus(i)}
           onClick={() => !it.disabled && onPick(it.id)}
+          onContextMenu={onItemContextMenu ? (e) => { if (it.disabled) return; onPick(it.id); onItemContextMenu(it.id, e); } : undefined}
         >
           {it.icon ? <span className="pick-icon" aria-hidden="true">{it.icon}</span> : null}
           <span className="pick-label">{it.label}</span>

@@ -19,6 +19,8 @@
 //   --panel-opacity          0.4 to 1, the alpha of --glass        (default 0.8)
 //   --panel-opacity-strong   the alpha of --glass-strong, scaled with it: 1 - (1 - p) / 2   (default 0.9)
 // Reduce transparency (and the lite and basic capability tiers) override both from CSS, so panels go solid.
+// Corner roundness (7 Dec 2026, same store) is written as --radius-scale: 0 to 1.5, default 1; every radius token in
+// tokens.css is multiplied by it (pills excepted).
 
 export const COMFORT_VERSION = 2;
 
@@ -31,6 +33,14 @@ export const PANEL_OPACITY_DEFAULT = 80;
 /** A percent from PANEL_OPACITY_MIN to PANEL_OPACITY_MAX, or 'system': the default, raised to fully solid when the OS
  *  asks for reduced transparency. */
 export type PanelOpacity = number | 'system';
+
+/** Corner roundness, in percent of the radius tokens: the slider's range, step and default. */
+export const CORNER_MIN = 0;
+export const CORNER_MAX = 150;
+export const CORNER_STEP = 10;
+export const CORNER_DEFAULT = 100;
+/** Clamp and snap a corner roundness percent. */
+export const clampCorners = (n: number) => Math.min(CORNER_MAX, Math.max(CORNER_MIN, Math.round(n / CORNER_STEP) * CORNER_STEP));
 
 /** Clamp and snap a percent to the slider's range and step. */
 export const clampPanelOpacity = (n: number) =>
@@ -58,11 +68,13 @@ export interface ComfortPrefs {
   performance: boolean;
   /** Panel opacity: how solid glass panels, docks, menus and dialogs are. */
   panelOpacity: PanelOpacity;
+  /** Corner roundness: percent of the radius tokens (0 square, 100 as designed, 150 rounder). Look, not comfort. */
+  corners: number;
 }
 
 export const defaultComfort = (): ComfortPrefs => ({
   v: COMFORT_VERSION, motion: 'system', transparency: 'system', contrast: 'system', flashing: 'system', calm: false, quietSounds: false, performance: false,
-  panelOpacity: 'system',
+  panelOpacity: 'system', corners: CORNER_DEFAULT,
 });
 
 /** What the OS reports. */
@@ -85,6 +97,8 @@ export interface ComfortState {
   performance: boolean;
   /** Panel opacity in force, in percent (100 while transparency is reduced). */
   panelOpacity: number;
+  /** Corner roundness in force, in percent. */
+  corners: number;
 }
 
 const follow = (f: ComfortFollow, sys: boolean) => (f === 'system' ? sys : f === 'on');
@@ -102,16 +116,18 @@ export function resolveComfort(p: ComfortPrefs, sys: ComfortSystem = noSystemPre
     quietSounds: p.quietSounds,
     performance: p.performance,
     panelOpacity: reduceTransparency ? PANEL_OPACITY_MAX : chosen,
+    corners: clampCorners(p.corners),
   };
 }
 
 /** The strong glass alpha for a panel alpha (0 to 1): halfway from it to solid, so --glass-strong stays the firmer one. */
 export const strongAlpha = (a: number) => Math.round((1 - (1 - a) / 2) * 1000) / 1000;
 
-/** The CSS variables for <html>: --panel-opacity and --panel-opacity-strong (alphas, 0.4 to 1). */
+/** The CSS variables for <html>: --panel-opacity and --panel-opacity-strong (alphas, 0.4 to 1) and --radius-scale
+ *  (0 to 1.5). */
 export function comfortVars(s: ComfortState): Record<string, string> {
   const a = s.panelOpacity / 100;
-  return { '--panel-opacity': String(a), '--panel-opacity-strong': String(strongAlpha(a)) };
+  return { '--panel-opacity': String(a), '--panel-opacity-strong': String(strongAlpha(a)), '--radius-scale': String(s.corners / 100) };
 }
 
 /** The data attributes for <html> (names without the data- prefix → values). */
@@ -152,6 +168,7 @@ export function parseComfort(input: unknown): ComfortPrefs {
     quietSounds: typeof r.quietSounds === 'boolean' ? r.quietSounds : d.quietSounds,
     performance: typeof r.performance === 'boolean' ? r.performance : d.performance,
     panelOpacity: r.panelOpacity === 'system' ? 'system' : isOpacity(r.panelOpacity) ? clampPanelOpacity(r.panelOpacity) : d.panelOpacity,
+    corners: isOpacity(r.corners) ? clampCorners(r.corners) : d.corners,
   };
 }
 
@@ -256,6 +273,11 @@ export function toggleReduceMotion(): boolean {
 /** Set Panel opacity: a percent (clamped to 40 to 100, step 5) or 'system'. */
 export function setPanelOpacity(v: PanelOpacity): void {
   comfort.set({ panelOpacity: v === 'system' ? 'system' : clampPanelOpacity(v) });
+}
+
+/** Set Corner roundness: a percent of the radius tokens (clamped to 0 to 150, step 10). */
+export function setCorners(v: number): void {
+  comfort.set({ corners: clampCorners(v) });
 }
 
 /** Flip Calm visuals. */

@@ -5,8 +5,13 @@
   position: fixed; top: 8px; right: 8px; bottom: 8px; z-index: 71; display: flex; flex-direction: column; min-height: 0;
   max-width: calc(100vw - 16px); border: 1px solid var(--hairline); border-radius: 14px; color: var(--ink);
   background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4)));
-  box-shadow: var(--shadow-sheet, 0 20px 60px rgb(0 0 0 / 0.5)); animation: side-panel-in 180ms var(--ease, ease) both; }
-@keyframes side-panel-in { from { opacity: 0; translate: 16px 0; } to { opacity: 1; translate: 0 0; } }
+  box-shadow: var(--shadow-sheet, 0 20px 60px rgb(0 0 0 / 0.5)); --side-origin-y: 40px;
+  animation: side-panel-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* the droplet (pop-bloop pick B's idea): the panel spreads out of the strip as a growing circle, and draws back in */
+@keyframes side-panel-in { from { clip-path: circle(0px at calc(100% + 22px) var(--side-origin-y)); opacity: 0.4; } to { clip-path: circle(160vmax at calc(100% + 22px) var(--side-origin-y)); opacity: 1; } }
+@keyframes side-panel-out { from { clip-path: circle(160vmax at calc(100% + 22px) var(--side-origin-y)); opacity: 1; } to { clip-path: circle(0px at calc(100% + 22px) var(--side-origin-y)); opacity: 0; } }
+@keyframes side-panel-fade { from { opacity: 0; } to { opacity: 1; } }
+.side-panel[data-presence="out"] { animation: side-panel-out 240ms cubic-bezier(0.4, 0, 0.8, 0.4) both; pointer-events: none; }
 .side-panel-grip { position: absolute; left: -5px; top: 14px; bottom: 14px; width: 10px; cursor: ew-resize; touch-action: none; border-radius: 5px; }
 .side-panel-grip::after { content: ""; position: absolute; left: 4px; top: 50%; width: 2px; height: 36px; translate: 0 -50%; border-radius: 1px;
   background: var(--ink-faint); opacity: 0; transition: opacity 0.18s ease; }
@@ -25,8 +30,10 @@
 .side-sheet { --bsheet-z: 85; } /* above a DockDeck (72) and corner helpers: it is what the person just opened */
 .side-sheet .side-panel-tools { margin-left: auto; }
 
-@media (prefers-reduced-motion: reduce) { .side-panel { animation: none; } .side-panel-grip::after, .side-panel-head .side-panel-tools { transition: none; } }
-html[data-motion="reduce"] .side-panel, html[data-performance="on"] .side-panel { animation: none; }
+/* Reduce Motion or Performance mode: a 120 ms crossfade, nothing grows or slides */
+@media (prefers-reduced-motion: reduce) { .side-panel { animation: side-panel-fade 120ms linear both; } .side-panel[data-presence="out"] { animation: side-panel-fade 120ms linear reverse both; } .side-panel-grip::after, .side-panel-head .side-panel-tools { transition: none; } }
+html[data-motion="reduce"] .side-panel, html[data-performance="on"] .side-panel { animation: side-panel-fade 120ms linear both; }
+html[data-motion="reduce"] .side-panel[data-presence="out"], html[data-performance="on"] .side-panel[data-presence="out"] { animation: side-panel-fade 120ms linear reverse both; }
 
 /* LauncherRow / LauncherList: a tool per row (glyph, name, one line, key), pressed while open; a quiet pin */
 .launcher-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -47,3 +54,29 @@ html[data-motion="reduce"] .side-panel, html[data-performance="on"] .side-panel 
 .launcher-pin:hover, .launcher-pin:focus-visible { opacity: 1; }
 @media (pointer: coarse) { .launcher-row { --dock-hit: 44px; } .launcher-main { min-height: 48px; } .launcher-pin { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .launcher-main, .launcher-pin { transition: none; } }
+
+/* GlyphStrip: the slim strip of launchers at the right edge (variant C of the ozo pops panel pass). 52 px, always there. */
+.glyph-strip { position: fixed; z-index: 70; top: 8px; right: 8px; bottom: 8px; width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 0; border: 1px solid var(--hairline); border-radius: 14px; overflow-y: auto; scrollbar-width: none;
+  background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4))); }
+.glyph-strip::-webkit-scrollbar { display: none; }
+.glyph-strip-btn { --hue: var(--live, var(--ink)); position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px;
+  background: none; color: var(--ink-dim); cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+.glyph-strip-btn:hover { background: rgb(255 255 255 / 0.07); color: var(--ink); }
+.glyph-strip-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.glyph-strip-btn[data-on] { background: rgb(255 255 255 / 0.09); color: var(--hue); }
+.glyph-strip-btn[data-on]::after { content: ""; position: absolute; right: -5px; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--hue); }
+.glyph-strip-gap { flex: none; width: 22px; height: 1px; margin: 4px 0; background: var(--hairline); }
+.glyph-strip-gap + .glyph-strip-btn { margin-top: 0; }
+.glyph-strip-tip { display: inline-flex; align-items: center; gap: 8px; }
+@media (pointer: coarse) { .glyph-strip-btn { width: 40px; height: 40px; } }
+@media (max-width: 700px) { .glyph-strip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .glyph-strip-btn { transition: none; } }
+
+/* PanelDock (Dock.tsx): windows docked to the side panel stack (or tab) inside it */
+.dock-panel-host { display: flex; flex-direction: column; gap: var(--space-2, 8px); min-width: 0; }
+.dock-panel-host:not([data-count]):not(:has(.dock-panel)) { display: none; }
+.dock-panel-host .dock-zone-body { display: flex; flex-direction: column; gap: var(--space-2, 8px); min-height: 0; }
+.dock-panel-host .dock-zone-body > .dock-panel:not([data-dragging]):not([data-state="full"]) { position: relative; inset: auto; transform: none; width: 100%; max-height: none; }
+.dock-panel-host[data-mode="tabs"] .dock-zone-body > .dock-panel { flex: 1 1 auto; }
+.dock-panel-host .dock-zone-bar { align-self: flex-start; }

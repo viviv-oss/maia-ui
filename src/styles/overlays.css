@@ -253,6 +253,14 @@
   transform: translate(-50%, -3px);
 }
 
+.tooltip-bubble[data-side="left"] {
+  left: auto;
+  right: calc(100% + 10px);
+  top: 50%;
+  bottom: auto;
+  transform: translate(3px, -50%);
+}
+
 .tooltip-bubble[data-shown] {
   opacity: 1;
   visibility: visible;
@@ -261,6 +269,8 @@
     opacity 0.16s ease,
     transform 0.2s var(--ease);
 }
+
+.tooltip-bubble[data-side="left"][data-shown] { transform: translate(0, -50%); }
 
 /* Toasts ------------------------------------------------------------------ */
 

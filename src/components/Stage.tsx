@@ -8,6 +8,7 @@
 // Covers the screen (CSS, so it works on an iPad too); a small floating rail sits at the top with Exit, a Controls button that
 // pops a panel down (presets, octave, volume: whatever `controls` holds) and a clear way back (Exit, or Escape).
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 export const PLAY_SURFACE = 'play-surface';
 
@@ -26,9 +27,9 @@ export interface FullscreenStageProps {
 export function FullscreenStage({ active, onExit, children, controls, label = 'Full screen' }: FullscreenStageProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  useEffect(() => { if (active) setOpen(false); }, [active]);
   useEffect(() => {
     if (!active) return;
-    setOpen(false);
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (open) setOpen(false); else onExit();
@@ -39,7 +40,7 @@ export function FullscreenStage({ active, onExit, children, controls, label = 'F
     return () => { window.removeEventListener('keydown', key); document.body.style.overflow = prev; };
   }, [active, open, onExit]);
   if (!active) return null;
-  return (
+  const stage = (
     <div className="fs-stage" role="dialog" aria-modal="true" aria-label={label}>
       <div className="fs-rail" role="toolbar" aria-label={`${label} controls`}>
         {controls ? (
@@ -51,4 +52,6 @@ export function FullscreenStage({ active, onExit, children, controls, label = 'F
       <div className="fs-body">{children}</div>
     </div>
   );
+  // On the body, so no page or panel above it (sidebars, docks, pops) can sit over it and no transformed parent can shrink it.
+  return typeof document === 'undefined' ? stage : createPortal(stage, document.body);
 }

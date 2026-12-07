@@ -60,5 +60,6 @@ export * from './components/ScaleKeys';
 export * from './components/TileGrid';
 export * from './components/LiveInput';
 export * from './components/MidiStatus';
+export * from './components/MiniTransport';
 export * from './components/Station';
 export * from './components/ChangeConfirm';

@@ -29,6 +29,7 @@ import { TileGridSection } from './tile-grid';
 import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
+import { MiniTransportSection } from './mini-transport';
 import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
@@ -656,6 +657,7 @@ function Gallery() {
         <ChangeConfirmSection />
         <LiveInputSection />
         <MidiStatusSection />
+        <MiniTransportSection />
         <StationSection />
         <MediaSection />
         <PlayOrbSection />

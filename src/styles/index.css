@@ -42,7 +42,11 @@
 @import "./experimental.css";
 @import "./session.css";
 @import "./split-pane.css";
+@import "./pane-tools.css";
 @import "./rail.css";
+@import "./context-rail.css";
+@import "./bottom-tab-bar.css";
+@import "./holo-foil.css";
 @import "./piano-roll.css";
 @import "./tile-grid.css";
 @import "./live-input.css";

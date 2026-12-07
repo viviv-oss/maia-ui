@@ -92,6 +92,8 @@ export interface LinkButtonProps {
   size?: ButtonSize;
   className?: string;
   'aria-label'?: string;
+  /** A tooltip for the link (an icon-only link keeps its aria-label too). */
+  title?: string;
   children: ReactNode;
 }
 
@@ -113,7 +115,7 @@ export function LinkButton({ href, variant = 'primary', external = false, disabl
     );
   }
   return (
-    <a className={look} href={href} aria-label={rest['aria-label']} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+    <a className={look} href={href} aria-label={rest['aria-label']} title={rest.title} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
       {children}
     </a>
   );

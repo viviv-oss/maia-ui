@@ -133,3 +133,23 @@ describe('IconSelect', () => {
     expect(html(<ui.IconSelect label="Instrument" value="" options={opts} onChange={noop} placeholder="Pick one" />)).toContain('Pick one');
   });
 });
+
+describe('TryBar and Collapsible', () => {
+  test('TryBar: nothing while nothing is tried; else a named group with Use This, Cancel and a fold button', () => {
+    expect(html(<ui.TryBar trying={null} onUse={noop} onCancel={noop} />)).toBe('');
+    const out = html(<ui.TryBar trying="Gruvbox Dark" label="Theme" onUse={noop} onCancel={noop} />);
+    expect(out).toContain('role="group"');
+    expect(out).toContain('Theme: trying Gruvbox Dark');
+    expect(out).toContain('>Use This<');
+    expect(out).toContain('>Cancel<');
+    expect(out).toContain('aria-label="Fold this bar"');
+  });
+
+  test('Collapsible can be controlled', () => {
+    const open = html(<ui.Collapsible title="Theme" open onOpenChange={noop}><p>list</p></ui.Collapsible>);
+    expect(open).toContain('aria-expanded="true"');
+    expect(open).toContain('list');
+    const shut = html(<ui.Collapsible title="Theme" open={false} defaultOpen onOpenChange={noop}><p>list</p></ui.Collapsible>);
+    expect(shut).toContain('aria-expanded="false"');
+  });
+});

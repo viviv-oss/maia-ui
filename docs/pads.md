@@ -54,3 +54,11 @@ A drop-down whose options carry an icon, a name and a one-line kind. Not a nativ
   Return to pick, Escape to close and return to the trigger. A click outside closes it. A tick marks the chosen one.
 - **Accessibility:** a button with `aria-haspopup="listbox"`, a search `combobox` with `aria-activedescendant`, a `listbox` of `option`s.
 - `filterIconOptions(options, query)` is exported.
+
+## TryBar and a Collapsible that closes itself
+
+`TryBar` floats at the bottom centre while something is being tried (a theme chosen from a picker, not yet kept): the name, **Use This**
+(`useLabel`), **Cancel** and a fold button that shrinks it to a chip, so the picker can close and the thing can be played.
+`<TryBar trying={pending} label="Theme" onUse={keep} onCancel={drop} />`; nothing is drawn while `trying` is empty.
+
+`Collapsible` gained `open` and `onOpenChange` (controlled) and `closeOnOutside` (a press outside closes it).

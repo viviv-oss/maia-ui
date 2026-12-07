@@ -1,0 +1,13 @@
+/* TryBar is new in maia-ui (not in merope), on the field and hairline tokens of merope @ snapshot/flow-engine (df1621e). Dark only. Floats at the bottom centre, above everything but dialogs. */
+.try-bar { position: fixed; z-index: 60; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+  padding: 8px 10px 8px 16px; border: 1px solid var(--hairline-hover, var(--hairline)); border-radius: 999px; background: var(--field); color: var(--ink);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .5); font-size: 13px; }
+.try-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.try-label { font-weight: 400; color: var(--ink-dim); margin-right: 4px; }
+.try-bar button { font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--ink-dim); padding: 5px 13px; }
+.try-bar .try-use { background: var(--ink); color: var(--ink-on-solid, var(--field)); border-color: transparent; font-weight: 600; }
+.try-bar .try-fold { padding: 5px 9px; }
+.try-bar button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.try-bar.folded { padding: 4px; }
+.try-bar.folded .try-chip { border: 0; color: var(--ink); padding: 4px 12px; }
+.try-cancel { color: var(--ink-dim); }

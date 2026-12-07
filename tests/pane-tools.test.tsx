@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -131,25 +131,40 @@ describe('NoteField', () => {
 
 describe('PickBar', () => {
   const v = [{ id: 'A', name: 'One' }, { id: 'B', name: 'Two' }, { id: 'C', name: 'Three' }];
-  const base = { label: 'Your picks', variants: v, onToggle: () => {}, onDefault: () => {}, onRecord: () => {} };
-  test('chips show picked state; Default only when more than one is picked; Record is the one primary button', () => {
+  const base = { label: 'Your picks', variants: v, onToggle: () => {}, onDefault: () => {}, onSend: () => {} };
+  test('the one button says what a click does, or what is missing', () => {
+    expect(pickAction([], undefined, '')).toEqual({ kind: 'none', label: 'Pick a Variant or Write a Note', disabled: true, picks: [] });
+    expect(pickAction([], undefined, '   ')).toMatchObject({ kind: 'none', disabled: true });
+    expect(pickAction([], undefined, 'too busy')).toEqual({ kind: 'feedback', label: 'Send Feedback', disabled: false, picks: [] });
+    expect(pickAction([], 'B', '')).toEqual({ kind: 'pick', label: 'Pick B and Send', disabled: false, picks: ['B'] });
+    expect(pickAction(['C'], 'B', 'x')).toEqual({ kind: 'pick', label: 'Pick C and Send', disabled: false, picks: ['C'] });
+    expect(pickAction(['A', 'C'], undefined, '')).toEqual({ kind: 'picks', label: 'Send 2 Picks', disabled: false, picks: ['A', 'C'] });
+  });
+  test('chips show picked state; Default only when more than one is picked; one primary button', () => {
     const none = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />);
     expect(none).not.toContain('Default');
-    expect(none).toMatch(/Record Picks/);
+    expect(none).toContain('Pick a Variant or Write a Note');
     expect(none).toMatch(/hero-cta[^>]*disabled/);
     const one = renderToStaticMarkup(<PickBar {...base} chosen={['B']} def="B" />);
     expect(one).toContain('aria-pressed="true"');
+    expect(one).toContain('Pick B and Send');
     expect(one).not.toContain('radiogroup');
     const two = renderToStaticMarkup(<PickBar {...base} chosen={['B', 'C']} def="B" />);
     expect(two).toContain('aria-label="Default"');
-    expect(two).toContain('★ B');
+    expect(two).toContain('Send 2 Picks');
   });
-  test('the note sits on its own row, and ⋯ shows only with secondary actions', () => {
-    const h = renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" note="warmer" onNote={() => {}} overflow={<button>Focus</button>} current="A" />);
-    expect(h).toContain('pick-bar-note');
+  test('the note and the button share a row; ⋯ shows only with secondary actions; a note alone enables Send Feedback', () => {
+    const h = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" note="warmer" onNote={() => {}} overflow={<button>Focus</button>} current="A" />);
+    expect(h).toContain('pick-bar-notes');
+    expect(h).toContain('>Feedback</label>');
     expect(h).toContain('aria-label="More"');
     expect(h).toContain('data-current');
-    expect(renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" showNote={false} />)).not.toContain('pick-bar-note');
+    expect(h).toContain('Pick A and Send');
+    const fb = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" note="warmer" onNote={() => {}} />);
+    expect(fb).toContain('Send Feedback');
+    const bare = renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" showNote={false} />);
+    expect(bare).not.toContain('pick-bar-notes');
+    expect(bare).toContain('Pick A and Send');
     expect(renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />)).not.toContain('aria-label="More"');
   });
 });

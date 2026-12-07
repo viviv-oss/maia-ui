@@ -23,6 +23,7 @@ import { GlyphSection } from './glyph';
 import { QrSection } from './qr';
 import { SplitPaneSection } from './split-pane';
 import { PianoRollSection } from './piano-roll';
+import { ScaleKeysSection } from './scale-keys';
 import { TileGridSection } from './tile-grid';
 import { LiveInputSection } from './live-input';
 import { MediaSection } from './media';
@@ -642,6 +643,7 @@ function Gallery() {
         <QrSection />
         <SplitPaneSection />
         <PianoRollSection />
+        <ScaleKeysSection />
         <TileGridSection />
         <LiveInputSection />
         <MediaSection />

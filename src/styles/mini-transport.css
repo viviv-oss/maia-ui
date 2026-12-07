@@ -53,3 +53,7 @@ html[data-motion="reduce"] .volume-pop-panel { animation: none; }
 .volume-pop-mute-switch { margin-top: 8px; width: 100%; min-height: 28px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: transparent; color: var(--ink); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer; }
 .volume-pop-mute-switch[aria-pressed="true"] { background: color-mix(in srgb, var(--warn, #e0a030) 18%, transparent); border-color: var(--warn, #e0a030); }
 .volume-pop-mute-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.volume-pop-panel.is-portal { position: fixed; transform: none; margin: 0; }
+.volume-pop-panel.is-portal::before { display: none; }
+.panel-portal { box-sizing: border-box; }

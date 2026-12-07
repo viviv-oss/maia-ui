@@ -36,3 +36,6 @@
 .sound-locator-footer { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--hairline); color: var(--ink-dim); font-size: 11px; }
 @media (pointer: coarse) { .sound-locate-button { min-height: 44px; } .sound-locator-actions button { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .sound-locator-fill { transition: none; } }
+
+/* In a portal the panel is placed by PanelPortal (fixed, inside the viewport), not by the button. */
+.sound-locate-panel.is-portal { position: fixed; right: auto; bottom: auto; margin: 0; }

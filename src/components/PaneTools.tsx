@@ -337,11 +337,13 @@ export interface NoteFieldProps {
   tags?: string[];
   /** One line until it has focus, then it opens to `rows` (for a bar). */
   expandOnFocus?: boolean;
+  /** Called on ⌘ Enter or Ctrl Enter in the box. */
+  onSubmit?: () => void;
   className?: string;
 }
 /** A wide note box several lines tall that grows with what is typed and can be resized by its corner, in a font that
  *  follows the control size (--control-text). Quick tags are plain buttons that add words to the note; nothing else is stored. */
-export function NoteField({ label, value, onChange, placeholder, rows = 4, tags, expandOnFocus = false, className }: NoteFieldProps) {
+export function NoteField({ label, value, onChange, placeholder, rows = 4, tags, expandOnFocus = false, onSubmit, className }: NoteFieldProps) {
   const id = useId();
   const ta = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
@@ -357,7 +359,8 @@ export function NoteField({ label, value, onChange, placeholder, rows = 4, tags,
     <div className={`note-field${className ? ` ${className}` : ''}`} data-open={open}>
       <label className="note-field-label" htmlFor={id}>{label}</label>
       <textarea id={id} ref={ta} className="note-field-input" rows={open ? rows : 1} value={value} placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+        onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        onKeyDown={(e) => { if (onSubmit && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onSubmit(); } }} />
       {tags?.length ? (
         <div className="note-field-tags" role="group" aria-label={`Quick tags for ${label}`}>
           {tags.map((t) => <PillButton key={t} size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(addPhrase(value, t))}>{t}</PillButton>)}
@@ -370,6 +373,26 @@ export function NoteField({ label, value, onChange, placeholder, rows = 4, tags,
 // ---------------------------------------------------------------- PickBar: one pick control for every place
 
 export interface PickBarVariant { id: string; name: string }
+export type PickKind = 'pick' | 'picks' | 'feedback' | 'none';
+export interface PickAction {
+  kind: PickKind;
+  /** The one button's words: always says what a click does, or what is missing. */
+  label: string;
+  disabled: boolean;
+  /** The variants this sends: the chosen ones, or the open one when none is chosen. */
+  picks: string[];
+}
+/** What the one primary button does, from what is picked, which variant is open, and whether a note is typed:
+ *  one picked (or one open and none picked) → "Pick B and Send"; several → "Send 2 Picks"; no pick but a note →
+ *  "Send Feedback"; nothing → a disabled button that says what is missing. Never a dead button without a reason. */
+export function pickAction(chosen: string[], current: string | undefined, note: string): PickAction {
+  if (chosen.length > 1) return { kind: 'picks', label: `Send ${chosen.length} Picks`, disabled: false, picks: chosen };
+  if (chosen.length === 1) return { kind: 'pick', label: `Pick ${chosen[0]} and Send`, disabled: false, picks: chosen };
+  if (current) return { kind: 'pick', label: `Pick ${current} and Send`, disabled: false, picks: [current] };
+  if (note.trim()) return { kind: 'feedback', label: 'Send Feedback', disabled: false, picks: [] };
+  return { kind: 'none', label: 'Pick a Variant or Write a Note', disabled: true, picks: [] };
+}
+
 export interface PickBarProps {
   label: string;
   variants: PickBarVariant[];
@@ -379,23 +402,27 @@ export interface PickBarProps {
   def: string;
   onToggle: (id: string) => void;
   onDefault: (id: string) => void;
-  onRecord: () => void;
-  /** Record is off until something is picked unless this says otherwise. */
-  recordDisabled?: boolean;
-  /** The note, on its own row under the chips. Leave out onNote (or showNote false) for a bar without one. */
+  /** The primary button was pressed (or ⌘ Enter in the note); `action` says what it means. The page picks and records. */
+  onSend: (action: PickAction) => void;
+  /** The note, on its own row under the chips beside the button. Leave out onNote (or showNote false) for a bar without one;
+   *  the button then sits in the chip row, and `note` still decides whether Send Feedback is possible. */
   note?: string;
   onNote?: (v: string) => void;
   showNote?: boolean;
-  /** The variant being looked at (a pop-up, a slide): its chip gets a ring. */
+  /** The note box's label and placeholder. */
+  noteLabel?: string;
+  notePlaceholder?: string;
+  /** The variant being looked at (a pop-up, a slide): its chip gets a ring, and one click picks it. */
   current?: string;
   /** Secondary actions, behind a small ⋯ button. */
   overflow?: ReactNode;
   className?: string;
 }
 /** The one pick control: variant chips (A B C) that toggle a pick with a clear picked state, a Default control only when
- *  more than one is picked, the note on its own row, and Record Picks as the one primary button at the right. Secondary
- *  actions live behind ⋯. Used in the header, the floating bar, the focus pop-up and the deck, so they cannot drift. */
-export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onRecord, recordDisabled, note, onNote, showNote = true, current, overflow, className }: PickBarProps) {
+ *  more than one is picked, the note on its own row, and ONE big primary button whose label follows the state (see
+ *  pickAction), never dead without saying why. Secondary actions live behind ⋯. Used in the header, the floating bar, the
+ *  focus pop-up and the deck, so they cannot drift. */
+export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onSend, note = '', onNote, showNote = true, noteLabel = 'Feedback', notePlaceholder = 'Say what you like or don\'t like. There is no wrong answer; a pick is not needed to send it.', current, overflow, className }: PickBarProps) {
   const [more, setMore] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -406,7 +433,10 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onR
     addEventListener('keydown', esc, true);
     return () => { removeEventListener('pointerdown', close, true); removeEventListener('keydown', esc, true); };
   }, [more]);
-  const off = recordDisabled ?? chosen.length === 0;
+  const action = pickAction(chosen, current, note);
+  const send = () => { if (!action.disabled) onSend(action); };
+  const withNote = showNote && !!onNote;
+  const button = <PrimaryButton size={withNote ? 'md' : 'sm'} className="pick-bar-send" disabled={action.disabled} title={action.disabled ? action.label : `${action.label} (⌘ Enter in the note)`} onClick={send}>{action.label}</PrimaryButton>;
   return (
     <div className={`pick-bar${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
       <div className="pick-bar-row">
@@ -425,10 +455,13 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onR
             {more ? <div className="pick-bar-menu" role="group" aria-label="More actions" onClick={() => setMore(false)}>{overflow}</div> : null}
           </div>
         ) : null}
-        <PrimaryButton size="sm" disabled={off} onClick={onRecord}>Record Picks</PrimaryButton>
+        {withNote ? null : button}
       </div>
-      {showNote && onNote ? (
-        <NoteField className="pick-bar-note" label="Note" value={note ?? ''} onChange={onNote} rows={3} expandOnFocus placeholder="A note for these picks" tags={NOTE_TAGS} />
+      {withNote ? (
+        <div className="pick-bar-notes">
+          <NoteField className="pick-bar-note" label={noteLabel} value={note} onChange={onNote!} rows={3} expandOnFocus placeholder={notePlaceholder} tags={NOTE_TAGS} onSubmit={send} />
+          {button}
+        </div>
       ) : null}
     </div>
   );

@@ -19,7 +19,7 @@ describe('touch surfaces', () => {
 
   test('touch.css covers controls and keeps inputs and .selectable text selectable', () => {
     const css = readFileSync(join(dir, 'touch.css'), 'utf8');
-    for (const s of ['button', '[role="slider"]', '[role="tab"]', '.play-surface', '-webkit-touch-callout: none', '-webkit-user-select: none']) expect(css).toContain(s);
+    for (const s of ['canvas', 'button', '[role="slider"]', '[role="tab"]', '.play-surface', '-webkit-touch-callout: none', '-webkit-user-select: none']) expect(css).toContain(s);
     expect(css).toContain('textarea');
     expect(css).toContain('.selectable');
     expect(css).toContain('user-select: text');

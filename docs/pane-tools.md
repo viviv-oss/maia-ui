@@ -17,3 +17,7 @@ Dark only. Fades and the chevron turn are off under Reduce Motion and Performanc
 ## SlideDeck
 
 `<SlideDeck label slides index onIndex onExit actions />`: one slide at a time in the pane, in the look of viviv-docs' deck (the deep ground, a gradient progress meter, keycaps). `slides` is `{ id, kicker?, title, content, notes? }[]`; the content is laid out at the stage's width and scaled down (`fitScale`, never up, never below 0.3) so it needs no scrolling; `notes` sits under the stage, outside the fit. ← → ↑ ↓ PageUp PageDown Space Enter Backspace Home End step (`deckKey`), Escape exits (it first leaves a field you are typing in). Fades are off under Reduce Motion.
+
+## NoteField
+
+`<NoteField label value onChange rows={4} tags={NOTE_TAGS} expandOnFocus />`: a wide textarea several lines tall that grows as you type, resizes by its corner, and sets its type from `--control-text` (so it follows `--pane-control-scale`). `tags` shows quick-tag buttons (`NOTE_TAGS`: bigger, smaller, calmer, more colour, keep, drop) that add their words to the note itself with `addPhrase` (once, after a comma); nothing else is stored. `expandOnFocus` keeps it one line until it has focus, for a bar.

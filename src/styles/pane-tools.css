@@ -64,3 +64,13 @@ html[data-motion="reduce"] .collapse-card-chevron, html[data-performance="on"] .
 @keyframes slide-deck-in { from { opacity: 0; translate: 12px 0; } }
 @media (prefers-reduced-motion: reduce) { .slide-deck-inner { animation: none; } }
 html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide-deck-inner { animation: none; }
+
+/* NoteField: wide, several lines, growing, resizable, in a font that follows the control size. */
+.note-field { display: flex; flex-direction: column; gap: 6px; min-width: min(100%, 320px); flex: 1 1 360px; }
+.note-field-label { font-size: var(--control-value, 10.5px); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+.note-field-input { box-sizing: border-box; width: 100%; min-height: 3em; resize: vertical; padding: 9px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-field, 12px);
+  background: var(--glass); color: var(--ink); font: inherit; font-size: calc(var(--control-text, 11.5px) + 3px); line-height: 1.45; outline: none; }
+.note-field-input::placeholder { color: var(--ink-faint); }
+.note-field-input:focus-visible { border-color: var(--live); box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 35%, transparent); }
+.note-field[data-open="false"] .note-field-input { resize: none; overflow: hidden; }
+.note-field-tags { display: flex; flex-wrap: wrap; gap: 6px; }

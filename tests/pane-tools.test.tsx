@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, Filmstrip, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -205,5 +205,16 @@ describe('thumbnail cards', () => {
     expect(h).toContain('aria-label="Expand the list"');
     expect(h).toContain('aria-label="Sites, Waiting"');
     expect(h).toContain('foot');
+  });
+});
+
+describe('Filmstrip', () => {
+  const items = [{ id: 'o', label: 'Overview' }, { id: 'a', label: 'A', mark: <b>✓</b> }, { id: 'b', label: 'B' }];
+  test('says where you are, marks the current slide, and shows marks', () => {
+    const h = renderToStaticMarkup(<Filmstrip items={items} value="a" onChange={() => {}} />);
+    expect(h).toContain('aria-label="Slides, 2 of 3"');
+    expect(h.match(/aria-current="true"/g)?.length).toBe(1);
+    expect(h).toContain('filmstrip-mark');
+    expect(renderToStaticMarkup(<Filmstrip items={items} value="o" onChange={() => {}} orientation="horizontal" />)).toContain('data-orientation="horizontal"');
   });
 });

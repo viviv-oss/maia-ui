@@ -49,6 +49,8 @@
 @import "./midi-status.css";
 @import "./mini-transport.css";
 @import "./scale-keys.css";
+@import "./pads.css";
+@import "./icon-select.css";
 @import "./chord-readout.css";
 @import "./station.css";
 @import "./change-confirm.css";

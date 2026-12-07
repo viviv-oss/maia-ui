@@ -85,7 +85,7 @@ describe('StationTile and StationGrid', () => {
   });
   test('the grid is a named list, one item per tile', () => {
     const html = renderToStaticMarkup(<ui.StationGrid label="Stations"><ui.StationTile key="a" title="A" state="off" href="/a" /><ui.StationTile key="b" title="B" state="off" href="/b" /></ui.StationGrid>);
-    expect(html).toContain('<ul class="station-grid" aria-label="Stations">');
+    expect(html).toContain('<div class="station-grid-box"><ul class="station-grid" aria-label="Stations">');
     expect(html.match(/<li>/g)?.length).toBe(2);
   });
 });
@@ -101,7 +101,8 @@ describe('station.css', () => {
   });
   test('tiles: 2, 3 then 4 columns, 44 px targets, still under Reduce Motion and Performance mode', () => {
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
-    expect(css).toMatch(/min-width: 960px\) \{ \.station-grid \{ grid-template-columns: repeat\(4/);
+    expect(css).toMatch(/@container \(min-width: 960px\) \{ \.station-grid \{ grid-template-columns: repeat\(4/);
+    expect(css).toContain('.station-grid-box { container-type: inline-size; width: 100%;');
     expect(css).toMatch(/\.station-tile \{[^}]*min-height: 44px/);
     expect(css).toContain('html[data-motion="reduce"] .station-tile, html[data-performance="on"] .station-tile { transition: none; }');
   });

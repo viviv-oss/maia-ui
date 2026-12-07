@@ -10,7 +10,7 @@
 //   its button reads "Listening". The whole card is an article named by its title.
 // - StationTile and StationGrid (7 Dec 2026, ozo fm's stations home): a square-ish tile that is one tap target (a link
 //   or a button) with a glyph, the name, a line, what is on now and the on-air dot, named for screen readers in one
-//   sentence; and the grid they sit in (2 columns on a phone, 3 from 640 px, 4 from 960 px). The app passes the glyph
+//   sentence; and the grid they sit in (2 columns, 3 when the grid is 640 px wide, 4 from 960 px). The app passes the glyph
 //   (a GlyphMark) and its colours (--station-accent, --station-accent-2); maia-ui carries none.
 import { Children, useId, type CSSProperties, type ReactNode } from 'react';
 import { LinkButton, PillButton } from './Buttons';
@@ -146,11 +146,14 @@ export interface StationGridProps {
   className?: string;
 }
 
-/** The tiles in a list: 2 columns on a phone, 3 from 640 px, 4 from 960 px. */
+/** The tiles in a list: 2 columns, 3 when the grid is 640 px wide, 4 from 960 px (container queries, so a grid in a
+ *  dialog or a narrow column counts its own width, not the window's). */
 export function StationGrid({ label, children, className }: StationGridProps) {
   return (
-    <ul className={className ? `station-grid ${className}` : 'station-grid'} aria-label={label}>
-      {Children.toArray(children).map((c, i) => <li key={(c as { key?: string }).key ?? i}>{c}</li>)}
-    </ul>
+    <div className="station-grid-box">
+      <ul className={className ? `station-grid ${className}` : 'station-grid'} aria-label={label}>
+        {Children.toArray(children).map((c, i) => <li key={(c as { key?: string }).key ?? i}>{c}</li>)}
+      </ul>
+    </div>
   );
 }

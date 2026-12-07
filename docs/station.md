@@ -35,6 +35,7 @@ New 7 Dec 2026 (ozo fm's stations home). A grid of stations where each tile is o
   `aria-pressed` on a button).
 - It is named in one sentence (`stationTileLabel`): "Tune in: Deep and dubby. Playing now: Dub techno, bar 12 of 48."
   The parts inside are hidden from screen readers, so nothing is read twice.
-- **StationGrid** is a `ul` named by `label`, one `li` per tile: 2 columns, 3 from 640 px, 4 from 960 px.
+- **StationGrid** is a `ul` named by `label`, one `li` per tile: 2 columns, 3 when the grid is 640 px wide, 4 from
+  960 px. It measures its own width (a container query), so it fits a dialog or a side column as well as a page.
 - Colours are the app's: `--station-accent` (glyph, edge, action word) and `--station-accent-2` if the glyph uses one.
   The hover is a short colour change, off under Reduce Motion and Performance mode (which also drops the blur).

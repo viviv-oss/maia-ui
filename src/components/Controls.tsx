@@ -389,14 +389,27 @@ export interface XYPadProps {
   effects?: boolean;
   /** Leave out the label and readout row (the field keeps its name); for a wrapper with its own header. */
   bare?: boolean;
+  /**
+   * Performance use: called with true when a finger, the mouse or Space goes down on the field and false when it lifts
+   * (never twice in a row with the same value), so a pad can engage an effect while touched and release it cleanly.
+   */
+  onHold?: (held: boolean) => void;
+  /** Show the field as held without touching it (a MIDI note or a key is holding it). */
+  held?: boolean;
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** A two-axis slider: a quiet field with a thumb, optional labelled marks. Arrow keys move by 2% (Shift: 10%). */
-export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, marks = [], effects = true, bare = false }: XYPadProps) {
+export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, marks = [], effects = true, bare = false, onHold, held = false }: XYPadProps) {
   const field = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const holding = useRef(false);
+  const holdCb = useRef(onHold);
+  holdCb.current = onHold;
+  const hold = (v: boolean) => { if (holding.current === v) return; holding.current = v; holdCb.current?.(v); };
+  // Never leave a hold stuck on when the pad goes away.
+  useEffect(() => () => { if (holding.current) holdCb.current?.(false); }, []);
   useEffectLayer(field, 'field', { x, y, active }, effects);
   const last = useRef({ x, y });
   last.current = { x, y };
@@ -413,6 +426,7 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
     setActive(true);
     const p = at(event);
     onChange(p.x, p.y);
+    hold(true);
   };
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
@@ -421,12 +435,14 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
   };
   const onUp = (event: PointerEvent<HTMLDivElement>) => {
     setActive(false);
+    hold(false);
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     event.currentTarget.releasePointerCapture(event.pointerId);
     const p = at(event);
     onCommit?.(p.x, p.y);
   };
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (onHold && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); if (!event.repeat) hold(true); return; }
     const d = event.shiftKey ? 0.1 : 0.02;
     const moves: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] };
     const m = moves[event.key];
@@ -458,6 +474,10 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onKeyDown={onKey}
+        onKeyUp={onHold ? (event) => { if (event.key === ' ' || event.key === 'Enter') hold(false); } : undefined}
+        onBlur={onHold ? () => hold(false) : undefined}
+        data-held={held || undefined}
+        aria-keyshortcuts={onHold ? 'Space' : undefined}
       >
         {marks.map((m) => (
           <span key={m.id} className={m.tier ? `xy-mark ${m.tier}` : 'xy-mark'} data-label={m.showLabel === false ? 'off' : undefined}

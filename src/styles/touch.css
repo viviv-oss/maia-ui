@@ -12,3 +12,12 @@
 :where(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea, [contenteditable="true"], .selectable) {
   -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto;
 }
+
+/* A touch screen has no hover: controls that only appear under the pointer are always shown, and targets are finger sized (44 px is Apple's, 40 is the floor here). */
+@media (hover: none) {
+  :where(.queue-block .queue-tools, .launcher-pin, .pin-button-reveal, .dock-head .dock-ctl, .side-panel-head .side-panel-tools) { opacity: 1; }
+}
+@media (pointer: coarse) {
+  :where(.tab, .segment, .fold-group-head, .outline-pill, .pill-button, .stepper button, .keys-btn, .console-tab) { min-height: 40px; }
+  :where(.fold-group-head) { padding-top: 10px; padding-bottom: 8px; }
+}

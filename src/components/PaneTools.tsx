@@ -662,8 +662,7 @@ export function DeviceFrame({ device, label, title, children, className }: Devic
     const o = outer.current, b = body.current;
     if (!o || !b) return;
     const fit = () => {
-      const w = natural ? b.scrollWidth : frameW;
-      const next = frameScale(o.clientWidth, w);
+      const next = natural ? 1 : frameScale(o.clientWidth, frameW);
       setK(next);
       setH(b.offsetHeight * next);
     };
@@ -678,7 +677,7 @@ export function DeviceFrame({ device, label, title, children, className }: Devic
     <figure className={`device${className ? ` ${className}` : ''}`} data-device={device}>
       <figcaption className="device-label">{label ?? spec.label}</figcaption>
       <div className="device-outer" ref={outer} style={h ? { height: h } : undefined}>
-        <div className="device-body" ref={body} style={{ width: natural ? 'max-content' : frameW, maxWidth: natural ? 'none' : undefined, padding: spec.bezel, transform: k < 1 ? `scale(${k})` : undefined }}>
+        <div className="device-body" ref={body} style={{ width: natural ? '100%' : frameW, padding: spec.bezel, transform: k < 1 ? `scale(${k})` : undefined }}>
           {bar ? <div className="device-bar" aria-hidden="true"><i /><i /><i /><span>{title}</span></div> : null}
           {device === 'iphone' ? <span className="device-island" aria-hidden="true" /> : null}
           <div className="device-screen" style={natural ? undefined : { width: spec.w, maxHeight: spec.h }}>{children}</div>

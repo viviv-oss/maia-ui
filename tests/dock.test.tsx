@@ -106,3 +106,10 @@ describe('pops: open and dissolve', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n  \.dock-deck \.dock-panel\[data-motion="opening"\] \{ animation: dock-fade-in/);
   });
 });
+
+test('full fills the view even when an app sizes its panel (Expand used to pin a sized panel to the left edge)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const css = readFileSync(join(import.meta.dir, '..', 'src/styles/command.css'), 'utf8');
+  expect(css).toMatch(/\.dock-panel\[data-state="full"\] \{[^}]*inset: 8px !important;[^}]*width: auto !important;[^}]*height: auto !important;[^}]*max-width: none !important;/);
+});

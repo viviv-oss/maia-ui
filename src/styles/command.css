@@ -58,7 +58,9 @@
 .dock-panel[data-side="bottom"][data-state="tab"], .dock-panel[data-side="bottom-left"][data-state="tab"], .dock-panel[data-side="bottom-right"][data-state="tab"] { top: auto; bottom: 8px; left: auto; }
 .dock-panel[data-side="bottom"][data-state="tab"] { right: 50%; transform: translateX(50%); }
 .dock-panel[data-side="bottom-left"][data-state="tab"] { left: 8px; }
-.dock-panel[data-state="full"] { inset: 8px !important; width: auto; height: auto; max-height: none; transform: none; }
+/* Full fills the view whatever size an app gives its panel (.dock-panel.my-dock { width: 420px } used to win and pin
+   the panel to the left edge instead, 7 Dec 2026), so the size is !important like the inset. */
+.dock-panel[data-state="full"] { inset: 8px !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; transform: none; }
 .dock-panel[data-dragging] { opacity: 0.85; bottom: auto; right: auto; transform: none; }
 /* The header (design pass pop-chrome, A "Quiet row"): one inner edge (--dock-pad) for the header, the folded strip and
    the body; 15 px marks in 28 px targets (18 in 44 on touch); the controls rest dim and light up when the pointer or

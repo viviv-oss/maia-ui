@@ -49,6 +49,7 @@ export * from './components/LoopRing';
 export * from './components/Mod';
 export * from './components/Dock';
 export * from './components/BottomSheet';
+export * from './components/SidePanel';
 export * from './components/OrbitField';
 export * from './components/Experimental';
 export * from './components/Session';

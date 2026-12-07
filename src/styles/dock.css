@@ -12,6 +12,9 @@
 .dock-zone[data-side="top-right"] { right: 8px; top: 8px; align-items: flex-end; }
 .dock-zone[data-side="bottom-left"] { left: 8px; bottom: 8px; flex-direction: column-reverse; }
 .dock-zone[data-side="bottom-right"] { right: 8px; bottom: 8px; flex-direction: column-reverse; align-items: flex-end; }
+/* a SidePanel open at the right edge (--side-reserve): the right-hand zones and the peek move over beside it */
+.dock-zone:is([data-side="right"], [data-side="top-right"], [data-side="bottom-right"]) { margin-right: var(--side-reserve, 0px); }
+.dock-zone[data-side="bottom"] { margin-right: var(--side-reserve, 0px); }
 .dock-zone-body { display: flex; flex-direction: inherit; align-items: inherit; gap: var(--space-2, 8px); min-height: 0; flex: 1 1 auto; }
 .dock-zone[data-side="bottom"] .dock-zone-body { flex-direction: row; align-items: flex-end; }
 .dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body { flex: 0 1 auto; min-height: 0; }
@@ -39,6 +42,7 @@
 .dock-zone-tab:hover { color: var(--ink); }
 .dock-zone-tab[aria-selected="true"] { background: rgba(246, 246, 243, 0.94); color: var(--ink-on-solid); }
 .dock-zone-mode { width: 24px; height: 24px; }
+.dock-zone-library { font-size: 13px; } /* DockDeck `library`: the way to the app's panel of launchers */
 
 /* idle: the panels step back; one move brings them back */
 .dock-deck .dock-panel { transition: opacity 0.35s var(--ease, ease), filter 0.35s ease; }
@@ -50,7 +54,7 @@
 .dock-deck[data-clean] .dock-zone, .dock-deck[data-clean] .dock-float { display: none; }
 .dock-zone, .dock-float { transition: opacity 0.35s var(--ease, ease); }
 
-.dock-peek { position: fixed; right: 10px; bottom: 10px; height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
+.dock-peek { position: fixed; right: calc(10px + var(--side-reserve, 0px)); bottom: 10px; height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
 @media (max-width: 700px) { .dock-peek { height: 44px; min-width: 44px; } }
 .dock-peek:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* fully collapsed (every panel hidden): the peek bubble gets a still, soft glow in the app's hue. --dock-glow and

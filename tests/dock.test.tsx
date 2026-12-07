@@ -134,3 +134,10 @@ describe('pages keep room for the pops (7 Dec 2026)', () => {
     expect(v).not.toContain('visually-hidden');
   });
 });
+
+test('library: DockDeck takes a way to the app\'s library of panels (the zone bar\'s ☰)', async () => {
+  const src = (await import('node:fs')).readFileSync((await import('node:path')).join(import.meta.dir, '../src/components/Dock.tsx'), 'utf8');
+  expect(src).toContain('className="dock-btn dock-zone-mode dock-zone-library" onClick={library.onOpen}');
+  const h = renderToStaticMarkup(<d.DockDeck page="/" storageKey={'t.l.' + Math.random()} keys={null} library={{ label: 'Open the pops panel', onOpen: () => {} }}><p>app</p></d.DockDeck>);
+  expect(h).toContain('class="dock-deck"');
+});

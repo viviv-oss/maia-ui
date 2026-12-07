@@ -308,6 +308,9 @@ export interface DockDeckProps {
   peekLabel?: string;
   /** Particle colours for the closing dissolve (CSS colours or var(--x)); default the ink colour. */
   dissolveColors?: readonly string[];
+  /** A way to the app's library of panels (a SidePanel of launchers): a ☰ button in each zone's bar opens it, and the
+   *  stack-or-tabs button then shows ⧉ / ▤ so the two never look alike. */
+  library?: { label: string; onOpen: () => void };
   children?: ReactNode;
 }
 
@@ -315,7 +318,7 @@ const ZONE_SIDES = DOCK_SIDES.filter((s) => s !== 'floating');
 
 /** The deck: zones for each edge and corner, the idle fade, the show-all and clean keys, and the peek button. */
 const INK: readonly string[] = ['var(--ink)'];
-export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', dissolveColors = INK, children }: DockDeckProps) {
+export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', dissolveColors = INK, library, children }: DockDeckProps) {
   const store = useMemo(() => dockDeck(storageKey), [storageKey]);
   useEffect(() => { store.setPage(page); }, [store, page]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
@@ -404,7 +407,8 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
                     </div>
                   )}
                   <button type="button" className="dock-btn dock-zone-mode" onClick={() => store.zone(side, { mode: mode === 'tabs' ? 'stack' : 'tabs' })}
-                    aria-label={mode === 'tabs' ? 'Stack these panels' : 'Show these panels as tabs'} title={mode === 'tabs' ? 'Stack' : 'Tabs'}>{mode === 'tabs' ? '☰' : '⧉'}</button>
+                    aria-label={mode === 'tabs' ? 'Stack these panels' : 'Show these panels as tabs'} title={mode === 'tabs' ? 'Stack' : 'Tabs'}>{mode === 'tabs' ? (library ? '▤' : '☰') : '⧉'}</button>
+                  {library && <button type="button" className="dock-btn dock-zone-mode dock-zone-library" onClick={library.onOpen} aria-label={library.label} title={library.label}>☰</button>}
                 </div>
               )}
               <div className="dock-zone-body" ref={zoneRefs[side]} />

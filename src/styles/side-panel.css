@@ -1,0 +1,49 @@
+/* SidePanel (src/components/SidePanel.tsx), new in maia-ui in the style of merope's panels @ snapshot/flow-engine (df1621e): a resizable panel at the right edge, in pop chrome A's quiet-row style
+   (header controls dim until the pointer or focus reaches the header; one 14 px inner edge); a BottomSheet on a phone.
+   New in maia-ui, 7 Dec 2026. Uses tokens.css and the DockPanel's .dock-btn. */
+.side-panel { --dock-hit: 28px; --dock-icon: 15px; --side-pad: 14px;
+  position: fixed; top: 8px; right: 8px; bottom: 8px; z-index: 71; display: flex; flex-direction: column; min-height: 0;
+  max-width: calc(100vw - 16px); border: 1px solid var(--hairline); border-radius: 14px; color: var(--ink);
+  background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4)));
+  box-shadow: var(--shadow-sheet, 0 20px 60px rgb(0 0 0 / 0.5)); animation: side-panel-in 180ms var(--ease, ease) both; }
+@keyframes side-panel-in { from { opacity: 0; translate: 16px 0; } to { opacity: 1; translate: 0 0; } }
+.side-panel-grip { position: absolute; left: -5px; top: 14px; bottom: 14px; width: 10px; cursor: ew-resize; touch-action: none; border-radius: 5px; }
+.side-panel-grip::after { content: ""; position: absolute; left: 4px; top: 50%; width: 2px; height: 36px; translate: 0 -50%; border-radius: 1px;
+  background: var(--ink-faint); opacity: 0; transition: opacity 0.18s ease; }
+.side-panel-grip:hover::after, .side-panel-grip:focus-visible::after { opacity: 0.8; }
+.side-panel-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.side-panel-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: calc(var(--dock-hit) + 12px);
+  padding: 6px 6px 6px var(--side-pad); border-bottom: 1px solid var(--hairline-soft); }
+.side-panel-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-panel-close { margin-left: 2px; }
+.side-panel-tools { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.side-panel-head .side-panel-tools { opacity: 0.55; transition: opacity 0.18s ease; }
+.side-panel-head:is(:hover, :focus-within) .side-panel-tools { opacity: 1; }
+@media (pointer: coarse) { .side-panel { --dock-hit: 44px; --dock-icon: 18px; } .side-panel-head .side-panel-tools { opacity: 1; } }
+.side-panel-body { flex: 1; min-height: 0; overflow: auto; padding: var(--side-pad); scrollbar-width: thin; }
+/* the phone's bottom sheet */
+.side-sheet { --bsheet-z: 85; } /* above a DockDeck (72) and corner helpers: it is what the person just opened */
+.side-sheet .side-panel-tools { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) { .side-panel { animation: none; } .side-panel-grip::after, .side-panel-head .side-panel-tools { transition: none; } }
+html[data-motion="reduce"] .side-panel, html[data-performance="on"] .side-panel { animation: none; }
+
+/* LauncherRow / LauncherList: a tool per row (glyph, name, one line, key), pressed while open; a quiet pin */
+.launcher-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.launcher-row { --dock-hit: 28px; --dock-icon: 14px; display: flex; align-items: center; gap: 2px; border-radius: var(--radius-row, 8px); }
+.launcher-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; border: 0; border-radius: var(--radius-row, 8px);
+  background: none; color: var(--ink-dim); font: inherit; text-align: left; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+.launcher-main:hover { background: rgb(255 255 255 / 0.05); color: var(--ink); }
+.launcher-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.launcher-row[data-on] .launcher-main { background: rgb(255 255 255 / 0.09); box-shadow: inset 0 0 0 1px var(--hairline-soft); color: var(--ink); }
+.launcher-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hairline-soft); color: var(--ink); }
+.launcher-row[data-on] .launcher-icon { border-color: color-mix(in srgb, var(--live, var(--ink)) 50%, var(--hairline)); color: var(--live, var(--ink)); }
+.launcher-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.launcher-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.launcher-line { font-size: 11px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.launcher-kbd { flex: none; }
+.launcher-pin { opacity: 0; transition: opacity 0.18s ease; }
+.launcher-row:is(:hover, :focus-within) .launcher-pin, .launcher-pin[aria-pressed="true"] { opacity: 0.7; }
+.launcher-pin:hover, .launcher-pin:focus-visible { opacity: 1; }
+@media (pointer: coarse) { .launcher-row { --dock-hit: 44px; } .launcher-main { min-height: 48px; } .launcher-pin { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .launcher-main, .launcher-pin { transition: none; } }

@@ -50,6 +50,8 @@ Components (`src/index.ts`):
   float; stacked or tabbed when they share a side; fold to a strip; idle fade with a one-move return; H shows or hides
   all, Shift+H clean view; layout per page and per machine). `dockDeck(key)` opens, folds and toggles from anywhere.
   DockPanel `accents` (`DOCK_ACCENTS`) colour-maps up to four controls to the values they change. Notes in docs/notes.md.
+- **SidePanel (new here):** a resizable panel at the right edge (remembers open and width, writes `--side-reserve` so pages
+  keep room, a BottomSheet on a phone) with `LauncherList` / `LauncherRow` for lists of tools. Notes in docs/side-panel.md.
 - **Buffers (new here):** `BufferWave` (a live look-back waveform with a meter and a "sound off" state, calm under Reduce
   Motion, Calm visuals and Performance mode) and `TrimView` (stereo L/R, start, loop and end markers, a fade handle,
   tune and gain read out).

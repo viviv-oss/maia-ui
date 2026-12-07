@@ -36,6 +36,7 @@ import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
+import { SidePanelSection } from './side-panel';
 import { ComfortSection, PanelOpacitySection } from './comfort';
 import { CapabilitySection } from './capability';
 import { ExperimentalSection } from './experimental';
@@ -667,6 +668,7 @@ function Gallery() {
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />
+        <SidePanelSection />
         <SpaceSection />
       </div>
     </>

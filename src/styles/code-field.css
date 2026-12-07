@@ -1,0 +1,9 @@
+/* New in maia-ui (not in merope @ snapshot/flow-engine). CodeField (src/components/CodeField.tsx): a masked numeric code box. Tokens only. */
+.code-field { display: grid; gap: 6px; }
+.code-field-label { font-size: var(--control-label, 12px); font-weight: 500; color: inherit; }
+.code-field-row { display: flex; align-items: center; gap: 8px; }
+.code-field-input { all: unset; box-sizing: border-box; min-width: 7ch; padding: 6px 12px; border-radius: var(--radius-field, 10px); border: 1px solid var(--hairline); background: var(--field, transparent);
+  font: 600 16px/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.3em; text-align: center; color: var(--ink); }
+.code-field-input:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.code-field-input:disabled { opacity: 0.5; }
+.code-field-hint { font-size: 11.5px; color: var(--ink-dim); }

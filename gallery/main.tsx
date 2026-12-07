@@ -27,6 +27,7 @@ import { RailSection } from './rail';
 import { ContextRailSection } from './context-rail';
 import { BottomTabBarSection } from './bottom-tab-bar';
 import { HoloFoilSection } from './holo-foil';
+import { CodeFieldSection } from './code-field';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { PadsSection } from './pads';
@@ -665,6 +666,7 @@ function Gallery() {
         <ContextRailSection />
         <BottomTabBarSection />
         <HoloFoilSection />
+        <CodeFieldSection />
         <PianoRollSection />
         <ScaleKeysSection />
         <PadsSection />

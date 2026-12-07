@@ -27,3 +27,7 @@ Dark only. Fades and the chevron turn are off under Reduce Motion and Performanc
 `<PickBar label variants chosen def onToggle onDefault onSend note onNote showNote current overflow noteLabel notePlaceholder />`: the one pick control for every place (a header, a floating bar, a pop-up footer, a deck bar), so they cannot drift. Variant chips toggle a pick with a clear picked state (a tick, a lit edge; `current` rings the one being looked at). A Default control appears only when more than one chip is picked. The note ("Feedback") sits on its own row with the big primary button beside it; ⌘ Enter in the note presses it. Secondary actions go in `overflow`, behind ⋯. `PaneOverlay` takes a `footer` for it.
 
 The button never dies: `pickAction(chosen, current, note)` gives its words. One picked, or one open and none picked: "Pick B and Send". Several picked: "Send 2 Picks". No pick but a note: "Send Feedback". Nothing: a disabled "Pick a Variant or Write a Note". `onSend(action)` gets that action and the page picks and records.
+
+## ThumbCard, ThumbTile, ThumbRail
+
+A list of cards with a thumbnail, for a left column that has to carry status. `ThumbCard` is a link (`href`) or a button: `thumb` (a `ThumbTile hue` with a mark, or any picture), `title`, `badge` (the status chip at the end of the title line), `meta` (a dim line), `tags`, `selected`. `ThumbRail` is the slim form: an expand button over `ThumbRailItem` buttons (one small thumbnail each), with a `footer`. The page owns the list, search, filters and keyboard; the library owns how a card looks.

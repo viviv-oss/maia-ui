@@ -2,7 +2,7 @@
 // pinch / ctrl+wheel zoom for just that pane, CollapseCard (a card whose header folds it), FloatingBar (a bar that
 // stays in view while the pane scrolls) and PaneOverlay (a focus pop-up centred in the pane, not the window).
 // Brand-neutral, dark by the tokens, quiet under Reduce Motion.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { ChevronUpIcon, CloseIcon, NextIcon, PreviousIcon } from './Icons';
 import { IconButton, PillButton, PrimaryButton } from './Buttons';
 import { Segmented } from './Controls';
@@ -511,4 +511,68 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onS
       ) : null}
     </div>
   );
+}
+
+/** A tinted tile with a mark inside: the thumbnail of a list card. `hue` (0-360) tints it, so a project always looks the same. */
+export function ThumbTile({ hue, children, width = 64, className }: { hue: number; children: ReactNode; width?: number; className?: string }) {
+  return <span className={`thumb-tile${className ? ` ${className}` : ''}`} style={{ width, height: Math.round(width * 0.72), ['--thumb-hue' as string]: hue }} aria-hidden="true">{children}</span>;
+}
+
+export interface ThumbCardProps {
+  /** A link (the card is an <a>) or, without it, a button. */
+  href?: string;
+  onClick?: (e: MouseEvent<HTMLElement>) => void;
+  thumb: ReactNode;
+  title: ReactNode;
+  /** A dim line under the title. */
+  meta?: ReactNode;
+  /** The status chip, at the end of the title line. */
+  badge?: ReactNode;
+  /** Tags and other small things, under the meta line. */
+  tags?: ReactNode;
+  /** The card is the one open (a ring and aria-current). */
+  selected?: boolean;
+  /** Extra data attributes for the page (a key to focus it by, say). */
+  dataKey?: string;
+  className?: string;
+}
+/** One card of a thumbnail list: the thumbnail left, then the title with its status chip, a dim line, tags. A link or a button. */
+export function ThumbCard({ href, onClick, thumb, title, meta, badge, tags, selected, dataKey, className }: ThumbCardProps) {
+  const body = (
+    <>
+      {thumb}
+      <span className="thumb-card-body">
+        <span className="thumb-card-top"><b className="thumb-card-title">{title}</b>{badge}</span>
+        {meta ? <span className="thumb-card-meta">{meta}</span> : null}
+        {tags ? <span className="thumb-card-tags">{tags}</span> : null}
+      </span>
+    </>
+  );
+  const common = { className: `thumb-card${className ? ` ${className}` : ''}`, 'data-on': selected || undefined, 'data-key': dataKey, 'aria-current': selected ? ('true' as const) : undefined, onClick };
+  return href ? <a href={href} {...common}>{body}</a> : <button type="button" {...common}>{body}</button>;
+}
+
+export interface ThumbRailProps {
+  /** Bring the full column back. */
+  onExpand: () => void;
+  expandLabel?: string;
+  children: ReactNode;
+  /** At the foot of the rail (a Focus button, say). */
+  footer?: ReactNode;
+}
+/** The slim form of a list column: an expand button over a column of small thumbnail buttons. */
+export function ThumbRail({ onExpand, expandLabel = 'Expand the list', children, footer }: ThumbRailProps) {
+  return (
+    <div className="thumb-rail">
+      <IconButton size="sm" aria-label={expandLabel} title={expandLabel} onClick={onExpand}><span aria-hidden="true">›</span></IconButton>
+      {children}
+      <span className="pick-bar-grow" />
+      {footer}
+    </div>
+  );
+}
+
+/** A small thumbnail button for a ThumbRail. */
+export function ThumbRailItem({ label, selected, onClick, children }: { label: string; selected?: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" className="thumb-rail-item" data-on={selected || undefined} aria-label={label} title={label} onClick={onClick}>{children}</button>;
 }

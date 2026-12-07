@@ -74,3 +74,23 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .note-field-input:focus-visible { border-color: var(--live); box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 35%, transparent); }
 .note-field[data-open="false"] .note-field-input { resize: none; overflow: hidden; }
 .note-field-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* PickBar: chips, an optional Default, ⋯, one primary button; the note on its own row. */
+.pick-bar { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100%; }
+.pick-bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.pick-bar-chips { display: inline-flex; gap: 6px; }
+.pick-bar-grow { flex: 1; }
+.pick-chip { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: var(--pane-tap, 36px); height: var(--control-height, 30px); padding: 0 14px; border: 1px solid var(--hairline); border-radius: 999px;
+  background: transparent; color: var(--ink-dim); font: 600 var(--control-text, 12px)/1 var(--font); cursor: pointer; }
+.pick-chip:hover { border-color: var(--hairline-hover, var(--ink-dim)); color: var(--ink); }
+.pick-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--live) 22%, transparent); border-color: var(--live); color: var(--ink); }
+.pick-chip-mark { min-width: .8em; font-size: .9em; color: var(--live); }
+.pick-chip:not([aria-pressed="true"]) .pick-chip-mark { display: none; }
+.pick-chip[data-current] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent); }
+.pick-chip:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+.pick-bar-more { position: relative; }
+.pick-bar-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 70; display: flex; flex-direction: column; gap: 6px; min-width: 160px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: #0e0c16; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.pick-bar[data-down] .pick-bar-menu { top: calc(100% + 6px); bottom: auto; }
+.pick-bar-note .note-field-label { display: none; }
+.pick-bar-note[data-open="false"] .note-field-tags { display: none; }
+.pane-overlay-foot { padding: 10px 14px 14px; border-top: 1px solid var(--hairline-soft); }

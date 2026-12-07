@@ -21,3 +21,7 @@ Dark only. Fades and the chevron turn are off under Reduce Motion and Performanc
 ## NoteField
 
 `<NoteField label value onChange rows={4} tags={NOTE_TAGS} expandOnFocus />`: a wide textarea several lines tall that grows as you type, resizes by its corner, and sets its type from `--control-text` (so it follows `--pane-control-scale`). `tags` shows quick-tag buttons (`NOTE_TAGS`: bigger, smaller, calmer, more colour, keep, drop) that add their words to the note itself with `addPhrase` (once, after a comma); nothing else is stored. `expandOnFocus` keeps it one line until it has focus, for a bar.
+
+## PickBar
+
+`<PickBar label variants chosen def onToggle onDefault onRecord note onNote showNote current overflow />`: the one pick control for every place (a header, a floating bar, a pop-up footer, a deck bar), so they cannot drift. Variant chips toggle a pick with a clear picked state (a tick, a lit edge; `current` rings the one being looked at). A Default control appears only when more than one chip is picked. The note sits on its own row (`NoteField`, one line until focused). Record Picks is the one primary button, at the right. Secondary actions go in `overflow`, behind a small ⋯ menu. `PaneOverlay` takes a `footer` for it.

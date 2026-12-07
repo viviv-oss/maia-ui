@@ -4,7 +4,8 @@
 // Brand-neutral, dark by the tokens, quiet under Reduce Motion.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronUpIcon, CloseIcon, NextIcon, PreviousIcon } from './Icons';
-import { IconButton, PillButton } from './Buttons';
+import { IconButton, PillButton, PrimaryButton } from './Buttons';
+import { Segmented } from './Controls';
 import { Keycap, Meter } from './Extras';
 
 export const ZOOM_MIN = 0.5;
@@ -148,11 +149,13 @@ export interface PaneOverlayProps {
   actions?: ReactNode;
   /** Scales the content (the pane's zoom). */
   zoom?: number;
+  /** Under the scrolling body, always in view (a pick bar). */
+  footer?: ReactNode;
   children: ReactNode;
 }
 /** A focus pop-up centred in the pane it is rendered in (a frame's page is that pane; elsewhere give the parent
  *  position: relative and it covers the parent): Escape or the backdrop closes, ← → step through items. */
-export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, actions, zoom = 1, children }: PaneOverlayProps) {
+export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, actions, zoom = 1, footer, children }: PaneOverlayProps) {
   const box = useRef<HTMLDivElement>(null);
   const cbs = useRef({ onClose, onPrev, onNext }); cbs.current = { onClose, onPrev, onNext };
   useEffect(() => {
@@ -189,6 +192,7 @@ export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, ac
           <IconButton size="sm" aria-label="Close" title="Close (Esc)" onClick={onClose}><CloseIcon size={14} /></IconButton>
         </header>
         <div className="pane-overlay-body" style={style}>{children}</div>
+        {footer ? <footer className="pane-overlay-foot">{footer}</footer> : null}
       </div>
     </div>
   );
@@ -358,6 +362,73 @@ export function NoteField({ label, value, onChange, placeholder, rows = 4, tags,
         <div className="note-field-tags" role="group" aria-label={`Quick tags for ${label}`}>
           {tags.map((t) => <PillButton key={t} size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(addPhrase(value, t))}>{t}</PillButton>)}
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- PickBar: one pick control for every place
+
+export interface PickBarVariant { id: string; name: string }
+export interface PickBarProps {
+  label: string;
+  variants: PickBarVariant[];
+  /** The picked ids. */
+  chosen: string[];
+  /** The default among them (one of chosen, or ''). */
+  def: string;
+  onToggle: (id: string) => void;
+  onDefault: (id: string) => void;
+  onRecord: () => void;
+  /** Record is off until something is picked unless this says otherwise. */
+  recordDisabled?: boolean;
+  /** The note, on its own row under the chips. Leave out onNote (or showNote false) for a bar without one. */
+  note?: string;
+  onNote?: (v: string) => void;
+  showNote?: boolean;
+  /** The variant being looked at (a pop-up, a slide): its chip gets a ring. */
+  current?: string;
+  /** Secondary actions, behind a small ⋯ button. */
+  overflow?: ReactNode;
+  className?: string;
+}
+/** The one pick control: variant chips (A B C) that toggle a pick with a clear picked state, a Default control only when
+ *  more than one is picked, the note on its own row, and Record Picks as the one primary button at the right. Secondary
+ *  actions live behind ⋯. Used in the header, the floating bar, the focus pop-up and the deck, so they cannot drift. */
+export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onRecord, recordDisabled, note, onNote, showNote = true, current, overflow, className }: PickBarProps) {
+  const [more, setMore] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const close = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMore(false); } };
+    addEventListener('pointerdown', close, true);
+    addEventListener('keydown', esc, true);
+    return () => { removeEventListener('pointerdown', close, true); removeEventListener('keydown', esc, true); };
+  }, [more]);
+  const off = recordDisabled ?? chosen.length === 0;
+  return (
+    <div className={`pick-bar${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
+      <div className="pick-bar-row">
+        <div className="pick-bar-chips" role="group" aria-label="Pick">
+          {variants.map((v) => (
+            <button key={v.id} type="button" className="pick-chip" aria-pressed={chosen.includes(v.id)} data-current={current === v.id || undefined} title={`${v.id} · ${v.name}`} onClick={() => onToggle(v.id)}>
+              <span className="pick-chip-mark" aria-hidden="true">{chosen.includes(v.id) ? '✓' : ''}</span>{v.id}
+            </button>
+          ))}
+        </div>
+        {chosen.length > 1 ? <Segmented label="Default" value={def} options={chosen.map((id) => ({ value: id, label: `★ ${id}` }))} onChange={onDefault} /> : null}
+        <span className="pick-bar-grow" />
+        {overflow ? (
+          <div className="pick-bar-more" ref={menu}>
+            <IconButton size="sm" aria-label="More" aria-haspopup="true" aria-expanded={more} title="More" onClick={() => setMore(!more)}><span aria-hidden="true">⋯</span></IconButton>
+            {more ? <div className="pick-bar-menu" role="group" aria-label="More actions" onClick={() => setMore(false)}>{overflow}</div> : null}
+          </div>
+        ) : null}
+        <PrimaryButton size="sm" disabled={off} onClick={onRecord}>Record Picks</PrimaryButton>
+      </div>
+      {showNote && onNote ? (
+        <NoteField className="pick-bar-note" label="Note" value={note ?? ''} onChange={onNote} rows={3} expandOnFocus placeholder="A note for these picks" tags={NOTE_TAGS} />
       ) : null}
     </div>
   );

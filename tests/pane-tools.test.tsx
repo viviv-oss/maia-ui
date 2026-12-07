@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -126,5 +126,30 @@ describe('NoteField', () => {
   });
   test('expand on focus starts one line tall', () => {
     expect(renderToStaticMarkup(<NoteField label="Note" value="" onChange={() => {}} expandOnFocus />)).toContain('rows="1"');
+  });
+});
+
+describe('PickBar', () => {
+  const v = [{ id: 'A', name: 'One' }, { id: 'B', name: 'Two' }, { id: 'C', name: 'Three' }];
+  const base = { label: 'Your picks', variants: v, onToggle: () => {}, onDefault: () => {}, onRecord: () => {} };
+  test('chips show picked state; Default only when more than one is picked; Record is the one primary button', () => {
+    const none = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />);
+    expect(none).not.toContain('Default');
+    expect(none).toMatch(/Record Picks/);
+    expect(none).toMatch(/hero-cta[^>]*disabled/);
+    const one = renderToStaticMarkup(<PickBar {...base} chosen={['B']} def="B" />);
+    expect(one).toContain('aria-pressed="true"');
+    expect(one).not.toContain('radiogroup');
+    const two = renderToStaticMarkup(<PickBar {...base} chosen={['B', 'C']} def="B" />);
+    expect(two).toContain('aria-label="Default"');
+    expect(two).toContain('★ B');
+  });
+  test('the note sits on its own row, and ⋯ shows only with secondary actions', () => {
+    const h = renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" note="warmer" onNote={() => {}} overflow={<button>Focus</button>} current="A" />);
+    expect(h).toContain('pick-bar-note');
+    expect(h).toContain('aria-label="More"');
+    expect(h).toContain('data-current');
+    expect(renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" showNote={false} />)).not.toContain('pick-bar-note');
+    expect(renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />)).not.toContain('aria-label="More"');
   });
 });

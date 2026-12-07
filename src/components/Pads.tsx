@@ -145,7 +145,7 @@ export function NotePads({ label = 'Pads', rows = 4, cols = 4, base = 36, held, 
   }, [keys, rows, cols, base]);
 
   return (
-    <div className={['np-grid', className].filter(Boolean).join(' ')} style={{ '--np-cols': cols, '--np-rows': rows, ...style } as CSSProperties}
+    <div className={['np-grid', 'play-surface', className].filter(Boolean).join(' ')} style={{ '--np-cols': cols, '--np-rows': rows, ...style } as CSSProperties}
       role="group" aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {notes.map((n, i) => {
         const isHeld = held.has(n);

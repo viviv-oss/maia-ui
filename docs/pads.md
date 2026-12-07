@@ -62,3 +62,13 @@ A drop-down whose options carry an icon, a name and a one-line kind. Not a nativ
 `<TryBar trying={pending} label="Theme" onUse={keep} onCancel={drop} />`; nothing is drawn while `trying` is empty.
 
 `Collapsible` gained `open` and `onOpenChange` (controlled) and `closeOnOutside` (a press outside closes it).
+
+## Play surface and FullscreenStage
+
+`.play-surface` (`PLAY_SURFACE`) goes on anything played with fingers: no text selection (`user-select` and `-webkit-user-select`),
+no long-press callout (`-webkit-touch-callout`), no double-tap zoom or scroll start (`touch-action: none`), no tap flash. `ScaleKeys` and
+`NotePads` carry it; an app's own keyboard adds the class.
+
+`FullscreenStage` covers the screen with one surface: `<FullscreenStage active onExit controls={...}>keys</FullscreenStage>`. A small rail floats at the
+top: **Controls** pops a panel down (presets, octave, volume, All notes off: whatever you pass), **Exit full screen** is the way back, Escape closes the
+panel, then the stage. Safe areas respected; the page behind does not scroll. The app draws the inline version when `active` is false.

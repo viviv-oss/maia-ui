@@ -1,0 +1,27 @@
+/* IconSelect is new in maia-ui (not in merope), on the field and hairline tokens of merope @ snapshot/flow-engine (df1621e). Dark only. */
+.icon-select { position: relative; display: grid; gap: 4px; min-width: 0; }
+.icon-select.row { grid-auto-flow: column; align-items: center; justify-content: start; gap: 10px; }
+.icon-select-label { font-size: var(--text-xs, 11.5px); color: var(--control-label, var(--ink-dim)); }
+.icon-select-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.icon-select-trigger { display: flex; align-items: center; gap: 10px; min-width: 250px; max-width: 360px; min-height: 44px; padding: 5px 12px 5px 8px; box-sizing: border-box;
+  border: 1px solid var(--hairline); border-radius: var(--radius-field, 10px); background: var(--field); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.icon-select-trigger:hover:not(:disabled) { border-color: var(--hairline-hover, var(--hairline)); }
+.icon-select-trigger:disabled { opacity: .5; cursor: default; }
+.icon-select-trigger:focus-visible, .icon-select-search:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.icon-select-icon { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; }
+.icon-select-icon:empty { display: none; }
+.icon-select-text { display: grid; min-width: 0; flex: 1; line-height: 1.2; }
+.icon-select-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-select-kind { font-size: 11.5px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-select-chevron { flex: none; color: var(--ink-faint); transform: rotate(180deg); }
+.icon-select[data-open] .icon-select-chevron { transform: none; }
+.icon-select-preview { margin-top: 6px; padding: 8px 6px 2px; border-top: 1px solid var(--hairline-soft, var(--hairline)); min-width: 0; font-size: 12px; color: var(--ink-dim); }
+.icon-select-pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 320px); max-width: 420px; padding: 6px; box-sizing: border-box;
+  border: 1px solid var(--hairline-hover, var(--hairline)); border-radius: var(--radius-field, 12px); background: var(--field); box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.icon-select-search { width: 100%; box-sizing: border-box; min-height: 32px; padding: 0 10px; margin-bottom: 6px; border: 1px solid var(--hairline); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; }
+.icon-select-list { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; display: grid; gap: 2px; }
+.icon-select-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: var(--radius-row, 8px); color: var(--ink-dim); cursor: pointer; }
+.icon-select-option[data-active] { background: rgba(255, 255, 255, .1); color: var(--ink); }
+.icon-select-option[aria-selected="true"] .icon-select-name::after { content: " ✓︎"; color: var(--ink-faint); font-weight: 400; }
+.icon-select-option[aria-disabled="true"] { opacity: .45; cursor: default; }
+.icon-select-empty { padding: 10px; font-size: 12.5px; color: var(--ink-faint); }

@@ -25,6 +25,7 @@ import { SplitPaneSection } from './split-pane';
 import { RailSection } from './rail';
 import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
+import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
 import { TileGridSection } from './tile-grid';
 import { ChartsSection } from './charts';
@@ -657,6 +658,7 @@ function Gallery() {
         <RailSection />
         <PianoRollSection />
         <ScaleKeysSection />
+        <PadsSection />
         <ChordReadoutSection />
         <TileGridSection />
         <ChartsSection />

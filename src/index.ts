@@ -61,6 +61,7 @@ export * from './components/Rail';
 export * from './components/ContextRail';
 export * from './components/BottomTabBar';
 export * from './components/HoloFoil';
+export * from './components/CodeField';
 export * from './components/FoilControls';
 export * from './components/foilSettings';
 export { foilFromPoint, foilMode, foilRate, foilTarget, FOIL_FRAG, FOIL_VERT } from './components/foilMath';

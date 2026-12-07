@@ -105,7 +105,7 @@ export function ScaleKeys({ low, high, held, scale = [], tonic = null, chord = [
   };
   const showName = (k: ScaleKey) => names === 'scale' ? inScale.has(k.pc) && !k.black : names === 'c' ? k.pc === 0 : false;
   return (
-    <div className={['scale-keys', className].filter(Boolean).join(' ')} style={style}>
+    <div className={['scale-keys', 'play-surface', className].filter(Boolean).join(' ')} style={style}>
       <div className="sk-bed" role="group" aria-label={label} data-dim-outside={dimOutside || undefined}
         style={{ '--sk-whites': whites } as CSSProperties}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

@@ -163,7 +163,7 @@ export function PaneOverlay({ open, title, onClose, onPrev, onNext, position, ac
       // A dialog opened from inside the pop-up (Record picks) keeps its own Escape and arrows.
       if ([...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some((d) => d !== box.current)) return;
       const t = e.target as HTMLElement | null;
-      const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || t.getAttribute?.('role') === 'textbox');
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cbs.current.onClose(); }
       else if (!typing && e.key === 'ArrowLeft' && cbs.current.onPrev) { e.preventDefault(); cbs.current.onPrev(); }
       else if (!typing && e.key === 'ArrowRight' && cbs.current.onNext) { e.preventDefault(); cbs.current.onNext(); }
@@ -245,7 +245,7 @@ export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, act
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || t.getAttribute?.('role') === 'textbox');
       if ([...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some((d) => !d.classList.contains('slide-deck'))) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (typing) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t!.blur(); } return; }

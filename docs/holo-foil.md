@@ -30,3 +30,19 @@ card, in the family of the holographic QR: a rainbow foil that slides with the p
   `pointer-events: none` and `aria-hidden`, so they never take a click or reach a screen reader.
 
 Plain code: `foilMode`, `foilFromPoint`, `foilTarget` (the easing step), `FOIL_FRAG` and `FOIL_VERT` (the shader source).
+
+## Tuning (7 Dec 2026)
+
+HoloFoil also takes `hue` (0 to 360, shifts the colours) and `speed` (0.25 to 2, how fast the foil follows the pointer and slides). An app that
+lets its owner tune the foil keeps one `FoilSettings` and hands it over:
+
+```tsx
+const store = createFoilStore(localStorage, 'my.foil');     // get, set(patch), reset, subscribe; saved as JSON
+const s = useFoilSettings(store);
+<HoloFoil {...foilProps(s)} hue={s.hue} speed={s.speed}>…</HoloFoil>
+<FoilControls value={s} onChange={store.set} onReset={store.reset} />      // on/off, Strength, Hue Shift, Shimmer Speed, Lean, Reset
+<FoilControls quick value={s} onChange={store.set} />                       // on/off and Strength only: for a card's menu
+```
+
+`FoilSettings` is `{ enabled, strength 0..1, hue 0..360, speed 0.25..2, lean }`; `DEFAULT_FOIL`, `clampFoil`, `parseFoil`, `sameFoil`. Reduce Motion and
+Performance mode still win: the foil holds still and the card does not lean whatever the settings say.

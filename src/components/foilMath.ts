@@ -24,6 +24,9 @@ export function foilTarget(cur: FoilPoint, aim: FoilPoint, k = 0.18): { p: FoilP
   return { p, settled };
 }
 
+/** The easing rate for a shimmer speed (0.25..2, 1 is the default): slow foil trails the pointer, fast foil snaps to it. */
+export const foilRate = (speed: number) => Math.min(0.6, Math.max(0.03, 0.18 * (Number.isFinite(speed) ? speed : 1)));
+
 export const FOIL_VERT = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 /** A holo foil pattern: diagonal iridescent bands that slide with the pointer, a fine sparkle grid, a soft edge falloff.
  *  Premultiplied output, so it layers with the CSS foil. Soft by design: no flicker, nothing above 0.9 alpha. */

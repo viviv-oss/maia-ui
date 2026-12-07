@@ -7,7 +7,7 @@
 // hues are its own; strength and tilt are props. Docs: docs/holo-foil.md.
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { comfortMotionReduced, comfortPerformance, subscribeComfort } from '../theme/comfort';
-import { foilFromPoint, foilMode, foilTarget, getFoilRenderer, type FoilMode, type FoilPoint } from './foilMath';
+import { foilFromPoint, foilMode, foilRate, foilTarget, getFoilRenderer, type FoilMode, type FoilPoint } from './foilMath';
 
 const reducedNow = () => comfortMotionReduced();
 const perfNow = () => comfortPerformance();
@@ -21,6 +21,10 @@ export interface HoloFoilProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   shader?: boolean;
   /** How strong the foil shows, 0 to 1 (default 0.55). */
   strength?: number;
+  /** Shifts the foil's colours around the wheel, in degrees (default 0). */
+  hue?: number;
+  /** How fast the foil follows the pointer and slides, 0.25 to 2 (default 1). */
+  speed?: number;
   /** Largest lean in degrees at the edge (default 6). 0 holds it flat. */
   tilt?: number;
   /** The element drawn (default div). */
@@ -31,14 +35,14 @@ export interface HoloFoilProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   style?: CSSProperties;
 }
 
-export function HoloFoil({ children, enabled = true, shader = true, strength = 0.55, tilt = 6, as: As = 'div', mode, className, style, ...rest }: HoloFoilProps) {
+export function HoloFoil({ children, enabled = true, shader = true, strength = 0.55, hue = 0, speed = 1, tilt = 6, as: As = 'div', mode, className, style, ...rest }: HoloFoilProps) {
   const reduced = useSyncExternalStore(sub, reducedNow, () => false);
   const perf = useSyncExternalStore(sub, perfNow, () => false);
   const m = mode ?? foilMode({ enabled, reduced, performance: perf });
   const host = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const cfg = useRef({ shader, tilt });
-  cfg.current = { shader, tilt };
+  const cfg = useRef({ shader, tilt, speed });
+  cfg.current = { shader, tilt, speed };
 
   useEffect(() => {
     const el = host.current;
@@ -64,7 +68,7 @@ export function HoloFoil({ children, enabled = true, shader = true, strength = 0
     ro?.observe(el);
     const frame = () => {
       raf = 0;
-      const next = foilTarget(cur, aim);
+      const next = foilTarget(cur, aim, foilRate(cfg.current.speed));
       cur = next.p;
       write(cur);
       if (!drawn || !next.settled) { paint(cur); drawn = true; }
@@ -101,7 +105,8 @@ export function HoloFoil({ children, enabled = true, shader = true, strength = 0
     };
   }, [m]);
 
-  const vars = { '--hf-strength': String(Math.min(1, Math.max(0, strength))), ...style } as CSSProperties;
+  const sp = Math.min(2, Math.max(0.25, Number.isFinite(speed) ? speed : 1));
+  const vars = { '--hf-strength': String(Math.min(1, Math.max(0, strength))), '--hf-hue': `${Math.round(Number.isFinite(hue) ? hue : 0)}deg`, '--hf-speed': String(sp), ...style } as CSSProperties;
   return (
     <As ref={host as never} className={['holo-foil', className].filter(Boolean).join(' ')} data-holo={m} data-holo-shader={m !== 'off' && shader ? 'on' : undefined} style={vars} {...rest}>
       {children}

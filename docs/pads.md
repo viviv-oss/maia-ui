@@ -72,3 +72,11 @@ no long-press callout (`-webkit-touch-callout`), no double-tap zoom or scroll st
 `FullscreenStage` covers the screen with one surface: `<FullscreenStage active onExit controls={...}>keys</FullscreenStage>`. A small rail floats at the
 top: **Controls** pops a panel down (presets, octave, volume, All notes off: whatever you pass), **Exit full screen** is the way back, Escape closes the
 panel, then the stage. Safe areas respected; the page behind does not scroll. The app draws the inline version when `active` is false.
+
+## Touch behaviour everywhere (touch.css)
+
+On an iPad nothing played or dragged may start a text selection, a long-press callout or a double-tap zoom. `touch.css` turns selection and callouts off for
+buttons, tabs, switches, radios, options, menu items, sliders, separators (drag handles), selects, labels and `.play-surface`; controls get
+`touch-action: manipulation` (no double-tap zoom, scrolling still works) and sliders, handles, grips, knobs and resize bars get `touch-action: none`.
+Real text stays selectable: text, search and number inputs, textareas, `contenteditable` and anything with `.selectable`. Every stylesheet rule that sets
+`touch-action: none` also sets `user-select: none` (a test keeps it so). Zero specificity (`:where`), so a component may override.

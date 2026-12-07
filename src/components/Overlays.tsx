@@ -391,7 +391,8 @@ export interface TooltipProps {
   content: ReactNode;
   /** One focusable element (a button, a link). It gets aria-describedby. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
-  side?: 'top' | 'bottom';
+  /** Where it shows; 'left' is for a control at the right edge (a GlyphStrip button). */
+  side?: 'top' | 'bottom' | 'left';
   /** Hover delay in ms. Focus shows it at once. */
   delay?: number;
 }

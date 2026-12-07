@@ -13,7 +13,9 @@
 //   const panel = sidePanel('app.side.v1');
 //   <SidePanel store={panel} label="Pops" title="Pops" tools={...}>...</SidePanel>
 //   panel.toggle()   // from a button or a shortcut
-import { useEffect, useId, useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { calmMotion } from './Dock';
+import { Tooltip } from './Overlays';
 import { BottomSheet, type SheetDetent } from './BottomSheet';
 import { CloseIcon } from './Icons';
 import { Kbd } from './Command';
@@ -108,11 +110,33 @@ export interface SidePanelProps {
   reserve?: boolean;
   /** When it becomes a bottom sheet. Default under 700 px. */
   phoneQuery?: string;
+  /** Room kept at the right edge for a GlyphStrip (px): the panel sits this far in, and --side-reserve counts it even while
+   *  the panel is closed. Not on a phone. Default 0. */
+  inset?: number;
+  /** Where the opening grows from, px from the panel's top (the strip button that opened it). Default 40. */
+  originY?: number;
   className?: string;
   children: ReactNode;
 }
 
-export function SidePanel({ store, label, title, tools, peek, reserve = true, phoneQuery = PHONE, className, children }: SidePanelProps) {
+/** Keeps a closing panel mounted for its exit motion: returns 'in' while open, 'out' for `ms` after closing, then null. */
+export function usePresence(open: boolean, ms: number): 'in' | 'out' | null {
+  const [out, setOut] = useState(false);
+  const was = useRef(open);
+  useEffect(() => {
+    if (was.current && !open) { setOut(true); const t = setTimeout(() => setOut(false), ms); was.current = open; return () => clearTimeout(t); }
+    was.current = open;
+    return undefined;
+  }, [open, ms]);
+  return open ? 'in' : out ? 'out' : null;
+}
+
+/** Opening and closing: a droplet spreading out of the strip (a clip that grows from `originY`), 380 ms in and 240 ms out;
+ *  120 ms of fade under Reduce Motion or Performance mode (the CSS reads data-motion on <html> too). */
+export const SIDE_IN_MS = 380;
+export const SIDE_OUT_MS = 240;
+
+export function SidePanel({ store, label, title, tools, peek, reserve = true, phoneQuery = PHONE, inset = 0, originY = 40, className, children }: SidePanelProps) {
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   const phone = usePhone(phoneQuery);
   const bodyId = useId();
@@ -122,12 +146,13 @@ export function SidePanel({ store, label, title, tools, peek, reserve = true, ph
   useEffect(() => {
     if (!reserve || typeof document === 'undefined') return;
     const html = document.documentElement;
-    html.style.setProperty('--side-reserve', s.open && !phone ? `${s.width}px` : '0px');
+    html.style.setProperty('--side-reserve', phone ? '0px' : `${(s.open ? s.width : 0) + inset}px`);
     return () => { html.style.removeProperty('--side-reserve'); };
-  }, [reserve, s.open, s.width, phone]);
+  }, [reserve, s.open, s.width, phone, inset]);
+  const presence = usePresence(s.open, calmMotion() ? 120 : SIDE_OUT_MS);
 
-  // Escape closes it while focus is inside
-  const onKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); store.close(); } };
+  // Escape closes it while focus is inside, and goes no further: the page behind does not also react to it
+  const onKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); store.close(); } };
 
   if (phone) {
     const detent: SheetDetent = s.open ? 'half' : 'hidden';
@@ -140,7 +165,7 @@ export function SidePanel({ store, label, title, tools, peek, reserve = true, ph
       </BottomSheet>
     );
   }
-  if (!s.open) return null;
+  if (!presence) return null;
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -158,7 +183,7 @@ export function SidePanel({ store, label, title, tools, peek, reserve = true, ph
   };
 
   return (
-    <aside className={['side-panel', className].filter(Boolean).join(' ')} aria-label={label} style={{ width: s.width }} onKeyDown={onKey}>
+    <aside className={['side-panel', className].filter(Boolean).join(' ')} aria-label={label} style={{ width: s.width, right: 8 + inset, ['--side-origin-y' as string]: `${originY}px` }} data-presence={presence} onKeyDown={onKey}>
       <div className="side-panel-grip" role="separator" aria-orientation="vertical" aria-label={`Resize ${label.toLowerCase()}`} aria-controls={bodyId}
         aria-valuenow={s.width} aria-valuemin={SIDE_MIN} aria-valuemax={SIDE_MAX} tabIndex={0}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={gripKey} />
@@ -213,4 +238,43 @@ export function LauncherRow({ icon, title, line, chord, on = false, onToggle, pi
 /** A list of LauncherRows. */
 export function LauncherList({ label, children }: { label: string; children: ReactNode }) {
   return <ul className="launcher-list" aria-label={label}>{children}</ul>;
+}
+
+
+/* ---------- GlyphStrip: the slim strip of launchers at the right edge ---------- */
+
+export const STRIP_WIDTH = 52;
+
+/** Props for one strip button. */
+export interface GlyphStripButtonProps {
+  icon: ReactNode;
+  /** Its name (the accessible name and the tooltip). */
+  label: string;
+  /** Its shortcut, shown in the tooltip. */
+  chord?: string;
+  /** Open or running now: a hue bar beside it, and the button is pressed. */
+  on?: boolean;
+  /** Its hue (any CSS colour), for the bar. Default the live colour. */
+  hue?: string;
+  onClick: () => void;
+}
+
+/** One launcher in the strip: a glyph, a tooltip with its name and key, a hue bar while its tool is open. */
+export function GlyphStripButton({ icon, label, chord, on = false, hue, onClick }: GlyphStripButtonProps) {
+  return (
+    <Tooltip side="left" content={<span className="glyph-strip-tip">{label}{chord ? <Kbd chord={chord} /> : null}</span>}>
+      <button type="button" className="glyph-strip-btn" data-on={on ? '' : undefined} aria-pressed={on} aria-label={label} aria-keyshortcuts={chord}
+        style={hue ? { ['--hue' as string]: hue } : undefined} onClick={onClick}>{icon}</button>
+    </Tooltip>
+  );
+}
+
+/** A hairline between groups of strip buttons. */
+export function GlyphStripGap() { return <span className="glyph-strip-gap" role="separator" aria-orientation="horizontal" />; }
+
+/** A slim vertical strip of glyph launchers fixed at the right edge (52 px wide), always there; the SidePanel opens
+ *  beside it (give the panel `inset={STRIP_WIDTH}`). Hidden on a phone, where the panel is a sheet. Put the tools
+ *  first, then a GlyphStripGap, then the library and the like at the foot. */
+export function GlyphStrip({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return <nav className={['glyph-strip', className].filter(Boolean).join(' ')} aria-label={label}>{children}</nav>;
 }

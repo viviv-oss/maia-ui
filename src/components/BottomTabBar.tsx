@@ -1,4 +1,4 @@
-// New in maia-ui, 7 Dec 2026. BottomTabBar: a phone's glyph-first bar of two to five screens along the bottom, one thing
+// New in maia-ui, 7 Dec 2026, in the style of merope's controls @ snapshot/flow-engine. BottomTabBar: a phone's glyph-first bar of two to five screens along the bottom, one thing
 // per screen (starfield Cloudflare on iPhone, design pass starfield-cloudflare-phone, variant B). Each tab is a large glyph
 // over a short label with an optional count; the current one is tinted and has aria-current. 44 pt targets, safe-area
 // padding, arrows and Home/End move between tabs. The app owns the current screen and draws the glyphs. Tokens only.

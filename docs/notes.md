@@ -432,3 +432,8 @@ controls stay). Pop chrome pick A (quiet row) otherwise unchanged.
 **TextField `labelStyle="control"`**: the label of a Stepper, Select or Slider (sentence case, `--control-label`, no
 top margin), for a text field in a row of those controls. Default stays the small upper-case label.
 Tests: `tests/dock.test.tsx`, `tests/text-field.test.tsx`; gallery: the Sheet card's Fields section.
+
+
+## Collapsible: remembering
+
+`<Collapsible title="Still Running" storageKey="fp-running">` remembers open or closed on this machine (localStorage `maia:collapsible:fp-running`, `1` or `0`). The saved choice beats `defaultOpen`; with nothing saved it follows `defaultOpen` (closed unless set). Plain code: `collapsibleRemembered(key)`, `rememberCollapsible(key, open)`.

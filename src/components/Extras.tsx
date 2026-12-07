@@ -59,15 +59,29 @@ export interface CollapsibleProps {
   closeOnOutside?: boolean;
   /** Mount children only while open (cheaper for long lists). Defaults to true. */
   lazy?: boolean;
+  /** Remember open or closed on this machine under this name (localStorage `maia:collapsible:<name>`). The saved choice beats `defaultOpen`. */
+  storageKey?: string;
   children: ReactNode;
 }
 
-export function Collapsible({ title, meta, defaultOpen = false, open: openProp, onOpenChange, closeOnOutside = false, lazy = true, children }: CollapsibleProps) {
-  const [own, setOwn] = useState(defaultOpen);
+const COLLAPSIBLE_PREFIX = 'maia:collapsible:';
+type CollapsibleStore = Pick<Storage, 'getItem' | 'setItem'>;
+const collapsibleStore = (): CollapsibleStore | null => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+/** The remembered state for a name: true open, false closed, undefined when nothing is saved (or storage is off). */
+export function collapsibleRemembered(key: string, store: CollapsibleStore | null = collapsibleStore()): boolean | undefined {
+  try { const v = store?.getItem(COLLAPSIBLE_PREFIX + key); return v === '1' ? true : v === '0' ? false : undefined; } catch { return undefined; }
+}
+export function rememberCollapsible(key: string, open: boolean, store: CollapsibleStore | null = collapsibleStore()): void {
+  try { store?.setItem(COLLAPSIBLE_PREFIX + key, open ? '1' : '0'); } catch { /* private mode: it lasts until reload */ }
+}
+
+export function Collapsible({ title, meta, defaultOpen = false, open: openProp, onOpenChange, closeOnOutside = false, lazy = true, storageKey, children }: CollapsibleProps) {
+  const [own, setOwn] = useState(() => (storageKey ? collapsibleRemembered(storageKey) : undefined) ?? defaultOpen);
   const open = openProp ?? own;
   const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
     const next = typeof f === 'function' ? f(open) : f;
     if (openProp === undefined) setOwn(next);
+    if (storageKey) rememberCollapsible(storageKey, next);
     onOpenChange?.(next);
   };
   const id = useId();

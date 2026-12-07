@@ -11,6 +11,7 @@ and visuals easier to live with, plus Performance mode for power users. Brand-ne
 | No flashing | System (follows motion) / On / Off | `data-flashing="off" \| "on"` |
 | Calm visuals | on / off | `data-calm="on" \| "off"` |
 | Reduce transparency | System / On / Off | `data-transparency="reduce" \| "full"` |
+| Panel opacity | 40 to 100 % (step 5), or Follow system | `--panel-opacity`, `--panel-opacity-strong` (inline style) |
 | Higher contrast | System / On / Off | `data-contrast="more" \| "normal"` |
 | Quiet UI sounds | on / off | `data-ui-sounds="off" \| "on"` |
 | Performance mode | on / off | `data-performance="on" \| "off"` |
@@ -21,6 +22,35 @@ and visuals easier to live with, plus Performance mode for power users. Brand-ne
 **Performance mode** is not an accessibility setting: it turns off decorative motion, shaders, halos, swarms, glows
 and idle animation, and drops meters and analysers to 8 fps (`PERFORMANCE_FPS`). Contrast and colour stay as they
 are. It does not light the comfort dot; its own bolt and "Perf" tag show while it is on.
+
+## Panel opacity
+
+New 7 Dec 2026 (store v2). How solid glass is: cards, rails, docks, menus, dialogs, sheets. A graded setting, so it is
+written as two CSS variables on `<html>` rather than an attribute:
+
+- `--panel-opacity`: the alpha of `--glass`, 0.4 to 1. Default **0.8** (it was 0.55 before this setting; text over busy
+  backgrounds such as shaders and video read poorly at that).
+- `--panel-opacity-strong`: the alpha of `--glass-strong`, halfway from the panel alpha to solid (`1 - (1 - p) / 2`),
+  so the strong surfaces stay the firmer ones: 0.9 at the default, 0.7 at 40 %, 1 at 100 %.
+
+`tokens.css` draws `--glass: rgba(12, 12, 15, var(--panel-opacity, 0.8))`, and `themeVars()` / `applyTheme()` /
+`ThemeScope` draw every theme's glass the same way in the theme's own colour, so one setting governs every theme.
+`rgba()` with `var()` needs nothing newer than custom properties, so there is no separate fallback.
+
+**Follow system** (the default, `panelOpacity: 'system'`) is 80 %, or fully solid when the OS asks for reduced
+transparency. **Reduce transparency** on (or following an OS that asks for it) forces both to 1 from `comfort.css`
+(`!important`, so it wins over the inline value), and the slider locks at 100 %. The lite and basic capability tiers
+force 0.94 / 0.98 (capability.css); Reduce transparency still wins over them.
+
+    <PanelOpacityControl />                    // the slider, Follow system and a live preview (inside ComfortPanel already)
+    setPanelOpacity(70); setPanelOpacity('system');
+    useComfort().state.panelOpacity            // the percent in force
+    comfortVars(state)                         // { '--panel-opacity': '0.8', '--panel-opacity-strong': '0.9' }
+
+An app that hard-codes its own translucent panel colour does not follow: draw panels with `var(--glass)` or
+`var(--glass-strong)`, or with `rgba(r, g, b, var(--panel-opacity))` when a panel needs its own colour.
+
+Saved v1 state migrates field by field: every choice is kept, and `panelOpacity` starts at `'system'`.
 
 ## Using it
 
@@ -60,7 +90,7 @@ turn one off, or another chord).
 - `data-calm="on"` or `data-performance="on"`: anything marked `[data-decor]` pauses; `[data-decor="hide"]` hides.
 - `data-performance="on"`: `[data-idle]` loops stop, `[data-glow]` layers hide.
 - `data-flashing="off"`: `[data-flash]` holds still at a mid level.
-- `data-transparency="reduce"`: solid glass tokens, no backdrop blur.
+- `data-transparency="reduce"`: fully solid glass (`--panel-opacity: 1`), no backdrop blur.
 - `data-contrast="more"`: brighter secondary ink and hairlines.
 
 Mark an app's decoration with these attributes instead of writing its own media queries.

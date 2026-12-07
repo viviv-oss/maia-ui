@@ -23,8 +23,9 @@ html[data-tier="basic"] [data-idle]::after {
 }
 html[data-tier="lite"],
 html[data-tier="basic"] {
-  --glass: rgba(12, 12, 15, 0.94);
-  --glass-strong: rgba(9, 9, 11, 0.98);
+  /* !important beats the Panel opacity comfort writes inline on <html> (comfort.css's Reduce transparency beats this). */
+  --panel-opacity: 0.94 !important;
+  --panel-opacity-strong: 0.98 !important;
   --blur-glass: none;
   --blur-sheet: none;
 }

@@ -5,11 +5,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  comfort, comfortActive, comfortState, defaultComfort, installComfort, resolveComfort, subscribeComfort, togglePerformanceMode,
+  comfort, comfortActive, comfortState, defaultComfort, installComfort, resolveComfort, setPanelOpacity, subscribeComfort, togglePerformanceMode,
+  PANEL_OPACITY_DEFAULT, PANEL_OPACITY_MAX, PANEL_OPACITY_MIN, PANEL_OPACITY_STEP,
   type ComfortFollow, type ComfortPrefs, type ComfortState,
 } from '../theme/comfort';
 import { chordMatches, formatChord } from '../keys';
-import { Segmented, Toggle } from './Controls';
+import { Segmented, Slider, Toggle } from './Controls';
 import { BoltIcon, ComfortIcon } from './Icons';
 import { IconButton } from './Buttons';
 import { CapabilityControl } from './Capability';
@@ -55,6 +56,28 @@ function FollowRow({ label, description, value, onChange, inForce }: {
   );
 }
 
+/** Panel opacity: a slider from 40 to 100% (step 5; double-click resets to 80), a Follow system switch (the default,
+ *  solid when the OS reduces transparency) and a live preview. Solid and locked while Reduce transparency is on. */
+export function PanelOpacityControl() {
+  const { state, prefs } = useComfort();
+  const locked = state.reduceTransparency;
+  const system = prefs.panelOpacity === 'system';
+  const shown = `${state.panelOpacity}%`;
+  const note = locked ? ' Solid while Reduce transparency is on.' : system ? ' Following the system.' : '';
+  return (
+    <div className="comfort-row comfort-opacity">
+      <Slider label="Panel opacity" value={state.panelOpacity} min={PANEL_OPACITY_MIN} max={PANEL_OPACITY_MAX} step={PANEL_OPACITY_STEP}
+        display={shown} defaultValue={PANEL_OPACITY_DEFAULT} disabled={locked} effects={false} onChange={(v) => setPanelOpacity(v)} />
+      <span className="toggle-description">How solid panels, docks, menus and dialogs are.{note}</span>
+      <div className="comfort-opacity-preview" aria-hidden="true">
+        <div className="comfort-opacity-glass"><span>Panel</span><span>{shown}</span></div>
+      </div>
+      <Toggle label="Follow system" description={`${PANEL_OPACITY_DEFAULT}%, or solid when the system reduces transparency.`}
+        checked={system} onChange={(on) => setPanelOpacity(on ? 'system' : state.panelOpacity)} />
+    </div>
+  );
+}
+
 export interface ComfortPanelProps {
   /** Show the Quiet UI sounds switch (only where the app makes UI sounds). Default false. */
   sounds?: boolean;
@@ -73,6 +96,7 @@ export function ComfortPanel({ sounds = false, weight = false, children }: Comfo
       <FollowRow label="No flashing" description="Caps flashes, strobes and fast brightness changes." value={prefs.flashing} inForce={state.noFlashing} onChange={(flashing) => set({ flashing })} />
       <Toggle label="Calm visuals" description="Pauses background shaders and ambient effects." checked={prefs.calm} onChange={(calm) => set({ calm })} />
       <FollowRow label="Reduce transparency" description="Solid panels instead of glass and blur." value={prefs.transparency} inForce={state.reduceTransparency} onChange={(transparency) => set({ transparency })} />
+      <PanelOpacityControl />
       <FollowRow label="Higher contrast" description="Brighter text and stronger edges." value={prefs.contrast} inForce={state.moreContrast} onChange={(contrast) => set({ contrast })} />
       {weight ? <CapabilityControl /> : null}
       {sounds ? <Toggle label="Quiet UI sounds" description="No clicks, ticks or chimes from the interface. Music still plays." checked={prefs.quietSounds} onChange={(quietSounds) => set({ quietSounds })} /> : null}

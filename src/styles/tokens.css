@@ -7,8 +7,12 @@
   --ink-faint: rgba(246, 246, 243, 0.34);
   --hairline: rgba(255, 255, 255, 0.14);
   --hairline-soft: rgba(255, 255, 255, 0.075);
-  --glass: rgba(12, 12, 15, 0.55);
-  --glass-strong: rgba(9, 9, 11, 0.84);
+  /* Panel opacity (comfort, 7 Dec 2026): the alphas glass is drawn at. theme/comfort.ts writes the chosen ones on <html>;
+     Reduce transparency and the lite/basic tiers force them up. rgba() with var() works wherever custom properties do. */
+  --panel-opacity: 0.8;
+  --panel-opacity-strong: 0.9;
+  --glass: rgba(12, 12, 15, var(--panel-opacity, 0.8));
+  --glass-strong: rgba(9, 9, 11, var(--panel-opacity-strong, 0.9));
   --radius-card: 22px;
   --radius-panel: 28px;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);

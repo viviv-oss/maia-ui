@@ -39,10 +39,12 @@ html[data-flashing="off"] [data-flash] {
   opacity: 0.6;
 }
 
-/* Reduce transparency: solid panels instead of glass. */
-html[data-transparency="reduce"] {
-  --glass: rgba(12, 12, 15, 0.97);
-  --glass-strong: rgba(9, 9, 11, 0.99);
+/* Reduce transparency: fully solid panels instead of glass. !important beats the Panel opacity comfortVars() writes
+   inline on <html>; the doubled selector beats the lite/basic tiers (capability.css). Glass from a theme follows too,
+   since themeVars() draws it at var(--panel-opacity). */
+html[data-transparency="reduce"]:root {
+  --panel-opacity: 1 !important;
+  --panel-opacity-strong: 1 !important;
   --blur-glass: none;
   --blur-sheet: none;
 }
@@ -120,6 +122,36 @@ html[data-contrast="more"] {
   border-bottom: 1px solid var(--hairline-soft);
 }
 .comfort-copy { display: grid; gap: 2px; }
+
+/* Panel opacity: the slider, Follow system and a live preview (a glass chip at the chosen alpha over a busy ground). */
+.comfort-opacity { display: grid; gap: 8px; }
+.comfort-opacity-preview {
+  position: relative;
+  height: 56px;
+  border-radius: var(--radius-field);
+  overflow: hidden;
+  border: 1px solid var(--hairline-soft);
+  background:
+    repeating-linear-gradient(135deg, var(--accent, var(--info)) 0 6px, transparent 6px 14px),
+    linear-gradient(90deg, var(--live), var(--accent-2, var(--warn)));
+}
+.comfort-opacity-glass {
+  position: absolute;
+  inset: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: calc(var(--radius-field) - 4px);
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  color: var(--ink);
+  font-size: var(--text-sm, 12px);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+}
+.comfort-opacity-glass span:last-child { font-family: var(--mono); color: var(--ink-dim); }
 @media (pointer: coarse) {
   .comfort-popover .segment { min-height: 44px; }
 }

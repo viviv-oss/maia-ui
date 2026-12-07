@@ -9,7 +9,7 @@ const sys = (o: Partial<ui.ComfortSystem> = {}): ui.ComfortSystem => ({ ...ui.no
 describe('resolveComfort', () => {
   test('defaults follow the system', () => {
     const d = ui.defaultComfort();
-    expect(ui.resolveComfort(d, sys())).toEqual({ reduceMotion: false, reduceTransparency: false, moreContrast: false, noFlashing: false, calm: false, quietSounds: false, performance: false });
+    expect(ui.resolveComfort(d, sys())).toEqual({ reduceMotion: false, reduceTransparency: false, moreContrast: false, noFlashing: false, calm: false, quietSounds: false, performance: false, panelOpacity: 80 });
     const s = ui.resolveComfort(d, sys({ reducedMotion: true, reducedTransparency: true, moreContrast: true }));
     expect(s.reduceMotion && s.reduceTransparency && s.moreContrast).toBe(true);
     expect(s.noFlashing).toBe(true); // follows motion when left on system
@@ -72,7 +72,7 @@ test('controls render', () => {
   expect(menu).toContain('aria-label="Comfort and motion settings"');
   expect(menu).toContain('aria-expanded="false"');
   const panel = renderToStaticMarkup(<ui.ComfortPanel sounds />);
-  for (const w of ['Reduce motion', 'No flashing', 'Calm visuals', 'Reduce transparency', 'Higher contrast', 'Quiet UI sounds']) expect(panel).toContain(w);
+  for (const w of ['Reduce motion', 'No flashing', 'Calm visuals', 'Reduce transparency', 'Panel opacity', 'Follow system', 'Higher contrast', 'Quiet UI sounds']) expect(panel).toContain(w);
   expect(renderToStaticMarkup(<ui.ComfortPanel />)).not.toContain('Quiet UI sounds');
   expect(renderToStaticMarkup(<ui.PerformanceToggle />)).toContain('aria-label="Performance mode"');
   expect(renderToStaticMarkup(<ui.ComfortControls />)).toContain('comfort-controls');
@@ -106,5 +106,66 @@ describe('hydration', () => {
       expect(out).not.toContain('comfort-dot');
       expect(out).not.toContain('aria-pressed="true"');
     } finally { m.comfort.set(before); }
+  });
+});
+
+describe('panel opacity', () => {
+  const at = (panelOpacity: ui.PanelOpacity, o: Partial<ui.ComfortPrefs> = {}, s = sys()) => ui.resolveComfort({ ...ui.defaultComfort(), ...o, panelOpacity }, s).panelOpacity;
+  test('system is 80%, or solid when the OS reduces transparency', () => {
+    expect(at('system')).toBe(80);
+    expect(at('system', {}, sys({ reducedTransparency: true }))).toBe(100);
+    // the OS asks for less transparency but Reduce transparency is turned off here: Panel opacity still follows the OS
+    expect(at('system', { transparency: 'off' }, sys({ reducedTransparency: true }))).toBe(100);
+  });
+  test('a chosen percent is clamped and snapped, and Reduce transparency makes it solid', () => {
+    expect(at(55)).toBe(55);
+    expect(at(12)).toBe(40);
+    expect(at(140)).toBe(100);
+    expect(at(62)).toBe(60);
+    expect(at(40, { transparency: 'on' })).toBe(100);
+    expect(at(40, {}, sys({ reducedTransparency: true }))).toBe(100); // transparency follows the system by default
+  });
+  test('comfortVars: glass alpha and the strong alpha halfway to solid', () => {
+    const v = (p: ui.PanelOpacity) => ui.comfortVars(ui.resolveComfort({ ...ui.defaultComfort(), panelOpacity: p }));
+    expect(v('system')).toEqual({ '--panel-opacity': '0.8', '--panel-opacity-strong': '0.9' });
+    expect(v(40)).toEqual({ '--panel-opacity': '0.4', '--panel-opacity-strong': '0.7' });
+    expect(v(100)).toEqual({ '--panel-opacity': '1', '--panel-opacity-strong': '1' });
+  });
+  test('saved v1 state migrates: every choice kept, panel opacity follows the system', () => {
+    const v1 = JSON.stringify({ v: 1, motion: 'on', transparency: 'off', contrast: 'system', flashing: 'system', calm: true, quietSounds: false, performance: true });
+    const p = ui.parseComfort(v1);
+    expect(p).toEqual({ ...ui.defaultComfort(), motion: 'on', transparency: 'off', calm: true, performance: true, panelOpacity: 'system' });
+    expect(p.v).toBe(2);
+    expect(ui.parseComfort({ panelOpacity: 73 }).panelOpacity).toBe(75);
+    expect(ui.parseComfort({ panelOpacity: 'lots' }).panelOpacity).toBe('system');
+    expect(ui.parseComfort({ panelOpacity: Number.NaN }).panelOpacity).toBe('system');
+  });
+  test('setPanelOpacity saves to the store', () => {
+    ui.setPanelOpacity(47);
+    expect(ui.comfort.get().panelOpacity).toBe(45);
+    expect(ui.comfortState().panelOpacity).toBe(45);
+    ui.setPanelOpacity('system');
+    expect(ui.comfortState().panelOpacity).toBe(80);
+    ui.comfort.set(ui.defaultComfort());
+  });
+  test('CSS: glass derives from the variables; Reduce transparency and the light tiers force them up', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = (f: string) => readFileSync(join(import.meta.dir, '..', 'src/styles', f), 'utf8');
+    expect(css('tokens.css')).toContain('--glass: rgba(12, 12, 15, var(--panel-opacity, 0.8));');
+    expect(css('tokens.css')).toContain('--glass-strong: rgba(9, 9, 11, var(--panel-opacity-strong, 0.9));');
+    expect(css('comfort.css')).toMatch(/html\[data-transparency="reduce"\]:root \{[^}]*--panel-opacity: 1 !important;[^}]*--panel-opacity-strong: 1 !important;/);
+    expect(css('capability.css')).toMatch(/--panel-opacity: 0\.94 !important;/);
+  });
+  test('themes draw glass at the panel opacity', () => {
+    const v = ui.themeVars(ui.resolveTheme(ui.MAIA_DARK));
+    expect(v['--glass']).toMatch(/^rgba\(\d+, \d+, \d+, var\(--panel-opacity, 0\.8\)\)$/);
+    expect(v['--glass-strong']).toMatch(/var\(--panel-opacity-strong, 0\.9\)\)$/);
+  });
+  test('the control renders the value and a live preview', () => {
+    const html = renderToStaticMarkup(<ui.PanelOpacityControl />);
+    expect(html).toContain('Panel opacity');
+    expect(html).toContain('80%');
+    expect(html).toContain('comfort-opacity-preview');
   });
 });

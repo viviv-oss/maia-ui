@@ -4,7 +4,7 @@
 // The format is modelled on VS Code colour themes: a JSON with `name`, `type` and `colors` keyed by dotted semantic
 // tokens. Ours adds `palette` (a scheme's core colours, from which every other token is derived) and the music tokens.
 
-import { alpha, contrast, ensureContrast, inkOn, isHex, mix, normHex, opaque } from './colour';
+import { alpha, contrast, ensureContrast, inkOn, isHex, mix, normHex, opaque, parseHex } from './colour';
 
 export const TRACK_COUNT = 12;
 export const VELOCITY_STEPS = 5;
@@ -128,8 +128,9 @@ export function resolveTheme(spec: ThemeSpec): Theme {
     'surface.field': field,
     'surface.raised': raised,
     'surface.overlay': overlay,
-    'surface.glass': alpha(raised, dark ? 0.55 : 0.72),
-    'surface.glassStrong': alpha(raised, dark ? 0.84 : 0.92),
+    // At the default Panel opacity (comfort, 80%); themeVars() writes them with var(--panel-opacity) so the setting holds.
+    'surface.glass': alpha(raised, 0.8),
+    'surface.glassStrong': alpha(raised, 0.9),
     'text.primary': fg,
     'text.dim': own('text.dim', p.fgDim, () => ensureContrast(mix(fg, field, 0.35), field, 4.5, fg)),
     'text.faint': own('text.faint', p.fgFaint, () => ensureContrast(mix(fg, field, 0.55), field, 3, fg)),
@@ -181,10 +182,20 @@ export function resolveTheme(spec: ThemeSpec): Theme {
   };
 }
 
+/** rgba(r, g, b, var(--name, fallback)) from a hex colour: its colour at the alpha a CSS variable gives. */
+function glassVar(hex: string, name: string, fallback: number): string {
+  const { r, g, b } = parseHex(hex);
+  const c = (n: number) => Math.round(n * 255);
+  return `rgba(${c(r)}, ${c(g)}, ${c(b)}, var(${name}, ${fallback}))`;
+}
+
 /** The CSS custom properties for a theme (including `color-scheme`). Spread into a style or write to :root. */
 export function themeVars(theme: Theme): Record<string, string> {
   const out: Record<string, string> = { 'color-scheme': theme.type };
   for (const k of TOKENS) out[CSS_VAR[k]] = theme.colors[k];
+  // Glass follows the comfort Panel opacity (and Reduce transparency): the theme's colour, the setting's alpha.
+  out['--glass'] = glassVar(theme.colors['surface.glass'], '--panel-opacity', 0.8);
+  out['--glass-strong'] = glassVar(theme.colors['surface.glassStrong'], '--panel-opacity-strong', 0.9);
   out['--scroll-thumb'] = alpha(theme.colors['text.primary'], 0.22);
   out['--scroll-thumb-hover'] = alpha(theme.colors['text.primary'], 0.42);
   return out;

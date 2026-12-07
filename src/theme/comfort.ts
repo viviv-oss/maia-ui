@@ -14,8 +14,27 @@
 //                                            contrast and colour unchanged. Not an accessibility setting.)
 // Plain DOM code (no React) can use comfortMotionReduced(), comfortCalm(), comfortNoFlashing(), comfortPerformance(),
 // comfortFrameInterval() and subscribeComfort().
+//
+// Panel opacity (new 7 Dec 2026, store v2) is graded, so it is written as CSS variables on <html> instead:
+//   --panel-opacity          0.4 to 1, the alpha of --glass        (default 0.8)
+//   --panel-opacity-strong   the alpha of --glass-strong, scaled with it: 1 - (1 - p) / 2   (default 0.9)
+// Reduce transparency (and the lite and basic capability tiers) override both from CSS, so panels go solid.
 
-export const COMFORT_VERSION = 1;
+export const COMFORT_VERSION = 2;
+
+/** Panel opacity, in percent: the slider's range and step, and what 'system' resolves to. */
+export const PANEL_OPACITY_MIN = 40;
+export const PANEL_OPACITY_MAX = 100;
+export const PANEL_OPACITY_STEP = 5;
+export const PANEL_OPACITY_DEFAULT = 80;
+
+/** A percent from PANEL_OPACITY_MIN to PANEL_OPACITY_MAX, or 'system': the default, raised to fully solid when the OS
+ *  asks for reduced transparency. */
+export type PanelOpacity = number | 'system';
+
+/** Clamp and snap a percent to the slider's range and step. */
+export const clampPanelOpacity = (n: number) =>
+  Math.min(PANEL_OPACITY_MAX, Math.max(PANEL_OPACITY_MIN, Math.round(n / PANEL_OPACITY_STEP) * PANEL_OPACITY_STEP));
 export const COMFORT_KEY = 'maia:comfort';
 
 /** 'system' follows the OS setting; 'on' and 'off' override it. */
@@ -37,10 +56,13 @@ export interface ComfortPrefs {
   quietSounds: boolean;
   /** Performance mode: less visual noise for power users (see the header). Separate from the comfort settings. */
   performance: boolean;
+  /** Panel opacity: how solid glass panels, docks, menus and dialogs are. */
+  panelOpacity: PanelOpacity;
 }
 
 export const defaultComfort = (): ComfortPrefs => ({
   v: COMFORT_VERSION, motion: 'system', transparency: 'system', contrast: 'system', flashing: 'system', calm: false, quietSounds: false, performance: false,
+  panelOpacity: 'system',
 });
 
 /** What the OS reports. */
@@ -61,21 +83,35 @@ export interface ComfortState {
   calm: boolean;
   quietSounds: boolean;
   performance: boolean;
+  /** Panel opacity in force, in percent (100 while transparency is reduced). */
+  panelOpacity: number;
 }
 
 const follow = (f: ComfortFollow, sys: boolean) => (f === 'system' ? sys : f === 'on');
 
 export function resolveComfort(p: ComfortPrefs, sys: ComfortSystem = noSystemPrefs): ComfortState {
   const reduceMotion = follow(p.motion, sys.reducedMotion);
+  const reduceTransparency = follow(p.transparency, sys.reducedTransparency);
+  const chosen = p.panelOpacity === 'system' ? (sys.reducedTransparency ? PANEL_OPACITY_MAX : PANEL_OPACITY_DEFAULT) : clampPanelOpacity(p.panelOpacity);
   return {
     reduceMotion,
-    reduceTransparency: follow(p.transparency, sys.reducedTransparency),
+    reduceTransparency,
     moreContrast: follow(p.contrast, sys.moreContrast),
     noFlashing: p.flashing === 'system' ? reduceMotion : p.flashing === 'on',
     calm: p.calm,
     quietSounds: p.quietSounds,
     performance: p.performance,
+    panelOpacity: reduceTransparency ? PANEL_OPACITY_MAX : chosen,
   };
+}
+
+/** The strong glass alpha for a panel alpha (0 to 1): halfway from it to solid, so --glass-strong stays the firmer one. */
+export const strongAlpha = (a: number) => Math.round((1 - (1 - a) / 2) * 1000) / 1000;
+
+/** The CSS variables for <html>: --panel-opacity and --panel-opacity-strong (alphas, 0.4 to 1). */
+export function comfortVars(s: ComfortState): Record<string, string> {
+  const a = s.panelOpacity / 100;
+  return { '--panel-opacity': String(a), '--panel-opacity-strong': String(strongAlpha(a)) };
 }
 
 /** The data attributes for <html> (names without the data- prefix → values). */
@@ -97,8 +133,10 @@ export const COMFORT_ATTRIBUTES = ['data-motion', 'data-transparency', 'data-con
 export const comfortActive = (s: ComfortState) => s.reduceMotion || s.reduceTransparency || s.moreContrast || s.noFlashing || s.calm || s.quietSounds;
 
 const isFollow = (v: unknown): v is ComfortFollow => v === 'system' || v === 'on' || v === 'off';
+const isOpacity = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Read prefs from JSON text or an object. Anything malformed falls back field by field; never throws. */
+/** Read prefs from JSON text or an object. Anything malformed falls back field by field; never throws. Saved v1 state
+ *  (before Panel opacity) keeps every choice and gets panelOpacity 'system', i.e. the new default. */
 export function parseComfort(input: unknown): ComfortPrefs {
   let raw: unknown = input;
   if (typeof input === 'string') { try { raw = JSON.parse(input); } catch { raw = null; } }
@@ -113,6 +151,7 @@ export function parseComfort(input: unknown): ComfortPrefs {
     calm: typeof r.calm === 'boolean' ? r.calm : d.calm,
     quietSounds: typeof r.quietSounds === 'boolean' ? r.quietSounds : d.quietSounds,
     performance: typeof r.performance === 'boolean' ? r.performance : d.performance,
+    panelOpacity: r.panelOpacity === 'system' ? 'system' : isOpacity(r.panelOpacity) ? clampPanelOpacity(r.panelOpacity) : d.panelOpacity,
   };
 }
 
@@ -172,6 +211,7 @@ function apply() {
   if (typeof document !== 'undefined') {
     const el = document.documentElement;
     for (const [k, v] of Object.entries(comfortAttributes(state))) if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+    for (const [k, v] of Object.entries(comfortVars(state))) if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v);
   }
   stateSubs.forEach((f) => f(state));
 }
@@ -211,6 +251,11 @@ export function toggleReduceMotion(): boolean {
   const next = !comfortState().reduceMotion;
   comfort.set({ motion: next ? 'on' : 'off' });
   return next;
+}
+
+/** Set Panel opacity: a percent (clamped to 40 to 100, step 5) or 'system'. */
+export function setPanelOpacity(v: PanelOpacity): void {
+  comfort.set({ panelOpacity: v === 'system' ? 'system' : clampPanelOpacity(v) });
 }
 
 /** Flip Calm visuals. */

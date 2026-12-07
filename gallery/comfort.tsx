@@ -1,6 +1,6 @@
 // maia-ui gallery: comfort settings and Performance mode. New in maia-ui.
 import type { CSSProperties } from 'react';
-import { ComfortControls, ComfortPanel, GlassCard, SectionHeading, useComfort } from '../src/index';
+import { ComfortControls, ComfortPanel, GlassCard, PanelOpacityControl, SectionHeading, useComfort } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -23,6 +23,29 @@ export function ComfortSection() {
       </div>
       <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>The spinner is marked data-decor and data-idle: Reduce motion, Calm visuals and Performance mode all stop it. The settings below are the same store (one per machine).</p>
       <div style={{ maxWidth: 420 }}><ComfortPanel sounds /></div>
+    </GlassCard>
+  );
+}
+
+/** Panel opacity on its own: the control, and a row of glass and strong-glass cards over a busy ground, so a change
+ *  shows on real surfaces at once. */
+export function PanelOpacitySection() {
+  const { state } = useComfort();
+  const ground: CSSProperties = {
+    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, padding: 16, borderRadius: 'var(--radius-card)',
+    background: 'repeating-linear-gradient(135deg, var(--accent) 0 8px, transparent 8px 20px), linear-gradient(90deg, var(--live), var(--accent-2))',
+  };
+  const card = (bg: string): CSSProperties => ({ padding: 14, borderRadius: 14, background: bg, border: '1px solid var(--hairline)', backdropFilter: 'var(--blur-glass)', color: 'var(--ink)' });
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="Panel opacity" meta="PanelOpacityControl · --panel-opacity · --panel-opacity-strong" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 360px) minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
+        <PanelOpacityControl />
+        <div style={ground}>
+          <div style={card('var(--glass)')}><b>--glass</b><p style={{ margin: '4px 0 0', color: 'var(--ink-dim)', fontSize: 12 }}>Cards, rails, docks: {state.panelOpacity}%</p></div>
+          <div style={card('var(--glass-strong)')}><b>--glass-strong</b><p style={{ margin: '4px 0 0', color: 'var(--ink-dim)', fontSize: 12 }}>Menus, dialogs, sheets</p></div>
+        </div>
+      </div>
     </GlassCard>
   );
 }

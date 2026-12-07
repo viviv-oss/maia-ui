@@ -29,3 +29,20 @@
 @media (prefers-reduced-motion: reduce) { .pane-overlay { animation: none; } .collapse-card-chevron { transition: none; } }
 html[data-motion="reduce"] .pane-overlay, html[data-performance="on"] .pane-overlay { animation: none; }
 html[data-motion="reduce"] .collapse-card-chevron, html[data-performance="on"] .collapse-card-chevron { transition: none; }
+
+/* Control size: one token raises every control in the pane's own chrome (zoom control, card headers, floating bars, the
+   pop-up header, and anything given .pane-scaled). Set --pane-control-scale on :root or on the pane (1 = the normal
+   library size); --pane-tap is the least height or width of a tap target. It rides the library's --control-* tokens, so
+   Select, Segmented and the buttons all follow. The default 1.3 suits a large, high-density monitor. */
+:root { --pane-control-scale: 1.3; --pane-tap: 36px; }
+.pane-scaled, .zoom-control, .floating-bar, .collapse-card-head, .pane-overlay-head {
+  --control-height: calc(30px * var(--pane-control-scale));
+  --control-text: calc(11.5px * var(--pane-control-scale));
+  --control-label: calc(12.5px * var(--pane-control-scale));
+  --control-value: calc(10.5px * var(--pane-control-scale));
+}
+:is(.pane-scaled, .zoom-control, .floating-bar, .collapse-card-head, .pane-overlay-head) :is(.outline-pill, .solid-pill, .hero-cta, .icon-button):is(.btn-sm, .btn-md, .btn-lg) { min-height: var(--pane-tap); }
+:is(.pane-scaled, .zoom-control, .floating-bar, .collapse-card-head, .pane-overlay-head) .icon-button:is(.btn-sm, .btn-md, .btn-lg) { min-width: var(--pane-tap); }
+:is(.pane-scaled, .floating-bar, .pane-overlay-head) .segment { min-height: var(--pane-tap); }
+.zoom-control-value { font-size: calc(var(--text-sm, 12px) * var(--pane-control-scale)); }
+.collapse-card-note, .pane-overlay-pos { font-size: calc(var(--text-sm, 12px) * var(--pane-control-scale)); }

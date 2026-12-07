@@ -34,12 +34,12 @@ describe('TransportButton', () => {
     expect(html).toContain('role="group"');
     expect(html).toContain('aria-label="Master transport"');
     expect(html).toContain('Stop all. 3 playing. Hold for Panic.');
-    expect(html).not.toContain('transport-panic');
+    expect(html).not.toContain('master-transport-panic');
   });
   test('stopped: says what is held and shows Panic', () => {
     const html = renderToStaticMarkup(<ui.TransportButton state="stopped" count={2} onToggle={noop} onPanic={noop} />);
     expect(html).toContain('Start again. Stopped · 2 held.');
-    expect(html).toContain('transport-panic');
+    expect(html).toContain('master-transport-panic');
     expect(html).toContain('is-stopped');
   });
   test('idle is dim and says so; compact keeps only the count', () => {
@@ -47,7 +47,7 @@ describe('TransportButton', () => {
     expect(idle).toContain('aria-disabled="true"');
     expect(idle).toContain('Silent');
     const c = renderToStaticMarkup(<ui.TransportButton state="playing" count={4} compact onToggle={noop} onPanic={noop} />);
-    expect(c).toContain('<span class="transport-words" aria-live="polite">4</span>');
+    expect(c).toContain('<span class="master-transport-words" aria-live="polite">4</span>');
   });
   test('the tooltip is passed through', () => {
     expect(renderToStaticMarkup(<ui.TransportButton state="playing" count={1} title="Local only" onToggle={noop} onPanic={noop} />)).toContain('title="Local only"');

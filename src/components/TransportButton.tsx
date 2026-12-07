@@ -62,7 +62,7 @@ export function TransportButton({ state, count, onToggle, onPanic, getLevel, pan
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const write = (v: number) => el.style.setProperty('--transport-level', v.toFixed(3));
+    const write = (v: number) => el.style.setProperty('--master-transport-level', v.toFixed(3));
     if (state !== 'playing' || !getter.current) { write(0); return; }
     let visible = true, id = 0;
     const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; }) : null;
@@ -90,16 +90,16 @@ export function TransportButton({ state, count, onToggle, onPanic, getLevel, pan
     onToggle();
   };
 
-  const cls = ['transport-button', `is-${state}`, compact && 'is-compact', className].filter(Boolean).join(' ');
+  const cls = ['master-transport', `is-${state}`, compact && 'is-compact', className].filter(Boolean).join(' ');
   return (
     <div ref={root} role="group" aria-label={label} className={cls} style={style} title={title}>
-      <button type="button" className="transport-main" aria-label={`${action}. ${words}. Hold for Panic.`} aria-disabled={state === 'idle' || undefined}
+      <button type="button" className="master-transport-main" aria-label={`${action}. ${words}. Hold for Panic.`} aria-disabled={state === 'idle' || undefined}
         onPointerDown={down} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} onClick={click}>
-        <span className="transport-icon" aria-hidden="true">{state === 'playing' ? <StopIcon size={14} /> : <PlayIcon size={14} />}</span>
-        <span className="transport-words" aria-live="polite">{compact ? String(count) : words}</span>
-        <span className="transport-meter" aria-hidden="true"><span className="transport-meter-fill" /></span>
+        <span className="master-transport-icon" aria-hidden="true">{state === 'playing' ? <StopIcon size={14} /> : <PlayIcon size={14} />}</span>
+        <span className="master-transport-words" aria-live="polite">{compact ? String(count) : words}</span>
+        <span className="master-transport-meter" aria-hidden="true"><span className="master-transport-meter-fill" /></span>
       </button>
-      {state === 'stopped' ? <button type="button" className="transport-panic" aria-label="Panic: hard stop and reset every voice" onClick={onPanic}>Panic</button> : null}
+      {state === 'stopped' ? <button type="button" className="master-transport-panic" aria-label="Panic: hard stop and reset every voice" onClick={onPanic}>Panic</button> : null}
       {children}
     </div>
   );

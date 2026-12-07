@@ -118,8 +118,7 @@
   width: 56px;
   cursor: ns-resize;
   touch-action: none;
-  border-radius: var(--radius-pill);
-}
+  border-radius: var(--radius-pill); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .output-scope-grip::before {
   content: "";
   position: absolute;

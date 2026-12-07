@@ -230,8 +230,7 @@
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.18);
   touch-action: none;
-  cursor: pointer;
-}
+  cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 .range-track::before {
   /* a taller invisible hit area */

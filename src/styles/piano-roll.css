@@ -5,7 +5,7 @@
 .pr-key[data-black] { background: color-mix(in srgb, black 35%, transparent); }
 .pr-scroll { min-width: 0; }
 .pr-grid { position: relative; width: var(--pr-w); height: var(--pr-h); outline: none; cursor: default; touch-action: none;
-  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hairline) 140%, transparent) 0 1px, transparent 1px var(--pr-bar)), repeating-linear-gradient(90deg, var(--hairline-soft, rgb(255 255 255 / .05)) 0 1px, transparent 1px var(--pr-beat)); }
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hairline) 140%, transparent) 0 1px, transparent 1px var(--pr-bar)), repeating-linear-gradient(90deg, var(--hairline-soft, rgb(255 255 255 / .05)) 0 1px, transparent 1px var(--pr-beat)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .piano-roll[data-draw] .pr-grid { cursor: crosshair; }
 .pr-grid:focus-visible { box-shadow: inset 0 0 0 2px var(--info); }
 .pr-row { position: absolute; left: 0; right: 0; height: var(--pr-row); pointer-events: none; border-bottom: 1px solid color-mix(in srgb, var(--hairline) 40%, transparent); }
@@ -18,7 +18,7 @@
 .pr-note:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
 .piano-roll[data-draw] .pr-note { cursor: pointer; }
 .pr-playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); pointer-events: none; }
-.pr-vel { position: relative; width: var(--pr-w); height: 48px; border-top: 1px solid var(--hairline); touch-action: none; cursor: ns-resize; }
+.pr-vel { position: relative; width: var(--pr-w); height: 48px; border-top: 1px solid var(--hairline); touch-action: none; cursor: ns-resize; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pr-velbar { position: absolute; bottom: 0; width: 3px; margin-left: -1px; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--pr-note) 75%, transparent); pointer-events: none; }
 .pr-velbar[data-selected] { background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pr-note:hover { filter: none; } }

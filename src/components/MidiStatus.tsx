@@ -1,4 +1,4 @@
-// MidiStatusChip is new in maia-ui (not in merope), on the .status-pill look and the --live, --info and --warn tokens.
+// MidiStatusChip is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e), on the .status-pill look and the --live, --info and --warn tokens.
 //
 // MidiStatusChip (7 Dec 2026, made for ozo's synth pages): a small pill for the top of any page you can play with a
 // MIDI keyboard. It says what the page hears ("MIDI: KeyStep · ch 1") with a dot that lights for a moment on each

@@ -1,3 +1,4 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
 /* ChangeConfirm: a confirm dialog that names what will change (new in maia-ui, 7 Dec 2026). Dark glass, theme inks. */
 .change-confirm { display: flex; flex-direction: column; gap: 10px; }
 .change-confirm-summary { margin: 0; color: var(--ink-dim); }

@@ -1,3 +1,4 @@
+// ChordReadout and KeyConfidence are new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
 // ChordReadout is new in maia-ui: the name of what is being played, big and clear ("Dm", "C/E", "B♭m7♭5"), the notes
 // under it, a small line on what it is ("minor triad", "perfect fifth"), other likely names, and whether it fits a key.
 // KeyConfidence is its small partner: a key name with a three-step meter of how sure the guess is. The app does the

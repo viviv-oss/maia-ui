@@ -1,3 +1,4 @@
+// ChangeConfirm is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
 // ChangeConfirm (new in maia-ui, 7 Dec 2026): a confirm dialog that names exactly what will change before anything
 // does. Each row is one thing ("Live deployment": from → to); a permanent change says so in words; Cancel has focus
 // on open (so Return never says yes by accident); the confirm button names the action and is disabled while it runs;

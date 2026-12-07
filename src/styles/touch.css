@@ -18,6 +18,6 @@
   :where(.queue-block .queue-tools, .launcher-pin, .pin-button-reveal, .dock-head .dock-ctl, .side-panel-head .side-panel-tools) { opacity: 1; }
 }
 @media (pointer: coarse) {
-  :where(.tab, .segment, .fold-group-head, .outline-pill, .pill-button, .stepper button, .keys-btn, .console-tab) { min-height: 40px; }
+  :where(.tab, .segment, .np-handle, .np-fold, .np-grip, .try-bar button, .fold-group-head, .outline-pill, .pill-button, .stepper button, .keys-btn, .console-tab) { min-height: 40px; }
   :where(.fold-group-head) { padding-top: 10px; padding-bottom: 8px; }
 }

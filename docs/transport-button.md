@@ -14,7 +14,7 @@ what "everything" means.
 - **Words:** `transportWords(state, count)`: "3 playing", "Stopped · 3 held", "Silent". `compact` keeps only the count.
 - **Panic:** hold the pill for `panicHoldMs` (700), or press the Panic button. A long press does not also toggle.
 - **Meter:** a 34 px bar fed by `getLevel()` (linear 0..1), read about 20 times a second only while playing, on screen
-  and the tab visible, written to `--transport-level` without re-rendering. `transportMeter(level)` maps -60..0 dB to 0..1.
+  and the tab visible, written to `--master-transport-level` without re-rendering. `transportMeter(level)` maps -60..0 dB to 0..1.
 - **Accessibility:** a named group (`label`, "Master transport"); the main button's name says the action, the words and
   "Hold for Panic"; the words are a polite live region; 44 px targets on touch.
 - **Silent:** it never starts audio itself; it only calls `onToggle` and `onPanic` from a press.

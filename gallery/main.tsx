@@ -39,6 +39,7 @@ import { ChangeConfirmSection } from './change-confirm';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { MiniTransportSection } from './mini-transport';
+import { TransportButtonSection } from './transport-button';
 import { StationSection } from './station';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
@@ -679,6 +680,7 @@ function Gallery() {
         <LiveInputSection />
         <MidiStatusSection />
         <MiniTransportSection />
+        <TransportButtonSection />
         <StationSection />
         <MediaSection />
         <PlayOrbSection />

@@ -8,7 +8,7 @@ import {
   Help, IconButton, Keycap, LinkButton, Meter, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon, PillButton, PlayButton,
   PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, ScopeFrame, SearchField, SearchIcon,
   BarDraw, SectionHeading, Select, StepPads, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, Slider, StatusPill, StopIcon,
-  TextButton, TextField, TextLink, Toggle, Transport, VolumeIcon,
+  CommandLine, TextButton, TextField, TextLink, Toggle, Transport, VolumeIcon,
   TrackerGrid, MacroGraph, ClipLanes, SongMap, TrackerStack, TrackerBar, type GridPos, type GridSel, type Clip,
   CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
@@ -287,6 +287,7 @@ function PreferencesSection() {
           <SheetSection title="Fields" meta="native types">
             <TextField label="Display name" value={name} onChange={setName} placeholder="Your name" />
             <TextField label="Display name (labelStyle control)" labelStyle="control" value={name} onChange={setName} placeholder="Matches a Stepper's label" />
+            <CommandLine label="Shell" prompt="maia:~$" placeholder="type a command, Enter runs it, ↑ for history" history={['palette rose', 'sudo rave']} onRun={(l) => setName(l)} />
             <ColorPicker label="Accent colour" value={colour} onChange={setColour} />
             <SearchField value={query} onChange={setQuery} placeholder="Search presets" />
             <NumberField

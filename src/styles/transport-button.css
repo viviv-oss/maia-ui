@@ -16,10 +16,13 @@
 .master-transport.is-compact .master-transport-meter { width: 22px; }
 .master-transport.is-stopped .master-transport-main { border-color: color-mix(in srgb, var(--warn, #e0a030) 55%, var(--hairline-strong)); }
 .master-transport.is-idle .master-transport-main { opacity: 0.6; cursor: default; }
+.master-transport-stop { display: grid; place-items: center; width: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--hairline-strong); background: transparent; color: inherit; cursor: pointer; }
+.master-transport-stop:hover { border-color: var(--hairline-hover); }
+.master-transport-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .master-transport-panic {
   min-height: 28px; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--danger, #e05050) 60%, var(--hairline-strong));
   background: transparent; color: var(--danger, #e05050); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer;
 }
 .master-transport-panic:hover { background: color-mix(in srgb, var(--danger, #e05050) 14%, transparent); }
-@media (pointer: coarse) { .master-transport-main, .master-transport-panic { min-height: 44px; } }
+@media (pointer: coarse) { .master-transport-main, .master-transport-panic { min-height: 44px; } .master-transport-stop { width: 44px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .master-transport-meter-fill { transition: none; } }

@@ -10,8 +10,8 @@ describe('transportWords', () => {
   test('counts, held sources and silence', () => {
     expect(ui.transportWords('playing', 1)).toBe('1 playing');
     expect(ui.transportWords('playing', 3)).toBe('3 playing');
-    expect(ui.transportWords('stopped', 2)).toBe('Stopped · 2 held');
-    expect(ui.transportWords('stopped', 0)).toBe('Stopped');
+    expect(ui.transportWords('stopped', 2)).toBe('Paused · 2 held');
+    expect(ui.transportWords('stopped', 0)).toBe('Paused');
     expect(ui.transportWords('idle', 0)).toBe('Silent');
   });
 });
@@ -33,12 +33,12 @@ describe('TransportButton', () => {
     const html = renderToStaticMarkup(<ui.TransportButton state="playing" count={3} onToggle={noop} onPanic={noop} />);
     expect(html).toContain('role="group"');
     expect(html).toContain('aria-label="Master transport"');
-    expect(html).toContain('Stop all. 3 playing. Hold for Panic.');
+    expect(html).toContain('Pause all. 3 playing. Hold for Panic.');
     expect(html).not.toContain('master-transport-panic');
   });
   test('stopped: says what is held and shows Panic', () => {
     const html = renderToStaticMarkup(<ui.TransportButton state="stopped" count={2} onToggle={noop} onPanic={noop} />);
-    expect(html).toContain('Start again. Stopped · 2 held.');
+    expect(html).toContain('Play again. Paused · 2 held.');
     expect(html).toContain('master-transport-panic');
     expect(html).toContain('is-stopped');
   });
@@ -60,5 +60,45 @@ describe('transport-button.css', () => {
     expect(css).toContain('(pointer: coarse)');
     expect(css).toContain('min-height: 44px');
     expect(readFileSync(join(import.meta.dir, '../src/styles/index.css'), 'utf8')).toContain('transport-button.css');
+  });
+});
+
+describe('Stop and mute', () => {
+  test('the Stop button shows with onStop, never while idle', () => {
+    expect(renderToStaticMarkup(<ui.TransportButton state="playing" count={1} onToggle={noop} onStop={noop} onPanic={noop} />)).toContain('master-transport-stop');
+    expect(renderToStaticMarkup(<ui.TransportButton state="playing" count={1} onToggle={noop} onPanic={noop} />)).not.toContain('master-transport-stop');
+    expect(renderToStaticMarkup(<ui.TransportButton state="idle" count={0} onToggle={noop} onStop={noop} onPanic={noop} />)).not.toContain('master-transport-stop');
+  });
+  test('the volume popover grows a Mute switch and says Muted', () => {
+    const html = renderToStaticMarkup(<ui.VolumePopover value={0.8} onChange={noop} muted onMute={noop} />);
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('Unmute');
+    expect(html).toContain('volume-pop-mute is-on');
+    expect(renderToStaticMarkup(<ui.VolumePopover value={0.8} onChange={noop} />)).not.toContain('volume-pop-mute-switch');
+  });
+});
+
+describe('SoundLocator', () => {
+  const rows = [{ id: 'a', name: 'Deep and dubby', kind: 'radio station', where: 'Radio pop' }, { id: 'b', name: 'wubuw', kind: 'engine', muted: true, soloed: false }];
+  test('words', () => {
+    expect(ui.locateWords(0)).toBe('Nothing sounding');
+    expect(ui.locateWords(3)).toBe('3 sounding');
+  });
+  test('each row names the source, its kind and where, with the four actions named for it', () => {
+    const html = renderToStaticMarkup(<ui.SoundLocator rows={rows} getLevel={() => 0} onJump={noop} onSolo={noop} onMute={noop} onStop={noop} />);
+    expect(html).toContain('Deep and dubby');
+    expect(html).toContain('radio station · Radio pop');
+    for (const a of ['Go to Deep and dubby', 'Solo Deep and dubby', 'Mute wubuw', 'Stop wubuw']) expect(html).toContain(`aria-label="${a}"`);
+    expect(html).toContain('is-muted');
+  });
+  test('empty says so; actions not given are not drawn', () => {
+    expect(renderToStaticMarkup(<ui.SoundLocator rows={[]} getLevel={() => 0} />)).toContain('Nothing is making sound.');
+    expect(renderToStaticMarkup(<ui.SoundLocator rows={rows} getLevel={() => 0} onStop={noop} />)).not.toContain('Solo ');
+  });
+  test('the popover button carries the count and the panel starts closed', () => {
+    const html = renderToStaticMarkup(<ui.SoundLocatePopover count={2} rows={rows} getLevel={() => 0} />);
+    expect(html).toContain('aria-label="Locate sound: 2 sounding"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('hidden=""');
   });
 });

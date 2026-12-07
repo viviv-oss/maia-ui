@@ -1,3 +1,4 @@
+// New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e).
 // CommandLine: one line of a shell. A prompt, a monospace input, Enter runs the line, the up and down arrows walk the
 // history, Escape clears. For consoles that drive something (folof's shader shell, a test console). Dark only.
 import { useRef, useState, type KeyboardEvent } from 'react';

@@ -3,6 +3,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { CheckIcon, ChevronUpIcon, CopyIcon } from './Icons';
+import { useFinding } from './FindBar';
 
 export function Keycap({ children }: { children: ReactNode }) {
   return <kbd className="keycap">{children}</kbd>;
@@ -85,6 +86,7 @@ export function Collapsible({ title, meta, defaultOpen = false, open: openProp, 
     onOpenChange?.(next);
   };
   const id = useId();
+  const finding = useFinding();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!closeOnOutside || !open) return;
@@ -116,7 +118,7 @@ export function Collapsible({ title, meta, defaultOpen = false, open: openProp, 
         </button>
       </h3>
       <div className="collapsible-body" id={id} data-open={open} inert={!open}>
-        <div>{!lazy || open ? children : null}</div>
+        <div>{!lazy || open || finding ? children : null}</div>
       </div>
     </div>
   );

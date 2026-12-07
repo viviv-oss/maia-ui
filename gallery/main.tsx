@@ -36,6 +36,7 @@ import { TileGridSection } from './tile-grid';
 import { ChartsSection } from './charts';
 import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
+import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { MiniTransportSection } from './mini-transport';
@@ -678,6 +679,7 @@ function Gallery() {
         <ChartsSection />
         <WorkbenchSection />
         <ChangeConfirmSection />
+        <FindBarSection />
         <LiveInputSection />
         <MidiStatusSection />
         <MiniTransportSection />

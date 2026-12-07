@@ -78,6 +78,7 @@ export * from './components/Charts';
 export * from './components/LiveInput';
 export * from './components/MidiStatus';
 export * from './components/MiniTransport';
+export * from './components/TransportButton';
 export * from './components/Station';
 export * from './components/ChangeConfirm';
 export * from './components/Workbench';

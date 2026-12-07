@@ -1,0 +1,31 @@
+/* PaneTools (new in maia-ui, in the style of merope's controls @ snapshot/flow-engine): ZoomControl, CollapseCard, FloatingBar, PaneOverlay. Dark by the tokens, no white. */
+.zoom-control { display: inline-flex; align-items: center; gap: 6px; }
+.zoom-control-value { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--text-sm, 12px); color: var(--ink-dim); }
+.collapse-card { border: 1px solid var(--hairline); border-radius: var(--radius-field, 14px); background: var(--glass); overflow: clip; scroll-margin-top: 12px; }
+.collapse-card[data-picked] { border-color: var(--accent); }
+.collapse-card-head { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; background: var(--glass-strong, rgba(255,255,255,.04)); min-width: 0; }
+.collapse-card[data-open="true"] .collapse-card-head { border-bottom: 1px solid var(--hairline-soft); }
+.collapse-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16px; font-weight: 600; }
+.collapse-card-toggle:hover { background: rgba(255,255,255,.04); }
+.collapse-card-toggle:focus-visible { outline: 2px solid var(--live); outline-offset: 1px; }
+.collapse-card-chevron { display: grid; place-items: center; transition: transform .15s var(--ease); transform: rotate(180deg); }
+.collapse-card[data-open="true"] .collapse-card-chevron { transform: rotate(0deg); }
+.collapse-card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collapse-card-note { color: var(--ink-faint); font-size: var(--text-sm, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+.collapse-card-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.collapse-card-body { padding: 16px; }
+.floating-bar { position: sticky; z-index: 20; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 16px); margin-inline: auto; padding: 8px 12px;
+  border: 1px solid var(--hairline); border-radius: var(--radius-pill, 999px); background: rgba(14, 12, 22, .82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.floating-bar[data-edge="bottom"] { bottom: 12px; }
+.floating-bar[data-edge="top"] { top: 12px; }
+.pane-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 10, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: pane-overlay-in .14s var(--ease); }
+.pane-overlay-box { display: flex; flex-direction: column; width: min(100%, 1400px); max-height: 100%; border: 1px solid var(--hairline); border-radius: 18px; background: var(--field, #07070a); outline: none; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.pane-overlay-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--hairline-soft); }
+.pane-overlay-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-overlay-steps { display: inline-flex; align-items: center; gap: 6px; }
+.pane-overlay-pos { font-size: var(--text-sm, 12px); color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.pane-overlay-body { overflow: auto; padding: 20px; zoom: var(--pane-zoom, 1); }
+@keyframes pane-overlay-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pane-overlay { animation: none; } .collapse-card-chevron { transition: none; } }
+html[data-motion="reduce"] .pane-overlay, html[data-performance="on"] .pane-overlay { animation: none; }
+html[data-motion="reduce"] .collapse-card-chevron, html[data-performance="on"] .collapse-card-chevron { transition: none; }

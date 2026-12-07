@@ -22,3 +22,29 @@ html[data-motion="reduce"] .on-air .on-air-dot, html[data-performance="on"] .on-
 .station-card-act { display: flex; gap: 8px; margin-top: 2px; }
 .station-card .progress { margin: 2px 0; }
 @media (pointer: coarse) { .station-card-act .link-button, .station-card-act button { min-height: 44px; } }
+
+/* StationTile and StationGrid (7 Dec 2026): one tap target per station; the app sets --station-accent(-2). */
+.station-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .station-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+.station-grid > li { display: flex; min-width: 0; }
+.station-tile {
+  --station-accent: var(--ink); flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px;
+  padding: 12px; border-radius: 16px; border: 1px solid var(--hairline-soft); background: rgba(8, 8, 14, 0.62);
+  backdrop-filter: blur(10px); color: var(--ink); text-align: left; font: inherit; text-decoration: none; cursor: pointer;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+.station-tile:hover { border-color: color-mix(in srgb, var(--station-accent) 45%, transparent); background: rgba(14, 14, 22, 0.72); }
+.station-tile:focus-visible { outline: 2px solid var(--station-accent); outline-offset: 2px; }
+.station-tile.is-current { border-color: color-mix(in srgb, var(--station-accent) 70%, transparent); background: color-mix(in srgb, var(--station-accent) 8%, rgba(8, 8, 14, 0.7)); }
+.station-tile[data-state="off"] .station-tile-glyph { opacity: 0.6; }
+.station-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.station-tile-glyph { display: inline-flex; color: var(--station-accent); line-height: 0; }
+.station-tile-name { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.station-tile-line { font-size: var(--text-sm); color: var(--ink-dim); line-height: 1.3; }
+.station-tile-now { font-size: var(--text-xs, 11px); color: var(--ink); opacity: 0.86; line-height: 1.35; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.station-tile-act { margin-top: auto; padding-top: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--station-accent); }
+@media (prefers-reduced-motion: reduce) { .station-tile { transition: none; } }
+html[data-motion="reduce"] .station-tile, html[data-performance="on"] .station-tile { transition: none; }
+html[data-performance="on"] .station-tile { backdrop-filter: none; }

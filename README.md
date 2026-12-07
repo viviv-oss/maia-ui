@@ -99,7 +99,8 @@ Components (`src/index.ts`):
 
 - **OnAirDot and StationCard (new here):** a station list: the on-air light (live red, synced green, off grey; still
   under Reduce Motion and Performance mode), and a card with the station's title, what it plays, what is on now, a loop
-  bar and Tune in (a link or a button; `current` says Listening). See `docs/station.md`.
+  bar and Tune in (a link or a button; `current` says Listening). StationTile and StationGrid: one tap target per
+  station (glyph, name, line, what is on now) in a 2, 3 or 4 column grid. See `docs/station.md`.
 
 Every control grows to a 44 px target on touch screens (`pointer: coarse`).
 

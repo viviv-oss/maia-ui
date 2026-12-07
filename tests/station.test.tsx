@@ -59,6 +59,37 @@ describe('StationCard', () => {
   });
 });
 
+describe('StationTile and StationGrid', () => {
+  test('one link, named in one sentence, with its glyph, name, line and now', () => {
+    const html = renderToStaticMarkup(<ui.StationTile title="Deep and dubby" glyph={<i className="g" />} line="Deep house, dub techno" state="synced" now="Dub techno · bar 3 of 48" href="/s/deep-and-dubby" />);
+    expect(html.match(/<a /g)?.length).toBe(1);
+    expect(html).toContain('href="/s/deep-and-dubby"');
+    expect(html).toContain('aria-label="Tune in: Deep and dubby. Playing now: Dub techno · bar 3 of 48."');
+    expect(html).toContain('station-tile-glyph');
+    expect(html).toContain('Deep house, dub techno');
+    expect(html).not.toContain('<button');
+  });
+  test('a button with onTune; the current one says Listening', () => {
+    const b = renderToStaticMarkup(<ui.StationTile title="ozo live" state="live" onTune={() => {}} />);
+    expect(b).toContain('<button type="button"');
+    expect(b).toContain('aria-pressed="false"');
+    expect(b).toContain('aria-label="Tune in: ozo live. On air."');
+    const cur = renderToStaticMarkup(<ui.StationTile title="ozo live" state="off" stateLabel="Off air" href="/live/ozo-live" current />);
+    expect(cur).toContain('aria-current="page"');
+    expect(cur).toContain('Listening');
+    expect(cur).toContain('aria-label="Listening to ozo live. Off air."');
+  });
+  test('the label helper', () => {
+    expect(ui.stationTileLabel({ title: 'A', state: 'off' })).toBe('Tune in: A. Off air.');
+    expect(ui.stationTileLabel({ title: 'A', state: 'synced', now: 'x', tuneLabel: 'Play' })).toBe('Play: A. Playing now: x.');
+  });
+  test('the grid is a named list, one item per tile', () => {
+    const html = renderToStaticMarkup(<ui.StationGrid label="Stations"><ui.StationTile key="a" title="A" state="off" href="/a" /><ui.StationTile key="b" title="B" state="off" href="/b" /></ui.StationGrid>);
+    expect(html).toContain('<ul class="station-grid" aria-label="Stations">');
+    expect(html.match(/<li>/g)?.length).toBe(2);
+  });
+});
+
 describe('station.css', () => {
   const css = readFileSync(join(import.meta.dir, '../src/styles/station.css'), 'utf8');
   test('pulses stop under Reduce Motion and Performance mode', () => {
@@ -67,6 +98,12 @@ describe('station.css', () => {
   });
   test('Tune in is 44 px on touch', () => {
     expect(css).toMatch(/pointer: coarse\) \{ \.station-card-act \.link-button, \.station-card-act button \{ min-height: 44px; \}/);
+  });
+  test('tiles: 2, 3 then 4 columns, 44 px targets, still under Reduce Motion and Performance mode', () => {
+    expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(css).toMatch(/min-width: 960px\) \{ \.station-grid \{ grid-template-columns: repeat\(4/);
+    expect(css).toMatch(/\.station-tile \{[^}]*min-height: 44px/);
+    expect(css).toContain('html[data-motion="reduce"] .station-tile, html[data-performance="on"] .station-tile { transition: none; }');
   });
   test('is in the stylesheet', () => {
     expect(readFileSync(join(import.meta.dir, '../src/styles/index.css'), 'utf8')).toContain('@import "./station.css";');

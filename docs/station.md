@@ -17,3 +17,24 @@ New in maia-ui, 6 Dec 2026 (made for ozo fm's stations). A station list: channel
   `onTune`. `current` marks the station playing here (`aria-current`, "Listening").
 - Reduce Motion (the media query or `html[data-motion="reduce"]`) and Performance mode (`html[data-performance="on"]`)
   keep the dot still. The button is 44 px tall on touch screens. Dark only, like the rest of maia-ui.
+
+## StationTile and StationGrid
+
+New 7 Dec 2026 (ozo fm's stations home). A grid of stations where each tile is one tap target.
+
+```tsx
+<StationGrid label="Stations">
+  <StationTile key="deep" title="Deep and dubby" glyph={<GlyphMark parts={DEEP} size={28} />} line="Deep house, dub techno"
+    state="synced" now="Dub techno · bar 12 of 48" href="/s/deep-and-dubby" style={{ '--station-accent': '#7cf3ff' }} />
+</StationGrid>
+```
+
+- **StationTile** is a link (`href`) or a button (`onTune`), the whole tile, at least 44 px. Inside: the `glyph` (any
+  node, drawn in `--station-accent`), the on-air dot, the name, `line`, `now` (two lines at most) and the action word
+  (`tuneLabel`, default "Tune in"; "Listening" when `current`, which sets `aria-current="page"` on a link or
+  `aria-pressed` on a button).
+- It is named in one sentence (`stationTileLabel`): "Tune in: Deep and dubby. Playing now: Dub techno, bar 12 of 48."
+  The parts inside are hidden from screen readers, so nothing is read twice.
+- **StationGrid** is a `ul` named by `label`, one `li` per tile: 2 columns, 3 from 640 px, 4 from 960 px.
+- Colours are the app's: `--station-accent` (glyph, edge, action word) and `--station-accent-2` if the glyph uses one.
+  The hover is a short colour change, off under Reduce Motion and Performance mode (which also drops the blur).

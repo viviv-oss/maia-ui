@@ -81,7 +81,8 @@
 .channel-strip[data-selected] { border-color: var(--hairline-hover); }
 .channel-strip-head { display: grid; justify-items: center; gap: 2px; width: 100%; }
 .channel-strip-kind { font-size: var(--text-xs); color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
-.channel-strip-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: var(--text-sm); }
+.channel-strip-name { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; overflow: hidden; color: var(--ink); font-size: var(--text-sm); }
+.channel-strip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .channel-strip-warn { font-size: var(--text-xs); color: var(--warn); text-align: center; }
 .channel-strip-slot { width: 100%; display: grid; gap: var(--space-1); justify-items: center; }
 .channel-strip-body { display: flex; gap: var(--space-2); align-items: stretch; height: 170px; }
@@ -91,4 +92,4 @@
 .channel-strip .send-row { flex-direction: column; align-items: center; }
 .channel-strip .select-row, .channel-strip .select-wrap, .channel-strip select { width: 100%; max-width: 100%; min-width: 0; }
 
-.channel-strip-icon { display: inline-grid; place-items: center; margin-right: 4px; vertical-align: -2px; color: var(--engine, var(--ink-dim)); }
+.channel-strip-icon { flex: none; display: inline-grid; place-items: center; color: var(--engine, var(--ink-dim)); }

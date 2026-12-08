@@ -157,7 +157,10 @@ export function ChannelStrip({ name, icon, kind, level, still = false, fader, pa
     <section className="channel-strip" aria-label={`${name} strip`} data-selected={selected ? '' : undefined} onPointerDown={onSelect} onFocus={onSelect}>
       <header className="channel-strip-head">
         {kind ? <span className="channel-strip-kind">{kind}</span> : null}
-        <span className="channel-strip-name" title={name}>{icon ? <span className="channel-strip-icon" aria-hidden="true">{icon}</span> : null}{name}</span>
+        <span className="channel-strip-name" title={name}>
+          {icon ? <span className="channel-strip-icon" aria-hidden="true">{icon}</span> : null}
+          <span className="channel-strip-label">{name}</span>
+        </span>
         {warning ? <span className="channel-strip-warn" role="status">{warning}</span> : null}
       </header>
       {inserts ? <div className="channel-strip-slot" data-slot="inserts">{inserts}</div> : null}

@@ -211,66 +211,47 @@
   color: var(--ink-faint);
 }
 
-/* Tooltip ----------------------------------------------------------------- */
+/* Tooltip — portalled + placeTooltip (flip/shift); Streams/cockpit glass language. */
 
 .tooltip-anchor {
   position: relative;
   display: inline-flex;
+  vertical-align: middle;
 }
 
 .tooltip-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  z-index: 55;
+  z-index: 80;
   width: max-content;
-  max-width: 260px;
-  padding: 5px 9px;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  background: var(--glass-strong);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
-  font-size: 11px;
-  line-height: 1.4;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--live, #7cf3ff) 22%, var(--hairline));
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--glass-strong, #101018) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--live, #7cf3ff) 10%, transparent),
+    0 12px 36px -12px rgba(0, 0, 0, 0.85);
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink);
   text-align: left;
   white-space: normal;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 3px);
   transition:
-    opacity 0.16s ease,
-    transform 0.2s var(--ease),
-    visibility 0s linear 0.16s;
-}
-
-.tooltip-bubble[data-side="bottom"] {
-  top: calc(100% + 8px);
-  bottom: auto;
-  transform: translate(-50%, -3px);
-}
-
-.tooltip-bubble[data-side="left"] {
-  left: auto;
-  right: calc(100% + 10px);
-  top: 50%;
-  bottom: auto;
-  transform: translate(3px, -50%);
+    opacity 0.14s ease,
+    visibility 0s linear 0.14s;
 }
 
 .tooltip-bubble[data-shown] {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 0.16s ease,
-    transform 0.2s var(--ease);
+  transition: opacity 0.14s ease;
 }
-
-.tooltip-bubble[data-side="left"][data-shown] { transform: translate(0, -50%); }
 
 /* Toasts ------------------------------------------------------------------ */
 
@@ -407,12 +388,13 @@
 }
 
 .combobox-list {
+  /* Clamp to the viewport so long option lists (lead voices, mixer panes) never run off-screen. */
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   z-index: 50;
-  max-height: 260px;
+  max-height: min(260px, calc(100dvh - 24px));
   margin: 6px 0 0;
   padding: 5px;
   overflow-y: auto;

@@ -3,10 +3,23 @@
 .tile-layout { width: 100%; height: 100%; min-height: 0; min-width: 0; }
 .tile-layout > .tile, .tile-layout .split-pane-a > .tile, .tile-layout .split-pane-b > .tile { height: 100%; }
 .tile { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--hairline-soft); border-radius: var(--radius-card, 14px); background: rgba(255, 255, 255, 0.015); overflow: hidden; }
+/* Nested inside a dock/bottom sheet: square chrome so corners aren't double-rounded against the host. */
+.bottom-panel .tile,
+.dock-panel .tile,
+.tile-layout[data-flush] .tile { border-radius: 0; }
+.bottom-panel .tile-layout > .tile,
+.bottom-panel .tile-layout .split-pane-a > .tile,
+.bottom-panel .tile-layout .split-pane-b > .tile { border-color: var(--hairline-soft); }
 .tile-head { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 6px 3px 8px; border-bottom: 1px solid var(--hairline-soft); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .tile-head:active { cursor: grabbing; }
-.tile-pick { font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; cursor: pointer; }
-.tile-pick:hover, .tile-pick:focus-visible { border-color: var(--hairline); color: var(--ink); outline: none; }
+/* Compact Combobox in the header (replaces the native <select class="tile-pick">). */
+.tile-head > .combobox { flex: 0 1 160px; min-width: 88px; max-width: 200px; }
+.tile-head .combobox-field { min-height: 26px; border-radius: 6px; background: transparent; }
+.tile-head .combobox-field input { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; color: var(--ink-dim); }
+.tile-head .combobox-field input:focus { color: var(--ink); }
+.tile-head .combobox-list { text-transform: none; letter-spacing: 0; z-index: 40; }
+.tile-pick-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); padding: 2px 4px; }
+.tile[data-head="off"] .tile-body { padding-top: 6px; }
 .tile-tools { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; }
 .tile-btns { display: inline-flex; gap: 2px; }
 .tile-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink-faint); cursor: pointer; }

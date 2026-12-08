@@ -164,6 +164,25 @@ describe('overlays', () => {
     expect(out).toContain('role="tooltip"');
   });
 
+  test('placeTooltip flips and shifts to stay in the viewport', () => {
+    const a = { left: 10, right: 40, top: 10, bottom: 30, width: 30, height: 20 };
+    // prefer top near the top edge → flips below
+    const flip = ui.placeTooltip(a, 120, 40, 'top', 400, 300);
+    expect(flip.side).toBe('bottom');
+    expect(flip.top).toBeGreaterThanOrEqual(8);
+    expect(flip.left).toBeGreaterThanOrEqual(8);
+    expect(flip.left + 120).toBeLessThanOrEqual(400 - 8);
+    // prefer left near the left edge → flips right, still inside
+    const side = ui.placeTooltip(a, 100, 30, 'left', 400, 300);
+    expect(side.side).toBe('right');
+    expect(side.left).toBeGreaterThanOrEqual(8);
+    // shift when centered tip would overflow the right edge
+    const edge = { left: 350, right: 380, top: 100, bottom: 120, width: 30, height: 20 };
+    const shift = ui.placeTooltip(edge, 120, 28, 'top', 400, 300);
+    expect(shift.left + 120).toBeLessThanOrEqual(400 - 8);
+    expect(shift.side).toBe('top');
+  });
+
   test('ToastStack puts errors in an assertive region', () => {
     const out = html(<ui.ToastStack onDismiss={noop} toasts={[{ id: 1, text: 'Saved' }, { id: 2, text: 'Failed', tone: 'error' }]} />);
     expect(out).toMatch(/aria-live="polite"[^]*Saved/);

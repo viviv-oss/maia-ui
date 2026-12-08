@@ -20,6 +20,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ChevronUpIcon, CloseIcon } from './Icons';
 import type { Tone } from './Forms';
+import { placePanel } from './PanelPortal';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -218,20 +219,27 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
   const close = useRef(onClose);
   close.current = onClose;
   const typed = useRef({ text: '', at: 0 });
-  const [pos, setPos] = useState(at);
+  const [pos, setPos] = useState<{ x: number; y: number } | undefined>(at);
   const actions = items.filter(isAction);
   const [active, setActive] = useState(() => actions.findIndex((a) => !a.disabled));
 
   useLayoutEffect(() => {
-    if (at && box.current) {
-      const r = box.current.getBoundingClientRect();
+    const el = box.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (at) {
       setPos({
         x: Math.max(6, Math.min(at.x, innerWidth - r.width - 6)),
         y: Math.max(6, at.y + r.height > innerHeight - 6 ? at.y - r.height : at.y),
       });
+    } else if (anchor?.current) {
+      const a = anchor.current.getBoundingClientRect();
+      const preferLeft = align === 'end' ? a.right - r.width : a.left;
+      const p = placePanel(a, r.width, r.height, innerWidth, innerHeight);
+      setPos({ x: Math.max(6, Math.min(preferLeft, innerWidth - r.width - 6)), y: p.top });
     }
-    box.current?.focus();
-  }, [at?.x, at?.y]);
+    el.focus();
+  }, [at?.x, at?.y, align, anchor]);
   useEffect(() => {
     const down = (e: Event) => {
       const t = e.target as Node;
@@ -285,15 +293,17 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
   };
 
   let n = -1;
-  const placed: CSSProperties = at
-    ? { position: 'fixed', left: pos?.x ?? at.x, top: pos?.y ?? at.y }
-    : align === 'end'
-      ? { right: 0 }
-      : { left: 0 };
+  const placed: CSSProperties = pos
+    ? { position: 'fixed', left: pos.x, top: pos.y }
+    : at
+      ? { position: 'fixed', left: at.x, top: at.y }
+      : align === 'end'
+        ? { right: 0 }
+        : { left: 0 };
   return (
     <div
       ref={box}
-      className={at ? 'popover-menu at-point' : 'popover-menu'}
+      className={at || pos ? 'popover-menu at-point' : 'popover-menu'}
       role="menu"
       aria-label={label}
       aria-activedescendant={active >= 0 ? `${uid}-item-${active}` : undefined}
@@ -387,20 +397,52 @@ export function Dropdown({ label, items, trigger, align = 'start', className = '
 
 /* Tooltip ----------------------------------------------------------------- */
 
+export type TipSide = 'top' | 'bottom' | 'left' | 'right';
+
+/** Where a tooltip of `w`×`h` goes beside an anchor: prefer `side`, flip if it does not fit, then shift to stay in the viewport. Pure (tested). */
+export function placeTooltip(
+  a: { left: number; right: number; top: number; bottom: number; width: number; height: number },
+  w: number, h: number, prefer: TipSide, vw: number, vh: number, gap = 8, margin = 8,
+): { left: number; top: number; side: TipSide } {
+  const fits = (side: TipSide) => {
+    if (side === 'top') return a.top - gap - h >= margin;
+    if (side === 'bottom') return a.bottom + gap + h <= vh - margin;
+    if (side === 'left') return a.left - gap - w >= margin;
+    return a.right + gap + w <= vw - margin;
+  };
+  const flip: Record<TipSide, TipSide> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+  let side = prefer;
+  if (!fits(side) && fits(flip[side])) side = flip[side];
+  let left: number, top: number;
+  if (side === 'top' || side === 'bottom') {
+    left = a.left + a.width / 2 - w / 2;
+    top = side === 'top' ? a.top - gap - h : a.bottom + gap;
+  } else {
+    left = side === 'left' ? a.left - gap - w : a.right + gap;
+    top = a.top + a.height / 2 - h / 2;
+  }
+  left = Math.max(margin, Math.min(left, vw - margin - w));
+  top = Math.max(margin, Math.min(top, vh - margin - h));
+  return { left, top, side };
+}
+
 export interface TooltipProps {
   content: ReactNode;
   /** One focusable element (a button, a link). It gets aria-describedby. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
-  /** Where it shows; 'left' is for a control at the right edge (a GlyphStrip button). */
-  side?: 'top' | 'bottom' | 'left';
+  /** Preferred side; flips and shifts to stay on screen. */
+  side?: TipSide;
   /** Hover delay in ms. Focus shows it at once. */
   delay?: number;
 }
 
-/** A small label that shows on hover (after a short delay) and on keyboard focus, and hides on Escape. */
+/** A glass tip on hover/focus, portalled to body so clipped parents can't hide it. Flips and shifts at screen edges. */
 export function Tooltip({ content, children, side = 'top', delay = 450 }: TooltipProps) {
   const id = useId();
+  const anchor = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(false);
+  const [place, setPlace] = useState<{ left: number; top: number; side: TipSide }>({ left: -9999, top: -9999, side });
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const show = (wait: number) => {
@@ -411,9 +453,37 @@ export function Tooltip({ content, children, side = 'top', delay = 450 }: Toolti
     window.clearTimeout(timer.current);
     setShown(false);
   };
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const run = () => {
+      const a = anchor.current?.getBoundingClientRect();
+      const el = bubble.current;
+      if (!a || !el) return;
+      setPlace(placeTooltip(a, el.offsetWidth || 160, el.offsetHeight || 32, side, innerWidth, innerHeight));
+    };
+    run();
+    const raf = requestAnimationFrame(run);
+    addEventListener('resize', run);
+    addEventListener('scroll', run, true);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', run); removeEventListener('scroll', run, true); };
+  }, [shown, side, content]);
   const child = isValidElement(children) ? cloneElement(children, { 'aria-describedby': id }) : children;
+  const tip = (
+    <span
+      id={id}
+      ref={bubble}
+      role="tooltip"
+      className="tooltip-bubble"
+      data-side={place.side}
+      data-shown={shown || undefined}
+      style={typeof document !== 'undefined' ? { position: 'fixed', left: place.left, top: place.top } : undefined}
+    >
+      {content}
+    </span>
+  );
   return (
     <span
+      ref={anchor}
       className="tooltip-anchor"
       onPointerEnter={(e) => e.pointerType === 'mouse' && show(delay)}
       onPointerLeave={hide}
@@ -422,9 +492,7 @@ export function Tooltip({ content, children, side = 'top', delay = 450 }: Toolti
       onKeyDown={(e) => e.key === 'Escape' && shown && (e.stopPropagation(), hide())}
     >
       {child}
-      <span id={id} role="tooltip" className="tooltip-bubble" data-side={side} data-shown={shown || undefined}>
-        {content}
-      </span>
+      {typeof document !== 'undefined' ? createPortal(tip, document.body) : tip}
     </span>
   );
 }

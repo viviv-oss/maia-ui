@@ -34,7 +34,10 @@
 .command-group { color: var(--ink-faint); font-size: var(--text-xs); min-width: 64px; text-align: right; }
 .command-empty { padding: 14px; color: var(--ink-faint); text-align: center; margin: 0; }
 
-.context-menu { min-width: 220px; padding: 6px; font-family: var(--font); letter-spacing: 0; }
+.context-menu { min-width: 220px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 6px; font-family: var(--font); letter-spacing: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; }
+.context-menu .context-find { flex: none; position: sticky; top: 0; z-index: 1; }
+.context-menu .context-title { flex: none; }
+.context-menu-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .context-find { width: 100%; box-sizing: border-box; margin: 2px 0 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--hairline-soft); background: var(--field); color: var(--ink); font: inherit; font-size: var(--text-sm); outline: 0; }
 .context-find:focus-visible { border-color: var(--accent, #8fb3ff); }
 .context-menu .popover-heading { padding: 10px 10px 4px; }
@@ -98,9 +101,7 @@
 .dock-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--hairline); flex: none; }
 .dock-tip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .dock-tip .kbd { font-size: 10px; }
-/* tooltips at the right end of a header align to the button's right edge, so they stay on screen */
-.dock-ctl .tooltip-bubble { left: auto; right: 0; transform: translate(0, 3px); }
-.dock-ctl .tooltip-bubble[data-shown] { transform: none; }
+/* Tooltips portal + placeTooltip; dock tip content keeps its own spacing. */
 @media (pointer: coarse) { .dock-panel { --dock-hit: 44px; --dock-icon: 18px; } .dock-ctl { gap: 0; } }
 .dock-body { flex: 1; min-height: 0; overflow: auto; padding: 10px var(--dock-pad) var(--dock-pad); }
 /* folded: no body, even where an app gives the body its own display (a grid) */

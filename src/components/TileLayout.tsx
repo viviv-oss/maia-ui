@@ -7,7 +7,8 @@
 // and close (its space goes to its neighbour). Drag a pane's header onto another pane: near an edge docks it on that
 // side, the middle swaps the two. Dividers drag (SplitPane: keys too). The tree is saved per storage key. Narrower
 // than `stackBelow` px, the panes stack in a column (their order kept). The tree maths is pure and tested.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Combobox, Tooltip } from './Overlays';
 import { SplitPane } from './SplitPane';
 
 export type Tile = { kind: 'pane'; id: string } | { kind: 'split'; dir: 'row' | 'column'; ratio: number; a: Tile; b: Tile };
@@ -110,12 +111,16 @@ export interface TileLayoutProps {
   stackBelow?: number;
   /** Bring a pane into view: when `id` isn't shown it takes the place of the last pane (bump `n` to ask again). */
   reveal?: { id: string; n: number } | null;
+  /** Show the pane Combobox in each tile head (default true). Hosts that pick panes in their own rail pass false. */
+  showPick?: boolean;
+  /** Hide the whole tile head (pick, tools, split/expand/close). Use when the host owns that chrome. */
+  hideHead?: boolean;
   className?: string;
 }
 
 const ICON = { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, className }: TileLayoutProps) {
+export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, showPick = true, hideHead = false, className }: TileLayoutProps) {
   const known = Object.keys(panes);
   const [tree, setTree] = useState<Tile>(() => { if (!storageKey) return initial; try { return readTiles(JSON.parse(localStorage.getItem(storageKey) ?? 'null'), known, initial); } catch { return initial; } });
   const [max, setMax] = useState<string | null>(null);
@@ -150,23 +155,46 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
 
+  const pickOptions = useMemo(() => known.map((k) => ({ value: k, label: panes[k]!.title })), [known, panes]);
+
   const pane = (id: string) => {
     const p = panes[id]!;
     const d = drop?.id === id ? drop.edge : undefined;
     return (
-      <div className="tile" data-tile-id={id} data-drop={d}>
-        <header className="tile-head" onPointerDown={startMove(id)} title="Drag onto another pane: an edge docks it there, the middle swaps them">
-          <select className="tile-pick" value={id} aria-label="What this pane shows" onChange={(e) => update((t) => replaceTile(t, id, e.target.value))}>
-            {known.map((k) => <option key={k} value={k}>{panes[k]!.title}</option>)}
-          </select>
-          <span className="tile-tools">{p.tools}</span>
-          <span className="tile-btns">
-            <button type="button" className="tile-btn" disabled={!free.length} aria-label={`Split ${p.title} to the right`} title={free.length ? 'Split right' : 'Every pane is shown'} onClick={() => update((t) => splitTile(t, id, free[0]!, 'right'))}><svg {...ICON}><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M8 3v10" /></svg></button>
-            <button type="button" className="tile-btn" disabled={!free.length} aria-label={`Split ${p.title} downwards`} title={free.length ? 'Split down' : 'Every pane is shown'} onClick={() => update((t) => splitTile(t, id, free[0]!, 'bottom'))}><svg {...ICON}><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M2 8h12" /></svg></button>
-            <button type="button" className="tile-btn" aria-pressed={max === id} aria-label={max === id ? `Restore ${p.title}` : `Expand ${p.title}`} title={max === id ? 'Restore' : 'Expand'} onClick={() => setMax(max === id ? null : id)}><svg {...ICON}>{max === id ? <path d="M6 2v4H2M10 14v-4h4M2 6l4-4M14 10l-4 4" /> : <path d="M10 2h4v4M6 14H2v-4M14 2l-4 4M2 14l4-4" />}</svg></button>
-            <button type="button" className="tile-btn" disabled={shown.length < 2} aria-label={`Close ${p.title}`} title="Close (its space goes to its neighbour)" onClick={() => { if (max === id) setMax(null); update((t) => closeTile(t, id)); }}><svg {...ICON}><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
-          </span>
-        </header>
+      <div className="tile" data-tile-id={id} data-drop={d} data-head={hideHead ? 'off' : undefined}>
+        {hideHead ? null : (
+          <header className="tile-head" onPointerDown={startMove(id)} aria-label="Drag onto another pane: an edge docks it there, the middle swaps them">
+            {showPick ? (
+              <Combobox
+                label="What this pane shows"
+                hideLabel
+                value={id}
+                options={pickOptions}
+                onChange={(next) => { if (next && next !== id && next in panes) update((t) => replaceTile(t, id, next)); }}
+                placeholder={p.title}
+                emptyText="No pane matches"
+                limit={40}
+              />
+            ) : (
+              <span className="tile-pick-label">{p.title}</span>
+            )}
+            <span className="tile-tools">{p.tools}</span>
+            <span className="tile-btns">
+              <Tooltip side="bottom" content={free.length ? 'Split vertical — add a pane to the right (side by side)' : 'Every pane is already shown'}>
+                <button type="button" className="tile-btn" disabled={!free.length} aria-label={`Split ${p.title} side by side`} onClick={() => update((t) => splitTile(t, id, free[0]!, 'right'))}><svg {...ICON}><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M8 3v10" /></svg></button>
+              </Tooltip>
+              <Tooltip side="bottom" content={free.length ? 'Split horizontal — add a pane below (stacked)' : 'Every pane is already shown'}>
+                <button type="button" className="tile-btn" disabled={!free.length} aria-label={`Split ${p.title} stacked`} onClick={() => update((t) => splitTile(t, id, free[0]!, 'bottom'))}><svg {...ICON}><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M2 8h12" /></svg></button>
+              </Tooltip>
+              <Tooltip side="bottom" content={max === id ? 'Restore this pane to the layout' : 'Expand this pane to fill the layout'}>
+                <button type="button" className="tile-btn" aria-pressed={max === id} aria-label={max === id ? `Restore ${p.title}` : `Expand ${p.title}`} onClick={() => setMax(max === id ? null : id)}><svg {...ICON}>{max === id ? <path d="M6 2v4H2M10 14v-4h4M2 6l4-4M14 10l-4 4" /> : <path d="M10 2h4v4M6 14H2v-4M14 2l-4 4M2 14l4-4" />}</svg></button>
+              </Tooltip>
+              <Tooltip side="bottom" content="Close this pane — its space goes to its neighbour">
+                <button type="button" className="tile-btn" disabled={shown.length < 2} aria-label={`Close ${p.title}`} onClick={() => { if (max === id) setMax(null); update((t) => closeTile(t, id)); }}><svg {...ICON}><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
+              </Tooltip>
+            </span>
+          </header>
+        )}
         <div className="tile-body">{p.render()}</div>
       </div>
     );

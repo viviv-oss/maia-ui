@@ -176,23 +176,43 @@ export interface ContextMenuProps {
   findPlaceholder?: string;
 }
 
-/** A right-click menu at a point that flips to stay on screen. Arrows move, Return runs, Escape or Tab closes. */
+/** A right-click menu at a point that flips and clamps to the viewport (scrolls when tall). Arrows move, Return runs, Escape or Tab closes. */
 export function ContextMenu({ at, sections, onClose, title, find, findPlaceholder = 'Find an action' }: ContextMenuProps) {
   const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   const close = useRef(onClose); close.current = onClose;
   const [q, setQ] = useState(''), [active, setActive] = useState(0), [pos, setPos] = useState(at);
+  const [maxH, setMaxH] = useState<number | undefined>(undefined);
+  // Built-in typeahead when the host didn't pass `find` but the menu is long (effects lists, etc.).
+  const many = useMemo(() => sections.reduce((n, s) => n + s.items.length, 0) >= 8, [sections]);
+  const filter = find ?? (many ? (query: string) => {
+    const t = query.trim().toLowerCase();
+    return sections.flatMap((s) => s.items).filter((it) => !t || `${it.label} ${it.sub ?? ''} ${it.hint ?? ''} ${it.id}`.toLowerCase().includes(t));
+  } : undefined);
   useLayoutEffect(() => {
-    const r = box.current!.getBoundingClientRect();
-    setPos({ x: Math.max(6, Math.min(at.x, innerWidth - r.width - 6)), y: Math.max(6, at.y + r.height > innerHeight - 6 ? at.y - r.height : at.y) });
-    (input.current ?? box.current)?.focus();
-  }, [at.x, at.y]);
+    const el = box.current;
+    if (!el) return;
+    const margin = 8;
+    const roomBelow = innerHeight - at.y - margin;
+    const roomAbove = at.y - margin;
+    const preferBelow = roomBelow >= Math.min(220, roomAbove) || roomBelow >= roomAbove;
+    const cap = Math.max(160, preferBelow ? roomBelow : roomAbove);
+    setMaxH(cap);
+    const r = el.getBoundingClientRect();
+    const h = Math.min(r.height, cap);
+    const y = preferBelow ? at.y : Math.max(margin, at.y - h);
+    setPos({
+      x: Math.max(margin, Math.min(at.x, innerWidth - Math.min(r.width, innerWidth - margin * 2) - margin)),
+      y: Math.max(margin, Math.min(y, innerHeight - h - margin)),
+    });
+    (input.current ?? el)?.focus();
+  }, [at.x, at.y, q, sections]);
   useEffect(() => {
     const down = (e: Event) => { if (!box.current?.contains(e.target as Node)) close.current(); };
     const blur = () => close.current();
     addEventListener('pointerdown', down, true); addEventListener('blur', blur); addEventListener('resize', blur);
     return () => { removeEventListener('pointerdown', down, true); removeEventListener('blur', blur); removeEventListener('resize', blur); };
   }, []);
-  const found = useMemo(() => (find && q.trim() ? find(q) : null), [q, find]);
+  const found = useMemo(() => (filter && q.trim() ? filter(q) : null), [q, filter]);
   const flat = found ?? sections.flatMap((s) => s.items);
   const runnable = flat.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0);
   const cur = runnable.includes(active) ? active : runnable[0] ?? -1;
@@ -216,17 +236,19 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
   );
   return (
     <div ref={box} className="popover-menu at-point context-menu" role="menu" aria-label={title || 'Actions'} tabIndex={-1}
-      style={{ position: 'fixed', left: pos.x, top: pos.y }} onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
+      style={{ position: 'fixed', left: pos.x, top: pos.y, maxHeight: maxH }} onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="popover-heading context-title">{title}</div>}
-      {find && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
-      {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
-        : sections.map((s, si) => (
-          <div key={si} role="group" aria-label={s.title}>
-            {si > 0 && <hr className="popover-separator" />}
-            {s.title && <div className="popover-heading" role="presentation">{s.title}</div>}
-            {s.items.map((it) => row(it, n++))}
-          </div>
-        ))}
+      {filter && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
+      <div className="context-menu-body">
+        {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
+          : sections.map((s, si) => (
+            <div key={si} role="group" aria-label={s.title}>
+              {si > 0 && <hr className="popover-separator" />}
+              {s.title && <div className="popover-heading" role="presentation">{s.title}</div>}
+              {s.items.map((it) => row(it, n++))}
+            </div>
+          ))}
+      </div>
     </div>
   );
 }

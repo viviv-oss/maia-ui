@@ -1,0 +1,40 @@
+/* BottomPanel (src/components/BottomPanel.tsx), new in maia-ui (not in merope @ snapshot/flow-engine, df1621e), 7 Dec 2026: a panel across the foot of the page, in columns.
+   Same quiet-row header as SidePanel. Tokens only. */
+.bottom-panel { --dock-hit: 28px; --dock-icon: 15px; --bp-pad: 14px; position: fixed; right: 8px; bottom: 8px; z-index: 71; display: flex; flex-direction: column; min-height: 0; color: var(--ink);
+  border: 1px solid var(--hairline); border-radius: 14px; background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4)));
+  box-shadow: var(--shadow-sheet, 0 20px 60px rgb(0 0 0 / 0.5)); animation: bottom-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bottom-panel[data-mode="floating"] { right: auto; bottom: auto; z-index: 74; }
+.bottom-panel[data-presence="out"] { animation: bottom-panel-out 180ms cubic-bezier(0.4, 0, 0.8, 0.4) both; pointer-events: none; }
+@keyframes bottom-panel-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes bottom-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(18px); } }
+@keyframes bottom-panel-fade { from { opacity: 0; } to { opacity: 1; } }
+.bottom-panel-grip { position: absolute; left: 14px; right: 14px; top: -5px; height: 10px; cursor: ns-resize; touch-action: none; border-radius: 5px; user-select: none; -webkit-user-select: none; z-index: 2; }
+.bottom-panel-grip::after { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 2px; translate: -50% 0; border-radius: 1px; background: var(--ink-faint); opacity: 0; transition: opacity 0.18s ease; }
+.bottom-panel-grip:hover::after, .bottom-panel-grip:focus-visible::after { opacity: 0.8; }
+.bottom-panel-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.bottom-panel-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: calc(var(--dock-hit) + 8px); padding: 4px 6px 4px var(--bp-pad); border-bottom: 1px solid var(--hairline-soft); }
+.bottom-panel[data-mode="floating"] .bottom-panel-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bottom-panel-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bottom-panel-tools { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.bottom-panel-head .bottom-panel-tools { opacity: 0.55; transition: opacity 0.18s ease; }
+.bottom-panel-head:is(:hover, :focus-within) .bottom-panel-tools { opacity: 1; }
+.bottom-panel-body { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.bottom-panel-strip { height: 44px; min-height: 0; flex-direction: row; align-items: center; gap: 8px; padding: 0 6px 0 var(--bp-pad); }
+.bottom-panel-strip .bottom-panel-title { flex: none; }
+.bottom-strip-slot { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+/* columns */
+.bottom-column { flex: none; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--hairline-soft); }
+.bottom-column-title { flex: none; margin: 0; padding: 10px var(--bp-pad) 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+.bottom-column-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 12px; scrollbar-width: thin; }
+.bottom-sheet-pops { --bsheet-z: 85; }
+@media (pointer: coarse) { .bottom-panel { --dock-hit: 44px; --dock-icon: 18px; } .bottom-panel-head .bottom-panel-tools { opacity: 1; } .bottom-panel-grip { height: 20px; top: -10px; } }
+@media (prefers-reduced-motion: reduce) { .bottom-panel { animation: bottom-panel-fade 120ms linear both; } .bottom-panel[data-presence="out"] { animation: bottom-panel-fade 120ms linear reverse both; } .bottom-panel-grip::after, .bottom-panel-head .bottom-panel-tools { transition: none; } }
+html[data-motion="reduce"] .bottom-panel, html[data-performance="on"] .bottom-panel { animation: bottom-panel-fade 120ms linear both; }
+html[data-motion="reduce"] .bottom-panel[data-presence="out"], html[data-performance="on"] .bottom-panel[data-presence="out"] { animation: bottom-panel-fade 120ms linear reverse both; }
+/* a DockDeck's PanelDock inside the panel: windows docked to the 'panel' side sit side by side, one column each */
+.bottom-panel .dock-panel-host { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bottom-panel .dock-panel-host .dock-zone-body { flex-direction: row; align-items: stretch; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.bottom-panel .dock-panel-host[data-mode="tabs"] .dock-zone-body { overflow: hidden; }
+.bottom-panel .dock-panel-host .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 0 0 auto; width: 300px; max-height: 100%; height: 100%; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; }
+.bottom-panel .dock-panel-host[data-mode="tabs"] .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 1 1 auto; width: auto; }
+.bottom-panel-close { margin-left: 2px; }

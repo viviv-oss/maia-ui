@@ -24,6 +24,7 @@ import { QrSection } from './qr';
 import { SplitPaneSection } from './split-pane';
 import { PaneToolsSection } from './pane-tools';
 import { RailSection } from './rail';
+import { BottomPanelSection } from './bottom-panel';
 import { ContextRailSection } from './context-rail';
 import { BottomTabBarSection } from './bottom-tab-bar';
 import { HoloFoilSection } from './holo-foil';
@@ -667,6 +668,7 @@ function Gallery() {
         <SplitPaneSection />
         <PaneToolsSection />
         <RailSection />
+        <BottomPanelSection />
         <ContextRailSection />
         <BottomTabBarSection />
         <HoloFoilSection />

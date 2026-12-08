@@ -30,3 +30,9 @@
 .panel-grid-item[data-panel-drop="before"]::before { left: -8px; }
 .panel-grid-item[data-panel-drop="after"]::before { right: -8px; }
 @media (prefers-reduced-motion: reduce) { .panel-grid-grip::after { transition: none; } }
+
+/* The layout bar (Arrange mode): load a layout, save the current one under a name, delete, reset. */
+.panel-grid-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-panel, 16px); border: 1px solid var(--hairline); background: var(--glass-strong, rgba(9, 9, 11, 0.9)); }
+.panel-grid-bar-title { align-self: center; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+.panel-grid-bar-save { display: flex; align-items: end; gap: 8px; }
+.panel-grid-bar-save .text-field { min-width: 160px; }

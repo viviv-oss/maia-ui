@@ -85,3 +85,12 @@
   --scope-trace: #8fb3ff; --scope-glow: rgba(143, 179, 255, 0.35); --scope-grid: rgba(246, 246, 243, 0.08);
   --cable-audio: #7fe0d0; --cable-note: #8affc1; --cable-mod: #c79bff; --cable-gate: #ffc97a;
 }
+
+/* The viviv spectrum (8 Dec 2026, from ozo; the same colours as VIVIV_SPECTRUM in src/spectrum.ts). */
+:root {
+  --viviv-field: #05050a;
+  --viviv-ecto: #7cf3ff;
+  --viviv-violet: #a99bff;
+  --viviv-pink: #ff8fd6;
+  --viviv-amber: #ffd59a;
+}

@@ -44,6 +44,7 @@ import { MiniTransportSection } from './mini-transport';
 import { TransportButtonSection } from './transport-button';
 import { SoundLocatorSection } from './sound-locator';
 import { StationSection } from './station';
+import { SharedPiecesSection } from './shared-pieces';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
@@ -688,6 +689,7 @@ function Gallery() {
         <TransportButtonSection />
         <SoundLocatorSection />
         <StationSection />
+        <SharedPiecesSection />
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />

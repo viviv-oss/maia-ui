@@ -12,9 +12,15 @@
 //   or a button) with a glyph, the name, a line, what is on now and the on-air dot, named for screen readers in one
 //   sentence; and the grid they sit in (2 columns, 3 when the grid is 640 px wide, 4 from 960 px). The app passes the glyph
 //   (a GlyphMark) and its colours (--station-accent, --station-accent-2); maia-ui carries none.
+// - StationGlyph, GLYPH_STYLES, savedGlyphStyle, saveGlyphStyle, pixelParts (8 Dec 2026, from ozo fm's glyphs.ts and
+//   StationList.tsx, shared with Starfield): a station's glyph in one of three styles, A "Line" (GlyphMark look line,
+//   the default), B "Pixel" (a 12 by 12 grid in two tones, look duo) and C "Reel" (the line glyph in a tape-reel window
+//   that turns while the station plays, look hub). The app passes each station's line parts, pixel rows and tones;
+//   the listener's style is kept in this browser under the app's own key.
 import { Children, useId, type CSSProperties, type ReactNode } from 'react';
 import { LinkButton, PillButton } from './Buttons';
 import { Progress } from './Forms';
+import { GlyphMark, type GlyphLook, type GlyphPart } from './Glyph';
 
 export type OnAirState = 'live' | 'synced' | 'off';
 
@@ -156,4 +162,57 @@ export function StationGrid({ label, children, className }: StationGridProps) {
       </ul>
     </div>
   );
+}
+
+/* Station glyphs ------------------------------------------------------------ */
+
+export type GlyphStyle = 'A' | 'B' | 'C';
+export interface GlyphStyleDef { id: GlyphStyle; name: string; note: string; look: GlyphLook }
+/** The styles, the default first. */
+export const GLYPH_STYLES: readonly GlyphStyleDef[] = [
+  { id: 'A', name: 'Line', note: 'One-line monoline glyphs', look: 'line' },
+  { id: 'B', name: 'Pixel', note: '8-bit pixel glyphs in two tones', look: 'duo' },
+  { id: 'C', name: 'Reel', note: 'The line glyph in a tape-reel window', look: 'hub' },
+];
+export const DEFAULT_GLYPH_STYLE: GlyphStyle = 'A';
+
+/** A pixel grid ("#" the main tone, "+" the second, "." empty) as GlyphMark parts on a 48 grid. Pure. */
+export function pixelParts(rows: readonly string[]): GlyphPart[] {
+  const n = Math.max(rows.length, ...rows.map((r) => r.length)), u = 48 / n;
+  const out: GlyphPart[] = [];
+  rows.forEach((r, y) => [...r].forEach((c, x) => {
+    if (c === '#' || c === '+') out.push({ el: 'rect', a: { x: x * u, y: y * u, width: u + 0.05, height: u + 0.05 }, fill: true, ...(c === '+' ? { dim: 0.6 } : {}) });
+  }));
+  return out;
+}
+
+/** A station's glyph, ready to draw. */
+export interface StationGlyphData { parts: GlyphPart[]; look: GlyphLook; tint: string; ink: string; grid: number }
+
+/** A station's glyph in a style, from its line parts (48 grid), its pixel rows and its two tones. Pure. */
+export function stationGlyphData(line: GlyphPart[], pixel: readonly string[], style: GlyphStyle, tones: { tint: string; ink: string }): StationGlyphData {
+  const look = GLYPH_STYLES.find((s) => s.id === style)?.look ?? 'line';
+  return { parts: style === 'B' ? pixelParts(pixel) : line, look, grid: 48, ...tones };
+}
+
+/** The listener's style, kept under `key` in this browser; unknown, missing or blocked: the default. */
+export function savedGlyphStyle(key: string): GlyphStyle {
+  try { const v = localStorage.getItem(key); return GLYPH_STYLES.some((s) => s.id === v) ? (v as GlyphStyle) : DEFAULT_GLYPH_STYLE; } catch { return DEFAULT_GLYPH_STYLE; }
+}
+export function saveGlyphStyle(key: string, s: GlyphStyle): void { try { localStorage.setItem(key, s); } catch { /* storage blocked */ } }
+
+export interface StationGlyphProps {
+  glyph: StationGlyphData | null;
+  /** CSS px. Default 30. */
+  size?: number;
+  /** The reel turns (this station is playing here). */
+  playing?: boolean;
+  label?: string;
+}
+
+/** A station's glyph (nothing for a station with none). Pixel glyphs keep every cell at any size. */
+export function StationGlyph({ glyph, size = 30, playing = false, label }: StationGlyphProps) {
+  if (!glyph) return null;
+  return <GlyphMark parts={glyph.parts} look={glyph.look} tint={glyph.tint} ink={glyph.ink} grid={glyph.grid} size={size} spin={playing}
+    detail={glyph.look === 'duo' ? true : undefined} label={label} />;
 }

@@ -86,3 +86,16 @@ export * from './components/FindBar';
 export * from './components/Station';
 export * from './components/ChangeConfirm';
 export * from './components/Workbench';
+// Shared by ozo and Starfield (8 Dec 2026): the page frame, loaders, ask and tell hosts, job output, named glyphs,
+// summary cards and status dots, tones, formatters, search, the viviv spectrum and tailnet links.
+export * from './components/PageFrame';
+export * from './components/Load';
+export * from './components/Hosts';
+export * from './components/JobLog';
+export * from './components/LineGlyph';
+export * from './components/SummaryCard';
+export * from './tone';
+export * from './format';
+export * from './search';
+export * from './spectrum';
+export * from './tailnetLinks';

@@ -1,0 +1,13 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* PageFrame (new in maia-ui, 8 Dec 2026, from ozo's .page / .page-head / .lede). */
+.page-frame { max-width: 1180px; margin: 0 auto; }
+.page-frame[data-wide] { max-width: 2280px; }
+.page-frame-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); margin-bottom: var(--space-6); }
+.page-frame-head h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+.page-frame-title { min-width: 0; }
+.page-frame-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.page-frame-line { margin: var(--space-2) 0 0; color: var(--ink-dim); max-width: 760px; line-height: 1.5; font-size: var(--text-lg); }
+@media (max-width: 700px) {
+  .page-frame-head { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .page-frame-head > * { min-width: 0; }
+}

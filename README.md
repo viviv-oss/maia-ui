@@ -107,6 +107,10 @@ Components (`src/index.ts`):
   under Reduce Motion and Performance mode), and a card with the station's title, what it plays, what is on now, a loop
   bar and Tune in (a link or a button; `current` says Listening). StationTile and StationGrid: one tap target per
   station (glyph, name, line, what is on now) in a 2, 3 or 4 column grid. See `docs/station.md`.
+- **Pieces ozo and Starfield share (new here, 8 Dec 2026):** PageFrame, useLoad and useClock, confirm / promptText /
+  ConfirmHost, toast / ToastHost, JobLog (OutputLog on a job stream), LineGlyph (named line glyphs), StationGlyph and its
+  styles, SummaryCard, StatusDot and toneFor, formatters (timeAgo, duration, dates, percent, plural), matchesAllWords, the
+  viviv spectrum (JS and `--viviv-*` tokens) and page-side tailnet links. See `docs/shared-pieces.md`.
 
 Every control grows to a 44 px target on touch screens (`pointer: coarse`).
 

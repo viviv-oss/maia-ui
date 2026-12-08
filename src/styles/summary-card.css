@@ -1,0 +1,10 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* SummaryCard (new in maia-ui, 8 Dec 2026, from Starfield's Command center cards). */
+.summary-card { margin-bottom: 14px; }
+.summary-card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.summary-card-text { min-width: 0; flex: 1 1 260px; }
+.summary-card-line { margin: 2px 0 0; font-size: 13px; color: var(--ink-dim); }
+.summary-card-side { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.summary-card-title { font-weight: 600; }
+/* LineGlyph: never squeezed by a flex row. */
+.line-glyph { flex: none; }

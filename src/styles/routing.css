@@ -90,3 +90,5 @@
 .channel-strip-buttons { display: flex; gap: var(--space-1); }
 .channel-strip .send-row { flex-direction: column; align-items: center; }
 .channel-strip .select-row, .channel-strip .select-wrap, .channel-strip select { width: 100%; max-width: 100%; min-width: 0; }
+
+.channel-strip-icon { display: inline-grid; place-items: center; margin-right: 4px; vertical-align: -2px; color: var(--engine, var(--ink-dim)); }

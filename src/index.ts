@@ -87,3 +87,4 @@ export * from './components/Station';
 export * from './components/ChangeConfirm';
 export * from './components/Workbench';
 export * from './components/PanelGrid';
+export * from './components/TileLayout';

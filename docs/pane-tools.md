@@ -24,9 +24,9 @@ Dark only. Fades and the chevron turn are off under Reduce Motion and Performanc
 
 ## PickBar
 
-`<PickBar label variants chosen def onToggle onDefault onSend note onNote showNote current overflow noteLabel notePlaceholder />`: the one pick control for every place (a header, a floating bar, a pop-up footer, a deck bar), so they cannot drift. Variant chips toggle a pick with a clear picked state (a tick, a lit edge; `current` rings the one being looked at). A Default control appears only when more than one chip is picked. The note ("Feedback") sits on its own row with the big primary button beside it; ⌘ Enter in the note presses it. Secondary actions go in `overflow`, behind ⋯. `PaneOverlay` takes a `footer` for it.
+`<PickBar label variants chosen def onToggle onDefault onSend note onNote showNote current overflow noteLabel notePlaceholder />`: the one pick control for every place (a header, a floating bar, a pop-up footer, a deck sheet), so they cannot drift. One slim row: variant chips (A B C) that toggle a pick with a clear picked state (a tick, a lit edge; `current` rings the one being looked at), a Default control only when more than one is picked, ⋯ for secondary actions (`overflow`), an **Add a Note** pill (it reads **Note ●** when there is a note, **Hide Note** when open) and the one big primary button. The note ("Feedback") opens in a panel above the bar, over the page, so the page behind never shrinks; ⌘ Enter in it presses the button. All spacing is the `--space-*` scale. On a phone the button takes its own full-width row.
 
-The button never dies: `pickAction(chosen, current, note)` gives its words. One picked, or one open and none picked: "Pick B and Send". Several picked: "Send 2 Picks". No pick but a note: "Send Feedback". Nothing: a disabled "Pick a Variant or Write a Note". `onSend(action)` gets that action and the page picks and records.
+The button never dies: `pickAction(chosen, current, note)` gives its words ("Pick B and Send", "Send 2 Picks", "Send Feedback", or a disabled "Pick a Variant or Write a Note") and `picks`; `onSend(action)` gets that action and the page picks and records.
 
 ## ThumbCard, ThumbTile, ThumbRail
 
@@ -39,3 +39,7 @@ A list of cards with a thumbnail, for a left column that has to carry status. `T
 ## DeviceFrame
 
 `<DeviceFrame device="iphone|ipad-744|ipad-1024|ipad-1133|mac|window" label title>`: a dark device frame for showing a piece in a real place. The content lays out at the device's real width (390, 744, 1024, 1133, 1440) and the whole frame scales down to fit its container; overflow is clipped by the screen, so nothing spills into the next piece. The label above says the place and size ("iPad · 744"). `window` is any other piece: its own width, a title bar. `deviceFromText("iPad mini portrait 744")` reads a device from a place's name (`'multi'` when a name lists several, `null` for none); `frameScale` is the scale rule.
+
+## SlideDeck tabs and sheet, ThumbStage
+
+`SlideDeck` takes `tabs` (a row under the bar: a Segmented of Overview, A, B, C, and a second one for a variant's own screens) and `sheet` (a pick sheet over the foot, such as a PickBar). The slide notes are behind a **Slide Note** button in the foot. Slides lay out inside the stage's padding, and the deck keeps clear of a host's bottom bar (`--host-bottom-inset`). `ThumbStage` shows a live piece at its real `width`, scaled to a clipped box that takes no clicks: wrap it in a button for an Overview card.

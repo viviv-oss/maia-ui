@@ -295,11 +295,16 @@ export interface SlideDeckProps {
   zoom?: number;
   /** Controls in the bar, before the arrows. */
   actions?: ReactNode;
+  /** A row under the bar: tabs to jump between the parts of the deck (a Segmented of Overview, A, B, C). */
+  tabs?: ReactNode;
+  /** At the bottom over the foot: a pick sheet. */
+  sheet?: ReactNode;
 }
 /** A slide deck in the pane (the look of viviv-docs' deck: the deep ground, a progress strip, arrow keys): a bar with
  *  title, count and arrows; one slide fitted to the stage so it needs no scrolling; a notes slot; a foot with the
  *  progress meter and the keys. ← → Space Home End step, Escape exits. Typing in a field keeps its keys. */
-export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, actions }: SlideDeckProps) {
+export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, actions, tabs, sheet }: SlideDeckProps) {
+  const [notesOpen, setNotesOpen] = useState(false);
   const n = slides.length;
   const i = Math.min(Math.max(0, index), Math.max(0, n - 1));
   const slide = slides[i];
@@ -330,7 +335,8 @@ export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, act
     if (!st || !el) return;
     let raf = 0;
     const run = () => {
-      const W = st.clientWidth, H = st.clientHeight;
+      const cs = getComputedStyle(st);
+      const W = st.clientWidth - parseFloat(cs.paddingLeft || '0') - parseFloat(cs.paddingRight || '0'), H = st.clientHeight;
       if (!W || !H) return;
       let f = 1, h = 0;
       for (let k = 0; k < 4; k++) {
@@ -362,15 +368,18 @@ export function SlideDeck({ label, slides, index, onIndex, onExit, zoom = 1, act
         <IconButton size="sm" aria-label="Next slide" title="Next (→)" disabled={i >= n - 1} onClick={() => onIndex(i + 1)}><NextIcon size={14} /></IconButton>
         <IconButton size="sm" aria-label="Leave the deck" title="Back to the stacked view (Esc)" onClick={onExit}><CloseIcon size={14} /></IconButton>
       </header>
+      {tabs ? <div className="slide-deck-tabs">{tabs}</div> : null}
       <div className="slide-deck-stage" ref={stage}>
         <div className="slide-deck-fit" style={{ width: box.w || undefined, height: box.h || undefined }}>
           <div className="slide-deck-inner" ref={inner} key={slide.id} style={{ transform: `scale(${box.s})` }}>{slide.content}</div>
         </div>
       </div>
-      {slide.notes ? <div className="slide-deck-notes">{slide.notes}</div> : null}
+      {slide.notes && notesOpen ? <div className="slide-deck-notes">{slide.notes}</div> : null}
+      {sheet}
       <footer className="slide-deck-foot">
         <Meter value={n > 1 ? (i + 1) / n : 1} label={`Slide ${i + 1} of ${n}`} />
-        <span className="slide-deck-hint"><Keycap>←</Keycap><Keycap>→</Keycap> step <Keycap>Esc</Keycap> back</span>
+        {slide.notes ? <PillButton size="sm" pressed={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>{notesOpen ? 'Hide Slide Note' : 'Slide Note'}</PillButton> : null}
+        <span className="slide-deck-hint kbd-hint"><Keycap>←</Keycap><Keycap>→</Keycap> step <Keycap>Esc</Keycap> back</span>
       </footer>
     </div>
   );
@@ -487,9 +496,11 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onS
   const action = pickAction(chosen, current, note);
   const send = () => { if (!action.disabled) onSend(action); };
   const withNote = showNote && !!onNote;
-  const button = <PrimaryButton size={withNote ? 'md' : 'sm'} className="pick-bar-send" disabled={action.disabled} title={action.disabled ? action.label : `${action.label} (⌘ Enter in the note)`} onClick={send}>{action.label}</PrimaryButton>;
+  const [noteOpen, setNoteOpen] = useState(false);
+  const hasNote = note.trim().length > 0;
+  const button = <PrimaryButton size="sm" className="pick-bar-send" disabled={action.disabled} title={action.disabled ? action.label : `${action.label} (⌘ Enter in the note)`} onClick={send}>{action.label}</PrimaryButton>;
   return (
-    <div className={`pick-bar${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
+    <div className={`pick-bar pick-bar-sheet${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
       <div className="pick-bar-row">
         <div className="pick-bar-chips" role="group" aria-label="Pick">
           {variants.map((v) => (
@@ -501,12 +512,12 @@ export function PickBar({ label, variants, chosen, def, onToggle, onDefault, onS
         {chosen.length > 1 ? <Segmented label="Default" value={def} options={chosen.map((id) => ({ value: id, label: `★ ${id}` }))} onChange={onDefault} /> : null}
         <span className="pick-bar-grow" />
         {overflow ? <OverflowMenu>{overflow}</OverflowMenu> : null}
-        {withNote ? null : button}
+        {withNote ? <PillButton size="sm" pressed={noteOpen} aria-expanded={noteOpen} onClick={() => setNoteOpen(!noteOpen)}>{noteOpen ? 'Hide Note' : hasNote ? 'Note ●' : 'Add a Note'}</PillButton> : null}
+        {button}
       </div>
-      {withNote ? (
-        <div className="pick-bar-notes">
-          <NoteField className="pick-bar-note" label={noteLabel} value={note} onChange={onNote!} rows={3} expandOnFocus placeholder={notePlaceholder} tags={NOTE_TAGS} onSubmit={send} />
-          {button}
+      {withNote && noteOpen ? (
+        <div className="pick-bar-body">
+          <NoteField className="pick-bar-note" label={noteLabel} value={note} onChange={onNote!} rows={3} placeholder={notePlaceholder} tags={NOTE_TAGS} onSubmit={send} />
         </div>
       ) : null}
     </div>
@@ -684,5 +695,34 @@ export function DeviceFrame({ device, label, title, children, className }: Devic
         </div>
       </div>
     </figure>
+  );
+}
+
+export interface ThumbStageProps {
+  /** The width the piece lays out at (default 1000); it is scaled down to the box. */
+  width?: number;
+  /** Width over height of the box (default 16 / 10). */
+  aspect?: number;
+  children: ReactNode;
+  className?: string;
+}
+/** A live piece shown small: it lays out at its real `width`, is scaled to the box, clipped, and takes no clicks (wrap it in a button). */
+export function ThumbStage({ width = 1000, aspect = 1.6, children, className }: ThumbStageProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0.3);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setK(frameScale(el.clientWidth, width));
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width]);
+  return (
+    <div className={`thumb-stage${className ? ` ${className}` : ''}`} ref={box} style={{ aspectRatio: String(aspect) }} aria-hidden="true">
+      <div className="thumb-stage-inner" style={{ width, transform: `scale(${k})` }}>{children}</div>
+    </div>
   );
 }

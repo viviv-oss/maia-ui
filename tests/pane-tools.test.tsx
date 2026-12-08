@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, DeviceFrame, DEVICES, deviceFromText, frameScale, Filmstrip, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
+import { CollapseCard, FloatingBar, NOTE_TAGS, NoteField, PickBar, pickAction, SlideDeck, addPhrase, defaultZoom, deckKey, fitScale, fitZoom, PaneOverlay, ZoomControl, ThumbStage, DeviceFrame, DEVICES, deviceFromText, frameScale, Filmstrip, ThumbCard, ThumbRail, ThumbRailItem, ThumbTile, ZOOM_MAX, ZOOM_MIN, clampZoom, stepZoom, wheelZoom, zoomLabel } from '../src/components/PaneTools';
 
 describe('zoom maths', () => {
   test('clamps and rounds', () => {
@@ -104,7 +104,7 @@ describe('SlideDeck', () => {
     expect(h).toContain('1 / 2');
     expect(h).toContain('aria-label="Next slide"');
     expect(h).toContain('role="meter"');
-    expect(h).toContain('slide-deck-notes');
+    expect(h).toContain('Slide Note');
     expect(h).toMatch(/aria-label="Previous slide"[^>]*disabled/);
   });
 });
@@ -153,20 +153,23 @@ describe('PickBar', () => {
     expect(two).toContain('aria-label="Default"');
     expect(two).toContain('Send 2 Picks');
   });
-  test('the note and the button share a row; ⋯ shows only with secondary actions; a note alone enables Send Feedback', () => {
+  test('one slim row: the note sits behind a toggle that shows whether there is one; ⋯ shows only with secondary actions; a note alone enables Send Feedback', () => {
     const h = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" note="warmer" onNote={() => {}} overflow={<button>Focus</button>} current="A" />);
-    expect(h).toContain('pick-bar-notes');
-    expect(h).toContain('>Feedback</label>');
+    expect(h).toContain('pick-bar-sheet');
+    expect(h).toContain('Note ●');
+    expect(h).not.toContain('<textarea');
     expect(h).toContain('aria-label="More"');
     expect(h).toContain('data-current');
     expect(h).toContain('Pick A and Send');
+    expect(renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" onNote={() => {}} />)).toContain('Add a Note');
     const fb = renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" note="warmer" onNote={() => {}} />);
     expect(fb).toContain('Send Feedback');
     const bare = renderToStaticMarkup(<PickBar {...base} chosen={['A']} def="A" showNote={false} />);
-    expect(bare).not.toContain('pick-bar-notes');
+    expect(bare).not.toContain('Add a Note');
     expect(bare).toContain('Pick A and Send');
     expect(renderToStaticMarkup(<PickBar {...base} chosen={[]} def="" />)).not.toContain('aria-label="More"');
   });
+
 });
 
 describe('narrow pane tools', () => {
@@ -246,5 +249,21 @@ describe('DeviceFrame', () => {
     expect(m).toContain('device-bar');
     expect(m).toContain('Mac · ozo');
     expect(renderToStaticMarkup(<DeviceFrame device="iphone"><p>x</p></DeviceFrame>)).toContain('device-island');
+  });
+});
+
+describe('deck tabs, sheet and ThumbStage', () => {
+  test('a deck shows its tabs row and its sheet', () => {
+    const slides = [{ id: 'a', title: 'One', content: <p>1</p> }];
+    const h = renderToStaticMarkup(<SlideDeck label="Deck" slides={slides} index={0} onIndex={() => {}} onExit={() => {}} tabs={<b>TABS</b>} sheet={<i>SHEET</i>} />);
+    expect(h).toContain('slide-deck-tabs');
+    expect(h).toContain('TABS');
+    expect(h).toContain('SHEET');
+  });
+  test('ThumbStage lays a piece out at its width inside a clipped box', () => {
+    const h = renderToStaticMarkup(<ThumbStage width={1200}><p>x</p></ThumbStage>);
+    expect(h).toContain('thumb-stage');
+    expect(h).toContain('width:1200px');
+    expect(h).toContain('aspect-ratio');
   });
 });

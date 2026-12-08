@@ -143,7 +143,8 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
   const phone = useMedia(phoneQuery);
   const wide = useMedia(`(min-width: ${BOTTOM_PUSH_MIN}px)`);
   const fine = useMedia('(pointer: fine)');
-  const pushing = wide && fine && !phone;
+  // a pinned panel is a standing console: it always makes room (except as a phone's sheet)
+  const pushing = pinned ? !phone : wide && fine && !phone;
   const bodyId = useId();
   const grip = useRef<{ y: number; h: number; id: number } | null>(null);
   const move = useRef<{ x: number; y: number; px: number; py: number; id: number } | null>(null);

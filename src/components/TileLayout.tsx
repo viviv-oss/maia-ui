@@ -108,12 +108,14 @@ export interface TileLayoutProps {
   storageKey?: string;
   /** Below this width (px) the panes stack in a column. Default 640. */
   stackBelow?: number;
+  /** Bring a pane into view: when `id` isn't shown it takes the place of the last pane (bump `n` to ask again). */
+  reveal?: { id: string; n: number } | null;
   className?: string;
 }
 
 const ICON = { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, className }: TileLayoutProps) {
+export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, className }: TileLayoutProps) {
   const known = Object.keys(panes);
   const [tree, setTree] = useState<Tile>(() => { if (!storageKey) return initial; try { return readTiles(JSON.parse(localStorage.getItem(storageKey) ?? 'null'), known, initial); } catch { return initial; } });
   const [max, setMax] = useState<string | null>(null);
@@ -126,6 +128,10 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
     const ro = new ResizeObserver(() => setNarrow(el.clientWidth < stackBelow)); ro.observe(el); setNarrow(el.clientWidth < stackBelow);
     return () => ro.disconnect();
   }, [stackBelow]);
+  useEffect(() => {
+    if (!reveal || !(reveal.id in panes)) return;
+    update((t) => { const ids = tileIds(t); return ids.includes(reveal.id) ? t : replaceTile(t, ids[ids.length - 1]!, reveal.id); });
+  }, [reveal?.id, reveal?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = tileIds(tree);
   const free = known.filter((id) => !shown.includes(id));
 

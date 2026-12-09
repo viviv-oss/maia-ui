@@ -99,9 +99,10 @@ describe('pops: open and dissolve', () => {
     expect(d.dissolveMotes({ left: 0, top: 0, width: 4000, height: 4000 }, 1, rand).length).toBe(520);
   });
   test('calm motion outside a browser', () => { expect(d.calmMotion()).toBe(true); });
-  test('CSS: Reduce Motion and Performance mode get plain fades, never the pop or the blur', () => {
+  test('CSS: closing is a short fade, and Reduce Motion never pops', () => {
     const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/dock.css'), 'utf8') as string;
-    expect(css).toContain('html[data-performance="on"] .dock-deck .dock-panel[data-motion="closing"] { animation: dock-fade-out');
+    expect(css).toContain('.dock-deck .dock-panel[data-motion="closing"] { animation: dock-fade-out');
+    expect(css).not.toContain('filter: blur(10px)');
     expect(css).toContain('html[data-motion="reduce"] .dock-deck .dock-panel[data-motion="opening"]');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n  \.dock-deck \.dock-panel\[data-motion="opening"\] \{ animation: dock-fade-in/);
   });

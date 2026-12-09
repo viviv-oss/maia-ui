@@ -114,6 +114,8 @@ export interface TileLayoutProps {
   stackBelow?: number;
   /** Bring a pane into view: when `id` isn't shown it takes the place of the last pane (bump `n` to ask again). */
   reveal?: { id: string; n: number } | null;
+  /** Close a pane (space to its neighbour). Bump `n` to ask again — Fold Live on the Streams cockpit. */
+  dismiss?: { id: string; n: number } | null;
   /** Show the pane Combobox in each tile head (default true). Hosts that pick panes in their own rail pass false. */
   showPick?: boolean;
   /** `swap` (default): picking a shown pane swaps. `free`: only current + unused panes (no steal / orphan). */
@@ -125,7 +127,7 @@ export interface TileLayoutProps {
 
 const ICON = { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, showPick = true, pickMode = 'swap', hideHead = false, className }: TileLayoutProps) {
+export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, dismiss = null, showPick = true, pickMode = 'swap', hideHead = false, className }: TileLayoutProps) {
   const known = Object.keys(panes);
   const [tree, setTree] = useState<Tile>(() => { if (!storageKey) return initial; try { return readTiles(JSON.parse(localStorage.getItem(storageKey) ?? 'null'), known, initial); } catch { return initial; } });
   const [max, setMax] = useState<string | null>(null);
@@ -142,6 +144,11 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
     if (!reveal || !(reveal.id in panes)) return;
     update((t) => { const ids = tileIds(t); return ids.includes(reveal.id) ? t : replaceTile(t, ids[ids.length - 1]!, reveal.id, pickMode); });
   }, [reveal?.id, reveal?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!dismiss || !(dismiss.id in panes)) return;
+    setMax((m) => (m === dismiss.id ? null : m));
+    update((t) => closeTile(t, dismiss.id));
+  }, [dismiss?.id, dismiss?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = tileIds(tree);
   const free = known.filter((id) => !shown.includes(id));
 

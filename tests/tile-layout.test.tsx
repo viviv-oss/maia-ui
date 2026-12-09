@@ -30,6 +30,8 @@ describe('tree', () => {
     // free: never steal a shown pane (Mixer: picking Strips must not orphan EQ).
     expect(replaceTile(base, 'eq', 'strips', 'free')).toBe(base);
     expect(tileIds(replaceTile(base, 'eq', 'meters', 'free'))).toEqual(['strips', 'meters', 'fx']);
+    // dismiss / close Live for Mixer room
+    expect(tileIds(closeTile(base, 'eq'))).toEqual(['strips', 'fx']);
     const m = moveTile(base, 'fx', 'strips', 'bottom');
     expect(m).toEqual({ kind: 'split', dir: 'row', ratio: 0.4, a: { kind: 'split', dir: 'column', ratio: 0.5, a: P('strips'), b: P('fx') }, b: P('eq') });
     expect((setTileRatio(base, ['b'], 0.95) as { b: { ratio: number } }).b.ratio).toBe(0.9);

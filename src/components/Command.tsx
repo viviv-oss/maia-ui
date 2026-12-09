@@ -6,9 +6,29 @@ import {
   useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { chordFromEvent, chordParts, isMacLike } from '../keys';
 import { ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
 import { Tooltip } from './Overlays';
+
+/** Where a point-anchored menu of height `h` (and width `w`) sits: prefer below the point, flip above when needed,
+ *  clamp into the viewport, and return a maxHeight so a tall list scrolls instead of flying off-screen. Pure (tested). */
+export function placeMenuPoint(
+  at: { x: number; y: number },
+  w: number, h: number, vw: number, vh: number, margin = 8, preferBelowMin = 160,
+): { left: number; top: number; maxHeight: number; side: 'below' | 'above' } {
+  const roomBelow = Math.max(0, vh - at.y - margin);
+  const roomAbove = Math.max(0, at.y - margin);
+  const preferBelow = roomBelow >= preferBelowMin || roomBelow >= roomAbove;
+  const side: 'below' | 'above' = preferBelow ? 'below' : 'above';
+  const maxHeight = Math.max(120, side === 'below' ? roomBelow : roomAbove);
+  const usedH = Math.min(h > 0 ? h : maxHeight, maxHeight);
+  const top = side === 'below'
+    ? Math.min(at.y, vh - margin - usedH)
+    : Math.max(margin, at.y - usedH);
+  const left = Math.max(margin, Math.min(at.x, vw - margin - Math.max(w, 1)));
+  return { left, top: Math.max(margin, Math.min(top, vh - margin - Math.min(usedH, vh - 2 * margin))), maxHeight, side };
+}
 
 /* Kbd ---------------------------------------------------------------------- */
 
@@ -176,12 +196,14 @@ export interface ContextMenuProps {
   findPlaceholder?: string;
 }
 
-/** A right-click menu at a point that flips and clamps to the viewport (scrolls when tall). Arrows move, Return runs, Escape or Tab closes. */
+/** A right-click menu at a point that flips and clamps to the viewport (scrolls when tall). Portalled to body so a
+ *  parent with backdrop-filter / overflow (e.g. BottomPanel) cannot clip it. Arrows move, Return runs, Escape or Tab closes. */
 export function ContextMenu({ at, sections, onClose, title, find, findPlaceholder = 'Find an action' }: ContextMenuProps) {
   const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   const close = useRef(onClose); close.current = onClose;
-  const [q, setQ] = useState(''), [active, setActive] = useState(0), [pos, setPos] = useState(at);
-  const [maxH, setMaxH] = useState<number | undefined>(undefined);
+  const [q, setQ] = useState(''), [active, setActive] = useState(0);
+  const seed = placeMenuPoint(at, 240, 280, typeof innerWidth === 'number' ? innerWidth : 1200, typeof innerHeight === 'number' ? innerHeight : 800);
+  const [pos, setPos] = useState({ left: seed.left, top: seed.top, maxHeight: seed.maxHeight });
   // Built-in typeahead when the host didn't pass `find` but the menu is long (effects lists, etc.).
   const many = useMemo(() => sections.reduce((n, s) => n + s.items.length, 0) >= 8, [sections]);
   const filter = find ?? (many ? (query: string) => {
@@ -190,21 +212,17 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
   } : undefined);
   useLayoutEffect(() => {
     const el = box.current;
-    if (!el) return;
-    const margin = 8;
-    const roomBelow = innerHeight - at.y - margin;
-    const roomAbove = at.y - margin;
-    const preferBelow = roomBelow >= Math.min(220, roomAbove) || roomBelow >= roomAbove;
-    const cap = Math.max(160, preferBelow ? roomBelow : roomAbove);
-    setMaxH(cap);
-    const r = el.getBoundingClientRect();
-    const h = Math.min(r.height, cap);
-    const y = preferBelow ? at.y : Math.max(margin, at.y - h);
-    setPos({
-      x: Math.max(margin, Math.min(at.x, innerWidth - Math.min(r.width, innerWidth - margin * 2) - margin)),
-      y: Math.max(margin, Math.min(y, innerHeight - h - margin)),
-    });
+    if (!el || typeof document === 'undefined') return;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      const next = placeMenuPoint(at, r.width || 240, r.height || 280, innerWidth, innerHeight);
+      setPos({ left: next.left, top: next.top, maxHeight: next.maxHeight });
+    };
+    // First pass with a provisional maxHeight, then remeasure once the body can scroll.
+    place();
+    const raf = requestAnimationFrame(place);
     (input.current ?? el)?.focus();
+    return () => cancelAnimationFrame(raf);
   }, [at.x, at.y, q, sections]);
   useEffect(() => {
     const down = (e: Event) => { if (!box.current?.contains(e.target as Node)) close.current(); };
@@ -234,9 +252,10 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
       {it.hint ? <span className="popover-hint">{it.hint}</span> : null}
     </div>
   );
-  return (
+  const menu = (
     <div ref={box} className="popover-menu at-point context-menu" role="menu" aria-label={title || 'Actions'} tabIndex={-1}
-      style={{ position: 'fixed', left: pos.x, top: pos.y, maxHeight: maxH }} onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
+      style={{ position: 'fixed', left: pos.left, top: pos.top, maxHeight: pos.maxHeight, zIndex: 90 }}
+      onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="popover-heading context-title">{title}</div>}
       {filter && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
       <div className="context-menu-body">
@@ -251,6 +270,7 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
       </div>
     </div>
   );
+  return typeof document !== 'undefined' ? createPortal(menu, document.body) : menu;
 }
 
 /* DockPanel ------------------------------------------------------------------ */

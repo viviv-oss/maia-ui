@@ -7,7 +7,7 @@
 // and close (its space goes to its neighbour). Drag a pane's header onto another pane: near an edge docks it on that
 // side, the middle swaps the two. Dividers drag (SplitPane: keys too). The tree is saved per storage key. Narrower
 // than `stackBelow` px, the panes stack in a column (their order kept). The tree maths is pure and tested.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Combobox, Tooltip } from './Overlays';
 import { SplitPane } from './SplitPane';
 
@@ -68,10 +68,13 @@ export function swapTiles(t: Tile, x: string, y: string): Tile {
   return walk(t);
 }
 
-/** Shows pane `to` where `from` is: if `to` is already shown elsewhere, the two swap. */
-export function replaceTile(t: Tile, from: string, to: string): Tile {
+/** Shows pane `to` where `from` is.
+ *  - `swap` (default): if `to` is already shown elsewhere, the two swap.
+ *  - `free`: never steal — if `to` is already shown, leave the tree alone (Mixer: picking Strips in another
+ *    tile must not orphan EQ into the Strips slot). */
+export function replaceTile(t: Tile, from: string, to: string, mode: 'swap' | 'free' = 'swap'): Tile {
   if (from === to) return t;
-  if (tileIds(t).includes(to)) return swapTiles(t, from, to);
+  if (tileIds(t).includes(to)) return mode === 'swap' ? swapTiles(t, from, to) : t;
   return mapPane(t, from, () => ({ kind: 'pane', id: to }));
 }
 
@@ -113,6 +116,8 @@ export interface TileLayoutProps {
   reveal?: { id: string; n: number } | null;
   /** Show the pane Combobox in each tile head (default true). Hosts that pick panes in their own rail pass false. */
   showPick?: boolean;
+  /** `swap` (default): picking a shown pane swaps. `free`: only current + unused panes (no steal / orphan). */
+  pickMode?: 'swap' | 'free';
   /** Hide the whole tile head (pick, tools, split/expand/close). Use when the host owns that chrome. */
   hideHead?: boolean;
   className?: string;
@@ -120,7 +125,7 @@ export interface TileLayoutProps {
 
 const ICON = { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, showPick = true, hideHead = false, className }: TileLayoutProps) {
+export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640, reveal = null, showPick = true, pickMode = 'swap', hideHead = false, className }: TileLayoutProps) {
   const known = Object.keys(panes);
   const [tree, setTree] = useState<Tile>(() => { if (!storageKey) return initial; try { return readTiles(JSON.parse(localStorage.getItem(storageKey) ?? 'null'), known, initial); } catch { return initial; } });
   const [max, setMax] = useState<string | null>(null);
@@ -135,7 +140,7 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
   }, [stackBelow]);
   useEffect(() => {
     if (!reveal || !(reveal.id in panes)) return;
-    update((t) => { const ids = tileIds(t); return ids.includes(reveal.id) ? t : replaceTile(t, ids[ids.length - 1]!, reveal.id); });
+    update((t) => { const ids = tileIds(t); return ids.includes(reveal.id) ? t : replaceTile(t, ids[ids.length - 1]!, reveal.id, pickMode); });
   }, [reveal?.id, reveal?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = tileIds(tree);
   const free = known.filter((id) => !shown.includes(id));
@@ -151,15 +156,23 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
       return { id: t, edge: edgeAt(ev.clientX, ev.clientY, hit.getBoundingClientRect()) };
     };
     const mv = (ev: PointerEvent) => { cur = at(ev); setDrop(cur); };
-    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setDrop(null); if (cur) { const c = cur; update((t) => moveTile(t, id, c.id, c.edge)); } };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setDrop(null);
+      if (!cur) return;
+      const c = cur;
+      // free pick mode: center drop would swap — refuse steal; edge dock still moves if the pane closes first.
+      if (pickMode === 'free' && c.edge === 'center') return;
+      update((t) => moveTile(t, id, c.id, c.edge));
+    };
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
-
-  const pickOptions = useMemo(() => known.map((k) => ({ value: k, label: panes[k]!.title })), [known, panes]);
 
   const pane = (id: string) => {
     const p = panes[id]!;
     const d = drop?.id === id ? drop.edge : undefined;
+    // free: only this pane + unused ones — picking Strips while Strips is elsewhere cannot orphan EQ.
+    const pickIds = pickMode === 'free' ? [id, ...free.filter((x) => x !== id)] : known;
+    const pickOptions = pickIds.map((k) => ({ value: k, label: panes[k]!.title }));
     return (
       <div className="tile" data-tile-id={id} data-drop={d} data-head={hideHead ? 'off' : undefined}>
         {hideHead ? null : (
@@ -170,7 +183,7 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
                 hideLabel
                 value={id}
                 options={pickOptions}
-                onChange={(next) => { if (next && next !== id && next in panes) update((t) => replaceTile(t, id, next)); }}
+                onChange={(next) => { if (next && next !== id && next in panes) update((t) => replaceTile(t, id, next, pickMode)); }}
                 placeholder={p.title}
                 emptyText="No pane matches"
                 limit={40}

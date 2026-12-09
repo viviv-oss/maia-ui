@@ -27,6 +27,9 @@ describe('tree', () => {
     expect(tileIds(swapTiles(base, 'strips', 'fx'))).toEqual(['fx', 'eq', 'strips']);
     expect(tileIds(replaceTile(base, 'eq', 'meters'))).toEqual(['strips', 'meters', 'fx']);
     expect(tileIds(replaceTile(base, 'eq', 'strips'))).toEqual(['eq', 'strips', 'fx']);
+    // free: never steal a shown pane (Mixer: picking Strips must not orphan EQ).
+    expect(replaceTile(base, 'eq', 'strips', 'free')).toBe(base);
+    expect(tileIds(replaceTile(base, 'eq', 'meters', 'free'))).toEqual(['strips', 'meters', 'fx']);
     const m = moveTile(base, 'fx', 'strips', 'bottom');
     expect(m).toEqual({ kind: 'split', dir: 'row', ratio: 0.4, a: { kind: 'split', dir: 'column', ratio: 0.5, a: P('strips'), b: P('fx') }, b: P('eq') });
     expect((setTileRatio(base, ['b'], 0.95) as { b: { ratio: number } }).b.ratio).toBe(0.9);
@@ -42,7 +45,7 @@ describe('tree', () => {
 test('markup: a header per pane with split, expand and close', () => {
   const html = renderToStaticMarkup(<TileLayout label="Mixer" initial={base} panes={{ strips: { title: 'Strips', render: () => <p>s</p> }, eq: { title: 'EQ', render: () => <p>e</p> }, fx: { title: 'Effects', render: () => <p>f</p> }, meters: { title: 'Meters', render: () => <p>m</p> } }} />);
   expect(html.match(/class="tile"/g)?.length).toBe(3);
-  expect(html).toContain('Split EQ to the right');
+  expect(html).toContain('Split EQ side by side');
   expect(html).toContain('Expand Effects');
   expect(html).toContain('Close Strips');
 });

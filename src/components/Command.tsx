@@ -210,6 +210,8 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
     const t = query.trim().toLowerCase();
     return sections.flatMap((s) => s.items).filter((it) => !t || `${it.label} ${it.sub ?? ''} ${it.hint ?? ''} ${it.id}`.toLowerCase().includes(t));
   } : undefined);
+  // Place + focus only when the menu opens / moves — NOT when `sections` rebuilds every parent render
+  // (Streams meters tick was stealing the click: focus jumped to Find before apply).
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || typeof document === 'undefined') return;
@@ -218,23 +220,40 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
       const next = placeMenuPoint(at, r.width || 240, r.height || 280, innerWidth, innerHeight);
       setPos({ left: next.left, top: next.top, maxHeight: next.maxHeight });
     };
-    // First pass with a provisional maxHeight, then remeasure once the body can scroll.
     place();
     const raf = requestAnimationFrame(place);
     (input.current ?? el)?.focus();
     return () => cancelAnimationFrame(raf);
-  }, [at.x, at.y, q, sections]);
+  }, [at.x, at.y]);
+  // Remeasure after filter text changes; do not steal focus mid-click.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || typeof document === 'undefined') return;
+    const r = el.getBoundingClientRect();
+    const next = placeMenuPoint(at, r.width || 240, r.height || 280, innerWidth, innerHeight);
+    setPos({ left: next.left, top: next.top, maxHeight: next.maxHeight });
+  }, [q, at.x, at.y]);
   useEffect(() => {
-    const down = (e: Event) => { if (!box.current?.contains(e.target as Node)) close.current(); };
-    const blur = () => close.current();
-    addEventListener('pointerdown', down, true); addEventListener('blur', blur); addEventListener('resize', blur);
-    return () => { removeEventListener('pointerdown', down, true); removeEventListener('blur', blur); removeEventListener('resize', blur); };
+    // Outside press closes. Skip window `blur` (stream iframe focus). Arm after a tick so the opening
+    // gesture cannot dismiss before the first paint; use composedPath so portal hits count as inside.
+    let armed = false;
+    const arm = window.setTimeout(() => { armed = true; }, 0);
+    const down = (e: Event) => {
+      if (!armed || !box.current) return;
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+      if (path.includes(box.current) || box.current.contains(e.target as Node)) return;
+      close.current();
+    };
+    const onResize = () => close.current();
+    addEventListener('pointerdown', down, true); addEventListener('resize', onResize);
+    return () => { clearTimeout(arm); removeEventListener('pointerdown', down, true); removeEventListener('resize', onResize); };
   }, []);
   const found = useMemo(() => (filter && q.trim() ? filter(q) : null), [q, filter]);
   const flat = found ?? sections.flatMap((s) => s.items);
   const runnable = flat.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0);
   const cur = runnable.includes(active) ? active : runnable[0] ?? -1;
-  const run = (it: ContextMenuItem) => { close.current(); it.run(); };
+  // Apply first, then close — closing unmounts the portal; run must not be skipped if focus races.
+  const run = (it: ContextMenuItem) => { it.run(); close.current(); };
   const onKey = (e: KeyboardEvent) => {
     const i = runnable.indexOf(cur);
     const step = (d: number) => { e.preventDefault(); if (runnable.length) setActive(runnable[(i + d + runnable.length) % runnable.length]); };
@@ -246,7 +265,15 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
   const row = (it: ContextMenuItem, i: number) => (
     <div key={`${it.id}-${i}`} role={it.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'} aria-checked={it.checked} aria-disabled={it.disabled || undefined}
       className="popover-item" data-active={i === cur || undefined} data-danger={it.danger || undefined}
-      onPointerMove={() => !it.disabled && setActive(i)} onClick={() => !it.disabled && run(it)}>
+      onPointerMove={() => !it.disabled && setActive(i)}
+      // Apply on pointerdown (not click): preventDefault keeps Find from stealing focus, and a canceled
+      // pointerdown can suppress the click event — which is why FX / instrument picks looked like no-ops.
+      onPointerDown={(e) => {
+        if (it.disabled || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        run(it);
+      }}>
       <span className="popover-icon" aria-hidden="true">{it.icon ?? (it.checked ? '✓︎' : null)}</span>
       <span className="popover-label">{it.label}{it.sub && <small>{it.sub}</small>}</span>
       {it.hint ? <span className="popover-hint">{it.hint}</span> : null}

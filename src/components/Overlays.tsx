@@ -241,18 +241,17 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
     el.focus();
   }, [at?.x, at?.y, align, anchor]);
   useEffect(() => {
+    // Outside press / resize closes. Skip window `blur` — stream iframe focus was dismissing before apply.
     const down = (e: Event) => {
       const t = e.target as Node;
       if (!box.current?.contains(t) && !anchor?.current?.contains(t)) close.current();
     };
-    const blur = () => close.current();
+    const onResize = () => close.current();
     addEventListener('pointerdown', down, true);
-    addEventListener('blur', blur);
-    addEventListener('resize', blur);
+    addEventListener('resize', onResize);
     return () => {
       removeEventListener('pointerdown', down, true);
-      removeEventListener('blur', blur);
-      removeEventListener('resize', blur);
+      removeEventListener('resize', onResize);
     };
   }, []);
   useEffect(() => {
@@ -261,8 +260,8 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
 
   const enabled = actions.map((a, i) => (a.disabled ? -1 : i)).filter((i) => i >= 0);
   const run = (a: Action) => {
-    close.current();
     a.onSelect();
+    close.current();
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = enabled.indexOf(active);
@@ -629,6 +628,8 @@ export function Combobox({
   const [active, setActive] = useState(0);
   const navigated = useRef(false);
   const list = useRef<HTMLUListElement>(null);
+  const field = useRef<HTMLSpanElement>(null);
+  const [place, setPlace] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const q = (text ?? '').trim().toLowerCase();
   const hits = useMemo(() => {
     if (!q) return options.slice(0, limit);
@@ -645,6 +646,24 @@ export function Combobox({
   useEffect(() => {
     list.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' });
   }, [active, open]);
+  // Portalled list: flip above the field when the bottom dock / viewport would clip it (Lead voice in Mixer).
+  useLayoutEffect(() => {
+    if (!open) { setPlace(null); return; }
+    const run = () => {
+      const a = field.current?.getBoundingClientRect();
+      if (!a || typeof innerWidth !== 'number') return;
+      const guessH = Math.min(260, Math.max(120, (hits.length || 1) * 30 + 16));
+      const p = placePanel(a, a.width, guessH, innerWidth, innerHeight, 6, 8);
+      const above = p.top + guessH / 2 < a.top;
+      const maxHeight = Math.min(260, above ? Math.max(80, a.top - 16) : Math.max(80, innerHeight - p.top - 16));
+      setPlace({ left: p.left, top: p.top, width: Math.max(a.width, 160), maxHeight });
+    };
+    run();
+    const raf = requestAnimationFrame(run);
+    addEventListener('resize', run);
+    addEventListener('scroll', run, true);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', run); removeEventListener('scroll', run, true); };
+  }, [open, hits.length]);
 
   const pick = (o: ComboOption | null) => {
     const v = o ? o.value : (text ?? '').trim();
@@ -686,10 +705,39 @@ export function Combobox({
     }
   };
   const optionId = (i: number) => `${id}-opt-${i}`;
+  const listNode = open && place ? (
+    <ul
+      ref={list}
+      id={`${id}-list`}
+      role="listbox"
+      aria-label={label}
+      className="combobox-list combobox-list-portal"
+      style={{ position: 'fixed', left: place.left, top: place.top, width: place.width, maxHeight: place.maxHeight, zIndex: 80 }}
+    >
+      {hits.length === 0 ? <li className="combobox-empty" role="presentation">{freeText && q ? `Return to use “${text?.trim()}”` : emptyText}</li> : null}
+      {hits.map((o, i) => (
+        <li
+          key={o.value}
+          id={optionId(i)}
+          data-index={i}
+          role="option"
+          aria-selected={i === active}
+          data-chosen={o.value === value || undefined}
+          className="combobox-option"
+          onPointerDown={(e) => e.preventDefault()}
+          onPointerMove={() => setActive(i)}
+          onClick={() => pick(o)}
+        >
+          <span className="combobox-option-label">{o.label}</span>
+          {o.hint ? <span className="combobox-option-hint">{o.hint}</span> : null}
+        </li>
+      ))}
+    </ul>
+  ) : null;
   return (
     <div className="combobox">
       <label htmlFor={id} className={hideLabel ? 'visually-hidden' : 'combobox-label'}>{label}</label>
-      <span className="combobox-field">
+      <span ref={field} className="combobox-field">
         <input
           id={id}
           type="text"
@@ -720,28 +768,7 @@ export function Combobox({
         />
         <span className="combobox-chevron" aria-hidden="true"><ChevronUpIcon size={11} /></span>
       </span>
-      <ul ref={list} id={`${id}-list`} role="listbox" aria-label={label} className="combobox-list" hidden={!open}>
-        {open && hits.length === 0 ? <li className="combobox-empty" role="presentation">{freeText && q ? `Return to use “${text?.trim()}”` : emptyText}</li> : null}
-        {open
-          ? hits.map((o, i) => (
-              <li
-                key={o.value}
-                id={optionId(i)}
-                data-index={i}
-                role="option"
-                aria-selected={i === active}
-                data-chosen={o.value === value || undefined}
-                className="combobox-option"
-                onPointerDown={(e) => e.preventDefault()}
-                onPointerMove={() => setActive(i)}
-                onClick={() => pick(o)}
-              >
-                <span className="combobox-option-label">{o.label}</span>
-                {o.hint ? <span className="combobox-option-hint">{o.hint}</span> : null}
-              </li>
-            ))
-          : null}
-      </ul>
+      {typeof document !== 'undefined' && listNode ? createPortal(listNode, document.body) : listNode}
     </div>
   );
 }

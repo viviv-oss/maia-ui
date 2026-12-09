@@ -388,7 +388,7 @@
 }
 
 .combobox-list {
-  /* Clamp to the viewport so long option lists (lead voices, mixer panes) never run off-screen. */
+  /* In-flow fallback (tests / no portal). Live Combobox portals with .combobox-list-portal + placePanel flip. */
   position: absolute;
   top: 100%;
   left: 0;
@@ -405,6 +405,16 @@
   backdrop-filter: var(--blur-sheet);
   -webkit-backdrop-filter: var(--blur-sheet);
   box-shadow: var(--shadow-sheet);
+}
+
+.combobox-list-portal {
+  /* Fixed by inline style from placePanel; keep glass chrome, drop absolute top/left. */
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin: 0;
+  z-index: 80;
 }
 
 .combobox-list[hidden] {

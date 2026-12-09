@@ -1,6 +1,6 @@
 # CI
 
-`.github/workflows/ci.yml` runs on every push to main and every pull request, on GitHub's included Actions minutes
+`.github/workflows/ci.yml` runs on every push to `dev` and `main` and every pull request, on GitHub's included Actions minutes
 (free: 2,000 a month for private repos; this takes about 1 to 2 minutes a run, and a newer push cancels the older run).
 
 - **Typecheck, test, build**: bun install (cached), `bun run check` (tsc and `bun test`), `bun run build`.

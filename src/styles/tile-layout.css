@@ -12,6 +12,17 @@
 .bottom-panel .tile-layout .split-pane-b > .tile { border-color: var(--hairline-soft); }
 .tile-head { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 6px 3px 8px; border-bottom: 1px solid var(--hairline-soft); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .tile-head:active { cursor: grabbing; }
+/* In-pane Tabs (multiple views in one leaf — switch without stealing another tile). */
+.tile-head > .tabs { flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tile-head > .tabs::-webkit-scrollbar { display: none; }
+.tile-head > .tabs .tab {
+  min-height: 24px; padding: 2px 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink-dim);
+}
+.tile-head > .tabs .tab:hover { color: var(--ink); border-color: var(--hairline); }
+.tile-head > .tabs .tab[aria-selected="true"] { color: var(--ink); background: rgba(255, 255, 255, 0.06); border-color: var(--hairline-soft); }
+.tile-head > .tabs .tab-meta { font-size: 10px; opacity: 0.7; }
+.tile[data-tabs] .tile-head > .combobox { flex: 0 1 120px; max-width: 140px; }
 /* Compact Combobox in the header (replaces the native <select class="tile-pick">). */
 .tile-head > .combobox { flex: 0 1 160px; min-width: 88px; max-width: 200px; }
 .tile-head .combobox-field { min-height: 26px; border-radius: 6px; background: transparent; }

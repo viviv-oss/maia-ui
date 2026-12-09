@@ -1,10 +1,10 @@
-# CI: typecheck, tests and build on every push to main and every pull request, plus the Umbra privacy scan.
+# CI: typecheck, tests and build on every push to dev or main and every pull request, plus the Umbra privacy scan.
 # Free: GitHub's included Actions minutes on ubuntu-latest. See CI-CD.md.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
   workflow_dispatch:
 

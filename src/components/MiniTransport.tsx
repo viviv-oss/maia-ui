@@ -79,7 +79,7 @@ export function VolumePopover({ value, onChange, step = 0.05, defaultValue = 0.8
         <span className={value <= 0 || muted ? 'volume-pop-mute is-on' : 'volume-pop-mute'} aria-hidden="true" />
       </button>
       {portal
-        ? <PanelPortal open={open} anchor={btn} panelRef={panelEl} id={id} label={label} className="volume-pop-panel is-portal" width={200}>
+        ? <PanelPortal open={open} anchor={btn} panelRef={panelEl} id={id} label={label} className="volume-pop-panel is-portal" width={200} prefer={direction === 'up' ? 'above' : 'below'}>
         <Slider label={label} value={value} min={0} max={1} step={step} defaultValue={defaultValue} display={words} onChange={onChange} effects={false} />
         {onMute ? <button type="button" className="volume-pop-mute-switch" aria-pressed={muted} onClick={() => onMute(!muted)}>{muted ? 'Unmute' : 'Mute'}</button> : null}
         </PanelPortal>
@@ -115,7 +115,7 @@ export function MiniTransport({ playing, onPlay, volume, onVolume, playLabels, c
   return (
     <div role="group" aria-label={label} className={['mini-transport', corner ? `is-fixed at-${corner}` : '', className].filter(Boolean).join(' ')}>
       <PlayButton playing={playing} onClick={onPlay} label={playLabels} />
-      <VolumePopover value={volume} onChange={onVolume} step={step} defaultValue={defaultVolume} direction={up ? 'up' : 'down'} />
+      <VolumePopover value={volume} onChange={onVolume} step={step} defaultValue={defaultVolume} direction={up ? 'up' : 'down'} portal={!!corner} />
       {children}
     </div>
   );

@@ -158,7 +158,10 @@ React and React DOM (peer dependencies; the dialog and toasts portal to `<body>`
 
 ## Licence
 
-Not chosen yet.
+Elastic License 2.0. Full text in [LICENSE](LICENSE) (SPDX `Elastic-2.0`).
+On 1 January 2035 this software automatically converts to the Apache License 2.0.
+
+Until that date the Elastic License 2.0 terms apply, including that you may not provide this software to third parties as a hosted or managed service that gives users access to a substantial set of its features.
 
 ## Credits
 

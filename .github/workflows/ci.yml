@@ -38,8 +38,11 @@ jobs:
       - name: Build (bun run build)
         run: bun run build
 
+  # FREEZE 2026-12-12: Umbra stopped until viviv approves lightweight secrets-only plan.
+  # See Project Library docs/umbra-lightweight-scan-plan.md. Do not re-enable without viviv approval.
   privacy:
     name: Umbra privacy scan
+    if: false  # FREEZE 2026-12-12: Umbra stopped until viviv approves lightweight plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

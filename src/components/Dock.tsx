@@ -16,9 +16,9 @@
 //   </DockDeck>
 //   dockDeck('app.dock.v1').toggle('capture')   // from a header button, a command palette, a phone menu
 //
-// Motion: a window pops open (from 0.85 with a little overshoot, about 180 ms) and dissolves when closed (it blurs
-// away while particles in the deck's `dissolveColors` drift up from it, about 400 ms). Fold and the idle fade stay
-// subtle. Performance mode and Reduce Motion: a plain fade for opening and closing, no particles, nothing flashes.
+// Motion: a window pops open (from 0.85 with a little overshoot, about 180 ms). Closing removes it at once: the
+// dissolve (blur, scale and particles) was slow and did not earn its cost. Fold and the idle fade stay subtle.
+// Performance mode and Reduce Motion: a plain fade for opening, no particles, nothing flashes.
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode,
 } from 'react';
@@ -242,49 +242,6 @@ export function dissolveMotes(rect: { left: number; top: number; width: number; 
   return out;
 }
 
-/** Run the dissolve over a rect on a throwaway canvas (removed when done). Colours are CSS colours or var(--x),
- *  resolved against `from`. */
-function runDissolve(rect: DOMRect, colours: readonly string[], from: Element): void {
-  if (typeof document === 'undefined' || rect.width < 2 || rect.height < 2) return;
-  const css = getComputedStyle(from);
-  const cols = colours.map((c) => { const m = /^var\((--[\w-]+)\)$/.exec(c.trim()); return (m ? css.getPropertyValue(m[1]!).trim() : c) || '#ffffff'; });
-  const pad = 40, dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-  const cv = document.createElement('canvas');
-  const w = rect.width + pad * 2, h = rect.height + pad * 3;
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  Object.assign(cv.style, { position: 'fixed', left: `${rect.left - pad}px`, top: `${rect.top - pad * 2}px`, width: `${w}px`, height: `${h}px`, pointerEvents: 'none', zIndex: '90' });
-  cv.className = 'dock-dissolve';
-  cv.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(cv);
-  const g = cv.getContext('2d');
-  if (!g) { cv.remove(); return; }
-  const motes = dissolveMotes({ left: pad, top: pad * 2, width: rect.width, height: rect.height }, cols.length);
-  const t0 = performance.now();
-  const frame = (now: number) => {
-    const t = now - t0;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    let live = false;
-    for (const m of motes) {
-      const life = (t - m.delay) / (DISSOLVE_MS * 0.75);
-      if (life < 0) { live = true; continue; }
-      if (life >= 1) continue;
-      live = true;
-      const a = life < 0.15 ? life / 0.15 : 1 - (life - 0.15) / 0.85; // fade in, then out: never a flash
-      const dt = t - m.delay;
-      g.globalAlpha = Math.max(0, a) * 0.85;
-      g.fillStyle = cols[m.c]!;
-      g.shadowColor = cols[m.c]!;
-      g.shadowBlur = 2 + life * 6;
-      g.beginPath();
-      g.arc(m.x + m.vx * dt, m.y + m.vy * dt, m.r * (1 + life * 1.5), 0, Math.PI * 2);
-      g.fill();
-    }
-    if (live && t < DISSOLVE_MS * 1.6) requestAnimationFrame(frame); else cv.remove();
-  };
-  requestAnimationFrame(frame);
-}
-
 /* ---------- React ---------- */
 
 interface DeckCtx {
@@ -485,13 +442,12 @@ export function DockWindow({ id, title, tabTitle, strip, tabLabel, tools, defaul
 }
 
 function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaultSide = 'bottom-right', defaultState = 'open', sides: sidesIn, accents, className, children }: DockWindowProps & { ctx: DeckCtx }) {
-  const { store, zones, order, register, colours } = ctx;
+  const { store, zones, order, register } = ctx;
   // the side panel is offered in the dock menu only where a PanelDock is mounted
   const sides = sidesIn ?? (ctx.panel ? DOCK_SIDES : DOCK_SIDES.filter((x) => x !== 'panel'));
   const el = useRef<HTMLElement | null>(null);
-  const [motion, setMotion] = useState<'opening' | 'closing' | undefined>(undefined);
+  const [motion, setMotion] = useState<'opening' | undefined>(undefined);
   const wasShown = useRef(false);
-  const lastRect = useRef<DOMRect | null>(null);
   const def = useMemo(() => ({ side: defaultSide, state: defaultState }), [defaultSide, defaultState]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => register(id), [register, id]);
@@ -501,24 +457,13 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
   titles.set(id, name);
   const it = itemLayout(s, store.page(), id, def);
   const shown = it.open && !s.hidden && !s.clean;
-  // pop on open; dissolve when closed with × or toggled off (show-all and clean view just go)
+  // pop on open; close drops the window immediately (no dissolve)
   useEffect(() => {
     if (shown && !wasShown.current) { wasShown.current = true; setMotion('opening'); const t = setTimeout(() => setMotion(undefined), POP_MS + 40); return () => clearTimeout(t); }
-    if (!shown && wasShown.current) {
-      wasShown.current = false;
-      if (s.hidden || s.clean || !el.current) { setMotion(undefined); return; }
-      const calm = calmMotion();
-      if (!calm && lastRect.current) runDissolve(lastRect.current, colours, el.current);
-      setMotion('closing');
-      const t = setTimeout(() => setMotion(undefined), calm ? 200 : DISSOLVE_MS);
-      return () => clearTimeout(t);
-    }
+    if (!shown) wasShown.current = false;
     return undefined;
-  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
-  // where it is now, so a close can dissolve from there
-  useEffect(() => { if (shown && el.current) lastRect.current = el.current.getBoundingClientRect(); });
-  const closing = !shown && (motion === 'closing' || (wasShown.current && !s.hidden && !s.clean));
-  if (!shown && !closing) return null;
+  }, [shown]);
+  if (!shown) return null;
   const layout = pageLayout(s, store.page());
   // a window docked to a side panel that this deck does not have (no `library`) docks to the right edge instead
   const zone = it.side === 'floating' ? 'floating' : it.side === 'panel' && !ctx.panel ? 'right' : it.side;
@@ -531,7 +476,7 @@ function DockWindowIn({ ctx, id, title, tabTitle, strip, tabLabel, tools, defaul
     // in a tabbed zone the selected tab right beside the panel already names it: the header drops its title (kept for
     // screen readers) instead of showing the name twice
     <DockPanel className={`dock-window ${className ?? ''}`} title={title} titleHidden={tabbed} tabLabel={tabLabel} strip={strip} tools={tools}
-      side={it.side} state={it.state} at={it.at} sides={sides} accents={accents} hidden={behind} motion={closing ? 'closing' : motion} panelRef={(e) => { el.current = e; }}
+      side={it.side} state={it.state} at={it.at} sides={sides} accents={accents} hidden={behind} motion={motion} panelRef={(e) => { el.current = e; }}
       onSide={(side) => store.set(id, { side }, def)} onState={(state) => store.set(id, { state }, def)}
       onMove={(at) => store.set(id, { at }, def)} onClose={() => store.close(id)}>
       {children}

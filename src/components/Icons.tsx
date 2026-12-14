@@ -247,3 +247,13 @@ export function UnlockIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** A small solid cup with steam, to sit beside a word the way a heart does. */
+export function CoffeeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="currentColor" />
+      <path d="M17 11.5h1.2a2.4 2.4 0 0 1 0 4.8H17M8 6.5c-.9-1.2.9-1.8 0-3M13 6.5c-.9-1.2.9-1.8 0-3" strokeWidth={2} />
+    </svg>
+  );
+}

@@ -6,6 +6,12 @@
   [role="separator"], [role="spinbutton"], summary, select, label, canvas, .play-surface, .seg, .segment, .tab, .chip, .keycap, [draggable="true"]) {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
+/* the labels and readouts that sit on controls (a strip's name, a fader's or knob's label and value, a toggle's line):
+   a drag or a double-click that starts on them must work the control, never select text (8 Dec 2026, the owner:
+   "disable user selects on a lot of the label text, it blocks me from using controls sometimes") */
+:where(.channel-strip, .fader, .knob, .toggle-row, .readout, .meter, .param, .slider-row, .select-row > label, .section-heading, .collapsible-head, .bottom-panel-head, .tile-head, .dock-panel-head) {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
 /* anything that is dragged owns the gesture */
 :where([role="slider"], [role="separator"][aria-orientation], [data-drag], [class*="grip"], [class*="handle"], [class*="knob"], [class*="xy-"], [class*="resize"]) { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* a number or text typed into a control is still selectable */

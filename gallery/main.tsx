@@ -34,6 +34,7 @@ import { ScaleKeysSection } from './scale-keys';
 import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
 import { TileGridSection } from './tile-grid';
+import { TileLayoutSection } from './tile-layout';
 import { ChartsSection } from './charts';
 import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
@@ -679,6 +680,7 @@ function Gallery() {
         <PadsSection />
         <ChordReadoutSection />
         <TileGridSection />
+        <TileLayoutSection />
         <ChartsSection />
         <WorkbenchSection />
         <ChangeConfirmSection />

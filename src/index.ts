@@ -99,3 +99,5 @@ export * from './format';
 export * from './search';
 export * from './spectrum';
 export * from './tailnetLinks';
+export * from './components/PanelGrid';
+export * from './components/TileLayout';

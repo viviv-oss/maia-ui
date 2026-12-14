@@ -6,9 +6,29 @@ import {
   useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { chordFromEvent, chordParts, isMacLike } from '../keys';
 import { ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
 import { Tooltip } from './Overlays';
+
+/** Where a point-anchored menu of height `h` (and width `w`) sits: prefer below the point, flip above when needed,
+ *  clamp into the viewport, and return a maxHeight so a tall list scrolls instead of flying off-screen. Pure (tested). */
+export function placeMenuPoint(
+  at: { x: number; y: number },
+  w: number, h: number, vw: number, vh: number, margin = 8, preferBelowMin = 160,
+): { left: number; top: number; maxHeight: number; side: 'below' | 'above' } {
+  const roomBelow = Math.max(0, vh - at.y - margin);
+  const roomAbove = Math.max(0, at.y - margin);
+  const preferBelow = roomBelow >= preferBelowMin || roomBelow >= roomAbove;
+  const side: 'below' | 'above' = preferBelow ? 'below' : 'above';
+  const maxHeight = Math.max(120, side === 'below' ? roomBelow : roomAbove);
+  const usedH = Math.min(h > 0 ? h : maxHeight, maxHeight);
+  const top = side === 'below'
+    ? Math.min(at.y, vh - margin - usedH)
+    : Math.max(margin, at.y - usedH);
+  const left = Math.max(margin, Math.min(at.x, vw - margin - Math.max(w, 1)));
+  return { left, top: Math.max(margin, Math.min(top, vh - margin - Math.min(usedH, vh - 2 * margin))), maxHeight, side };
+}
 
 /* Kbd ---------------------------------------------------------------------- */
 
@@ -176,27 +196,64 @@ export interface ContextMenuProps {
   findPlaceholder?: string;
 }
 
-/** A right-click menu at a point that flips to stay on screen. Arrows move, Return runs, Escape or Tab closes. */
+/** A right-click menu at a point that flips and clamps to the viewport (scrolls when tall). Portalled to body so a
+ *  parent with backdrop-filter / overflow (e.g. BottomPanel) cannot clip it. Arrows move, Return runs, Escape or Tab closes. */
 export function ContextMenu({ at, sections, onClose, title, find, findPlaceholder = 'Find an action' }: ContextMenuProps) {
   const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   const close = useRef(onClose); close.current = onClose;
-  const [q, setQ] = useState(''), [active, setActive] = useState(0), [pos, setPos] = useState(at);
+  const [q, setQ] = useState(''), [active, setActive] = useState(0);
+  const seed = placeMenuPoint(at, 240, 280, typeof innerWidth === 'number' ? innerWidth : 1200, typeof innerHeight === 'number' ? innerHeight : 800);
+  const [pos, setPos] = useState({ left: seed.left, top: seed.top, maxHeight: seed.maxHeight });
+  // Built-in typeahead when the host didn't pass `find` but the menu is long (effects lists, etc.).
+  const many = useMemo(() => sections.reduce((n, s) => n + s.items.length, 0) >= 8, [sections]);
+  const filter = find ?? (many ? (query: string) => {
+    const t = query.trim().toLowerCase();
+    return sections.flatMap((s) => s.items).filter((it) => !t || `${it.label} ${it.sub ?? ''} ${it.hint ?? ''} ${it.id}`.toLowerCase().includes(t));
+  } : undefined);
+  // Place + focus only when the menu opens / moves — NOT when `sections` rebuilds every parent render
+  // (Streams meters tick was stealing the click: focus jumped to Find before apply).
   useLayoutEffect(() => {
-    const r = box.current!.getBoundingClientRect();
-    setPos({ x: Math.max(6, Math.min(at.x, innerWidth - r.width - 6)), y: Math.max(6, at.y + r.height > innerHeight - 6 ? at.y - r.height : at.y) });
-    (input.current ?? box.current)?.focus();
+    const el = box.current;
+    if (!el || typeof document === 'undefined') return;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      const next = placeMenuPoint(at, r.width || 240, r.height || 280, innerWidth, innerHeight);
+      setPos({ left: next.left, top: next.top, maxHeight: next.maxHeight });
+    };
+    place();
+    const raf = requestAnimationFrame(place);
+    (input.current ?? el)?.focus();
+    return () => cancelAnimationFrame(raf);
   }, [at.x, at.y]);
+  // Remeasure after filter text changes; do not steal focus mid-click.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || typeof document === 'undefined') return;
+    const r = el.getBoundingClientRect();
+    const next = placeMenuPoint(at, r.width || 240, r.height || 280, innerWidth, innerHeight);
+    setPos({ left: next.left, top: next.top, maxHeight: next.maxHeight });
+  }, [q, at.x, at.y]);
   useEffect(() => {
-    const down = (e: Event) => { if (!box.current?.contains(e.target as Node)) close.current(); };
-    const blur = () => close.current();
-    addEventListener('pointerdown', down, true); addEventListener('blur', blur); addEventListener('resize', blur);
-    return () => { removeEventListener('pointerdown', down, true); removeEventListener('blur', blur); removeEventListener('resize', blur); };
+    // Outside press closes. Skip window `blur` (stream iframe focus). Arm after a tick so the opening
+    // gesture cannot dismiss before the first paint; use composedPath so portal hits count as inside.
+    let armed = false;
+    const arm = window.setTimeout(() => { armed = true; }, 0);
+    const down = (e: Event) => {
+      if (!armed || !box.current) return;
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+      if (path.includes(box.current) || box.current.contains(e.target as Node)) return;
+      close.current();
+    };
+    const onResize = () => close.current();
+    addEventListener('pointerdown', down, true); addEventListener('resize', onResize);
+    return () => { clearTimeout(arm); removeEventListener('pointerdown', down, true); removeEventListener('resize', onResize); };
   }, []);
-  const found = useMemo(() => (find && q.trim() ? find(q) : null), [q, find]);
+  const found = useMemo(() => (filter && q.trim() ? filter(q) : null), [q, filter]);
   const flat = found ?? sections.flatMap((s) => s.items);
   const runnable = flat.map((it, i) => (it.disabled ? -1 : i)).filter((i) => i >= 0);
   const cur = runnable.includes(active) ? active : runnable[0] ?? -1;
-  const run = (it: ContextMenuItem) => { close.current(); it.run(); };
+  // Apply first, then close — closing unmounts the portal; run must not be skipped if focus races.
+  const run = (it: ContextMenuItem) => { it.run(); close.current(); };
   const onKey = (e: KeyboardEvent) => {
     const i = runnable.indexOf(cur);
     const step = (d: number) => { e.preventDefault(); if (runnable.length) setActive(runnable[(i + d + runnable.length) % runnable.length]); };
@@ -208,27 +265,39 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
   const row = (it: ContextMenuItem, i: number) => (
     <div key={`${it.id}-${i}`} role={it.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'} aria-checked={it.checked} aria-disabled={it.disabled || undefined}
       className="popover-item" data-active={i === cur || undefined} data-danger={it.danger || undefined}
-      onPointerMove={() => !it.disabled && setActive(i)} onClick={() => !it.disabled && run(it)}>
+      onPointerMove={() => !it.disabled && setActive(i)}
+      // Apply on pointerdown (not click): preventDefault keeps Find from stealing focus, and a canceled
+      // pointerdown can suppress the click event — which is why FX / instrument picks looked like no-ops.
+      onPointerDown={(e) => {
+        if (it.disabled || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        run(it);
+      }}>
       <span className="popover-icon" aria-hidden="true">{it.icon ?? (it.checked ? '✓︎' : null)}</span>
       <span className="popover-label">{it.label}{it.sub && <small>{it.sub}</small>}</span>
       {it.hint ? <span className="popover-hint">{it.hint}</span> : null}
     </div>
   );
-  return (
+  const menu = (
     <div ref={box} className="popover-menu at-point context-menu" role="menu" aria-label={title || 'Actions'} tabIndex={-1}
-      style={{ position: 'fixed', left: pos.x, top: pos.y }} onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
+      style={{ position: 'fixed', left: pos.left, top: pos.top, maxHeight: pos.maxHeight, zIndex: 90 }}
+      onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="popover-heading context-title">{title}</div>}
-      {find && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
-      {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
-        : sections.map((s, si) => (
-          <div key={si} role="group" aria-label={s.title}>
-            {si > 0 && <hr className="popover-separator" />}
-            {s.title && <div className="popover-heading" role="presentation">{s.title}</div>}
-            {s.items.map((it) => row(it, n++))}
-          </div>
-        ))}
+      {filter && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
+      <div className="context-menu-body">
+        {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
+          : sections.map((s, si) => (
+            <div key={si} role="group" aria-label={s.title}>
+              {si > 0 && <hr className="popover-separator" />}
+              {s.title && <div className="popover-heading" role="presentation">{s.title}</div>}
+              {s.items.map((it) => row(it, n++))}
+            </div>
+          ))}
+      </div>
     </div>
   );
+  return typeof document !== 'undefined' ? createPortal(menu, document.body) : menu;
 }
 
 /* DockPanel ------------------------------------------------------------------ */

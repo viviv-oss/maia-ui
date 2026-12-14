@@ -23,7 +23,7 @@ import { CloseIcon } from './Icons';
 /* ---------- state (pure, tested) ---------- */
 
 export type BottomMode = 'docked' | 'floating' | 'strip';
-export interface BottomPanelState { open: boolean; mode: BottomMode; height: number; at: { x: number; y: number } | null }
+export interface BottomPanelState { open: boolean; mode: BottomMode; height: number; at: { x: number; y: number } | null; /** Pinned only: up to the top bar, over the page (its own height kept for after). */ full?: boolean }
 export const BOTTOM_MIN = 160;
 export const BOTTOM_MAX = 640;
 export const BOTTOM_DEFAULT = 300;
@@ -47,6 +47,7 @@ export function readBottom(raw: unknown, def: Partial<BottomPanelState> = {}): B
     mode,
     height: clampBottomHeight(typeof r.height === 'number' ? r.height : def.height ?? BOTTOM_DEFAULT),
     at: at && typeof at.x === 'number' && typeof at.y === 'number' ? { x: at.x, y: at.y } : def.at ?? null,
+    full: r.full === true,
   };
 }
 
@@ -127,18 +128,26 @@ export interface BottomPanelProps {
   left?: string;
   /** When it becomes a bottom sheet. Default under 700 px. */
   phoneQuery?: string;
+  /** Always there, docked across the full width: no undock, no close (Escape folds it to its strip). For a page's
+   *  standing console, such as a mixer. */
+  pinned?: boolean;
+  /** Pinned: how far from the top of the window it stops when expanded (px). Default 56. */
+  fullTop?: number;
   className?: string;
   children: ReactNode;
 }
 
 const ICON = { viewBox: '0 0 16 16', width: 15, height: 15, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export function BottomPanel({ store, label, title, tools, strip, reserve = true, left = '8px', phoneQuery = '(max-width: 700px)', className, children }: BottomPanelProps) {
-  const s = useSyncExternalStore(store.subscribe, store.get, store.get);
+export function BottomPanel({ store, label, title, tools, strip, reserve = true, left = '8px', phoneQuery = '(max-width: 700px)', pinned = false, fullTop = 56, className, children }: BottomPanelProps) {
+  const raw = useSyncExternalStore(store.subscribe, store.get, store.get);
+  // pinned: always open, never floating
+  const s = pinned ? { ...raw, open: true, mode: raw.mode === 'floating' ? 'docked' as const : raw.mode } : raw;
   const phone = useMedia(phoneQuery);
   const wide = useMedia(`(min-width: ${BOTTOM_PUSH_MIN}px)`);
   const fine = useMedia('(pointer: fine)');
-  const pushing = wide && fine && !phone;
+  // a pinned panel is a standing console: it always makes room (except as a phone's sheet)
+  const pushing = pinned ? !phone : wide && fine && !phone;
   const bodyId = useId();
   const grip = useRef<{ y: number; h: number; id: number } | null>(null);
   const move = useRef<{ x: number; y: number; px: number; py: number; id: number } | null>(null);
@@ -151,7 +160,7 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
     return () => { html.style.removeProperty('--bottom-reserve'); };
   }, [reserve, s, pushing]);
 
-  const onKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); store.close(); } };
+  const onKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); if (pinned) store.set(s.full ? { full: false } : { mode: 'strip' }); else store.close(); } };
 
   if (phone) {
     if (!s.open) return null;
@@ -182,7 +191,14 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
   };
   const upHead = () => { move.current = null; };
 
-  const dockBtn = (
+  const dockBtn = pinned ? (
+    <>
+      <button type="button" className="dock-btn" aria-pressed={!!s.full} aria-label={s.full ? 'Back to its own height' : 'Expand to the top of the window'} title={s.full ? 'Restore' : 'Expand'} onClick={() => store.set({ full: !s.full })}>
+        <svg {...ICON}>{s.full ? <path d="M4 9.5 8 13l4-3.5M4 6.5 8 3l4 3.5" /> : <path d="M4 6.5 8 3l4 3.5M4 9.5 8 13l4-3.5" />}</svg>
+      </button>
+      <button type="button" className="dock-btn" aria-label="Collapse to a thin strip" title="Collapse (Esc)" onClick={() => store.set({ mode: 'strip', full: false })}><svg {...ICON}><path d="M4 6.5 8 10l4-3.5" /></svg></button>
+    </>
+  ) : (
     <>
       <button type="button" className="dock-btn" aria-label={mode === 'floating' ? 'Dock to the bottom' : 'Undock as a floating panel'} aria-pressed={mode === 'floating'} title={mode === 'floating' ? 'Dock to the bottom' : 'Undock'}
         onClick={() => store.set({ mode: mode === 'floating' ? 'docked' : 'floating' })}>
@@ -195,20 +211,20 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
 
   if (mode === 'strip') {
     return (
-      <aside className={['bottom-panel', 'bottom-panel-strip', className].filter(Boolean).join(' ')} aria-label={`${label} (collapsed)`} data-mode="strip" data-presence={presence} style={{ left }} onKeyDown={onKey}>
+      <aside className={['bottom-panel', 'bottom-panel-strip', className].filter(Boolean).join(' ')} aria-label={`${label} (collapsed)`} data-mode="strip" data-presence={presence} data-pinned={pinned || undefined} style={pinned ? { left, right: 0 } : { left }} onKeyDown={onKey}>
         <span className="bottom-panel-title">{title ?? label}</span>
         <span className="bottom-strip-slot">{strip}</span>
         <span className="bottom-panel-tools">
           <button type="button" className="dock-btn" aria-label={`Open ${label.toLowerCase()}`} title="Open" onClick={() => store.set({ mode: 'docked' })}><svg {...ICON}><path d="M4 9.5 8 6l4 3.5" /></svg></button>
-          <button type="button" className="dock-btn bottom-panel-close" aria-label={`Close ${label.toLowerCase()}`} title="Close (Esc)" onClick={() => store.close()}><CloseIcon /></button>
+          {!pinned && <button type="button" className="dock-btn bottom-panel-close" aria-label={`Close ${label.toLowerCase()}`} title="Close (Esc)" onClick={() => store.close()}><CloseIcon /></button>}
         </span>
       </aside>
     );
   }
 
   return (
-    <aside className={['bottom-panel', className].filter(Boolean).join(' ')} aria-label={label} data-mode={mode} data-push={pushing && mode === 'docked' ? '' : undefined} data-presence={presence} onKeyDown={onKey}
-      style={mode === 'floating' ? { height: s.height, left: at.x, top: at.y, width: 'min(760px, calc(100vw - 32px))' } : { height: s.height, left }}>
+    <aside className={['bottom-panel', className].filter(Boolean).join(' ')} aria-label={label} data-mode={mode} data-push={pushing && mode === 'docked' ? '' : undefined} data-presence={presence} data-pinned={pinned || undefined} onKeyDown={onKey}
+      style={mode === 'floating' ? { height: s.height, left: at.x, top: at.y, width: 'min(760px, calc(100vw - 32px))' } : pinned ? { height: s.full ? `calc(100vh - ${fullTop}px)` : s.height, left, right: 0, zIndex: s.full ? 75 : undefined } : { height: s.height, left }}>
       <div className="bottom-panel-grip" role="separator" aria-orientation="horizontal" aria-label={`Resize ${label.toLowerCase()}`} aria-controls={bodyId}
         aria-valuenow={s.height} aria-valuemin={BOTTOM_MIN} aria-valuemax={BOTTOM_MAX} tabIndex={0}
         onPointerDown={down} onPointerMove={dragGrip} onPointerUp={upGrip} onPointerCancel={upGrip} onKeyDown={gripKey} />

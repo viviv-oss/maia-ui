@@ -126,6 +126,8 @@ export function SendKnobRow({ label, sends, min, max, step, format, onChange, on
 
 export interface ChannelStripProps {
   name: string;
+  /** A small glyph before the name (an instrument's mark). */
+  icon?: ReactNode;
   /** A small tag over the name: Channel, Group, Aux, Master, or the source kind. */
   kind?: string;
   /** Linear RMS and peak 0..1 (null: no signal yet). */
@@ -148,14 +150,17 @@ export interface ChannelStripProps {
 const panText = (v: number) => (Math.abs(v) < 0.005 ? 'C' : `${v < 0 ? 'L' : 'R'}${Math.round(Math.abs(v) * 100)}`);
 
 /** One mixer strip, top to bottom: name, inserts, sends, pan, meter beside the fader, mute and solo, output. */
-export function ChannelStrip({ name, kind, level, still = false, fader, pan, mute, solo, inserts, sends, output, selected, onSelect, warning }: ChannelStripProps) {
+export function ChannelStrip({ name, icon, kind, level, still = false, fader, pan, mute, solo, inserts, sends, output, selected, onSelect, warning }: ChannelStripProps) {
   const db = level ? levelDb(level.rms) : -60;
   const pk = level ? levelDb(level.peak) : -60;
   return (
     <section className="channel-strip" aria-label={`${name} strip`} data-selected={selected ? '' : undefined} onPointerDown={onSelect} onFocus={onSelect}>
       <header className="channel-strip-head">
         {kind ? <span className="channel-strip-kind">{kind}</span> : null}
-        <span className="channel-strip-name" title={name}>{name}</span>
+        <span className="channel-strip-name" title={name}>
+          {icon ? <span className="channel-strip-icon" aria-hidden="true">{icon}</span> : null}
+          <span className="channel-strip-label">{name}</span>
+        </span>
         {warning ? <span className="channel-strip-warn" role="status">{warning}</span> : null}
       </header>
       {inserts ? <div className="channel-strip-slot" data-slot="inserts">{inserts}</div> : null}

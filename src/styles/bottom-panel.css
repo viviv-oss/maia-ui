@@ -38,3 +38,14 @@ html[data-motion="reduce"] .bottom-panel[data-presence="out"], html[data-perform
 .bottom-panel .dock-panel-host .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 0 0 auto; width: 300px; max-height: 100%; height: 100%; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; }
 .bottom-panel .dock-panel-host[data-mode="tabs"] .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 1 1 auto; width: auto; }
 .bottom-panel-close { margin-left: 2px; }
+
+/* The room a pushing panel asks for (--bottom-reserve, set on <html> while it pushes): with it on the page's content,
+   the page ends where the panel starts, so nothing scrolls under it; jumps to an anchor stop above it too. */
+html { scroll-padding-bottom: var(--bottom-reserve, 0px); }
+/* A page puts the room on its own scrolling content (body is often 100% tall, where padding does nothing), e.g.
+   main { padding-bottom: var(--bottom-reserve, 0px); } or the class below. */
+.bottom-reserve-pad { padding-bottom: var(--bottom-reserve, 0px); }
+/* Pinned (a standing console): flush to the bottom and both sides, square, a hairline on top only; the page above
+   ends right at its top edge (--bottom-reserve). */
+.bottom-panel[data-pinned] { left: 0 !important; right: 0; bottom: 0; border-radius: 0; border-width: 1px 0 0; box-shadow: 0 -10px 30px rgb(0 0 0 / 0.35); }
+.bottom-panel[data-pinned] .bottom-panel-grip { left: 0; right: 0; }

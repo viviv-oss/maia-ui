@@ -1,0 +1,50 @@
+/* TileLayout is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Panes tiled in splits (src/components/TileLayout.tsx): a slim header per pane, its body scrolling inside. */
+.tile-layout { width: 100%; height: 100%; min-height: 0; min-width: 0; }
+.tile-layout > .tile, .tile-layout .split-pane-a > .tile, .tile-layout .split-pane-b > .tile { height: 100%; }
+.tile { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--hairline-soft); border-radius: var(--radius-card, 14px); background: rgba(255, 255, 255, 0.015); overflow: hidden; }
+/* Nested inside a dock/bottom sheet: square chrome so corners aren't double-rounded against the host. */
+.bottom-panel .tile,
+.dock-panel .tile,
+.tile-layout[data-flush] .tile { border-radius: 0; }
+.bottom-panel .tile-layout > .tile,
+.bottom-panel .tile-layout .split-pane-a > .tile,
+.bottom-panel .tile-layout .split-pane-b > .tile { border-color: var(--hairline-soft); }
+.tile-head { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 6px 3px 8px; border-bottom: 1px solid var(--hairline-soft); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tile-head:active { cursor: grabbing; }
+/* In-pane Tabs (multiple views in one leaf — switch without stealing another tile). */
+.tile-head > .tabs { flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tile-head > .tabs::-webkit-scrollbar { display: none; }
+.tile-head > .tabs .tab {
+  min-height: 24px; padding: 2px 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink-dim);
+}
+.tile-head > .tabs .tab:hover { color: var(--ink); border-color: var(--hairline); }
+.tile-head > .tabs .tab[aria-selected="true"] { color: var(--ink); background: rgba(255, 255, 255, 0.06); border-color: var(--hairline-soft); }
+.tile-head > .tabs .tab-meta { font-size: 10px; opacity: 0.7; }
+.tile[data-tabs] .tile-head > .combobox { flex: 0 1 120px; max-width: 140px; }
+/* Compact Combobox in the header (replaces the native <select class="tile-pick">). */
+.tile-head > .combobox { flex: 0 1 160px; min-width: 88px; max-width: 200px; }
+.tile-head .combobox-field { min-height: 26px; border-radius: 6px; background: transparent; }
+.tile-head .combobox-field input { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; color: var(--ink-dim); }
+.tile-head .combobox-field input:focus { color: var(--ink); }
+.tile-head .combobox-list { text-transform: none; letter-spacing: 0; z-index: 40; }
+.tile-pick-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); padding: 2px 4px; }
+.tile[data-head="off"] .tile-body { padding-top: 6px; }
+.tile-tools { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.tile-btns { display: inline-flex; gap: 2px; }
+.tile-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--ink-faint); cursor: pointer; }
+.tile-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--hairline); }
+.tile-btn[aria-pressed="true"] { color: var(--accent, #8fb3ff); }
+.tile-btn:disabled { opacity: 0.3; cursor: default; }
+.tile-btn:focus-visible { outline: 2px solid var(--accent, #8fb3ff); outline-offset: 1px; }
+.tile-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; padding: 8px; }
+.tile-stack { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: auto; }
+.tile-stack .tile { min-height: 220px; }
+/* a pane dragged over: its edge (or all of it, to swap) lights up */
+.tile[data-drop]::after { content: ""; position: absolute; z-index: 5; pointer-events: none; background: color-mix(in srgb, var(--accent, #8fb3ff) 22%, transparent); border: 2px solid var(--accent, #8fb3ff); border-radius: inherit; }
+.tile[data-drop="center"]::after { inset: 0; }
+.tile[data-drop="left"]::after { inset: 0 50% 0 0; }
+.tile[data-drop="right"]::after { inset: 0 0 0 50%; }
+.tile[data-drop="top"]::after { inset: 0 0 50% 0; }
+.tile[data-drop="bottom"]::after { inset: 50% 0 0 0; }

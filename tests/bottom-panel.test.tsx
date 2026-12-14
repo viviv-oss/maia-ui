@@ -11,8 +11,8 @@ describe('BottomPanel state', () => {
     expect(clampBottomHeight(NaN)).toBe(BOTTOM_DEFAULT);
   });
   test('reads a bad save defensively', () => {
-    expect(readBottom('x')).toEqual({ open: false, mode: 'docked', height: BOTTOM_DEFAULT, at: null });
-    expect(readBottom({ open: true, mode: 'weird', height: 400, at: { x: 1, y: 2 } })).toEqual({ open: true, mode: 'docked', height: 400, at: { x: 1, y: 2 } });
+    expect(readBottom('x')).toEqual({ open: false, mode: 'docked', height: BOTTOM_DEFAULT, at: null, full: false });
+    expect(readBottom({ open: true, mode: 'weird', height: 400, at: { x: 1, y: 2 } })).toEqual({ open: true, mode: 'docked', height: 400, at: { x: 1, y: 2 }, full: false });
   });
   test('keys: up grows, down shrinks, shift is big, Home and End are the ends', () => {
     expect(bottomKeyHeight(300, 'ArrowUp', false)).toBe(308);

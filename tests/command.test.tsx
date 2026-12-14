@@ -84,6 +84,16 @@ describe('ContextMenu', () => {
     expect(out).toContain('popover-separator');
     expect(out).toContain('aria-label="Find an action"');
   });
+  test('placeMenuPoint flips above near the foot and caps height', () => {
+    const low = ui.placeMenuPoint({ x: 40, y: 740 }, 240, 400, 1000, 800);
+    expect(low.side).toBe('above');
+    expect(low.top + Math.min(400, low.maxHeight)).toBeLessThanOrEqual(800 - 8 + 0.5);
+    expect(low.maxHeight).toBeLessThanOrEqual(740 - 8);
+    const high = ui.placeMenuPoint({ x: 40, y: 40 }, 240, 400, 1000, 800);
+    expect(high.side).toBe('below');
+    expect(high.top).toBeGreaterThanOrEqual(40);
+    expect(high.maxHeight).toBeLessThanOrEqual(800 - 40 - 8);
+  });
 });
 
 describe('DockPanel', () => {

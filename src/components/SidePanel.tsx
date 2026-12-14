@@ -13,7 +13,7 @@
 //   const panel = sidePanel('app.side.v1');
 //   <SidePanel store={panel} label="Pops" title="Pops" tools={...}>...</SidePanel>
 //   panel.toggle()   // from a button or a shortcut
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { calmMotion } from './Dock';
 import { Tooltip } from './Overlays';
 import { BottomSheet, type SheetDetent } from './BottomSheet';
@@ -257,14 +257,17 @@ export interface GlyphStripButtonProps {
   /** Its hue (any CSS colour), for the bar. Default the live colour. */
   hue?: string;
   onClick: () => void;
+  /** Optional HTML5 drag (Streams mixer: drag an effect onto a strip). */
+  draggable?: boolean;
+  onDragStart?: (e: DragEvent<HTMLButtonElement>) => void;
 }
 
 /** One launcher in the strip: a glyph, a tooltip with its name and key, a hue bar while its tool is open. */
-export function GlyphStripButton({ icon, label, chord, on = false, hue, onClick }: GlyphStripButtonProps) {
+export function GlyphStripButton({ icon, label, chord, on = false, hue, onClick, draggable, onDragStart }: GlyphStripButtonProps) {
   return (
     <Tooltip side="left" content={<span className="glyph-strip-tip">{label}{chord ? <Kbd chord={chord} /> : null}</span>}>
       <button type="button" className="glyph-strip-btn" data-on={on ? '' : undefined} aria-pressed={on} aria-label={label} aria-keyshortcuts={chord}
-        style={hue ? { ['--hue' as string]: hue } : undefined} onClick={onClick}>{icon}</button>
+        style={hue ? { ['--hue' as string]: hue } : undefined} onClick={onClick} draggable={draggable} onDragStart={onDragStart}>{icon}</button>
     </Tooltip>
   );
 }

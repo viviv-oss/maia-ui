@@ -79,10 +79,36 @@
 
 .settings-pane-head h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink); }
 .settings-pane-head p { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-dim); }
+.settings-pane-actions { display: flex; align-items: center; gap: 8px; }
 .settings-pane-body { flex: 1; min-height: 0; padding: 6px 24px 24px; overflow-y: auto; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px) scale(0.99); } }
+
+/* Large: most of the window. Sprout: it grows out of the middle. */
+.settings-backdrop[data-size="large"] .settings-shell { width: min(1120px, 100%); height: min(780px, 100%); }
+.settings-backdrop[data-entrance="sprout"] .settings-shell { transform-origin: 50% 50%; animation: sprout-in 460ms cubic-bezier(0.2, 1.15, 0.3, 1); }
+@keyframes sprout-in { from { opacity: 0; transform: scale(0.28); } 45% { opacity: 1; } }
+.settings-shell { transition: opacity 180ms var(--ease); }
+.settings-backdrop { transition: background-color 180ms var(--ease); }
+.settings-backdrop[data-see-through]:has([data-dragging], input[type="range"]:active) { background: transparent; }
+.settings-backdrop[data-see-through]:has([data-dragging], input[type="range"]:active) .settings-shell { opacity: 0.22; }
+
+/* A phone or a narrow window: every category in a block of buttons, then the pane. */
+@media (max-width: 720px) {
+  .settings-backdrop { padding: 10px; }
+  .settings-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+  .settings-backdrop[data-size="large"] .settings-shell { height: 100%; }
+  .settings-rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--hairline-soft); overflow: visible; }
+  .settings-title, .settings-group { display: none; }
+  .settings-tab { height: 44px; padding: 0 6px; text-align: center; }
+  .settings-pane { min-height: 0; }
+  .settings-pane-head { padding: 12px 14px 8px; }
+  .settings-pane-body { padding: 4px 14px 18px; }
+}
+@media (pointer: coarse) { .settings-tab { height: 44px; } .settings-pane-head .icon-button { min-width: 44px; min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .settings-backdrop, .settings-backdrop .settings-shell { animation: none; transition: none; } }
+:root[data-reduce-motion="on"] .settings-backdrop, :root[data-reduce-motion="on"] .settings-backdrop .settings-shell { animation: none; transition: none; }
 
 /* Grid and groups ----------------------------------------------------------- */
 
@@ -106,6 +132,26 @@
 
 .pane-group .xy-field { aspect-ratio: 16 / 10; margin-top: 8px; }
 .pane-row { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
+
+/* Dial: a raised face inside a glowing arc (14 Dec 2026). --dial-accent colours one, or a group of them. */
+.dial { position: relative; display: grid; place-items: center; flex: none; border-radius: 50%; color: var(--ink); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.dial[data-dragging] { cursor: grabbing; }
+.dial[data-disabled] { opacity: 0.45; cursor: default; }
+.dial:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dial svg { position: absolute; inset: 0; }
+.dial-track, .dial-fill { fill: none; stroke-width: 3; stroke-linecap: round; }
+.dial-track { stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
+.dial-fill { stroke: var(--dial-accent, var(--accent)); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--dial-accent, var(--accent)) 55%, transparent)); transition: stroke-dasharray 0.08s linear; }
+.dial-face { position: absolute; inset: 17%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 1px solid var(--hairline-soft);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--field); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); transition: border-color 0.15s; }
+.dial:hover .dial-face { border-color: color-mix(in srgb, var(--dial-accent, var(--accent)) 45%, var(--hairline-soft)); }
+.dial-tick { position: absolute; inset: 0; pointer-events: none; }
+.dial-tick::after { content: ''; position: absolute; top: 12px; left: calc(50% - 1px); width: 2px; height: 6px; border-radius: 2px; background: var(--ink); opacity: 0.85; }
+.dial-field { display: inline-flex; align-items: center; gap: 10px; }
+.dial-field-text { display: grid; gap: 2px; min-width: 46px; line-height: 1.15; }
+.dial-field-text b { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.dial-field-text small { font-size: 11.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dial-field[data-disabled] .dial-field-text { opacity: 0.5; }
 
 /* Knob ---------------------------------------------------------------------- */
 

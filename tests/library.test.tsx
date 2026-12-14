@@ -35,6 +35,20 @@ describe('components', () => {
     expect(out).toContain('Keys');
   });
 
+  test('a large SettingsShell says how it opens, holds focus as a modal and keeps its close button out of the tabs', () => {
+    const out = html(<ui.SettingsShell title="More" size="large" entrance="sprout" seeThrough closeLabel="Close More" id="more" active="a" onActive={noop} onClose={noop} categories={[{ id: 'a', label: 'One' }]}>x</ui.SettingsShell>);
+    for (const x of ['data-size="large"', 'data-entrance="sprout"', 'data-see-through="true"', 'aria-modal="true"', 'id="more"', 'aria-label="Close More"']) expect(out).toContain(x);
+    expect(out.indexOf('settings-pane-head')).toBeLessThan(out.indexOf('Close More'));
+  });
+
+  test('Dial is a slider with its value in words; DialField shows them', () => {
+    const out = html(<ui.DialField label="Contrast" value={90} show="90%" onChange={noop} />);
+    for (const x of ['role="slider"', 'aria-valuetext="90%"', 'aria-valuemax="100"', '<b>Contrast</b><small>90%</small>']) expect(out).toContain(x);
+    const off = html(<ui.Dial label="Drive" value={5} min={0} max={5} onChange={noop} disabled />);
+    expect(off).toContain('rotate(135deg)'); expect(off).toContain('tabindex="-1"');
+    expect(html(<ui.Dial label="Drive" value={9} max={5} onChange={noop} />)).toContain('aria-valuenow="5"');
+  });
+
   test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
     const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
     expect(on).toContain('<a class="link-button hero-cta btn-md"');

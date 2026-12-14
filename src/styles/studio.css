@@ -108,8 +108,8 @@
   .settings-pane-body { padding: 4px 14px 18px; }
 }
 @media (pointer: coarse) { .settings-tab { height: 44px; } .settings-pane-head .icon-button { min-width: 44px; min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .settings-backdrop, .settings-backdrop .settings-shell { animation: none; transition: none; } }
-:root[data-reduce-motion="on"] .settings-backdrop, :root[data-reduce-motion="on"] .settings-backdrop .settings-shell { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .settings-backdrop, .settings-backdrop[data-entrance] .settings-shell { animation: none; transition: none; } }
+html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entrance] .settings-shell) { animation: none; transition: none; }
 
 /* Grid and groups ----------------------------------------------------------- */
 

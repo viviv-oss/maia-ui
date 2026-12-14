@@ -17,6 +17,7 @@
 .settings-shell {
   display: grid;
   grid-template-columns: 196px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   width: min(960px, 100%);
   height: min(620px, 100%);
   border: 1px solid var(--hairline-soft);
@@ -68,7 +69,7 @@
 .settings-tab[aria-selected="true"] { color: var(--ink); background: rgba(255, 255, 255, 0.085); }
 .settings-tab:focus-visible { outline: 1px solid var(--hairline-hover); outline-offset: -1px; }
 
-.settings-pane { display: flex; flex-direction: column; min-width: 0; }
+.settings-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
 .settings-pane-head {
   display: flex;

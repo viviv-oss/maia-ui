@@ -39,6 +39,7 @@ import { ChartsSection } from './charts';
 import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
 import { TourSection } from './tour';
+import { DialSection } from './dial';
 import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
@@ -686,6 +687,7 @@ function Gallery() {
         <WorkbenchSection />
         <ChangeConfirmSection />
         <TourSection />
+        <DialSection />
         <FindBarSection />
         <LiveInputSection />
         <MidiStatusSection />

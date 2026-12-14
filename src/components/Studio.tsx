@@ -18,20 +18,51 @@ export interface SettingsShellProps {
   onActive: (id: string) => void;
   onClose: () => void;
   children: ReactNode;
+  /** `large` takes most of the window, for a panel that is the app's main place for settings. Default `regular`. */
+  size?: 'regular' | 'large';
+  /** `sprout` grows out of the middle of the window. Default `rise`. Reduce motion turns both off. */
+  entrance?: 'rise' | 'sprout';
+  /** The window goes faint while a slider or dial in it is dragged, so what it changes can be seen behind it. */
+  seeThrough?: boolean;
+  closeLabel?: string;
+  /** For the window itself, e.g. for a button's aria-controls. */
+  id?: string;
+  /** Shown in the pane's header, before the close button. */
+  actions?: ReactNode;
+  className?: string;
 }
 
-/** A settings view over a dimmed backdrop: a rail of categories grouped by type, and the active category's pane. Arrows move the rail, Esc closes. */
-export function SettingsShell({ title, categories, active, onActive, onClose, children }: SettingsShellProps) {
-  const rail = useRef<HTMLDivElement>(null);
+const REACHABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** A settings view over a dimmed backdrop: a rail of categories grouped by type, and the active category's pane. Arrows
+ *  move the rail, Esc closes. Tab stays inside, and focus goes back to where it was. On a phone the rail is a block of
+ *  buttons above the pane, so every category shows. */
+export function SettingsShell({ title, categories, active, onActive, onClose, children, size = 'regular', entrance = 'rise', seeThrough = false, closeLabel = 'Close settings', id, actions, className }: SettingsShellProps) {
+  const rail = useRef<HTMLDivElement>(null), shell = useRef<HTMLElement>(null), body = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close.current(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  useEffect(() => { rail.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(); }, []);
+  }, []);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    rail.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+    return () => { if (before && document.contains(before)) before.focus({ preventScroll: true }); };
+  }, []);
+  useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [active]);
+  const onTab = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'Tab') return;
+    const items = [...shell.current!.querySelectorAll<HTMLElement>(REACHABLE)].filter((x) => x.tabIndex >= 0 && x.offsetParent !== null);
+    const first = items[0], last = items[items.length - 1];
+    if (!first || !last) return;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   const onRailKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = categories.findIndex((c) => c.id === active);
-    const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
     const next = categories[(i + d + categories.length) % categories.length];
@@ -41,8 +72,9 @@ export function SettingsShell({ title, categories, active, onActive, onClose, ch
   let lastGroup: string | undefined;
   const current = categories.find((c) => c.id === active);
   return (
-    <div className="settings-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <section className="settings-shell" role="dialog" aria-label={title}>
+    <div className={['settings-backdrop', className].filter(Boolean).join(' ')} data-size={size} data-entrance={entrance} data-see-through={seeThrough || undefined}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="settings-shell" role="dialog" aria-modal="true" aria-label={title} id={id} ref={shell} onKeyDown={onTab}>
         <div className="settings-rail" role="tablist" aria-orientation="vertical" aria-label={title} ref={rail} onKeyDown={onRailKey}>
           <div className="settings-title">{title}</div>
           {categories.map((c) => {
@@ -57,15 +89,18 @@ export function SettingsShell({ title, categories, active, onActive, onClose, ch
             ];
           })}
         </div>
-        <div className="settings-pane" role="tabpanel">
+        <div className="settings-pane" role="tabpanel" aria-label={current?.label}>
           <header className="settings-pane-head">
             <div>
               <h2>{current?.label}</h2>
               {current?.hint ? <p>{current.hint}</p> : null}
             </div>
-            <button type="button" className="icon-button" aria-label="Close settings" onClick={onClose}><CloseIcon size={14} /></button>
+            <div className="settings-pane-actions">
+              {actions}
+              <button type="button" className="icon-button" aria-label={closeLabel} onClick={onClose}><CloseIcon size={14} /></button>
+            </div>
           </header>
-          <div className="settings-pane-body">{children}</div>
+          <div className="settings-pane-body" ref={body}>{children}</div>
         </div>
       </section>
     </div>
@@ -301,6 +336,76 @@ export function Knob(props: DragValue) {
       <span className="knob-label">{label}</span>
       <span className="knob-value">{display}</span>
     </div>
+  );
+}
+
+export interface DialProps {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  /** Default 0 to 100 in ones. */
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Double-click, Delete or Backspace puts the dial back here. */
+  defaultValue?: number;
+  /** A click without a drag (Return and Space too), e.g. to go to the next option. */
+  onClick?: () => void;
+  /** The value in words, for screen readers. Default: the number. */
+  display?: string;
+  /** Pixels across. Keep one size in a row. Default 64. */
+  size?: number;
+  disabled?: boolean;
+  /** What sits on its face: an icon or a short word. */
+  children?: ReactNode;
+}
+
+/** A round, hardware-like dial: a glowing arc, a raised face and a tick that goes round it. Drag up or down, scroll, or
+ *  use the arrow keys. For a tight row of parameters use Knob (through Param); this is the one to put up front. */
+export function Dial({ label, value, onChange, min = 0, max = 100, step = 1, defaultValue, onClick, display, size = 64, disabled, children }: DialProps) {
+  const v = clamp(value, min, max), t = (v - min) / (max - min || 1);
+  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const drag = useDrag({ label, value: v, min, max, step, display: display ?? String(v), onChange, defaultValue, disabled, axis: 'vertical' }, 167);
+  // A click waits a beat when there is a reset, so a double-click never also counts as one.
+  const click = () => { if (!onClick) return; clearTimeout(wait.current); wait.current = setTimeout(onClick, defaultValue === undefined ? 0 : 230); };
+  const r = size / 2 - 5, round = 2 * Math.PI * r, arc = 0.75 * round, mid = size / 2;
+  const ring = (cls: string, part: number) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={`${part * arc} ${round}`} transform={`rotate(135 ${mid} ${mid})`} />;
+  return (
+    <div className="dial" role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={display}
+      aria-disabled={disabled || undefined} data-disabled={disabled || undefined} style={{ width: size, height: size }} {...drag}
+      onPointerDown={(e) => { if (!disabled) press.current = { x: e.clientX, y: e.clientY, moved: false }; drag.onPointerDown(e); }}
+      onPointerMove={(e) => {
+        const p = press.current;
+        if (!p) return;
+        if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 3) return;
+        p.moved = true;
+        drag.onPointerMove(e);
+      }}
+      onPointerUp={(e) => { const p = press.current; press.current = null; drag.onPointerUp(e); if (p && !p.moved) click(); }}
+      onPointerCancel={(e) => { press.current = null; drag.onPointerCancel(e); }}
+      onDoubleClick={() => { clearTimeout(wait.current); drag.onDoubleClick(); }}
+      onKeyDown={(e) => {
+        if (disabled) return;
+        if ((e.key === 'Enter' || e.key === ' ') && onClick) { e.preventDefault(); onClick(); }
+        else if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); onChange(defaultValue); }
+        else drag.onKeyDown(e);
+      }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">{ring('dial-track', 1)}{t > 0.002 ? ring('dial-fill', t) : null}</svg>
+      <span className="dial-face">{children}</span>
+      <i className="dial-tick" style={{ transform: `rotate(${-135 + t * 270}deg)` }} aria-hidden="true" />
+    </div>
+  );
+}
+
+/** A dial with its name and value in words beside it. `show` is the value as the person reads it: "45%", "Off". */
+export function DialField({ show, hint, size = 52, ...dial }: DialProps & { show: string; hint?: string }) {
+  return (
+    <span className="dial-field" data-disabled={dial.disabled || undefined} title={hint}>
+      <Dial {...dial} size={size} display={dial.display ?? show} />
+      <span className="dial-field-text" aria-hidden="true"><b>{dial.label}</b><small>{show}</small></span>
+    </span>
   );
 }
 

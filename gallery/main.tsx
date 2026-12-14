@@ -38,6 +38,7 @@ import { TileLayoutSection } from './tile-layout';
 import { ChartsSection } from './charts';
 import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
+import { TourSection } from './tour';
 import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
@@ -684,6 +685,7 @@ function Gallery() {
         <ChartsSection />
         <WorkbenchSection />
         <ChangeConfirmSection />
+        <TourSection />
         <FindBarSection />
         <LiveInputSection />
         <MidiStatusSection />

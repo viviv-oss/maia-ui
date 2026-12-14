@@ -85,6 +85,7 @@ export * from './components/PanelPortal';
 export * from './components/FindBar';
 export * from './components/Station';
 export * from './components/ChangeConfirm';
+export * from './components/Tour';
 export * from './components/Workbench';
 // Shared by ozo and Starfield (8 Dec 2026): the page frame, loaders, ask and tell hosts, job output, named glyphs,
 // summary cards and status dots, tones, formatters, search, the viviv spectrum and tailnet links.

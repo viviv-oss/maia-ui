@@ -1,4 +1,4 @@
-/* tour.css is new in maia-ui. Tour (src/components/Tour.tsx): a ring round the control a step is about, and a small
+/* tour.css is new in maia-ui (not in merope), on merope tokens @ snapshot/flow-engine (df1621e). Tour (src/components/Tour.tsx): a ring round the control a step is about, and a small
    card beside it. The ring takes no pointer events, so the control under it still works. Motion: the ring and card
    slide to the next control, gone under Reduce motion. */
 .tour-ring {

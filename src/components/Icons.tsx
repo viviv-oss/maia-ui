@@ -229,3 +229,21 @@ export function RestoreIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** A closed padlock: something is held as it is. */
+export function LockIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.5 11h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" />
+    </svg>
+  );
+}
+
+/** The same padlock, open. */
+export function UnlockIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.5 11h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2" />
+    </svg>
+  );
+}

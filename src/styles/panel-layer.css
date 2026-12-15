@@ -1,0 +1,66 @@
+/* PanelLayer and FloatPanel (src/components/PanelLayer.tsx): floating panels as overlays inside the safe region.
+   New in maia-ui (not in merope @ snapshot/flow-engine), 15 Dec 2026. The layer never reserves room in the page: panels sit over it, never shift it. */
+
+/* env() has no JavaScript API: the layer reads the safe-area insets from this probe's padding */
+.panel-layer-probe { position: fixed; inset: 0; visibility: hidden; pointer-events: none; z-index: -1;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.panel-layer { position: fixed; inset: 0; pointer-events: none; z-index: var(--layer-z, 70); }
+.panel-layer > * { pointer-events: auto; }
+
+.float-panel { position: fixed; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; overflow: hidden;
+  border: 1px solid var(--hairline); border-radius: var(--radius-card, 16px);
+  background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4)));
+  backdrop-filter: var(--blur-glass, blur(18px)); box-shadow: 0 10px 32px rgba(0, 0, 0, .45); color: var(--ink); }
+.float-panel[hidden] { display: none; }
+/* docked strips square off the side they sit against */
+.float-panel[data-dock="left"] { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.float-panel[data-dock="right"] { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.float-panel[data-dock="bottom"] { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.float-panel[data-dragging] { box-shadow: 0 18px 48px rgba(0, 0, 0, .55); outline: 1px solid var(--focus, #7cf3ff); outline-offset: -1px; }
+.float-panel[data-dragging][data-dock]:not([data-dock="float"]) { outline-style: dashed; }
+.float-panel[data-join] { outline: 2px dashed var(--focus, #7cf3ff); opacity: .8; }
+.float-panel[data-crowded] { outline: 1px dashed color-mix(in srgb, var(--ink-dim) 60%, transparent); }
+
+/* the settle after a drop, the move to a free spot, the fold: short, and none with Reduce Motion or Performance mode */
+@media (prefers-reduced-motion: no-preference) {
+  .float-panel:not([data-dragging]) { transition: left .18s var(--ease, ease), top .18s var(--ease, ease), width .18s var(--ease, ease), height .18s var(--ease, ease); }
+}
+:root[data-motion="reduce"] .float-panel, :root[data-performance="on"] .float-panel { transition: none; }
+
+.float-panel-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 14px; flex: none;
+  border-bottom: 1px solid var(--hairline); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.float-panel[data-dragging] .float-panel-head { cursor: grabbing; }
+.float-panel[data-folded] .float-panel-head { border-bottom: 0; }
+.float-panel-head:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.float-panel-title { font-size: var(--text-sm, 13px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* with tabs, the tabs carry the names */
+.float-panel-head:has(.panel-tabs) .float-panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.float-panel-tools { margin-left: auto; display: flex; align-items: center; gap: 2px; flex: none; }
+.float-panel-close, .panel-tab-close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); color: var(--ink-dim); }
+.float-panel-close:hover, .panel-tab-close:hover { color: var(--ink); background: var(--glass); }
+.float-panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-3, 12px); }
+
+/* the resize grip: 14 px to see, 44 px to touch; on a docked strip, the inner edge */
+.float-panel-grip { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.float-panel-grip::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-right: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); border-bottom-right-radius: 4px; opacity: .5; }
+.float-panel:hover .float-panel-grip::after { opacity: 1; }
+.float-panel-grip[data-dock="left"] { top: 0; bottom: 0; right: -10px; width: 20px; height: auto; cursor: ew-resize; }
+.float-panel-grip[data-dock="right"] { top: 0; bottom: 0; left: -10px; right: auto; width: 20px; height: auto; cursor: ew-resize; }
+.float-panel-grip[data-dock="bottom"] { left: 0; right: 0; top: -10px; bottom: auto; width: auto; height: 20px; cursor: ns-resize; }
+.float-panel-grip:not([data-dock="float"])::after { display: none; }
+.float-panel[data-dock="left"], .float-panel[data-dock="right"], .float-panel[data-dock="bottom"] { overflow: visible; }
+
+/* tabs: in a frame's header, and in the phone sheet's bar */
+.panel-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.panel-tabs::-webkit-scrollbar { display: none; }
+.panel-tab-wrap { display: inline-flex; align-items: center; flex: none; }
+.panel-tab { height: 30px; padding: 0 12px; border-radius: var(--radius-pill); font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap; }
+.panel-tab:hover { color: var(--ink); }
+.panel-tab[aria-selected="true"] { background: rgba(246, 246, 243, 0.94); color: var(--ink-on-solid); cursor: grab; }
+.panel-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* the phone sheet: above the app's own bars; its body is the front panel */
+.panel-sheet { --bsheet-z: 85; }
+.panel-sheet .bsheet-peek { min-width: 0; }
+.panel-sheet .panel-tab { height: 36px; }
+.panel-sheet-body > .float-panel-body { padding: 0 var(--space-3, 12px) var(--space-3, 12px); overflow: visible; }

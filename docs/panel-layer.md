@@ -1,0 +1,96 @@
+# PanelLayer and FloatPanel
+
+New in maia-ui on 15 Dec 2026, as a first pass. One shared layer for floating panels. Panels never cover each other or the app's own band and bar, never move the page, and turn into one bottom sheet on a phone.
+
+```tsx
+<PanelLayer page={path} storageKey="app.panels.v1" protect={[{ selector: '.band', edge: 'top' }, { selector: '.bar', edge: 'bottom' }]}>
+  …the app…
+  <FloatPanel id="mixer" title="Mixer" defaultRect={{ x: 24, y: 120, w: 320, h: 260 }}>…</FloatPanel>
+</PanelLayer>
+
+const panels = usePanels();        // panels.open('mixer'), close, toggle, isOpen
+useProtectedRegion(ref, 'bottom'); // keep an element clear, from inside the layer
+const region = useSafeRegion();    // the safe region, for an app's own overlays
+```
+
+## The safe region
+
+Panels live only inside the safe region. It is built from:
+
+- **The visible viewport:** `visualViewport`, so the on-screen keyboard and Safari's toolbars take their share.
+- **Minus the safe-area insets:** read from `env(safe-area-inset-*)` through a hidden probe. The page needs `viewport-fit=cover`.
+- **Minus every protected region:** each one guards an edge (`top`, `bottom`, `left`, `right`), and nothing goes past it on that side. If an element is given without an edge, its edge is the side its centre is nearest.
+- **Minus an 8 px margin.**
+
+The layer writes the region to `--layer-top`, `--layer-right`, `--layer-bottom` and `--layer-left` on `<html>`, with the keyboard's height in `--layer-kb`. CSS-placed overlays can keep to it too. DockDeck's zones and its peek button already do. Outside a PanelLayer they fall back to 8 px, as before.
+
+## Rules
+
+| Rule | What happens |
+| --- | --- |
+| Overlays only | Panels are `position: fixed` in a portal. Nothing is reserved in the page and nothing is padded, so moving, resizing or opening a panel never shifts the main content. |
+| Gap | 8 px between any two panels, and between a panel and the region's edge. |
+| Snap | On drop, each axis snaps on its own within 12 px: to the region's edges, flush beside a neighbour, or in line with a neighbour's edge. A neighbour pulls on x only when it is level with the panel. |
+| Newest gives way | Panels are placed oldest first. One that lands on a taken spot moves to the nearest free one. |
+| Fold before overlap | When there is no free spot at full size, a panel shows folded (header only). Only when even that won't fit does it overlap, and it is marked `data-crowded`. |
+| Dock | Drop with the pointer near the left, right or bottom edge to dock there as a strip the length of that edge. Each edge holds one strip; floating panels keep to what is left. `docks` limits the edges a panel may use. |
+| Tabs | Drop a panel's header on another panel's header to put both in one frame as tabs. Drag the front tab out to detach it. |
+| Remembered | Saved per page in localStorage. Rectangles are clamped when they are read and on every resize, so a layout saved on a desktop never opens off a phone's screen. |
+
+## Gestures and keys
+
+- **Move:** drag the header. **Resize:** drag the corner grip. On a docked strip, drag its inner edge instead.
+- **Pointer handling:** pointer capture, and a 6 px threshold so a tap stays a tap. `touch-action: none` is set only on the header and the grips, so panel bodies still scroll.
+- **Hit areas:** the grip is 44 px to touch and 14 px to see. Headers are 44 px tall.
+- **Keys on a focused header:**
+  - Arrows move the panel, 16 px a step. Shift makes it 64 px.
+  - Alt with the arrows resizes it.
+  - Escape closes it.
+- **Keys on tabs:** Left and Right move between them.
+
+## Phones
+
+Below 600 px wide (`phoneMax`), every open panel goes into one BottomSheet with peek, half and full detents. The sheet has one tab per panel, the front panel's body fills it, and its stacking level is 85.
+
+The sheet's drag, flick, handle and keys are BottomSheet's own; see bottom-sheet.md.
+
+## Accessibility and motion
+
+- **Panels:** each panel is a labelled non-modal dialog (`role="dialog"`, `aria-modal="false"`, `aria-labelledby` the title). The header's name says how to move and resize the panel from the keyboard.
+- **Tabs:** a `tablist` with roving focus.
+- **Motion:** after a drop, a panel settles in 180 ms. Reduce Motion (from the OS or `data-motion="reduce"`) and Performance mode drop the transition.
+
+## Stacking
+
+| z-index | What |
+| --- | --- |
+| 70 | The layer, and docked strips |
+| 71 and up | Floating panels, newest on top |
+| 85 | The phone sheet |
+
+Tooltips (80) and menus (90) open above floating panels.
+
+## DockDeck changes in the same pass
+
+- **Zones and peek button:** zones keep to `--layer-*` when a PanelLayer is present. The peek button keeps clear of the home indicator.
+- **No reserve change mid-drag:** `--dock-reserve` no longer changes while a panel is being dragged. Before, the page jumped under the pointer when a docked pop was lifted out of its zone.
+- **New `reserve={false}` prop:** turns the reserve off for overlay-only decks.
+- **Floating DockPanels stay on screen:** a floating DockPanel's saved spot is now clamped live with CSS, so after a rotation or on a smaller screen it stays on screen.
+
+## Placement maths
+
+The maths is pure and tested (`panelPlace.ts`): `safeRegion`, `keyboardInset`, `clampRect`, `snapRect`, `freeSpot`, `arrange`, `panelDockAt`, `dockRect`, `floatRegion`, `keyNudge` and `readRect`.
+
+## Credits
+
+The ideas behind this come from:
+
+- **Snapping, flip and shift:** Floating UI's `flip`, `shift` and `size` middleware.
+- **Docking state:** the tree-and-floating-group models of Dockview, FlexLayout and Golden Layout.
+- **Sheet gestures:** Vaul's sheet gestures.
+- **Keyboard viewport:** the Chrome team's viewport-resize and VirtualKeyboard notes, and MDN on `visualViewport`, `env()` and the Popover API.
+- **Resizable separators:** the WAI-ARIA window splitter pattern.
+- **Packing:** free-rectangle packing (MaxRects).
+- **Own earlier work:** ozo fm's measured free space.
+
+No code was copied.

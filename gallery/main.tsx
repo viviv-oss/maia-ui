@@ -55,6 +55,7 @@ import { SharedPiecesSection } from './shared-pieces';
 import { MediaSection } from './media';
 import { PlayOrbSection } from './play-orb';
 import { BottomSheetSection } from './bottom-sheet';
+import { PanelLayerSection } from './panel-layer';
 import { SidePanelSection } from './side-panel';
 import { ComfortSection, PanelOpacitySection } from './comfort';
 import { CapabilitySection } from './capability';
@@ -707,6 +708,7 @@ function Gallery() {
         <MediaSection />
         <PlayOrbSection />
         <BottomSheetSection />
+        <PanelLayerSection />
         <SidePanelSection />
         <SpaceSection />
       </div>

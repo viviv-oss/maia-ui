@@ -115,3 +115,5 @@ export * from './components/Sandbox';
 export * from './components/SiteFooter';
 // HardwareSlider (15 Dec 2026): the universal slider made the Dial's way; <Slider look="hardware"> draws it.
 export * from './components/HardwareSlider';
+// PropFields (15 Dec 2026): settings described as data, drawn with maia-ui's own controls (the Playground's inspector).
+export * from './components/PropFields';

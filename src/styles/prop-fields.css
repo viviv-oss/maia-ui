@@ -1,0 +1,6 @@
+/* PropFields: new in maia-ui (not in merope), on merope's form rhythm @ snapshot/flow-engine (df1621e). 15 Dec 2026: settings described as data, one maia-ui control a row. */
+.prop-fields { display: grid; gap: var(--form-gap, 12px); min-width: 0; }
+.prop-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; min-width: 0; }
+.prop-field-control { min-width: 0; }
+.prop-field-trailing { display: inline-flex; align-items: center; }
+.prop-field-hint { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs, 11px); color: var(--ink-faint); line-height: 1.4; }

@@ -76,3 +76,7 @@
   .pg-bar .segmented { overflow-x: auto; max-width: 100%; }
   .pg-item-bar { opacity: 1; }
 }
+
+/* in a device frame (DeviceFrame lays the screen out at the device's width and scales it to fit the stage) */
+.pg-device { width: 100%; }
+.pg-screen { container-type: inline-size; padding: 16px; min-height: 100%; box-sizing: border-box; background: var(--field); }

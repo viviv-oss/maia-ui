@@ -61,3 +61,29 @@ describe('code', () => {
     expect(m.tokensCode({ ...s, brand: 'generic', tokens: { '--accent': '#fff' } })).toBe(':root {\n  --accent: #fff;\n}');
   });
 });
+
+describe('component tokens and devices', () => {
+  test('every kind lists its own tokens, all custom properties', () => {
+    for (const e of m.REGISTRY) for (const t of m.KIND_TOKENS[e.kind]) expect(t.id).toMatch(/^--[\w-]+$/);
+    expect(m.KIND_TOKENS.divider.map((t) => t.id)).toContain('--divider-light-2');
+    expect(m.KIND_TOKENS.slider.map((t) => t.id)).toContain('--slider-thumb');
+  });
+  test('a token shows its own value, then the page\'s, then the accent for a colour stop, then its default', () => {
+    const thumb = m.KIND_TOKENS.slider.find((t) => t.id === '--slider-thumb')!;
+    const fill = m.KIND_TOKENS.slider.find((t) => t.id === '--slider-fill-1')!;
+    expect(m.tokenValue(thumb, { '--slider-thumb': '24px' }, { '--slider-thumb': '18px' })).toBe(24);
+    expect(m.tokenValue(thumb, {}, { '--slider-thumb': '18px' })).toBe(18);
+    expect(m.tokenValue(thumb, {})).toBe(20);
+    expect(m.tokenValue(fill, {}, { '--accent': '#a99bff' })).toBe('#a99bff');
+    expect(m.tokenText(thumb, 24)).toBe('24px');
+  });
+  test('an item\'s tokens survive the link, are cleaned, and wrap its code', () => {
+    const it = { ...m.newItem('divider'), tokens: { '--divider-glow': '12px', '--bad': 'x;}' } };
+    const s = m.decode(m.encode({ ...m.START, device: true, items: [it] }))!;
+    expect(s.device).toBe(true);
+    expect(s.items[0].tokens).toEqual({ '--divider-glow': '12px' });
+    expect(m.panelCode(s)).toContain(`<div style={{'--divider-glow': "12px"}}><Divider />`);
+    expect(m.WIDTHS.desktop.px).toBe(1280);
+    expect(m.DEVICE_OF.phone).toBe('iphone');
+  });
+});

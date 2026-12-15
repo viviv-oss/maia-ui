@@ -7,11 +7,11 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   BRANDS, brandById, brandCss, brandTokens, CodeBlock, ColorPicker, CopyButton, Dial, DialField, Divider, FloatPanel, History, IconButton, LockToggle, Note,
   PanelLayer, Param, PillButton, PlayButton, PrimaryButton, PropFields, RemixBar, ResizeGrip, RestoreIcon, SectionHeading, Segmented, Select, Slider,
-  CloseIcon, ChevronUpIcon, PlusIcon, Tabs, TextField, Toggle, XYPad, flipSnapshot, usePanels,
-  type FieldSpec, type FieldValue, type Slot, type Snapshots,
+  CloseIcon, ChevronUpIcon, DeviceFrame, PlusIcon, Tabs, TextField, Toggle, XYPad, flipSnapshot, usePanels,
+  type FieldValue, type Slot, type Snapshots,
 } from '../src/index';
 import {
-  REGISTRY, START, WIDTHS, decode, encode, entry, itemCode, move, newItem, panelCode, sanitize, tokensCode,
+  DEVICE_OF, KIND_TOKENS, REGISTRY, START, WIDTHS, tokenText, tokenValue, type TokenSpec, decode, encode, entry, itemCode, move, newItem, panelCode, sanitize, tokensCode,
   type Columns, type Frame, type Item, type Kind, type PlayState, type Width,
 } from './playground-model';
 import './playground.css';
@@ -27,7 +27,6 @@ const EASES = [
   { value: 'cubic-bezier(0.4, 0, 0.2, 1)', label: 'Even' },
   { value: 'linear', label: 'Linear' },
 ];
-type TokenSpec = FieldSpec & { px?: boolean; group: 'Colour' | 'Shape' | 'Motion' };
 const TOKENS: TokenSpec[] = [
   { group: 'Colour', kind: 'color', id: '--accent', label: 'Accent', default: '#8fb3ff' },
   { group: 'Colour', kind: 'color', id: '--dial-arc-1', label: 'Fill start (Dial, Slider)', default: '#8fb3ff' },
@@ -38,26 +37,12 @@ const TOKENS: TokenSpec[] = [
   { group: 'Colour', kind: 'color', id: '--ink', label: 'Ink', default: '#f6f6f3' },
   { group: 'Colour', kind: 'color', id: '--focus', label: 'Focus ring', default: '#8fb3ff' },
   { group: 'Shape', kind: 'number', id: '--radius-scale', label: 'Corner roundness', min: 0, max: 2, step: 0.05, default: 1 },
-  { group: 'Shape', kind: 'number', id: '--control-height', label: 'Control height', min: 24, max: 44, step: 1, unit: 'px', default: 30, px: true },
-  { group: 'Shape', kind: 'number', id: '--slider-thumb', label: 'Slider thumb', min: 12, max: 32, step: 1, unit: 'px', default: 20, px: true },
-  { group: 'Shape', kind: 'number', id: '--slider-height', label: 'Slider groove', min: 2, max: 12, step: 1, unit: 'px', default: 6, px: true },
+  { group: 'Shape', kind: 'number', id: '--control-height', label: 'Control height', min: 24, max: 44, step: 1, unit: 'px', default: 30, suffix: 'px' },
+  { group: 'Shape', kind: 'number', id: '--slider-thumb', label: 'Slider thumb', min: 12, max: 32, step: 1, unit: 'px', default: 20, suffix: 'px' },
+  { group: 'Shape', kind: 'number', id: '--slider-height', label: 'Slider groove', min: 2, max: 12, step: 1, unit: 'px', default: 6, suffix: 'px' },
   { group: 'Motion', kind: 'choice', id: '--ease', label: 'Easing', options: EASES, default: EASES[0].value },
 ];
 const HEX = /^#[0-9a-f]{6}$/i;
-
-/** What a token shows: your change, else the brand's, else maia-ui's default. */
-function tokenValue(t: TokenSpec, merged: Record<string, string>): FieldValue {
-  const raw = merged[t.id];
-  if (t.kind === 'number') { const n = raw === undefined ? NaN : parseFloat(raw); return Number.isFinite(n) ? n : t.default ?? 0; }
-  if (t.kind === 'color') {
-    if (raw && HEX.test(raw)) return raw;
-    // an arc stop unset falls back to the accent, as the Dial does
-    if (t.id.startsWith('--dial-arc') && merged['--accent'] && HEX.test(merged['--accent'])) return merged['--accent'];
-    return t.default ?? '#ffffff';
-  }
-  return raw ?? (t.kind === 'choice' ? t.default ?? '' : '');
-}
-const tokenText = (t: TokenSpec, v: FieldValue) => (t.px ? `${v}px` : String(v));
 
 // ---------- one component, live ----------
 
@@ -103,7 +88,7 @@ function Composed({ state, selected, onSelect, onItem, onMove, onRemove }: Panel
         const name = entry(item.kind).name;
         return (
           <div key={item.uid} className="pg-item" data-kind={item.kind} data-wide={WIDE.has(item.kind) || (item.kind === 'slider' && item.props.orientation !== 'vertical' && state.columns !== 'auto') || undefined}
-            data-selected={selected === item.uid || undefined} onPointerDownCapture={() => onSelect(item.uid)} onFocusCapture={() => onSelect(item.uid)}>
+            style={item.tokens as CSSProperties | undefined} data-selected={selected === item.uid || undefined} onPointerDownCapture={() => onSelect(item.uid)} onFocusCapture={() => onSelect(item.uid)}>
             <div className="pg-item-bar" role="group" aria-label={`${name}, place ${i + 1} of ${items.length}`}>
               <span className="pg-item-name">{name}</span>
               <IconButton size="sm" aria-label={`Move ${name} up`} title="Move up" disabled={i === 0} onClick={() => onMove(i, -1)}><ChevronUpIcon size={12} /></IconButton>
@@ -202,6 +187,12 @@ function PlaygroundBody() {
   const reorder = (i: number, by: number) => { history.cut(); change({ ...state, items: move(state.items, i, by) }); };
   const setToken = (id: string, v: string) => change({ ...state, tokens: { ...state.tokens, [id]: v } });
   const resetToken = (id: string) => { const t = { ...state.tokens }; delete t[id]; change({ ...state, tokens: t }); };
+  const setItemToken = (uid: string, id: string, v: string | null) => change({ ...state, items: state.items.map((i) => {
+    if (i.uid !== uid) return i;
+    const t = { ...(i.tokens ?? {}) };
+    if (v === null) delete t[id]; else t[id] = v;
+    return { ...i, tokens: t };
+  }) });
 
   // Remix: new shapes and a new run of colours along the fills, leaving locked tokens as they are.
   const remix = () => {
@@ -226,6 +217,8 @@ function PlaygroundBody() {
   const frameStyle: CSSProperties = widthPx ? { width: widthPx } : { width: '100%' };
   const brand = brandById(state.brand);
   const panelProps: PanelProps = { state, selected, onSelect: setSelected, onItem: setItem, onMove: reorder, onRemove: remove };
+  const device = state.device && state.width !== 'free' && state.frame !== 'float' ? DEVICE_OF[state.width] : null;
+  const panel = state.frame === 'float' ? <Floating {...panelProps} onBack={() => patch({ frame: 'dock' })} /> : <Framed {...panelProps} />;
 
   return (
     <div className="pg">
@@ -260,16 +253,21 @@ function PlaygroundBody() {
           <div className="pg-fields">
             <TextField label="Title" labelStyle="control" value={state.title} onChange={(v) => patch({ title: v })} />
             <Segmented label="Frame" showLabel wide value={state.frame} options={[{ value: 'dock', label: 'Dock card' }, { value: 'card', label: 'Glass card' }, { value: 'float', label: 'Float' }] as { value: Frame; label: string }[]} onChange={(f) => patch({ frame: f })} />
+            <Toggle label="Device frame" description="Phone, tablet and desktop in an iPhone, iPad or Mac frame, at its real width, scaled to fit" checked={state.device} onChange={(on) => patch({ device: on })} />
             <Segmented label="Columns" showLabel wide value={state.columns} options={[{ value: '1', label: 'One' }, { value: '2', label: 'Two' }, { value: 'auto', label: 'Fit' }] as { value: Columns; label: string }[]} onChange={(c) => patch({ columns: c })} />
           </div>
         </aside>
 
         <main className="pg-stage" aria-label="Preview">
-          <p className="pg-ruler">{widthPx ? `${widthPx} px` : 'Full width'} · {WIDTHS[state.width].label.toLowerCase()} · {brand.name}</p>
-          <div className="pg-frame" style={frameStyle} data-width={state.width}>
-            {state.frame === 'float' ? <Floating {...panelProps} onBack={() => patch({ frame: 'dock' })} /> : <Framed {...panelProps} />}
-            {state.width === 'free' ? <ResizeGrip label="Resize the preview" edge="right" value={state.free} min={280} max={1600} defaultValue={560} onChange={(px) => patch({ free: Math.round(px) })} /> : null}
-          </div>
+          <p className="pg-ruler">{device ? 'In a device frame' : widthPx ? `${widthPx} px` : 'Full width'} · {WIDTHS[state.width].label.toLowerCase()} · {brand.name}</p>
+          {device ? (
+            <div className="pg-device"><DeviceFrame device={device} title={state.title}><div className="pg-screen">{panel}</div></DeviceFrame></div>
+          ) : (
+            <div className="pg-frame" style={frameStyle} data-width={state.width}>
+              {panel}
+              {state.width === 'free' ? <ResizeGrip label="Resize the preview" edge="right" value={state.free} min={280} max={1600} defaultValue={560} onChange={(px) => patch({ free: Math.round(px) })} /> : null}
+            </div>
+          )}
         </main>
 
         <aside className="pg-side pg-inspect" aria-label="Inspector">
@@ -279,6 +277,12 @@ function PlaygroundBody() {
             {tab === 'item' ? (item ? (
               <>
                 <PropFields fields={entry(item.kind).fields} values={item.props} onChange={(id, v) => setItem(item.uid, { [id]: v })} />
+                <h3 className="pg-h">Its tokens</h3>
+                <Note>Set on this {entry(item.kind).name.toLowerCase()} alone, over the brand's.</Note>
+                <PropFields fields={KIND_TOKENS[item.kind]} values={Object.fromEntries(KIND_TOKENS[item.kind].map((t) => [t.id, tokenValue(t, item.tokens ?? {}, merged)]))}
+                  onChange={(id, v) => setItemToken(item.uid, id, tokenText(KIND_TOKENS[item.kind].find((t) => t.id === id)!, v))}
+                  trailing={(f) => (item.tokens && f.id in item.tokens
+                    ? <IconButton size="sm" aria-label={`Put ${f.label} back to the brand's`} title="Back to the brand's" onClick={() => setItemToken(item.uid, f.id, null)}><RestoreIcon size={12} /></IconButton> : null)} />
                 <CodeBlock label="This one">{itemCode(item)}</CodeBlock>
               </>
             ) : <Note>Press any component in the panel to change it here.</Note>) : null}

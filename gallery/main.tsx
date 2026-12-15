@@ -40,6 +40,7 @@ import { WorkbenchSection } from './workbench';
 import { ChangeConfirmSection } from './change-confirm';
 import { TourSection } from './tour';
 import { DialSection } from './dial';
+import { AudioDropSection } from './audio-drop';
 import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
@@ -688,6 +689,7 @@ function Gallery() {
         <ChangeConfirmSection />
         <TourSection />
         <DialSection />
+        <AudioDropSection />
         <FindBarSection />
         <LiveInputSection />
         <MidiStatusSection />

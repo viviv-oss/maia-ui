@@ -102,3 +102,6 @@ export * from './spectrum';
 export * from './tailnetLinks';
 export * from './components/PanelGrid';
 export * from './components/TileLayout';
+// AudioDrop (14 Dec 2026): numbered slots for your own songs, with waveforms decoded in the browser.
+export * from './components/AudioDrop';
+export * from './audioPeaks';

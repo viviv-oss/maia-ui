@@ -26,4 +26,9 @@ describe('Island', () => {
     const ctl = /aria-controls="([^"]+)"/.exec(h)![1];
     expect(h).toContain(`id="${ctl}"`);
   });
+  test('an aside sits beside the resting pill, and the shimmer is skipped when still', () => {
+    const h = renderToStaticMarkup(<ui.Island glyph="S" label="Menu" aside={<button type="button">view</button>} shimmer><p>x</p></ui.Island>);
+    expect(h).toContain('class="island-aside"'); expect(h).toContain('data-shimmer="true"');
+    expect(renderToStaticMarkup(<ui.Island glyph="S" label="Menu" shimmer still><p>x</p></ui.Island>)).not.toContain('data-shimmer');
+  });
 });

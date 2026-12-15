@@ -1,0 +1,22 @@
+/* Expandable is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* In place: the figure spans its grid's full row when open. On phones: a full-width sheet over a scrim. */
+.expandable { margin: 0; min-width: 0; }
+.expandable-button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: inherit; }
+.expandable-button img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: inherit; }
+.expandable-button:focus-visible { outline: 2px solid var(--expand-accent, var(--accent, #fff)); outline-offset: 2px; }
+.expandable.is-open { grid-column: 1 / -1; }
+.expandable.is-open .expandable-button { cursor: zoom-out; }
+.expandable.is-open .expandable-button img { object-fit: contain; }
+.expandable figcaption { font-size: 12px; color: var(--ink-dim, rgba(255,255,255,.6)); padding: 6px 2px 0; }
+.expand-sheet-scrim { position: fixed; inset: 0; z-index: 1000; background: rgba(2, 2, 4, 0.72); display: flex; align-items: flex-end; }
+.expand-sheet { width: 100%; max-height: 92dvh; overflow: auto; background: var(--surface-raised, #0c0c0f); border-top: 1px solid var(--hairline, rgba(255,255,255,.12));
+  border-radius: 16px 16px 0 0; padding: 0 0 max(12px, env(safe-area-inset-bottom)); touch-action: pan-x; transition: transform .2s; scrollbar-width: thin; }
+.expand-sheet img { display: block; width: 100%; height: auto; }
+.expand-sheet-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; height: 44px; background: inherit; z-index: 1; }
+.expand-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--hairline, rgba(255,255,255,.25)); }
+.expand-sheet-close { position: absolute; right: 8px; top: 4px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline, rgba(255,255,255,.18));
+  background: rgba(255,255,255,.06); color: var(--ink, #eee); display: grid; place-items: center; cursor: pointer; }
+.expand-sheet-close:focus-visible { outline: 2px solid var(--expand-accent, var(--accent, #fff)); }
+.expand-sheet-caption { margin: 8px 14px 0; font-size: 13px; color: var(--ink-dim, rgba(255,255,255,.65)); }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .expand-sheet { transition: none; } ::view-transition-group(*) { animation: none; } }

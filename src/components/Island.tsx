@@ -23,6 +23,10 @@ export interface IslandProps {
   hoverOpen?: boolean;
   /** Always still (no grow animation), whatever the motion settings. */
   still?: boolean;
+  /** A small control that sits beside the resting pill, always visible (a view switch, say). Keep it tiny. */
+  aside?: ReactNode;
+  /** One sheen across the pill on first show, to hint it can be pressed. Skipped when still, under reduced motion or Calmer. */
+  shimmer?: boolean;
   className?: string;
 }
 
@@ -35,7 +39,7 @@ export function islandTab(index: number, count: number, back: boolean): number {
   return back ? (index - 1 + count) % count : (index + 1) % count;
 }
 
-export function Island({ glyph, label, status, dot, children, open: openProp, onOpenChange, hoverOpen = true, still, className }: IslandProps) {
+export function Island({ glyph, label, status, dot, children, open: openProp, onOpenChange, hoverOpen = true, still, aside, shimmer, className }: IslandProps) {
   const [own, setOwn] = useState(false);
   const open = openProp ?? own;
   const set = (v: boolean) => { if (openProp === undefined) setOwn(v); onOpenChange?.(v); };
@@ -63,16 +67,19 @@ export function Island({ glyph, label, status, dot, children, open: openProp, on
   };
   const mouse = (e: React.PointerEvent) => e.pointerType === 'mouse' && hoverOpen;
   return (
-    <div ref={root} className={className ? `island ${className}` : 'island'} data-open={open || undefined} data-still={still || undefined} onKeyDown={key}
+    <div ref={root} className={className ? `island ${className}` : 'island'} data-open={open || undefined} data-still={still || undefined} data-shimmer={(shimmer && !still) || undefined} onKeyDown={key}
       onPointerEnter={(e) => { if (!mouse(e)) return; clearTimeout(leave.current); if (!open) { byHover.current = true; set(true); } }}
       onPointerLeave={(e) => { if (!mouse(e) || !byHover.current) return; leave.current = window.setTimeout(() => { if (byHover.current) close(false); }, 260); }}
       onFocus={() => { byHover.current = false; }}>
+      <div className="island-row">
       <button ref={pill} type="button" className="island-pill" aria-label={label} aria-expanded={open} aria-controls={`${id}-panel`}
         onClick={() => { if (open && !byHover.current) close(false); else { byHover.current = false; set(true); requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()); } }}>
         <span className="island-glyph" aria-hidden="true">{glyph}</span>
         {dot ? <span className="island-dot" aria-hidden="true" style={{ background: dot, boxShadow: `0 0 8px ${dot}` }} /> : null}
         {status ? <span className="island-status">{status}</span> : null}
       </button>
+      {aside ? <span className="island-aside">{aside}</span> : null}
+      </div>
       <span className="sr-only" role="status" aria-live="polite">{status}</span>
       {open ? <div ref={panel} id={`${id}-panel`} className="island-panel" role="group" aria-label={label}>{children}</div> : null}
     </div>

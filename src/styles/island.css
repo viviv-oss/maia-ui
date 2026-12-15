@@ -18,3 +18,21 @@
 .island[data-still] .island-panel, .island[data-still] .island-pill { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .island-panel, .island-pill { animation: none !important; transition: none !important; } }
 :root[data-motion="reduce"] :is(.island-panel, .island-pill), :root[data-calm="on"] :is(.island-panel, .island-pill) { animation: none !important; transition: none !important; }
+/* Resting row: the pill and an optional tiny control beside it (15 Dec 2026). */
+.island-row { display: flex; align-items: center; gap: 6px; }
+.island-aside { display: inline-flex; align-items: center; height: 38px; padding: 0 4px; border-radius: 999px; background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); }
+/* One sheen on first show (data-shimmer), never under reduced motion, Calmer or still. */
+.island[data-shimmer] .island-pill { position: relative; overflow: hidden; }
+.island[data-shimmer] .island-pill::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--island-accent, #fff) 45%, transparent) 50%, transparent 70%);
+  transform: translateX(-120%); animation: island-sheen 1.4s 0.8s var(--ease, ease) 1 both; }
+@keyframes island-sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .island[data-shimmer] .island-pill::after { display: none; } }
+:root[data-motion="reduce"] .island[data-shimmer] .island-pill::after, :root[data-calm="on"] .island[data-shimmer] .island-pill::after { display: none; }
+/* The open panel fits its content; on short screens it scrolls with a thin themed bar, and nothing inside it shows a
+   native scrollbar (a control's own overflow, a row a pixel too wide). */
+.island-panel { max-height: calc(100dvh - 72px - env(safe-area-inset-top)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--island-accent, #fff) 45%, transparent) transparent; }
+.island-panel::-webkit-scrollbar { width: 6px; } .island-panel::-webkit-scrollbar-thumb { border-radius: 3px; background: color-mix(in srgb, var(--island-accent, #fff) 45%, transparent); }
+.island-panel * { scrollbar-width: none; } .island-panel *::-webkit-scrollbar { display: none; }

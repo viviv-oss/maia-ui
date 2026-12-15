@@ -24,3 +24,9 @@ by the svo portfolio (15 Dec 2026); holo, ozo and viviv want it too (universal-c
   to the pill; a press outside closes it.
 - Opened by hover, focus stays where it was, and it closes when the pointer leaves.
 - No motion beyond the grow, which is off under Reduce Motion.
+
+## Resting extras (15 Dec 2026)
+
+- `aside`: a tiny control beside the resting pill, always visible (a two-way view switch, say).
+- `shimmer`: one sheen across the pill on first show, to hint it can be pressed; skipped when `still`, under reduced motion or Calmer.
+- The open panel fits its content. On short screens it scrolls with a thin bar in the island accent; nothing inside it shows a native scrollbar.

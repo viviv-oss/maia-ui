@@ -24,6 +24,18 @@ export function IconButton({ className, size, pressed, children, ...rest }: Butt
   );
 }
 
+/** A button with a one-word caption under it, so an icon's job is plain without a tooltip ("Lighter", "Calmer",
+ *  "Lock"). The word is decoration (aria-hidden): the button keeps its own aria-label, which should say the same and
+ *  more. Put several side by side in a row and give them one size, and they line up as one set. */
+export function Captioned({ word, className, children }: { word: string; className?: string; children: ReactNode }) {
+  return (
+    <span className={cx('captioned', className)}>
+      {children}
+      <small className="captioned-word" aria-hidden="true">{word}</small>
+    </span>
+  );
+}
+
 /** The quiet hairline pill: Merope's default secondary action. `pressed` makes it a toggle (aria-pressed, lit edge);
  *  `danger` tints it for a destructive action. */
 export function PillButton({ className, wide = false, size, pressed, danger = false, children, ...rest }: ButtonProps & { wide?: boolean; pressed?: boolean; danger?: boolean }) {

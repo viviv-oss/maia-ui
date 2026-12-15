@@ -173,3 +173,6 @@ html[data-contrast="more"] {
 @media (pointer: coarse) {
   .comfort-popover .segment { min-height: 44px; }
 }
+/* With a caption (ComfortControls captions), the button and its word stack like Captioned. */
+.perf-toggle.captioned,
+.comfort-menu.captioned { display: inline-grid; justify-items: center; align-content: start; gap: 3px; }

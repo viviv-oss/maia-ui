@@ -142,12 +142,20 @@ export interface ComfortMenuProps {
   shortcut?: string | null;
   /** Button size class, matching IconButton's scale. */
   size?: 'sm' | 'md' | 'lg';
+  /** A one-word caption under the button (see Captioned), e.g. COMFORT_CAPTIONS.comfort. */
+  caption?: string;
+  /** The icon's size in px; default follows `size` (13, 15, 18). */
+  glyph?: number;
   className?: string;
 }
 
+/** The words ComfortControls shows under its buttons with `captions`: what each one is for, in one word. */
+export const COMFORT_CAPTIONS = { performance: 'Lighter', comfort: 'Calmer' } as const;
+const glyphPx = (size: 'sm' | 'md' | 'lg', glyph?: number) => glyph ?? (size === 'sm' ? 13 : size === 'lg' ? 18 : 15);
+
 /** One-click comfort button for a header or rail: opens the ComfortPanel in a small glass popover. A dot on the button
  *  shows when any setting is turned on. Escape or a click outside closes it, and focus goes back to the button. */
-export function ComfortMenu({ sounds = false, weight = false, align = 'end', up = false, shortcut = COMFORT_SHORTCUT, size = 'md', className }: ComfortMenuProps) {
+export function ComfortMenu({ sounds = false, weight = false, align = 'end', up = false, shortcut = COMFORT_SHORTCUT, size = 'md', caption, glyph, className }: ComfortMenuProps) {
   const [open, setOpen] = useState(false);
   const { state } = useComfort();
   const wrap = useRef<HTMLSpanElement>(null);
@@ -189,13 +197,14 @@ export function ComfortMenu({ sounds = false, weight = false, align = 'end', up 
 
   const hint = shortcut ? ` (${formatChord(shortcut)})` : '';
   return (
-    <span ref={wrap} className={className ? `comfort-menu ${className}` : 'comfort-menu'}>
+    <span ref={wrap} className={['comfort-menu', caption ? 'captioned' : '', className ?? ''].filter(Boolean).join(' ')}>
       <IconButton ref={button} size={size} aria-label="Comfort and motion settings"
-        title={`Comfort: reduce motion, calm visuals${hint}`} aria-expanded={open} aria-controls={open ? id : undefined}
+        title={`Comfort: less motion, no flashing, calmer visuals${hint}`} aria-expanded={open} aria-controls={open ? id : undefined}
         pressed={comfortActive(state) || undefined} onClick={() => setOpen(!open)}>
-        <ComfortIcon size={size === 'sm' ? 13 : size === 'lg' ? 18 : 15} />
+        <ComfortIcon size={glyphPx(size, glyph)} />
         {comfortActive(state) ? <span className="comfort-dot" aria-hidden="true" /> : null}
       </IconButton>
+      {caption ? <small className="captioned-word" aria-hidden="true">{caption}</small> : null}
       {open && typeof document !== 'undefined' ? createPortal(
         <div ref={panel} id={id} role="dialog" aria-label="Comfort" className="comfort-popover" style={pos}>
           <div className="comfort-head">Comfort{hint ? <span className="comfort-hint">{formatChord(shortcut!)}</span> : null}</div>
@@ -213,15 +222,21 @@ export interface PerformanceToggleProps {
   /** Keyboard shortcut that flips it from anywhere on the page; null for none. Default PERFORMANCE_SHORTCUT. */
   shortcut?: string | null;
   size?: 'sm' | 'md' | 'lg';
-  /** Show a small "Perf" label beside the bolt while it is on. Default true. */
+  /** Show a small "Perf" label beside the bolt while it is on. Default true; off when there is a caption (the lit
+   *  button and its word already say it). */
   indicator?: boolean;
+  /** A one-word caption under the button (see Captioned), e.g. COMFORT_CAPTIONS.performance. */
+  caption?: string;
+  /** The icon's size in px; default follows `size` (13, 15, 18). */
+  glyph?: number;
   className?: string;
 }
 
 /** One click for Performance mode, for power users: decorative motion, shaders, halos, swarms, glows and idle
  *  animation off, meters and analysers at a low frame rate; contrast and colour stay as they are. Remembered per
  *  device (the comfort store). Sits beside ComfortMenu; a lit bolt and a "Perf" tag show while it is on. */
-export function PerformanceToggle({ shortcut = PERFORMANCE_SHORTCUT, size = 'md', indicator = true, className }: PerformanceToggleProps) {
+export function PerformanceToggle({ shortcut = PERFORMANCE_SHORTCUT, size = 'md', indicator, caption, glyph, className }: PerformanceToggleProps) {
+  const tag = indicator ?? !caption;
   const { state } = useComfort();
   useEffect(() => {
     if (!shortcut) return;
@@ -231,23 +246,26 @@ export function PerformanceToggle({ shortcut = PERFORMANCE_SHORTCUT, size = 'md'
   }, [shortcut]);
   const hint = shortcut ? ` (${formatChord(shortcut)})` : '';
   return (
-    <span className={className ? `perf-toggle ${className}` : 'perf-toggle'} data-on={state.performance || undefined}>
+    <span className={['perf-toggle', caption ? 'captioned' : '', className ?? ''].filter(Boolean).join(' ')} data-on={state.performance || undefined}>
       <IconButton size={size} aria-label="Performance mode" pressed={state.performance}
-        title={`Performance mode: ${state.performance ? 'on' : 'off'}. Less visual noise; meters at a low frame rate${hint}`}
+        title={`Performance mode: ${state.performance ? 'on' : 'off'}. Lighter on this device: less visual noise, meters at a low frame rate${hint}`}
         onClick={() => togglePerformanceMode()}>
-        <BoltIcon size={size === 'sm' ? 13 : size === 'lg' ? 18 : 15} />
+        <BoltIcon size={glyphPx(size, glyph)} />
       </IconButton>
-      {indicator && state.performance ? <span className="perf-tag" aria-hidden="true">Perf</span> : null}
+      {caption ? <small className="captioned-word" aria-hidden="true">{caption}</small> : null}
+      {tag && state.performance ? <span className="perf-tag" aria-hidden="true">Perf</span> : null}
     </span>
   );
 }
 
-/** ComfortMenu and PerformanceToggle side by side: what a header or rail mounts. */
-export function ComfortControls({ sounds = false, weight = false, size = 'md', align = 'end', up = false }: Pick<ComfortMenuProps, 'sounds' | 'weight' | 'size' | 'align' | 'up'>) {
+/** ComfortMenu and PerformanceToggle side by side: what a header or rail mounts. `captions` puts a word under each
+ *  (COMFORT_CAPTIONS: Lighter, Calmer) so people can tell what they are for; `glyph` sets the icons' size so the pair
+ *  matches other icon buttons in the same row. */
+export function ComfortControls({ sounds = false, weight = false, size = 'md', align = 'end', up = false, captions = false, glyph }: Pick<ComfortMenuProps, 'sounds' | 'weight' | 'size' | 'align' | 'up' | 'glyph'> & { captions?: boolean }) {
   return (
-    <span className="comfort-controls">
-      <PerformanceToggle size={size} />
-      <ComfortMenu sounds={sounds} weight={weight} size={size} align={align} up={up} />
+    <span className={captions ? 'comfort-controls captioned-row' : 'comfort-controls'}>
+      <PerformanceToggle size={size} glyph={glyph} caption={captions ? COMFORT_CAPTIONS.performance : undefined} />
+      <ComfortMenu sounds={sounds} weight={weight} size={size} align={align} up={up} glyph={glyph} caption={captions ? COMFORT_CAPTIONS.comfort : undefined} />
     </span>
   );
 }

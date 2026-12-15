@@ -443,3 +443,21 @@
   }
 }
 
+
+/* Captioned: a one-word caption under a button (Buttons.tsx). New in maia-ui. Also used by ComfortControls `captions`. */
+.captioned {
+  display: inline-grid;
+  grid-auto-flow: row;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+}
+.captioned-word {
+  font: 500 10px / 1 var(--font);
+  letter-spacing: 0.02em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.comfort-controls.captioned-row { align-items: start; }

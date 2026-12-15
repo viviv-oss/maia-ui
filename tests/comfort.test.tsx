@@ -213,3 +213,28 @@ test('PickList hands a right-click to onItemContextMenu', () => {
   const html = renderToStaticMarkup(<ui.PickList label="Songs" items={[{ id: 'a', label: 'A' }]} onPick={() => {}} onItemContextMenu={() => {}} />);
   expect(html).toContain('pick-item');
 });
+
+describe('captions', () => {
+  test('ComfortControls captions say what each button is for, as decoration', () => {
+    const html = renderToStaticMarkup(<ui.ComfortControls captions glyph={20} />);
+    expect(ui.COMFORT_CAPTIONS).toEqual({ performance: 'Lighter', comfort: 'Calmer' });
+    expect(html).toContain('captioned-row');
+    expect(html).toContain('<small class="captioned-word" aria-hidden="true">Lighter</small>');
+    expect(html).toContain('<small class="captioned-word" aria-hidden="true">Calmer</small>');
+    // The buttons keep their names; the glyphs take the size asked for.
+    expect(html).toContain('aria-label="Performance mode"');
+    expect(html).toContain('aria-label="Comfort and motion settings"');
+    expect(html.match(/width="20"/g)?.length).toBe(2);
+  });
+  test('without captions nothing changes', () => {
+    const html = renderToStaticMarkup(<ui.ComfortControls />);
+    expect(html).not.toContain('captioned');
+    expect(html.match(/width="15"/g)?.length).toBe(2);
+  });
+  test('Captioned puts a hidden word under any button', () => {
+    const html = renderToStaticMarkup(<ui.Captioned word="Lock"><ui.IconButton aria-label="Lock the look"><ui.LockIcon size={20} /></ui.IconButton></ui.Captioned>);
+    expect(html.startsWith('<span class="captioned">')).toBe(true);
+    expect(html).toContain('aria-label="Lock the look"');
+    expect(html).toContain('<small class="captioned-word" aria-hidden="true">Lock</small>');
+  });
+});

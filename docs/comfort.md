@@ -83,6 +83,21 @@ React:
     <ComfortPanel sounds />                    // every setting, for Setup or a settings page
     const { state, prefs, set } = useComfort(); // state.reduceMotion, state.calm, state.performance, ...
 
+### Captions: say what the buttons are for
+
+A bolt and a half-moon don't explain themselves. `<ComfortControls captions />` puts one word under each button:
+**Lighter** (Performance mode: easier on the device) and **Calmer** (less motion, no flashing). The words are
+`COMFORT_CAPTIONS`, are decoration (`aria-hidden`), and the buttons keep their names and tooltips. `glyph={20}` sets the
+icons' size so the pair matches other icon buttons in the same row; with a caption the "Perf" tag is left off (the lit
+button and its word say it). `PerformanceToggle` and `ComfortMenu` take `caption` and `glyph` on their own too.
+
+For the other buttons in the same row, wrap each in `Captioned` (Buttons):
+
+    <ComfortControls captions glyph={20} size="lg" />
+    <Captioned word="Lock"><IconButton size="lg" aria-label="Lock the colours or the look"><LockIcon size={20} /></IconButton></Captioned>
+
+First used by ozo fm's top buttons (Lighter, Calmer, Holiday, Lock, New), 15 Dec 2026.
+
 `useReducedMotion()` (Effects) now reads the comfort setting, so every maia-ui component that already respected
 Reduce Motion follows the menu too. `useEffectsLevel()` is also off in Calm visuals and Performance mode.
 

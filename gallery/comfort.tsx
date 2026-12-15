@@ -1,6 +1,6 @@
 // maia-ui gallery: comfort settings and Performance mode. New in maia-ui.
 import type { CSSProperties } from 'react';
-import { ComfortControls, ComfortPanel, CornerRoundnessControl, GlassCard, PanelOpacityControl, PickList, SectionHeading, useComfort } from '../src/index';
+import { Captioned, ComfortControls, ComfortPanel, CornerRoundnessControl, GlassCard, IconButton, LockIcon, PanelOpacityControl, PickList, SectionHeading, StarIcon, useComfort } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -12,7 +12,7 @@ export function ComfortSection() {
   const { state } = useComfort();
   return (
     <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="Comfort and Performance mode" meta="ComfortMenu · PerformanceToggle · ComfortPanel · useComfort" />
+      <SectionHeading title="Comfort and Performance mode" meta="ComfortMenu · PerformanceToggle · ComfortPanel · useComfort · Captioned" />
       <style>{'@keyframes comfort-gallery-spin { to { transform: rotate(360deg); } }'}</style>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
         <ComfortControls sounds align="start" />
@@ -21,6 +21,12 @@ export function ComfortSection() {
           motion {state.reduceMotion ? 'reduce' : 'full'} · calm {state.calm ? 'on' : 'off'} · performance {state.performance ? 'on' : 'off'}
         </code>
       </div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '12px 0' }} aria-label="Captioned row">
+        <ComfortControls captions glyph={20} size="lg" align="start" />
+        <Captioned word="Lock"><IconButton size="lg" aria-label="Lock the colours or the look"><LockIcon size={20} /></IconButton></Captioned>
+        <Captioned word="New"><IconButton size="lg" aria-label="What's new"><StarIcon size={20} /></IconButton></Captioned>
+      </div>
+      <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>With <code>captions</code> each button wears one word (Lighter, Calmer) so people can tell what it is for; <code>Captioned</code> does the same for any button, so a row of one size lines up (ozo fm's top buttons).</p>
       <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>The spinner is marked data-decor and data-idle: Reduce motion, Calm visuals and Performance mode all stop it. The settings below are the same store (one per machine).</p>
       <div style={{ maxWidth: 420 }}><ComfortPanel sounds /></div>
     </GlassCard>

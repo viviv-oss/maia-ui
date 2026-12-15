@@ -124,6 +124,28 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+/** A pair of beamed notes: music, a station, sound to play. */
+export function MusicIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9 18V6l10-2v12" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="16.5" cy="16" r="2.5" />
+    </svg>
+  );
+}
+
+/** Two frames, one behind the other: pictures, looks, presets to go through. */
+export function FramesIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="8" width="13" height="11" rx="2" />
+      <path d="M8 5h11a2 2 0 0 1 2 2v9" />
+      <path d="m6 16 3-3 2.5 2.5L13 14l3 3" />
+    </svg>
+  );
+}
+
 export function ShuffleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

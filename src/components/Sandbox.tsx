@@ -67,19 +67,22 @@ export interface RemixBarProps {
   /** Words under the icons (a roomy toolbar); otherwise tooltips only. */
   captions?: boolean;
   vertical?: boolean;
+  /** 'sm': smaller buttons, for a bar that carries other things too. */
+  size?: 'sm';
 }
 
 /** Remix, Undo, Redo, A/B, Copy link and Reset: the things you do to a whole look while trying things. */
-export function RemixBar({ onRemix, onUndo, onRedo, canUndo, canRedo, slot, onSlot, onCopyLink, onReset, captions = false, vertical = false }: RemixBarProps) {
+export function RemixBar({ onRemix, onUndo, onRedo, canUndo, canRedo, slot, onSlot, onCopyLink, onReset, captions = false, vertical = false, size }: RemixBarProps) {
+  const i = size === 'sm' ? 15 : 18;
   const b = (word: string, button: ReactNode) => (captions ? <Captioned word={word}>{button}</Captioned> : button);
   return (
-    <div className="remix-bar" data-vertical={vertical || undefined} role="toolbar" aria-label="Try things" aria-orientation={vertical ? 'vertical' : 'horizontal'}>
-      {b('Remix', <IconButton aria-label="Remix: new settings, locked ones kept" title="Remix: new settings, locked ones kept" onClick={onRemix}><ShuffleIcon size={18} /></IconButton>)}
-      {b('Undo', <IconButton aria-label="Undo" title="Undo" disabled={!canUndo} onClick={onUndo}><UndoIcon size={18} /></IconButton>)}
-      {b('Redo', <IconButton aria-label="Redo" title="Redo" disabled={!canRedo} onClick={onRedo}><RedoIcon size={18} /></IconButton>)}
+    <div className="remix-bar" data-vertical={vertical || undefined} data-size={size} role="toolbar" aria-label="Try things" aria-orientation={vertical ? 'vertical' : 'horizontal'}>
+      {b('Remix', <IconButton size={size} aria-label="Remix: new settings, locked ones kept" title="Remix: new settings, locked ones kept" onClick={onRemix}><ShuffleIcon size={i} /></IconButton>)}
+      {b('Undo', <IconButton size={size} aria-label="Undo" title="Undo" disabled={!canUndo} onClick={onUndo}><UndoIcon size={i} /></IconButton>)}
+      {b('Redo', <IconButton size={size} aria-label="Redo" title="Redo" disabled={!canRedo} onClick={onRedo}><RedoIcon size={i} /></IconButton>)}
       <Segmented label="Snapshot A or B: two versions to flip between" value={slot} onChange={onSlot} options={[{ value: 'A', label: 'A' }, { value: 'B', label: 'B' }]} />
-      {onCopyLink ? b('Link', <IconButton aria-label="Copy a link to this look" title="Copy a link to this look" onClick={onCopyLink}><CopyIcon size={18} /></IconButton>) : null}
-      {b('Reset', <IconButton aria-label="Reset every setting" title="Reset every setting" onClick={onReset}><RestoreIcon size={18} /></IconButton>)}
+      {onCopyLink ? b('Link', <IconButton size={size} aria-label="Copy a link to this look" title="Copy a link to this look" onClick={onCopyLink}><CopyIcon size={i} /></IconButton>) : null}
+      {b('Reset', <IconButton size={size} aria-label="Reset every setting" title="Reset every setting" onClick={onReset}><RestoreIcon size={i} /></IconButton>)}
     </div>
   );
 }

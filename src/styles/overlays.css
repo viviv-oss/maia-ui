@@ -299,6 +299,8 @@
 @keyframes maia-toast {
   from { opacity: 0; transform: translateY(-6px); }
 }
+@media (prefers-reduced-motion: reduce) { .toast-card { animation: none; } }
+:root[data-motion="reduce"] .toast-card, :root[data-performance="on"] .toast-card { animation: none; }
 
 .toast-text {
   flex: 1;

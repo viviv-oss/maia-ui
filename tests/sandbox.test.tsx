@@ -59,3 +59,15 @@ describe('Sandbox markup', () => {
     expect(h).toContain('Bring back');
   });
 });
+
+describe('RemixBar size and the bar glyphs', () => {
+  test("size='sm' makes every button small", () => {
+    const out = renderToStaticMarkup(<ui.RemixBar onRemix={() => {}} onUndo={() => {}} onRedo={() => {}} canUndo canRedo slot="A" onSlot={() => {}} onCopyLink={() => {}} onReset={() => {}} size="sm" />);
+    expect(out).toContain('data-size="sm"');
+    expect(out.match(/btn-sm/g)?.length).toBe(5);
+  });
+  test('MusicIcon and FramesIcon draw', () => {
+    expect(renderToStaticMarkup(<ui.MusicIcon size={14} />)).toContain('<svg');
+    expect(renderToStaticMarkup(<ui.FramesIcon size={14} />)).toContain('<svg');
+  });
+});

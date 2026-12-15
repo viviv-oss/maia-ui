@@ -1,0 +1,30 @@
+/* ScopeFrame: split out of extras.css (15 Dec 2026, docs/PARADIGM.md). Built here, not in Merope; style source merope
+   src/styles/player.css @ snapshot/flow-engine (df1621e). */
+/* Scope frame (a quiet glass window for a canvas: spectrum, wave) --------- */
+
+.scope-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--surface-sunken-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.scope-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scope-label {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  pointer-events: none;
+}

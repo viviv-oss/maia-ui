@@ -1,0 +1,41 @@
+/* Meter: split out of extras.css (15 Dec 2026, docs/PARADIGM.md). Built here, not in Merope; style source merope
+   src/styles/player.css @ snapshot/flow-engine (df1621e). */
+/* Meter ------------------------------------------------------------------- */
+
+.meter {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--ink-solid);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
+.meter[data-orientation="vertical"] {
+  width: 6px;
+  height: 100%;
+  min-height: 24px;
+}
+.meter[data-orientation="vertical"] .meter-fill {
+  inset: auto 0 0 0;
+  height: 100%;
+  transform-origin: center bottom;
+}
+.meter-peak {
+  position: absolute;
+  background: var(--live);
+}
+.meter:not([data-orientation]) .meter-peak { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.meter[data-orientation="vertical"] .meter-peak { left: 0; right: 0; height: 2px; margin-bottom: -1px; }
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill { transition: none; }
+}

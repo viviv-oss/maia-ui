@@ -1,0 +1,48 @@
+/* StepPads: split out of extras.css (15 Dec 2026, docs/PARADIGM.md). Built here, not in Merope; style source merope
+   src/styles/player.css @ snapshot/flow-engine (df1621e). */
+/* Step pads (lanes of toggle pads, a grid controller's view) -------------- */
+
+.step-pads {
+  --pad-on: var(--ink-solid);
+  display: grid;
+  gap: 6px;
+  overflow-x: auto;
+}
+.step-lane {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) repeat(var(--pad-steps), var(--pad));
+  align-items: center;
+  gap: 4px;
+}
+.step-lane[data-muted] { opacity: 0.45; }
+.step-lane-label {
+  padding-right: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.step-cell { display: block; }
+.step-pad {
+  display: block;
+  width: var(--pad);
+  height: var(--pad);
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background-color 0.08s linear, border-color 0.08s linear;
+}
+.step-pad[data-beat] { border-color: var(--hairline-hover); }
+.step-pad[data-on] {
+  border-color: var(--pad-on);
+  background: color-mix(in srgb, var(--pad-on) calc(35% + var(--pad-level) * 60%), transparent);
+}
+.step-pad[data-now] { box-shadow: inset 0 0 0 2px var(--live); }
+.step-pad[data-now][data-on] { background: var(--live); border-color: var(--live); }
+.step-pad[aria-disabled="true"] { cursor: default; }
+.step-pad:hover:not([aria-disabled="true"]) { border-color: var(--ink-dim); }
+.step-pad:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) {
+  .step-pad { transition: none; }
+}

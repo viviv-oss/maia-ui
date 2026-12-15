@@ -1,6 +1,11 @@
 /* maia-ui components built here, not in Merope, in its style: select, segmented, number field, choice list,
    keycap, collapsible, copy button, meter, scope frame. Style source: merope src/styles/prefs.css + player.css
    (chip, play-button, text-field, section-heading) @ snapshot/flow-engine (df1621e). Uses tokens.css only. */
+/* Split out (15 Dec 2026, docs/PARADIGM.md); imported here so this file still brings in every rule it did. */
+@import "../audio/meter/meter.css";
+@import "../audio/step-pads/step-pads.css";
+@import "../audio/level-meter/level-meter.css";
+@import "../audio/scope-frame/scope-frame.css";
 
 /* Select ------------------------------------------------------------------ */
 
@@ -409,175 +414,9 @@
   border-color: rgba(138, 255, 193, 0.32);
 }
 
-/* Meter ------------------------------------------------------------------- */
 
-.meter {
-  position: relative;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
 
-.meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 100%;
-  border-radius: inherit;
-  background: var(--ink-solid);
-  transform-origin: left center;
-  transition: transform 0.12s linear;
-}
 
-.meter[data-orientation="vertical"] {
-  width: 6px;
-  height: 100%;
-  min-height: 24px;
-}
-.meter[data-orientation="vertical"] .meter-fill {
-  inset: auto 0 0 0;
-  height: 100%;
-  transform-origin: center bottom;
-}
-.meter-peak {
-  position: absolute;
-  background: var(--live);
-}
-.meter:not([data-orientation]) .meter-peak { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
-.meter[data-orientation="vertical"] .meter-peak { left: 0; right: 0; height: 2px; margin-bottom: -1px; }
-@media (prefers-reduced-motion: reduce) {
-  .meter-fill { transition: none; }
-}
-
-/* Step pads (lanes of toggle pads, a grid controller's view) -------------- */
-
-.step-pads {
-  --pad-on: var(--ink-solid);
-  display: grid;
-  gap: 6px;
-  overflow-x: auto;
-}
-.step-lane {
-  display: grid;
-  grid-template-columns: minmax(64px, max-content) repeat(var(--pad-steps), var(--pad));
-  align-items: center;
-  gap: 4px;
-}
-.step-lane[data-muted] { opacity: 0.45; }
-.step-lane-label {
-  padding-right: 8px;
-  font-size: var(--text-sm);
-  color: var(--ink-dim);
-  white-space: nowrap;
-}
-.step-cell { display: block; }
-.step-pad {
-  display: block;
-  width: var(--pad);
-  height: var(--pad);
-  padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  transition: background-color 0.08s linear, border-color 0.08s linear;
-}
-.step-pad[data-beat] { border-color: var(--hairline-hover); }
-.step-pad[data-on] {
-  border-color: var(--pad-on);
-  background: color-mix(in srgb, var(--pad-on) calc(35% + var(--pad-level) * 60%), transparent);
-}
-.step-pad[data-now] { box-shadow: inset 0 0 0 2px var(--live); }
-.step-pad[data-now][data-on] { background: var(--live); border-color: var(--live); }
-.step-pad[aria-disabled="true"] { cursor: default; }
-.step-pad:hover:not([aria-disabled="true"]) { border-color: var(--ink-dim); }
-.step-pad:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-@media (prefers-reduced-motion: reduce) {
-  .step-pad { transition: none; }
-}
-
-/* Level meter (dBFS bar, peak tick, readout) ------------------------------ */
-
-.level-meter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.level-meter-track {
-  position: relative;
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.level-meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 100%;
-  border-radius: inherit;
-  background: var(--live);
-  transform-origin: left center;
-  transition: transform 0.08s linear;
-}
-
-.level-meter-peak {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--ink);
-}
-
-.level-meter[data-hot] .level-meter-fill,
-.level-meter[data-hot] .level-meter-peak {
-  background: var(--warn);
-}
-
-.level-meter-value {
-  min-width: 3ch;
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  color: var(--ink-dim);
-  text-align: right;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .level-meter-fill { transition: none; }
-}
-
-/* Scope frame (a quiet glass window for a canvas: spectrum, wave) --------- */
-
-.scope-frame {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--surface-sunken-border);
-  border-radius: var(--radius-card);
-  background: var(--surface-sunken);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.scope-frame canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.scope-label {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  pointer-events: none;
-}
 
 /* Compact play button (36px is Merope's; 30px for dense panels) ----------- */
 

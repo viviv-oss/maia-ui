@@ -77,7 +77,7 @@ describe('forms', () => {
     expect(html(<ui.Progress label="Scan" />)).toContain('progress-head');
     expect(html(<ui.ProgressRing label="Run" />)).toContain('progress-ring-mote');
     expect(html(<ui.ProgressRing label="Run" glow={false} />)).not.toContain('progress-ring-mote');
-    const css = readFileSync(join(root, 'src/styles/forms.css'), 'utf8');
+    const css = inlined(join(root, 'src/styles/forms.css'));
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[^]*\.progress-mote[^}]*display: none/);
   });
 
@@ -253,7 +253,7 @@ describe('controls and scale', () => {
     expect(html(<ui.PillButton size="sm" pressed>On</ui.PillButton>)).toContain('class="outline-pill btn-sm" aria-pressed="true"');
     expect(html(<ui.IconButton aria-label="Star" pressed><ui.StarIcon filled /></ui.IconButton>)).toContain('aria-pressed="true"');
     expect(html(<ui.TextButton size="lg">Reset</ui.TextButton>)).toContain('text-button btn-lg');
-    const scale = readFileSync(join(root, 'src/styles/scale.css'), 'utf8');
+    const scale = inlined(join(root, 'src/styles/scale.css'));
     expect(scale).toContain('padding: var(--card-pad)');
     for (const s of ['.btn-sm', '.btn-md', '.btn-lg', 'height: var(--btn-h)', 'margin: 0']) expect(scale).toContain(s);
   });
@@ -270,7 +270,7 @@ describe('controls and scale', () => {
   });
 
   test('tokens define the type and spacing scale', () => {
-    const tokens = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8');
+    const tokens = inlined(join(root, 'src/styles/tokens.css'));
     for (const t of ['--text-xs', '--text-sm', '--text-md', '--text-lg', '--text-xl', '--space-1', '--space-6', '--control-label', '--control-value', '--control-text', '--control-height', '--info', '--warn', '--error', '--space-7', '--card-pad', '--form-gap', '--group-gap', '--label-gap', '--panel-gap']) {
       expect(tokens).toContain(`${t}:`);
     }
@@ -295,7 +295,7 @@ describe('effects', () => {
     expect(ui.colorWithAlpha('rgb(1, 2, 3)', 0.2)).toBe('rgba(1, 2, 3, 0.2)');
   });
   test('the effects stylesheet keeps canvases out of the way of the pointer', () => {
-    const css = readFileSync(join(root, 'src/styles/effects.css'), 'utf8');
+    const css = inlined(join(root, 'src/styles/effects.css'));
     expect(css).toMatch(/\.effect-canvas \{[^}]*pointer-events: none/);
   });
 });
@@ -307,7 +307,7 @@ describe('scrolling and lists', () => {
     expect(out).toContain('aria-label="Looks"');
     expect(out).toContain('tabindex="0"');
     expect(out).toContain('max-height:200px');
-    const css = readFileSync(join(root, 'src/styles/lists.css'), 'utf8');
+    const css = inlined(join(root, 'src/styles/lists.css'));
     expect(css).toMatch(/\.scroll-view \{[^}]*scrollbar-width: none/);
     expect(css).toMatch(/\.scroll-view::-webkit-scrollbar \{\s*display: none/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[^]*\.scroll-rail/);
@@ -358,7 +358,7 @@ describe('output log', () => {
   });
 
   test('the running dot stops under Reduce Motion', () => {
-    const css = readFileSync(join(root, 'src', 'styles', 'extras.css'), 'utf8');
+    const css = inlined(join(root, 'src', 'styles', 'extras.css'));
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.output-log\[data-status="running"\] \.output-log-dot \{ animation: none; \}/);
   });
 });
@@ -406,7 +406,7 @@ describe('step pads and meters', () => {
   });
 
   test('pads and meters hold still under Reduce Motion', () => {
-    const css = readFileSync(join(root, 'src', 'styles', 'extras.css'), 'utf8');
+    const css = inlined(join(root, 'src', 'styles', 'extras.css'));
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.meter-fill \{ transition: none; \}/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.step-pad \{ transition: none; \}/);
   });
@@ -428,7 +428,7 @@ describe('performance', () => {
     expect(idle).toContain('aria-keyshortcuts="Space"'); expect(idle).not.toContain('data-held');
     const held = html(<ui.XYPad label="Mess" x={0.2} y={0.8} display="x" onChange={noop} onHold={noop} held effects={false} />);
     expect(held).toContain('data-held="true"');
-    expect(readFileSync(join(root, 'src/styles/perform.css'), 'utf8')).toContain('.xy-field[data-held]');
+    expect(inlined(join(root, 'src/styles/perform.css'))).toContain('.xy-field[data-held]');
   });
   test('PadGrid is a labelled group with the given columns', () => {
     const g = html(<ui.PadGrid label="Pads" columns={2}><span /></ui.PadGrid>);

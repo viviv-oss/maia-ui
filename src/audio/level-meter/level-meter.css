@@ -1,0 +1,55 @@
+/* LevelMeter: split out of extras.css (15 Dec 2026, docs/PARADIGM.md). Built here, not in Merope; style source merope
+   src/styles/player.css @ snapshot/flow-engine (df1621e). */
+/* Level meter (dBFS bar, peak tick, readout) ------------------------------ */
+
+.level-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.level-meter-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.level-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--live);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+
+.level-meter-peak {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.level-meter[data-hot] .level-meter-fill,
+.level-meter[data-hot] .level-meter-peak {
+  background: var(--warn);
+}
+
+.level-meter-value {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-meter-fill { transition: none; }
+}

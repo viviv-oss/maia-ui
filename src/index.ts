@@ -74,6 +74,7 @@ export * from './components/TryBar';
 export * from './components/Pads';
 export * from './components/IconSelect';
 export * from './components/ChordReadout';
+export * from './components/Caption';
 export * from './components/TileGrid';
 export * from './components/Charts';
 export * from './components/LiveInput';

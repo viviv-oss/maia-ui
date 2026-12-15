@@ -1,0 +1,46 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Caption: a subtitle over a picture. Glass with a thin spectrum edge, numbers in mono chips, words drifting in.
+   Brand-neutral: a page sets --caption-edge (a gradient) and --caption-num (the number colour) to its own. */
+.caption {
+  --caption-backing: rgba(9, 9, 11, 0.9);
+  --caption-solid: rgb(9, 9, 11);
+  box-sizing: border-box; position: relative; overflow: hidden;
+  width: max-content; max-width: min(46rem, 100%); margin: 0;
+  padding: 0.55em 1em 0.6em;
+  font-family: var(--font); font-weight: 500; font-size: 1.2rem; line-height: 1.4; letter-spacing: 0.003em;
+  color: var(--ink, #f6f6f3); text-align: center; text-wrap: balance;
+  background: var(--caption-backing);
+  -webkit-backdrop-filter: var(--blur-glass, blur(30px) saturate(1.5)); backdrop-filter: var(--blur-glass, blur(30px) saturate(1.5));
+  border: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); border-radius: var(--radius-panel, 16px);
+  box-shadow: var(--shadow-card);
+  pointer-events: none; transition: opacity 0.4s var(--ease);
+}
+.caption::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: var(--caption-edge, linear-gradient(90deg, transparent, var(--accent, #8fb3ff) 25%, var(--accent-2, #c79bff) 75%, transparent));
+}
+.caption[data-size="larger"] { font-size: 1.6rem; }
+.caption[data-backing="solid"] { background: var(--caption-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.caption-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.caption-line { display: inline; }
+.caption-w { display: inline-block; }
+.caption-num {
+  font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.86em; white-space: nowrap;
+  color: var(--caption-num, var(--accent, #8fb3ff));
+  padding: 0.05em 0.45em; border-radius: var(--radius-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--caption-num, var(--accent, #8fb3ff)) 45%, transparent);
+  background: color-mix(in srgb, var(--caption-num, var(--accent, #8fb3ff)) 10%, transparent);
+}
+.caption[data-reveal="words"] .caption-w { animation: caption-vapor 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes caption-vapor { from { opacity: 0; filter: blur(6px); transform: translateY(0.25em); } }
+
+/* Reduced motion, Calm and Performance mode: the line appears whole at once, nothing moves or blurs. */
+@media (prefers-reduced-motion: reduce) { .caption .caption-w { animation: none; } .caption { transition: none; } }
+html[data-motion="reduce"] .caption .caption-w, html[data-calm="on"] .caption .caption-w, html[data-performance="on"] .caption .caption-w { animation: none; }
+html[data-motion="reduce"] .caption { transition: none; }
+/* Reduce transparency: always the solid backing. Higher contrast: a stronger edge around it. Forced colours: system ones. */
+html[data-transparency="reduce"] .caption { background: var(--caption-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-contrast="more"] .caption { border-color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+@media (forced-colors: active) { .caption { background: Canvas; color: CanvasText; border-color: CanvasText; } .caption-num { color: CanvasText; border-color: CanvasText; } }
+
+.caption-options { display: grid; gap: var(--space-2, 8px); }

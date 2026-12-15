@@ -33,6 +33,7 @@ import { PianoRollSection } from './piano-roll';
 import { ScaleKeysSection } from './scale-keys';
 import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
+import { CaptionSection } from './caption';
 import { TileGridSection } from './tile-grid';
 import { TileLayoutSection } from './tile-layout';
 import { ChartsSection } from './charts';
@@ -684,6 +685,7 @@ function Gallery() {
         <ScaleKeysSection />
         <PadsSection />
         <ChordReadoutSection />
+        <CaptionSection />
         <TileGridSection />
         <TileLayoutSection />
         <ChartsSection />

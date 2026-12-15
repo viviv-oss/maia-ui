@@ -4,7 +4,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useEffectLayer } from '../../components/Effects';
 import { steady, useLiveMark } from '../../components/HardwareSlider';
-import { DialArcs, dialVars, knobHint } from '../../inputs/dial/Dial';
+import { knobHint } from '../../inputs/dial/Dial';
+import { DialArcs, dialVars } from '../../lib/dialArcs';
 import { clamp, useDrag, type DragValue } from '../../lib/drag';
 
 export type KnobLayout = 'stacked' | 'beside';

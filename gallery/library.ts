@@ -29,13 +29,13 @@ export type FolderId = (typeof FOLDERS)[number]['id'];
 export const FOLDER_OF: Record<string, FolderId> = {
   BrandKitSection: 'brand-kit',
 
-  TokensSection: 'foundations', ThemesSection: 'foundations', IconsSection: 'foundations', GlyphSection: 'foundations',
+  TokensSection: 'foundations', ThemesSection: 'foundations', EffectsSection: 'foundations', IconsSection: 'foundations', GlyphSection: 'foundations',
   ComfortSection: 'foundations', PanelOpacitySection: 'foundations', CapabilitySection: 'foundations', HoloFoilSection: 'foundations',
 
-  ButtonsSection: 'controls', KitSection: 'controls', DialSection: 'controls', SliderSection: 'controls',
+  ButtonsSection: 'controls', ButtonScaleSection: 'controls', ParamSection: 'controls', DialSection: 'controls', SliderSection: 'controls',
   StepSliderSection: 'controls', PadCard: 'controls', TileGridSection: 'controls', ChoiceSection: 'controls', BarDrawSection: 'controls',
 
-  PreferencesSection: 'forms', FormRowSection: 'forms', CodeFieldSection: 'forms', TimeFieldSection: 'forms', CalendarSection: 'forms',
+  PreferencesSection: 'forms', FormsSection: 'forms', FormRowSection: 'forms', CodeFieldSection: 'forms', TimeFieldSection: 'forms', CalendarSection: 'forms',
 
   CommandSection: 'overlays', PopoverSection: 'overlays', ChangeConfirmSection: 'overlays', TourSection: 'overlays',
   BottomSheetSection: 'overlays', FindBarSection: 'overlays',
@@ -45,23 +45,25 @@ export const FOLDER_OF: Record<string, FolderId> = {
   ResizeGripSection: 'panels', WorkbenchSection: 'panels',
 
   HScrollSection: 'layout', DividerSection: 'layout', FitTextSection: 'layout', ExpandableSection: 'layout',
-  IslandSection: 'layout', SiteFooterSection: 'layout',
+  IslandSection: 'layout', SiteFooterSection: 'layout', TiltCardSection: 'layout', ScrollAreaSection: 'layout',
 
   MediaSection: 'media', CaptionSection: 'media', AudioDropSection: 'media', PlayOrbSection: 'media', LiveInputSection: 'media',
   SignalSection: 'media', CaptureSection: 'media', SoundLocatorSection: 'media', TransportSection: 'media',
-  MiniTransportSection: 'media', TransportButtonSection: 'media',
+  MiniTransportSection: 'media', TransportButtonSection: 'media', LevelMeterSection: 'media', SpectrumBarsSection: 'media',
+  OutputScopeSection: 'media', ClipViewSection: 'media', ResponseGraphSection: 'media',
 
   StepPadsSection: 'music', TrackerSection: 'music', RoutingSection: 'music', PianoRollSection: 'music', ScaleKeysSection: 'music',
   PadsSection: 'music', ChordReadoutSection: 'music', LoopRingSection: 'music', ModSection: 'music', SessionSection: 'music',
-  BeatPhaseSection: 'music', MidiStatusSection: 'music', SpaceSection: 'music',
+  BeatPhaseSection: 'music', MidiStatusSection: 'music', SpaceSection: 'music', HoldPadSection: 'music',
+  OrbitViewSection: 'music', OrbitFieldSection: 'music',
 
   StatusSection: 'feedback', SkeletonSection: 'feedback', SyncStatusSection: 'feedback', ErrorBoundarySection: 'feedback',
-  StationSection: 'feedback',
+  StationSection: 'feedback', StatusOverlaysSection: 'feedback',
 
   BottomTabBarSection: 'navigation', ContextRailSection: 'navigation', ScrubIndexSection: 'navigation',
-  LinkTileSection: 'navigation', QrSection: 'navigation',
+  LinkTileSection: 'navigation', QrSection: 'navigation', ShareLinkSection: 'navigation',
 
-  ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data',
+  ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data', DiffViewSection: 'data',
 
   ExperimentalSection: 'experimental', SandboxSection: 'experimental',
 };
@@ -75,17 +77,34 @@ export const folderById = (id: string | null | undefined): Folder | undefined =>
  *  in a folder's grid they take two columns (or the whole row when there are fewer), so they never get squeezed. */
 export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'BrandKitSection',
-  'TokensSection', 'KitSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
+  'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
+  'FormsSection', 'SharedPiecesSection', 'QrSection',
 ]);
 
+/** Cards that were split up, by their old slug, with the cards they became (in their old order). Old links to them
+ *  (#/kit, #lib/controls/kit) still open: the first of those cards in the folder the link names, or the folder itself
+ *  when it holds none of them, or the first of them when the link names no folder. */
+export const SPLIT_CARDS: Readonly<Record<string, readonly string[]>> = {
+  kit: [
+    'HoldPadSection', 'TiltCardSection', 'LevelMeterSection', 'SpectrumBarsSection', 'OutputScopeSection', 'ClipViewSection',
+    'ResponseGraphSection', 'OrbitViewSection', 'OrbitFieldSection', 'DiffViewSection', 'ScrollAreaSection', 'EffectsSection',
+    'ButtonScaleSection', 'FormsSection', 'ParamSection', 'StatusOverlaysSection', 'ShareLinkSection',
+  ],
+};
+
+/** Cards that take the whole row of a folder's grid: rich enough that their own demos sit in a grid of their own, side
+ *  by side, instead of one long stack (Themes ran 2,100 px tall across two columns). */
+export const FULL_CARDS: ReadonlySet<string> = new Set(['ThemesSection']);
+
 /** One card in the library. */
-export interface LibEntry { id: string; name: string; slug: string; folder: FolderId; wide: boolean }
+export interface LibEntry { id: string; name: string; slug: string; folder: FolderId; wide: boolean; full: boolean }
 
 /** Names, slugs and folders for the cards, in SECTIONS order (a card with no folder lands in Experimental). */
 export function libEntries(ids: readonly string[]): LibEntry[] {
-  return ids.map((id) => { const name = sectionName(id); return { id, name, slug: slugOf(name), folder: FOLDER_OF[id] ?? 'experimental', wide: WIDE_CARDS.has(id) }; });
+  return ids.map((id) => { const name = sectionName(id); return { id, name, slug: slugOf(name), folder: FOLDER_OF[id] ?? 'experimental', wide: WIDE_CARDS.has(id) || FULL_CARDS.has(id), full: FULL_CARDS.has(id) }; });
 }
 
 /** The cards in the tree's order: folder by folder, each folder's cards in SECTIONS order. */
@@ -147,6 +166,13 @@ export function resolvePlace(route: Extract<Route, { page: 'library' }>, entries
     const e = entries.find((x) => x.slug === route.slug);
     if (e) return { folder: e.folder, entry: e, missing: null };
     const f = folderById(route.folder);
+    const parts = (SPLIT_CARDS[route.slug] ?? []).map((id) => entries.find((x) => x.id === id)).filter((x): x is LibEntry => !!x);
+    if (parts.length) {
+      const inFolder = f ? parts.find((x) => x.folder === f.id) : undefined;
+      if (inFolder) return { folder: inFolder.folder, entry: inFolder, missing: null };
+      if (f) return { folder: f.id as FolderId, entry: null, missing: null };
+      return { folder: parts[0]!.folder, entry: parts[0]!, missing: null };
+    }
     return { folder: (f?.id as FolderId | undefined) ?? HOME_FOLDER, entry: null, missing: route.slug };
   }
   const f = folderById(route.folder);

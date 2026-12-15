@@ -45,7 +45,7 @@ describe('components', () => {
     const out = html(<ui.DialField label="Contrast" value={90} show="90%" onChange={noop} />);
     for (const x of ['role="slider"', 'aria-valuetext="90%"', 'aria-valuemax="100"', '<b>Contrast</b><small>90%</small>']) expect(out).toContain(x);
     const off = html(<ui.Dial label="Drive" value={5} min={0} max={5} onChange={noop} disabled />);
-    expect(off).toContain('rotate(135deg)'); expect(off).toContain('tabindex="-1"');
+    expect(off).toContain('--dial-t:1'); expect(off).toContain('tabindex="-1"');
     expect(html(<ui.Dial label="Drive" value={9} max={5} onChange={noop} />)).toContain('aria-valuenow="5"');
   });
 

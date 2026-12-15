@@ -1,7 +1,7 @@
 // maia-ui tests for the folder page's balanced grid (gallery/masonry.ts): how many columns fit, how many rows a card
 // takes, and that cards land in the shortest column so the columns end about level, wide ones across two.
 import { describe, expect, test } from 'bun:test';
-import { ROW, columnCount, placeCards, rowSpan } from '../gallery/masonry';
+import { ROW, columnCount, folderLayout, placeCards, rowSpan } from '../gallery/masonry';
 
 describe('columns and rows', () => {
   test('as many columns of the minimum as fit, one at the least', () => {
@@ -37,6 +37,12 @@ describe('placing', () => {
     expect(spots[3]).toEqual({ col: 2, span: 2, row: 11 });
     expect(heights).toEqual([40, 40, 40]);
   });
+  test('a full card takes every column, under the tallest of them', () => {
+    const { spots, heights } = placeCards([{ rows: 40, wide: false }, { rows: 10, wide: false }, { rows: 50, wide: true, full: true }, { rows: 5, wide: false }], 3);
+    expect(spots[2]).toEqual({ col: 1, span: 3, row: 41 });
+    expect(spots[3]).toEqual({ col: 1, span: 1, row: 91 });
+    expect(heights).toEqual([95, 90, 90]);
+  });
   test('with one column everything stacks, wide cards too', () => {
     const { spots } = placeCards([{ rows: 10, wide: true }, { rows: 10, wide: false }], 1);
     expect(spots).toEqual([{ col: 1, span: 1, row: 1 }, { col: 1, span: 1, row: 11 }]);
@@ -45,5 +51,25 @@ describe('placing', () => {
     const sizes = [120, 40, 60, 200, 80, 30, 90, 50, 70, 110, 45, 65];
     const { heights } = placeCards(sizes.map((rows, i) => ({ rows, wide: i % 5 === 0 })), 3);
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(Math.max(...sizes));
+  });
+});
+
+describe('a folder of mostly wide cards', () => {
+  test('gets columns twice the minimum, one card to each, so no column stays empty', () => {
+    const wide = [40, 30, 20, 10].map((rows) => ({ rows, wide: true }));
+    const narrow = folderLayout(wide, 1283, 360, 18);
+    expect(narrow.allWide).toBe(true);
+    expect(narrow.cols).toBe(1);
+    expect(narrow.spots.every((s) => s.col === 1 && s.span === 1)).toBe(true);
+    const broad = folderLayout(wide, 1600, 360, 18);
+    expect(broad.cols).toBe(2);
+    expect(broad.heights).toEqual([50, 50]);
+  });
+  test('more than half wide counts; half or fewer keeps the usual columns and spans', () => {
+    expect(folderLayout([{ rows: 30, wide: true }, { rows: 30, wide: true }, { rows: 10, wide: false }], 1283, 360, 18).allWide).toBe(true);
+    const mixed = folderLayout([{ rows: 30, wide: true }, { rows: 10, wide: false }], 1283, 360, 18);
+    expect(mixed.allWide).toBe(false);
+    expect(mixed.cols).toBe(3);
+    expect(mixed.spots[0]).toEqual({ col: 1, span: 2, row: 1 });
   });
 });

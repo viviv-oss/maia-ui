@@ -8,6 +8,9 @@ import {
 } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
+// The card takes a folder's whole row (library.ts FULL_CARDS); its four demos sit two by two when there is room.
+const BLOCKS: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 520px), 1fr))', gap: 'var(--space-5)', alignItems: 'start', marginTop: 'var(--space-4)' };
+const PAIR: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 'var(--space-5)' };
 const LANES = Array.from({ length: 6 }, (_, i) => ({ id: `l${i}`, label: ['Kick', 'Bass', 'Pad', 'Lead', 'Arp', 'FX'][i] }));
 const CLIPS: Clip[] = LANES.flatMap((_, li) => [0, 1].map((k) => ({
   id: `c${li}${k}`, lane: li, start: k * 8 + (li % 3), length: 4 + (li % 3), label: `${LANES[li].label} ${k + 1}`,
@@ -66,24 +69,35 @@ export function ThemesSection() {
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="Themes" meta="new: ThemePicker, ThemeScope, ThemeCredits, ThemeImporter, WirePrefsPanel" />
       <Note>Hover or arrow through a scheme to preview it on the panel; Enter or click keeps it. Light schemes sit in a closed group.</Note>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 1fr) minmax(320px, 1.3fr)', gap: 'var(--space-5)', marginTop: 'var(--space-4)' }}>
-        <ThemePicker label="Global theme" themes={registry.list()} value={prefs.global} onPreview={setPreview}
-          onChange={(id) => setPrefs(setThemeChoice(prefs, 'global', id))} />
-        <ThemeScope theme={global}><Sample /></ThemeScope>
+      <div style={BLOCKS}>
+        <section>
+          <SectionHeading title="Global" meta="the whole app" />
+          <div style={PAIR}>
+            <ThemePicker label="Global theme" themes={registry.list()} value={prefs.global} onPreview={setPreview}
+              onChange={(id) => setPrefs(setThemeChoice(prefs, 'global', id))} />
+            <ThemeScope theme={global}><Sample /></ThemeScope>
+          </div>
+        </section>
+        <section>
+          <SectionHeading title="Per-engine override" meta="engine → app → global → default" />
+          <div style={PAIR}>
+            <ThemePicker label="Demo synth theme" compact credits={false} themes={registry.list()} value={prefs.engines['demo-synth'] ?? ''}
+              inherit={{ label: `Use global (${global.name})`, theme: global }} onPreview={setEnginePreview}
+              onChange={(id) => setPrefs(setThemeChoice(prefs, { engine: 'demo-synth' }, id || null))} />
+            <ThemeScope theme={engine}><Sample engine={`demo synth: ${engine.name}`} /></ThemeScope>
+          </div>
+        </section>
+        <section>
+          <SectionHeading title="Cables" meta="wire prefs and packs" />
+          <ThemeScope theme={global}>
+            <WirePrefsPanel prefs={wires} onChange={setWires} theme={global} />
+          </ThemeScope>
+        </section>
+        <section>
+          <SectionHeading title="Import" meta="VS Code, base16, terminal" />
+          <ThemeImporter onImport={(spec) => { registry.add({ ...spec, id: `custom-${spec.id}` }); bump((n) => n + 1); }} />
+        </section>
       </div>
-      <SectionHeading title="Per-engine override" meta="engine → app → global → default" />
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 1fr) minmax(320px, 1.3fr)', gap: 'var(--space-5)' }}>
-        <ThemePicker label="Demo synth theme" compact credits={false} themes={registry.list()} value={prefs.engines['demo-synth'] ?? ''}
-          inherit={{ label: `Use global (${global.name})`, theme: global }} onPreview={setEnginePreview}
-          onChange={(id) => setPrefs(setThemeChoice(prefs, { engine: 'demo-synth' }, id || null))} />
-        <ThemeScope theme={engine}><Sample engine={`demo synth: ${engine.name}`} /></ThemeScope>
-      </div>
-      <SectionHeading title="Cables" meta="wire prefs and packs" />
-      <ThemeScope theme={global}>
-        <WirePrefsPanel prefs={wires} onChange={setWires} theme={global} />
-      </ThemeScope>
-      <SectionHeading title="Import" meta="VS Code, base16, terminal" />
-      <ThemeImporter onImport={(spec) => { registry.add({ ...spec, id: `custom-${spec.id}` }); bump((n) => n + 1); }} />
     </GlassCard>
   );
 }

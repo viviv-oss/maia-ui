@@ -1,5 +1,6 @@
 // maia-ui gallery: the pieces built here after Merope (forms, overlays, size scale, Param). New in maia-ui; styles from
-// merope @ snapshot/flow-engine (df1621e).
+// merope @ snapshot/flow-engine (df1621e). Each demo is its own library card (15 Dec 2026: the one Kit card was split,
+// it ran about 6,900 px tall); main.tsx lists them in SECTIONS (in the old order) and library.ts files them (SPLIT_CARDS keeps old links).
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { ShareLink } from '../src/index';
 import { OutputScope, outputScopeCost, type ScopePalette } from '../src/index';
@@ -17,7 +18,7 @@ import {
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 const ROW: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 };
 
-function ButtonScale() {
+export function ButtonScaleSection() {
   const [star, setStar] = useState(false);
   return (
     <GlassCard variant="panel" style={CARD}>
@@ -37,7 +38,7 @@ function ButtonScale() {
   );
 }
 
-function FormsCard() {
+export function FormsSection() {
   const [tab, setTab] = useState<'list' | 'grid' | 'wave'>('list');
   const [on, setOn] = useState(true);
   const [feel, setFeel] = useState<'straight' | 'swing'>('straight');
@@ -76,7 +77,7 @@ function FormsCard() {
   );
 }
 
-function ParamsCard() {
+export function ParamSection() {
   const [v, setV] = useState({ glow: 0.4, drift: 0.2, speed: 1, warp: 0.65, grain: 0.1, hue: 210 });
   const set = (k: keyof typeof v) => (n: number) => setV({ ...v, [k]: n });
   const [mode, setMode] = useState<ParamDisplay>('slider');
@@ -96,7 +97,7 @@ function ParamsCard() {
   );
 }
 
-function StatusCard() {
+export function StatusOverlaysSection() {
   const { toasts, push, dismiss } = useToasts();
   const [ask, setAsk] = useState(false);
   const [info, setInfo] = useState(false);
@@ -146,7 +147,7 @@ function StatusCard() {
   );
 }
 
-function EffectsCard() {
+export function EffectsSection() {
   const [pt, setPt] = useState({ x: 0.35, y: 0.6 });
   const [v, setV] = useState(0.45);
   const [k, setK] = useState(0.6);
@@ -169,7 +170,7 @@ function EffectsCard() {
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="Effects" meta="engine layers: off, subtle, full" />
       <div style={{ ...ROW, marginBottom: 'var(--form-gap)' }}><EffectsToggle label="Effects everywhere" /></div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--group-gap)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 'var(--group-gap)' }}>
         {col('off')}{col('subtle')}{col('full')}
       </div>
       <p style={{ color: 'var(--ink-faint)', fontSize: 11, marginTop: 'var(--form-gap)' }}>
@@ -179,7 +180,7 @@ function EffectsCard() {
   );
 }
 
-function ScrollCard() {
+export function ScrollAreaSection() {
   const looks = Array.from({ length: 40 }, (_, i) => ({ id: `l${i}`, label: ['Aurora', 'Bloom', 'Cinder', 'Drift', 'Ember', 'Fathom', 'Glass', 'Halo'][i % 8] + ` ${Math.floor(i / 8) + 1}`, icon: i % 5 === 0 ? '★' : undefined, meta: i % 7 === 0 ? 'new' : undefined }));
   const [pick, setPick] = useState('l3');
   return (
@@ -199,7 +200,7 @@ function ScrollCard() {
   );
 }
 
-function DiffCard() {
+export function DiffViewSection() {
   const before = '# Station notes\nThe stream runs on port 5847.\nKeys live in the Keychain as viviv-stream-key.\nMail ideas to someone@example.org.\nIt plays your own music.\n<!-- private -->\nA note only for you.\n<!-- /private -->\nThat is all.';
   const after = '# Station notes\nThe stream runs on a local port.\nKeys live in the key store as [key store item].\nMail ideas to [email].\nIt plays your own music.\nThat is all.';
   const [fold, setFold] = useState(false);
@@ -212,7 +213,7 @@ function DiffCard() {
   );
 }
 
-function PadsCard() {
+export function HoldPadSection() {
   const [log, setLog] = useState('Hold a pad (or press Q, W, E)');
   const pad = (name: string) => (held: boolean) => setLog(`${name} ${held ? 'held' : 'released'}`);
   const [xy, setXy] = useState({ x: 0.5, y: 0.7 });
@@ -234,7 +235,7 @@ function PadsCard() {
   );
 }
 
-function LevelCard() {
+export function LevelMeterSection() {
   // A made-up signal so the meter moves: a slow swell with a little flutter (no audio here).
   const [t, setT] = useState(0);
   useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 80); return () => clearInterval(id); }, []);
@@ -253,7 +254,7 @@ function LevelCard() {
   );
 }
 
-function ShareCard() {
+export function ShareLinkSection() {
   return (
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="ShareLink" meta="open it on a phone: link, Copy, QR" />
@@ -266,7 +267,7 @@ function ShareCard() {
 }
 
 
-function TiltDemo() {
+export function TiltCardSection() {
   // The tile only leans; the light on it is the app's own layer, driven by the --tilt-x / --tilt-y / --tilt-on vars.
   const tile: CSSProperties = { width: 96, height: 120, borderRadius: 14, display: 'grid', placeItems: 'center', background: 'var(--glass-strong)', border: '1px solid var(--hairline)', fontWeight: 600 };
   const light: CSSProperties = { position: 'absolute', inset: 0, borderRadius: 14, pointerEvents: 'none', opacity: 'var(--tilt-on)', background: 'radial-gradient(circle at calc(var(--tilt-x) * 100%) calc(var(--tilt-y) * 100%), color-mix(in srgb, var(--ink) 22%, transparent), transparent 60%)' };
@@ -290,7 +291,7 @@ function TiltDemo() {
   );
 }
 
-function OrbitCard() {
+export function OrbitViewSection() {
   // Three voices on sine paths around the listener; the view polls them every frame (still: once per change).
   const [still, setStill] = useState(false);
   const dots = useCallback((): OrbitDot[] => {
@@ -321,7 +322,7 @@ const FIELD_WELLS: OrbitFieldWell[] = [{ hole: 0.08, rings: [
 ] }];
 const FIELD_TOKENS = [{ value: 'red', label: 'Coin', hue: 0.1 }, { value: 'blue', label: 'Planet', hue: 0.45 }, { value: 'gold', label: 'Comet', hue: 0.85 }];
 
-function OrbitFieldCard() {
+export function OrbitFieldSection() {
   // Bodies spiral in (speeding up as they fall), and each gate they pass flashes; drop more from the tray.
   const [bodies, setBodies] = useState([{ id: 'a', hue: 0.1, r0: 0.95, th0: 0, born: 0 }]);
   const [armed, setArmed] = useState<string | null>(null);
@@ -396,7 +397,7 @@ const CLIP_REGIONS: ClipRegion[] = Array.from({ length: 16 }, (_, i) => ({
   faded: i === 14,
 }));
 
-function ClipViewCard() {
+export function ClipViewSection() {
   const [playing, setPlaying] = useState(false);
   const [sel, setSel] = useState(3);
   const [perf, setPerf] = useState(false);
@@ -415,7 +416,7 @@ function ClipViewCard() {
   );
 }
 
-function OutputScopeCard() {
+export function OutputScopeSection() {
   const tone = useDemoTone();
   const [perf, setPerf] = useState(false);
   const [cost, setCost] = useState('');
@@ -440,7 +441,7 @@ function OutputScopeCard() {
   );
 }
 
-function SpectrumCard() {
+export function SpectrumBarsSection() {
   const [t, setT] = useState(0);
   useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 60); return () => clearInterval(id); }, []);
   const levels = Array.from({ length: 10 }, (_, i) => 0.2 + 0.7 * Math.abs(Math.sin(t / 7 + i * 0.6)) * (1 - i / 14));
@@ -464,7 +465,7 @@ function bellDb(f0: number, g: number, q: number, hz: number, sr = 48000): numbe
 }
 const RG_FREQS = Array.from({ length: 240 }, (_, i) => 20 * 1000 ** (i / 239));
 
-function ResponseGraphCard() {
+export function ResponseGraphSection() {
   const [nodes, setNodes] = useState([
     { id: 1, freq: 90, gain: 3, q: 0.8, on: true }, { id: 2, freq: 900, gain: -4, q: 2, on: true }, { id: 3, freq: 6000, gain: 2, q: 1, on: true },
   ]);
@@ -495,29 +496,5 @@ function ResponseGraphCard() {
       />
       <div style={{ ...ROW, marginTop: 10 }}><Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} /></div>
     </GlassCard>
-  );
-}
-
-export function KitSection() {
-  return (
-    <>
-      <PadsCard />
-      <TiltDemo />
-      <LevelCard />
-      <SpectrumCard />
-      <OutputScopeCard />
-      <ClipViewCard />
-      <ResponseGraphCard />
-      <OrbitCard />
-      <OrbitFieldCard />
-      <DiffCard />
-      <ScrollCard />
-      <EffectsCard />
-      <ButtonScale />
-      <FormsCard />
-      <ParamsCard />
-      <StatusCard />
-      <ShareCard />
-    </>
   );
 }

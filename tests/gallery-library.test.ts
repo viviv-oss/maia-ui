@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as lib from '../gallery/library';
-import { parseRoute } from '../gallery/routes';
+import { libHash, parseRoute } from '../gallery/routes';
 
 const main = readFileSync(join(import.meta.dir, '../gallery/main.tsx'), 'utf8');
 const block = main.slice(main.indexOf('const SECTIONS'), main.indexOf('] as const).map', main.indexOf('const SECTIONS')));
@@ -96,9 +96,33 @@ describe('memory', () => {
 describe('wide cards', () => {
   test('every wide card is a real card, and the scopes, charts, roll and tile layout are among them', () => {
     for (const id of lib.WIDE_CARDS) expect(ids, id).toContain(id);
-    for (const id of ['KitSection', 'SignalSection', 'ChartsSection', 'PianoRollSection', 'TileLayoutSection']) expect(lib.WIDE_CARDS.has(id), id).toBe(true);
+    for (const id of ['OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'SignalSection', 'ChartsSection', 'PianoRollSection', 'TileLayoutSection']) expect(lib.WIDE_CARDS.has(id), id).toBe(true);
     expect(entries.find((e) => e.id === 'ChartsSection')!.wide).toBe(true);
     expect(entries.find((e) => e.id === 'DialSection')!.wide).toBe(false);
+    for (const id of lib.FULL_CARDS) { expect(ids, id).toContain(id); expect(entries.find((e) => e.id === id)!.full, id).toBe(true); }
+    expect(entries.find((e) => e.id === 'ThemesSection')!.full).toBe(true);
+    expect(entries.find((e) => e.id === 'TokensSection')!.full).toBe(false);
+  });
+});
+
+describe('the split Kit card', () => {
+  const parts = lib.SPLIT_CARDS.kit!;
+  test('is gone, and every piece it held is its own card with its own folder', () => {
+    expect(ids).not.toContain('KitSection');
+    expect(lib.FOLDER_OF.KitSection).toBeUndefined();
+    for (const id of parts) { expect(ids, id).toContain(id); expect(lib.FOLDER_OF[id], id).toBeDefined(); }
+    expect(lib.FOLDER_OF.HoldPadSection).toBe('music');
+    expect(lib.FOLDER_OF.LevelMeterSection).toBe('media');
+    expect(lib.FOLDER_OF.TiltCardSection).toBe('layout');
+    expect(new Set(entries.map((e) => e.slug)).size).toBe(entries.length);
+  });
+  test('old links still open: #/kit the first piece, a folder the first piece in it, or the folder itself', () => {
+    const first = entries.find((e) => e.id === parts[0])!;
+    expect(lib.placeHash(lib.resolvePlace(lib1('#/kit'), entries))).toBe(libHash(first.folder, first.slug));
+    expect(lib.placeHash(lib.resolvePlace(lib1('#lib/controls/kit'), entries))).toBe('#lib/controls/button-scale');
+    expect(lib.resolvePlace(lib1('#lib/media/kit'), entries).entry?.id).toBe('LevelMeterSection');
+    expect(lib.resolvePlace(lib1('#lib/overlays/kit'), entries)).toEqual({ folder: 'overlays', entry: null, missing: null });
+    expect(lib.resolvePlace(lib1('#lib/nope/kit'), entries).entry).toBe(first);
   });
 });
 

@@ -8,7 +8,7 @@ import { useEffectLayer, useReducedMotion } from './Effects';
 import { ChevronUpIcon, SearchIcon } from './Icons';
 import { PanelPortal } from './PanelPortal';
 import { inside } from '../inside';
-import { HardwareSlider } from './HardwareSlider';
+import { HardwareSlider, steady } from './HardwareSlider';
 
 export interface ToggleProps {
   label: string;
@@ -79,7 +79,7 @@ export function keyStep(key: string, shift: boolean, value: number, min: number,
 
 /** Merope's hairline slider (a native range, so it works everywhere), plus: Shift+drag for ten-times-finer moves,
  *  double-click to reset, Shift+arrows for big steps, and a vertical form. */
-export function Slider({
+function SliderBody({
   label,
   value,
   min,
@@ -100,6 +100,10 @@ export function Slider({
   return <LineSlider label={label} value={value} min={min} max={max} step={step} display={display} onChange={onChange}
     defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} effects={effects} />;
 }
+
+/** A slider, the native range (look="line") or HardwareSlider (look="hardware"). Re-renders only when what it shows
+ *  changes, so a ControlGrid of them stays smooth while one moves (steady). */
+export const Slider = steady(SliderBody, 'Slider');
 
 function LineSlider({ label, value, min, max, step = 0.05, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, effects = true }: SliderProps) {
   const fine = useRef<{ at: number; v: number; size: number } | null>(null);

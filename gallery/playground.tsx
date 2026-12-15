@@ -22,7 +22,7 @@ import {
   COMPOSE, LIB_STORE, docsFile, folderById, folderNode, libEntries, libraryTree, matchedFolders, nodeHash, placeHash, placeNode, readMemory, resolvePlace,
   stepEntry, type LibEntry, type LibMemory, type LibPlace,
 } from './library';
-import { columnCount, placeCards, rowSpan } from './masonry';
+import { folderLayout, placeCards, rowSpan } from './masonry';
 import { libHash, parseRoute, type Route } from './routes';
 import { SHORTCUTS, shortcutFor, type ShortcutAction, type ShortcutState } from './shortcuts';
 import './playground.css';
@@ -252,11 +252,13 @@ function FolderGrid({ list, comp }: { list: readonly LibEntry[]; comp: (id: stri
     return () => ro.disconnect();
   }, [ids]);
 
-  const cols = columnCount(width, LIB_MIN, LIB_GAP);
   const wide = (e: LibEntry) => e.wide || grown.has(e.id);
   const ready = width > 0 && list.every((e) => heights[e.id] !== undefined);
   const rows = list.map((e) => rowSpan(heights[e.id] ?? 0, LIB_GAP));
-  const { spots } = placeCards(list.map((e, i) => ({ rows: rows[i]!, wide: wide(e) })), cols);
+  // The column count comes from each card's own wide-ness (not what grew when measured), so it never feeds back.
+  const layout = folderLayout(list.map((e, i) => ({ rows: rows[i]!, wide: e.wide, full: e.full })), width, LIB_MIN, LIB_GAP);
+  const cols = layout.cols;
+  const { spots } = layout.allWide ? layout : placeCards(list.map((e, i) => ({ rows: rows[i]!, wide: wide(e), full: e.full })), cols);
   return (
     <div ref={grid} className="pg-lib-grid" data-masonry={ready || undefined} data-columns={cols}
       style={ready ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}>

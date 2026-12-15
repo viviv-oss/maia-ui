@@ -1,6 +1,6 @@
 // maia-ui gallery: every token and component, as cards the Playground's library shows. New in maia-ui; styles from merope @ snapshot/flow-engine (df1621e). Drafted by OpenCode (big-pickle).
 import { StrictMode, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import '../src/styles/index.css';
 import {
   ArrowUpRightIcon, CheckIcon, ChevronUpIcon, Chip, ChipRow, ChoiceList, CloseIcon, CodeBlock,
@@ -13,7 +13,11 @@ import {
   CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
-import { KitSection } from './kit';
+import {
+  ButtonScaleSection, ClipViewSection, DiffViewSection, EffectsSection, FormsSection, HoldPadSection, LevelMeterSection,
+  OrbitFieldSection, OrbitViewSection, OutputScopeSection, ParamSection, ResponseGraphSection, ScrollAreaSection,
+  ShareLinkSection, SpectrumBarsSection, StatusOverlaysSection, TiltCardSection,
+} from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { DockSection } from './dock';
@@ -84,7 +88,13 @@ import { FormRowSection } from './form-row';
 import { SyncStatusSection } from './sync-status';
 import { createMoteEngine, EffectsProvider } from '../src/index';
 
-const engine = createMoteEngine();
+// One engine and one React root for the page's life. On a hot update this module runs again: it reuses both (kept on
+// import.meta.hot.data) and renders into the same root, so React swaps the tree in place (Fast Refresh keeps its state)
+// and effects clean up their window listeners as they re-run. Before, every update called createRoot() on #root again
+// and left the old tree mounted, so keys fired twice until the page reloaded.
+const hot = import.meta.hot as { data: { engine?: ReturnType<typeof createMoteEngine>; root?: Root } } | undefined;
+const engine = hot?.data.engine ?? createMoteEngine();
+if (hot) hot.data.engine = engine;
 
 type TokenKind = 'colour' | 'radius' | 'ease' | 'font' | 'glass';
 
@@ -673,7 +683,23 @@ const SECTIONS = ([
   ['TrackerSection', TrackerSection],
   ['SignalSection', SignalSection],
   ['PadCard', PadCard],
-  ['KitSection', KitSection],
+  ['HoldPadSection', HoldPadSection],
+  ['TiltCardSection', TiltCardSection],
+  ['LevelMeterSection', LevelMeterSection],
+  ['SpectrumBarsSection', SpectrumBarsSection],
+  ['OutputScopeSection', OutputScopeSection],
+  ['ClipViewSection', ClipViewSection],
+  ['ResponseGraphSection', ResponseGraphSection],
+  ['OrbitViewSection', OrbitViewSection],
+  ['OrbitFieldSection', OrbitFieldSection],
+  ['DiffViewSection', DiffViewSection],
+  ['ScrollAreaSection', ScrollAreaSection],
+  ['EffectsSection', EffectsSection],
+  ['ButtonScaleSection', ButtonScaleSection],
+  ['FormsSection', FormsSection],
+  ['ParamSection', ParamSection],
+  ['StatusOverlaysSection', StatusOverlaysSection],
+  ['ShareLinkSection', ShareLinkSection],
   ['CommandSection', CommandSection],
   ['DockSection', DockSection],
   ['LoopRingSection', LoopRingSection],
@@ -739,8 +765,9 @@ const SECTIONS = ([
 ] as const).map(([id, Comp]) => { const name = sectionName(id); return { id, name, slug: slugOf(name), Comp }; });
 
 /** The workbench: the Playground is the home page. Its library shows these cards one at a time or a folder at once
- *  (#lib/...), and Compose builds a panel (#playground). Old #/<slug> links open that card's page. */
-function Root() {
+ *  (#lib/...), and Compose builds a panel (#playground). Old #/<slug> links open that card's page. Exported only so this
+ *  module is a Fast Refresh boundary (a module with no component export is refused and the page reloads). */
+export function Workbench() {
   return (
     <>
       <FieldBackdrop />
@@ -749,12 +776,14 @@ function Root() {
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing #root');
-createRoot(root).render(
+const mount = document.getElementById('root');
+if (!mount) throw new Error('Missing #root');
+const root = hot?.data.root ?? createRoot(mount);
+if (hot) hot.data.root = root;
+root.render(
   <StrictMode>
     <EffectsProvider engine={engine}>
-      <Root />
+      <Workbench />
     </EffectsProvider>
   </StrictMode>,
 );

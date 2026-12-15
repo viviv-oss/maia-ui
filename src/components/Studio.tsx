@@ -2,9 +2,10 @@
 // (df1621e): settings shell (category rail + pane), knob, fader, control grid (sliders or dials), Param, column list,
 // block queue, now bar.
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { keyStep, Segmented, Slider } from './Controls';
 import { useEffectLayer } from './Effects';
+import { steady, useLiveMark } from './HardwareSlider';
 import { CloseIcon } from './Icons';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -311,11 +312,15 @@ function useDrag(props: DragValue, pixels: number) {
 
 export type KnobLayout = 'stacked' | 'beside';
 /** The Dial's arcs. The value arc is painted with a gradient whose stops are --dial-arc-1..3 (each falling back to the
- *  one before, then the accent), so a plain theme sees one colour and a brand can run its colours along the arc. */
-function DialArcs({ size, t, ring, id }: { size: number; t: number; ring: (cls: string, part: number, paint?: string) => ReactNode; id: string }) {
+ *  one before, then the accent), so a plain theme sees one colour and a brand can run its colours along the arc.
+ *  How far it reaches is not drawn here: the fill's dash and the tick's turn both read --dial-t (0 to 1) from the dial
+ *  (dialVars), so they always land in the same frame (studio.css). */
+function DialArcs({ size, id }: { size: number; id: string }) {
   const g = `dial-arc-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const r = size / 2 - 5, round = 2 * Math.PI * r, sweep = 0.75 * round, mid = size / 2;
+  const ring = (cls: string, paint?: string, dash?: string) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={dash} transform={`rotate(135 ${mid} ${mid})`} style={paint ? { stroke: paint } : undefined} />;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" style={{ '--dial-sweep': `${sweep}px`, '--dial-round': `${round}px` } as CSSProperties}>
       <defs>
         <linearGradient id={g} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={size} y2="0">
           <stop offset="0" style={{ stopColor: 'var(--dial-arc-1, var(--dial-accent, var(--accent)))' }} />
@@ -323,10 +328,13 @@ function DialArcs({ size, t, ring, id }: { size: number; t: number; ring: (cls: 
           <stop offset="1" style={{ stopColor: 'var(--dial-arc-3, var(--dial-arc-2, var(--dial-arc-1, var(--dial-accent, var(--accent)))))' }} />
         </linearGradient>
       </defs>
-      {ring('dial-track', 1)}{t > 0.002 ? ring('dial-fill', t, `url(#${g})`) : null}
+      {ring('dial-track', undefined, `${sweep} ${round}`)}{ring('dial-glow', `url(#${g})`)}{ring('dial-fill', `url(#${g})`)}
     </svg>
   );
 }
+
+/** The one value a Dial (or a hardware Knob) draws from: its fill and tick both read --dial-t. */
+const dialVars = (t: number, size: number) => ({ width: size, height: size, '--dial-t': t }) as CSSProperties;
 
 export type KnobLook = 'line' | 'hardware';
 
@@ -351,12 +359,13 @@ export function knobHint(onClick?: () => void, defaultValue?: number): string | 
 /** A small rotary knob, value inline below (or beside, with layout="beside"). Drag up or right to raise, down or left
  *  to lower (or set `axis`); the wheel turns it too, Shift for finer drags and bigger key steps. Double-click, Delete or
  *  Backspace resets to defaultValue; a press without a drag calls onClick. look="hardware" draws it as the Dial. */
-export function Knob(props: KnobProps) {
+function KnobBody(props: KnobProps) {
   const { label, value, min, max, display, effects = true, onClick, layout = 'stacked', look = 'line', size = 44, defaultValue, disabled } = props;
   const t = clamp((value - min) / (max - min || 1), 0, 1);
   const a0 = -135;
   const a = a0 + 270 * t;
   const dial = useRef<HTMLDivElement | null>(null);
+  useLiveMark(dial, t);
   const [turning, setTurning] = useState(false);
   useEffectLayer(dial, 'spinner', { value: (((a / 360) % 1) + 1) % 1, active: turning }, effects && look === 'line');
   const drag = useDrag(props, look === 'hardware' ? 167 : 200);
@@ -371,8 +380,6 @@ export function Knob(props: KnobProps) {
     const [x1, y1] = p(to);
     return `M ${x0} ${y0} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
-  const r = size / 2 - 5, round = 2 * Math.PI * r, sweep = 0.75 * round, mid = size / 2;
-  const ring = (cls: string, part: number, paint?: string) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={`${part * sweep} ${round}`} transform={`rotate(135 ${mid} ${mid})`} style={paint ? { stroke: paint } : undefined} />;
   const arcId = useId();
   const hint = knobHint(onClick, defaultValue);
   const dialClass = look === 'hardware' ? 'knob-dial dial' : 'knob-dial';
@@ -380,7 +387,7 @@ export function Knob(props: KnobProps) {
     <div className="knob" data-layout={layout} data-look={look} data-disabled={disabled || undefined}>
       <div className={dialClass} role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-disabled={disabled || undefined}
         aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={display} aria-description={hint}
-        style={look === 'hardware' ? { width: size, height: size } : undefined} {...drag}
+        style={look === 'hardware' ? dialVars(t, size) : undefined} {...drag}
         ref={(node) => { drag.ref(node); dial.current = node; }}
         onPointerDown={(e) => { if (!disabled && e.button === 0) press.current = { x: e.clientX, y: e.clientY, moved: false }; setTurning(true); drag.onPointerDown(e); }}
         onPointerMove={(e) => {
@@ -399,9 +406,9 @@ export function Knob(props: KnobProps) {
         }}>
         {look === 'hardware' ? (
           <>
-            <DialArcs size={size} t={t} ring={ring} id={arcId} />
+            <DialArcs size={size} id={arcId} />
             <span className="dial-face" />
-            <i className="dial-tick" style={{ transform: `rotate(${a}deg)` }} aria-hidden="true" />
+            <i className="dial-tick" aria-hidden="true" />
           </>
         ) : (
           <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -415,6 +422,9 @@ export function Knob(props: KnobProps) {
     </div>
   );
 }
+/** A small rotary knob (see KnobBody). Re-renders only when what it shows changes, so a ControlGrid of them stays
+ *  smooth while one turns (steady). */
+export const Knob = steady(KnobBody, 'Knob');
 
 export interface DialProps {
   label: string;
@@ -439,20 +449,21 @@ export interface DialProps {
 
 /** A round, hardware-like dial: a glowing arc, a raised face and a tick that goes round it. Drag up or down, scroll, or
  *  use the arrow keys. For a tight row of parameters use Knob (through Param); this is the one to put up front. */
-export function Dial({ label, value, onChange, min = 0, max = 100, step = 1, defaultValue, onClick, display, size = 64, disabled, children }: DialProps) {
+function DialBody({ label, value, onChange, min = 0, max = 100, step = 1, defaultValue, onClick, display, size = 64, disabled, children }: DialProps) {
   const v = clamp(value, min, max), t = (v - min) / (max - min || 1);
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(wait.current), []);
   const drag = useDrag({ label, value: v, min, max, step, display: display ?? String(v), onChange, defaultValue, disabled, axis: 'vertical' }, 167);
+  const host = useRef<HTMLDivElement | null>(null);
+  useLiveMark(host, t);
   // A click waits a beat when there is a reset, so a double-click never also counts as one.
   const click = () => { if (!onClick) return; clearTimeout(wait.current); wait.current = setTimeout(onClick, defaultValue === undefined ? 0 : 230); };
-  const r = size / 2 - 5, round = 2 * Math.PI * r, arc = 0.75 * round, mid = size / 2;
-  const ring = (cls: string, part: number, paint?: string) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={`${part * arc} ${round}`} transform={`rotate(135 ${mid} ${mid})`} style={paint ? { stroke: paint } : undefined} />;
   const arcId = useId();
   return (
     <div className="dial" role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={display}
-      aria-description={knobHint(onClick, defaultValue)} aria-disabled={disabled || undefined} data-disabled={disabled || undefined} style={{ width: size, height: size }} {...drag}
+      aria-description={knobHint(onClick, defaultValue)} aria-disabled={disabled || undefined} data-disabled={disabled || undefined} style={dialVars(t, size)} {...drag}
+      ref={(node) => { drag.ref(node); host.current = node; }}
       onPointerDown={(e) => { if (!disabled) press.current = { x: e.clientX, y: e.clientY, moved: false }; drag.onPointerDown(e); }}
       onPointerMove={(e) => {
         const p = press.current;
@@ -470,12 +481,14 @@ export function Dial({ label, value, onChange, min = 0, max = 100, step = 1, def
         else if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); onChange(defaultValue); }
         else drag.onKeyDown(e);
       }}>
-      <DialArcs size={size} t={t} ring={ring} id={arcId} />
+      <DialArcs size={size} id={arcId} />
       <span className="dial-face">{children}</span>
-      <i className="dial-tick" style={{ transform: `rotate(${-135 + t * 270}deg)` }} aria-hidden="true" />
+      <i className="dial-tick" aria-hidden="true" />
     </div>
   );
 }
+/** A round, hardware-like dial (see DialBody). Re-renders only when what it shows changes (steady). */
+export const Dial = steady(DialBody, 'Dial');
 
 /** A dial with its name and value in words beside it. `show` is the value as the person reads it: "45%", "Off". */
 export function DialField({ show, hint, size = 52, ...dial }: DialProps & { show: string; hint?: string }) {

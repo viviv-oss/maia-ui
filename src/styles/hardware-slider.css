@@ -25,11 +25,10 @@
 .hw-slider-fill { position: absolute; left: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); right: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2);
   top: calc(50% - var(--_hs-h) / 2); height: var(--_hs-h); border-radius: var(--radius-pill); pointer-events: none;
   background: linear-gradient(90deg, var(--_hs-1), var(--_hs-2) 50%, var(--_hs-3));
-  clip-path: inset(0 calc((1 - var(--_hs-hi)) * (100% - var(--_hs-h))) 0 calc(var(--_hs-lo) * (100% - var(--_hs-h))) round var(--radius-pill));
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--_hs-2) 55%, transparent)); transition: clip-path 0.08s linear; }
+  clip-path: inset(0 calc((1 - var(--_hs-hi)) * (100% - var(--_hs-h))) 0 calc(var(--_hs-lo) * (100% - var(--_hs-h))) round var(--radius-pill)); }
 /* the thumb: the Dial's raised face, small */
 .hw-slider-thumb { position: absolute; top: 0; left: calc(var(--_hs-t) * (100% - var(--_hs-thumb))); width: var(--_hs-thumb); height: var(--_hs-thumb); border-radius: 50%;
-  border: 1px solid var(--hairline-soft); pointer-events: none; transition: left 0.08s linear, border-color 0.15s;
+  border: 1px solid var(--hairline-soft); pointer-events: none; transition: border-color 0.15s;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)), var(--field);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.45); }
 .hw-slider-groove:hover .hw-slider-thumb, .hw-slider-groove[data-dragging] .hw-slider-thumb { border-color: color-mix(in srgb, var(--_hs-2) 45%, var(--hairline-soft)); }
@@ -48,9 +47,20 @@
   top: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); bottom: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); }
 .hw-slider.vertical .hw-slider-fill { background: linear-gradient(0deg, var(--_hs-1), var(--_hs-2) 50%, var(--_hs-3));
   clip-path: inset(calc((1 - var(--_hs-hi)) * (100% - var(--_hs-h))) 0 calc(var(--_hs-lo) * (100% - var(--_hs-h))) 0 round var(--radius-pill)); }
-.hw-slider.vertical .hw-slider-thumb { left: 0; top: auto; bottom: calc(var(--_hs-t) * (100% - var(--_hs-thumb))); transition: bottom 0.08s linear, border-color 0.15s; }
+.hw-slider.vertical .hw-slider-thumb { left: 0; top: auto; bottom: calc(var(--_hs-t) * (100% - var(--_hs-thumb))); }
 .hw-slider.vertical .hw-slider-tip { left: 26%; top: calc(50% - 1px); width: 48%; height: 2px; }
 .hw-slider.vertical .slider-head { display: grid; justify-items: center; gap: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .hw-slider-fill, .hw-slider-thumb, .hw-slider-thumb::before { transition: none; } }
-html[data-motion="reduce"] :is(.hw-slider-fill, .hw-slider-thumb, .hw-slider-thumb::before) { transition: none; }
+/* Motion (15 Dec 2026, "the fill catches up after the indicator"): the fill and the thumb both read --_hs-t, --_hs-lo
+   and --_hs-hi, and nothing on them transitions, so the fill never trails the thumb. The values themselves ease 100ms
+   (registered, so they can) only for a jump nobody is making by hand, a preset or a remix: never while it is hovered,
+   focused, dragged or streaming (data-live, set by useLiveMark), and never with reduced motion. The old drop-shadow on
+   the fill is gone: it re-filtered on every move and its clip-path cut the glow off anyway. */
+@property --_hs-t { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --_hs-lo { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --_hs-hi { syntax: '<number>'; inherits: true; initial-value: 0; }
+.hw-slider { transition: --_hs-t 100ms var(--ease), --_hs-lo 100ms var(--ease), --_hs-hi 100ms var(--ease); }
+.hw-slider:is(:hover, :focus-within, [data-live]), .hw-slider:has(.hw-slider-groove[data-dragging]) { transition: none; }
+
+@media (prefers-reduced-motion: reduce) { .hw-slider, .hw-slider-thumb, .hw-slider-thumb::before { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.hw-slider, .hw-slider-thumb, .hw-slider-thumb::before) { transition: none; }

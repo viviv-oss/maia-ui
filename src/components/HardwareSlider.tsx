@@ -10,8 +10,59 @@
 // It moves the way the Dial does: drag (Shift for ten times finer), the wheel and trackpad, the arrow keys (Shift and
 // PageUp/PageDown for big steps, Home/End for the ends), double-click, Delete or Backspace to reset. A press on the
 // groove jumps there first, as a slider should.
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { createElement, memo, useEffect, useLayoutEffect, useRef, type ComponentType, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { keyStep } from './Controls';
+
+/** Wraps a control so a parent's re-render skips it unless what it shows changed (15 Dec 2026: seven dials turning at
+ *  once in one ControlGrid re-rendered every sibling on every move). Its function props (onChange, onClick, ...) go
+ *  on as steady stand-ins that always call the latest one, so a fresh arrow function each render doesn't count as a
+ *  change, and a skipped control never calls a stale handler. Knob, Dial, Slider and HardwareSlider are wrapped. */
+export function steady<P extends object>(Body: ComponentType<P>, name: string) {
+  const Inner = memo(Body);
+  Inner.displayName = `${name}Body`;
+  function Steady(props: P) {
+    const latest = useRef(props);
+    latest.current = props;
+    const stand = useRef(new Map<string, (...a: unknown[]) => unknown>());
+    const passed: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(props)) {
+      if (typeof v !== 'function') { passed[k] = v; continue; }
+      let f = stand.current.get(k);
+      if (!f) {
+        f = (...a: unknown[]) => (latest.current as Record<string, ((...b: unknown[]) => unknown) | undefined>)[k]?.(...a);
+        stand.current.set(k, f);
+      }
+      passed[k] = f;
+    }
+    return createElement(Inner as ComponentType<Record<string, unknown>>, passed);
+  }
+  Steady.displayName = name;
+  Steady.Body = Inner;
+  return Steady;
+}
+
+/** How long after a value change the next one still counts as the same stream (a drag, the wheel, a held key, or a
+ *  linked control following one). */
+export const LIVE_MS = 250;
+
+/** Marks `el` with data-live while its value is streaming, so CSS drops the short ease that only programmatic jumps
+ *  (a preset, a remix) get. The first change after a rest may ease; every change after it lands in its own frame. */
+export function useLiveMark(el: RefObject<HTMLElement | null>, value: number) {
+  const last = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const node = el.current;
+    if (!node) return;
+    const now = performance.now();
+    if (now - last.current < LIVE_MS) node.dataset.live = 'true';
+    last.current = now;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { delete node.dataset.live; }, LIVE_MS);
+  }, [value]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+}
 
 export interface HardwareSliderProps {
   label: string;
@@ -47,7 +98,7 @@ export function sliderValueAt(at: number, size: number, min: number, max: number
   return snapToStep(min + t * (max - min), min, max, step);
 }
 
-export function HardwareSlider({ label, value, min, max, step = 0.01, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, origin, className, style }: HardwareSliderProps) {
+function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, origin, className, style }: HardwareSliderProps) {
   const vertical = orientation === 'vertical';
   const v = clamp(value, min, max);
   const span = max - min || 1;
@@ -55,6 +106,8 @@ export function HardwareSlider({ label, value, min, max, step = 0.01, display, o
   const o = origin === undefined ? 0 : clamp((origin - min) / span, 0, 1);
   const shown = display ?? String(v);
   const groove = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useLiveMark(root, v);
   const drag = useRef<{ at: number; v: number } | null>(null);
   const live = useRef({ value: v, min, max, step, onChange, disabled, vertical });
   live.current = { value: v, min, max, step, onChange, disabled, vertical };
@@ -119,7 +172,7 @@ export function HardwareSlider({ label, value, min, max, step = 0.01, display, o
   const vars = { '--_hs-t': t, '--_hs-lo': lo, '--_hs-hi': hi, ...style } as CSSProperties;
   const hint = defaultValue !== undefined ? 'Delete resets it.' : undefined;
   return (
-    <div className={['hw-slider', vertical && 'vertical', hideLabel && 'bare', className].filter(Boolean).join(' ')} data-disabled={disabled || undefined} style={vars}>
+    <div ref={root} className={['hw-slider', vertical && 'vertical', hideLabel && 'bare', className].filter(Boolean).join(' ')} data-disabled={disabled || undefined} style={vars}>
       {hideLabel ? null : (
         <span className="slider-head" aria-hidden="true">
           <span className="slider-label">{label}</span>
@@ -137,3 +190,6 @@ export function HardwareSlider({ label, value, min, max, step = 0.01, display, o
     </div>
   );
 }
+
+/** The universal slider, made the Dial's way. Re-renders only when what it shows changes (see steady). */
+export const HardwareSlider = steady(HardwareSliderBody, 'HardwareSlider');

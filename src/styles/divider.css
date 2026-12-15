@@ -3,6 +3,8 @@
 .divider {
   --divider-line: var(--hairline, rgba(255, 255, 255, 0.1));   /* the rule itself */
   --divider-light: var(--ink, #f6f6f3);                          /* the light that follows the pointer */
+  --divider-light-2: var(--divider-light);                       /* a theme with several accents sets these: the */
+  --divider-light-3: var(--divider-light-2);                     /* spotlight melds them along the line */
   --divider-attention: var(--warn, #ffcf6b);                     /* tone="attention" */
   --divider-live: var(--live, #7cf3ff);                          /* tone="live" */
   --divider-thickness: 1px;
@@ -17,14 +19,17 @@
   position: relative; flex: none; height: var(--divider-thickness); width: 100%; margin: 0; border: 0;
   background: var(--divider-line); pointer-events: none;
 }
-.divider[data-tone="attention"] { --divider-light: var(--divider-attention); --divider-line: color-mix(in srgb, var(--divider-attention) 30%, transparent); }
-.divider[data-tone="live"] { --divider-light: var(--divider-live); --divider-line: color-mix(in srgb, var(--divider-live) 30%, transparent); }
+.divider[data-tone="attention"] { --divider-light: var(--divider-attention); --divider-light-2: var(--divider-attention); --divider-light-3: var(--divider-attention); --divider-line: color-mix(in srgb, var(--divider-attention) 30%, transparent); }
+.divider[data-tone="live"] { --divider-light: var(--divider-live); --divider-light-2: var(--divider-live); --divider-light-3: var(--divider-live); --divider-line: color-mix(in srgb, var(--divider-live) 30%, transparent); }
 .divider::before, .divider::after { content: ""; position: absolute; pointer-events: none; transition: opacity var(--divider-fade) ease; }
 
 /* spotlight: a soft pool of light on the line, under the pointer */
 .divider[data-look="spotlight"]::before {
   inset: 0; opacity: calc(var(--divider-on) * var(--divider-strength) / 0.55);
-  background: radial-gradient(var(--divider-spread) 100% at var(--divider-at) 50%, var(--divider-light), transparent);
+  /* the accents run along the line (one accent: one colour); a soft pool under the pointer shows them */
+  background: linear-gradient(90deg, var(--divider-light), var(--divider-light-2), var(--divider-light-3));
+  -webkit-mask-image: radial-gradient(var(--divider-spread) 100% at var(--divider-at) 50%, #000, transparent);
+  mask-image: radial-gradient(var(--divider-spread) 100% at var(--divider-at) 50%, #000, transparent);
   filter: drop-shadow(0 0 var(--divider-glow) color-mix(in srgb, var(--divider-light) 60%, transparent));
 }
 

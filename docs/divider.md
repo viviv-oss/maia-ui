@@ -28,6 +28,7 @@ them on `:root`, a panel, or one divider:
 |---|---|---|
 | `--divider-line` | `var(--hairline)` | the rule |
 | `--divider-light` | `var(--ink)` | the light that follows the pointer |
+| `--divider-light-2`, `--divider-light-3` | the light before it | a theme with several accents: spotlight melds them along the line |
 | `--divider-attention` / `--divider-live` | `var(--warn)` / `var(--live)` | the tones |
 | `--divider-thickness` | `1px` | |
 | `--divider-spread` | `22%` | how wide the light is |
@@ -39,3 +40,15 @@ them on `:root`, a panel, or one divider:
 ```css
 .my-brand .divider { --divider-light: #ff7ad9; --divider-line: #ff7ad933; --divider-thickness: 2px; --divider-glow: 10px; }
 ```
+
+A theme with more than one accent lets the spotlight meld them: the colours run along the line and the light under the
+pointer shows whichever it is over.
+
+```css
+.my-theme .divider { --divider-light: var(--accent); --divider-light-2: var(--accent-2); }
+```
+
+## Later (an idea, not built)
+
+The same pointer-following light on control outlines (dropdowns, fields, cards), so the glow travels round the edge
+nearest the pointer. Picked up from the holo dock pass (15 Dec 2026); parked until the divider has settled.

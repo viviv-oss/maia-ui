@@ -87,6 +87,7 @@ export * from './components/PanelPortal';
 export * from './components/ResizeGrip';
 export * from './components/Divider';
 export * from './components/ScrubIndex';
+export * from './components/LinkTile';
 export * from './components/Island';
 export * from './components/PanelLayer';
 export * from './components/FindBar';

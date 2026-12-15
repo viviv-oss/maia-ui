@@ -1,0 +1,17 @@
+/* LinkTile is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* One whole-card link: picture on top (still, glyph or loop over its still), then name, line, note and address. */
+.link-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--hairline, rgba(255,255,255,.12)); border-radius: 14px; overflow: hidden;
+  background: var(--surface, rgba(255,255,255,.03)); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+.link-tile:hover { border-color: var(--link-tile-accent, var(--accent, rgba(255,255,255,.35))); }
+.link-tile:focus-visible { outline: 2px solid var(--link-tile-accent, var(--accent, #fff)); outline-offset: 2px; }
+.link-tile-media { position: relative; display: block; aspect-ratio: 16 / 10; background: #050507; overflow: hidden; }
+.link-tile-media img, .link-tile-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.link-tile-media video { opacity: 0; transition: opacity .25s; }
+.link-tile[data-playing] .link-tile-media video { opacity: 1; }
+.link-tile-glyph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink, #eee); }
+.link-tile-text { display: grid; gap: 3px; padding: 10px 12px 12px; min-width: 0; }
+.link-tile-title { font-weight: 650; font-size: 15px; }
+.link-tile-line { font-size: 13px; line-height: 1.35; color: var(--ink-soft, rgba(255,255,255,.72)); }
+.link-tile-note { font-size: 12px; color: var(--link-tile-accent, var(--accent, #c9b8ff)); }
+.link-tile-url { font: 12px/1.3 var(--mono, ui-monospace, monospace); color: var(--ink-faint, rgba(255,255,255,.5)); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .link-tile, .link-tile-media video { transition: none; } }

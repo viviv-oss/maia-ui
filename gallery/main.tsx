@@ -50,6 +50,7 @@ import { BeatPhaseSection } from './beat-phase';
 import { SandboxSection } from './sandbox';
 import { SliderSection } from './slider';
 import { Playground } from './playground';
+import { matches, parseRoute, sectionName, slugOf } from './routes';
 import { ResizeGripSection } from './resize-grip';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from './mini-transport';
@@ -635,10 +636,107 @@ function PadCard() {
   );
 }
 
+const SECTIONS = ([
+  ['TokensSection', TokensSection],
+  ['ComfortSection', ComfortSection],
+  ['PanelOpacitySection', PanelOpacitySection],
+  ['CapabilitySection', CapabilitySection],
+  ['ExperimentalSection', ExperimentalSection],
+  ['ThemesSection', ThemesSection],
+  ['IconsSection', IconsSection],
+  ['ButtonsSection', ButtonsSection],
+  ['StatusSection', StatusSection],
+  ['TransportSection', TransportSection],
+  ['PreferencesSection', PreferencesSection],
+  ['ChoiceSection', ChoiceSection],
+  ['OutputSection', OutputSection],
+  ['StepPadsSection', StepPadsSection],
+  ['BarDrawSection', BarDrawSection],
+  ['CaptureSection', CaptureSection],
+  ['RoutingSection', RoutingSection],
+  ['TrackerSection', TrackerSection],
+  ['SignalSection', SignalSection],
+  ['PadCard', PadCard],
+  ['KitSection', KitSection],
+  ['CommandSection', CommandSection],
+  ['DockSection', DockSection],
+  ['LoopRingSection', LoopRingSection],
+  ['ModSection', ModSection],
+  ['SessionSection', SessionSection],
+  ['GlyphSection', GlyphSection],
+  ['QrSection', QrSection],
+  ['SplitPaneSection', SplitPaneSection],
+  ['PaneToolsSection', PaneToolsSection],
+  ['RailSection', RailSection],
+  ['BottomPanelSection', BottomPanelSection],
+  ['ContextRailSection', ContextRailSection],
+  ['BottomTabBarSection', BottomTabBarSection],
+  ['HoloFoilSection', HoloFoilSection],
+  ['CodeFieldSection', CodeFieldSection],
+  ['PianoRollSection', PianoRollSection],
+  ['ScaleKeysSection', ScaleKeysSection],
+  ['PadsSection', PadsSection],
+  ['ChordReadoutSection', ChordReadoutSection],
+  ['CaptionSection', CaptionSection],
+  ['SiteFooterSection', SiteFooterSection],
+  ['TileGridSection', TileGridSection],
+  ['TileLayoutSection', TileLayoutSection],
+  ['ChartsSection', ChartsSection],
+  ['WorkbenchSection', WorkbenchSection],
+  ['ChangeConfirmSection', ChangeConfirmSection],
+  ['TourSection', TourSection],
+  ['DialSection', DialSection],
+  ['SliderSection', SliderSection],
+  ['AudioDropSection', AudioDropSection],
+  ['FindBarSection', FindBarSection],
+  ['LiveInputSection', LiveInputSection],
+  ['MidiStatusSection', MidiStatusSection],
+  ['BeatPhaseSection', BeatPhaseSection],
+  ['SandboxSection', SandboxSection],
+  ['ResizeGripSection', ResizeGripSection],
+  ['DividerSection', DividerSection],
+  ['MiniTransportSection', MiniTransportSection],
+  ['TransportButtonSection', TransportButtonSection],
+  ['SoundLocatorSection', SoundLocatorSection],
+  ['StationSection', StationSection],
+  ['SharedPiecesSection', SharedPiecesSection],
+  ['MediaSection', MediaSection],
+  ['PlayOrbSection', PlayOrbSection],
+  ['BottomSheetSection', BottomSheetSection],
+  ['PanelLayerSection', PanelLayerSection],
+  ['SidePanelSection', SidePanelSection],
+  ['SpaceSection', SpaceSection],
+] as const).map(([id, Comp]) => { const name = sectionName(id); return { name, slug: slugOf(name), Comp }; });
+
+/** Search and a chip per section; a chip opens that section on its own (#/<slug>), All brings the page back. */
+function Sections() {
+  const [route, setRoute] = useState(() => parseRoute(location.hash));
+  const [query, setQuery] = useState('');
+  useEffect(() => { const on = () => setRoute(parseRoute(location.hash)); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const one = route.page === 'gallery' && route.section ? SECTIONS.find((x) => x.slug === route.section) ?? null : null;
+  const found = SECTIONS.filter((x) => matches(x.name, query));
+  const shown = one ? [one] : found;
+  return (
+    <>
+      <nav className="gallery-nav" aria-label="Sections">
+        <SearchField value={query} onChange={setQuery} placeholder={`Search ${SECTIONS.length} sections`} label="Search the sections" />
+        <ChipRow>
+          <Chip label="All" count={found.length} active={!one} onClick={() => { location.hash = ''; }} />
+          {found.map((x) => <Chip key={x.slug} label={x.name} active={one?.slug === x.slug} onClick={() => { location.hash = `#/${x.slug}`; }} />)}
+        </ChipRow>
+      </nav>
+      {shown.length ? shown.map(({ slug, Comp }) => <div key={slug} id={slug} className="gallery-section"><Comp /></div>) : <Note>No section matches “{query}”.</Note>}
+    </>
+  );
+}
+
 function Gallery() {
   return (
     <>
-      <style>{`.gallery-ease:hover .gallery-ease-dot { transform: translateX(86px); }`}</style>
+      <style>{`.gallery-ease:hover .gallery-ease-dot { transform: translateX(86px); }
+.gallery-nav { position: sticky; top: 0; z-index: 5; display: grid; gap: 8px; margin: 0 -12px 20px; padding: 10px 12px; border-radius: var(--radius-card); background: var(--glass-strong); backdrop-filter: var(--blur-glass); border: 1px solid var(--hairline-soft); }
+.gallery-nav .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.gallery-section { scroll-margin-top: 120px; }`}</style>
       <FieldBackdrop />
       <div style={{ position: 'relative', zIndex: 1, maxWidth: 1080, margin: '0 auto', padding: '48px 28px' }}>
         <header style={{ marginBottom: 28 }}>
@@ -654,75 +752,7 @@ function Gallery() {
             Tokens and components, taken from Merope. This page shows every one of them.
           </p>
         </header>
-        <TokensSection />
-        <ComfortSection />
-        <PanelOpacitySection />
-        <CapabilitySection />
-        <ExperimentalSection />
-        <ThemesSection />
-        <IconsSection />
-        <ButtonsSection />
-        <StatusSection />
-        <TransportSection />
-        <PreferencesSection />
-        <ChoiceSection />
-        <OutputSection />
-        <StepPadsSection />
-        <BarDrawSection />
-        <CaptureSection />
-        <RoutingSection />
-        <TrackerSection />
-        <SignalSection />
-        <PadCard />
-        <KitSection />
-        <CommandSection />
-        <DockSection />
-        <LoopRingSection />
-        <ModSection />
-        <SessionSection />
-        <GlyphSection />
-        <QrSection />
-        <SplitPaneSection />
-        <PaneToolsSection />
-        <RailSection />
-        <BottomPanelSection />
-        <ContextRailSection />
-        <BottomTabBarSection />
-        <HoloFoilSection />
-        <CodeFieldSection />
-        <PianoRollSection />
-        <ScaleKeysSection />
-        <PadsSection />
-        <ChordReadoutSection />
-        <CaptionSection />
-        <SiteFooterSection />
-        <TileGridSection />
-        <TileLayoutSection />
-        <ChartsSection />
-        <WorkbenchSection />
-        <ChangeConfirmSection />
-        <TourSection />
-        <DialSection />
-        <SliderSection />
-        <AudioDropSection />
-        <FindBarSection />
-        <LiveInputSection />
-        <MidiStatusSection />
-        <BeatPhaseSection />
-        <SandboxSection />
-        <ResizeGripSection />
-        <DividerSection />
-        <MiniTransportSection />
-        <TransportButtonSection />
-        <SoundLocatorSection />
-        <StationSection />
-        <SharedPiecesSection />
-        <MediaSection />
-        <PlayOrbSection />
-        <BottomSheetSection />
-        <PanelLayerSection />
-        <SidePanelSection />
-        <SpaceSection />
+        <Sections />
       </div>
     </>
   );
@@ -730,7 +760,7 @@ function Gallery() {
 
 /** The gallery, or the Playground at #playground (the hash also carries the Playground's panel, so a link opens it). */
 function Root() {
-  const at = () => location.hash.startsWith('#playground');
+  const at = () => parseRoute(location.hash).page === 'playground';
   const [play, setPlay] = useState(at);
   useEffect(() => {
     const on = () => { setPlay(at()); scrollTo(0, 0); };

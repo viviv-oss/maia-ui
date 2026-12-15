@@ -13,14 +13,46 @@
   --panel-opacity-strong: 0.9;
   --glass: rgba(12, 12, 15, var(--panel-opacity, 0.8));
   --glass-strong: rgba(9, 9, 11, var(--panel-opacity-strong, 0.9));
-  /* One panel surface (15 Dec 2026) for every floating panel and the dock that holds them, so they can't drift:
-     glass, its blur, its edge, its shadow, its corners. A theme sets these once; Reduce transparency and the lite tiers
-     turn the blur off and the glass solid. */
-  --panel-surface: var(--glass);
-  --panel-surface-blur: var(--blur-glass, blur(18px));
-  --panel-surface-border: var(--hairline, rgba(255, 255, 255, 0.1));
-  --panel-surface-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
-  --panel-surface-radius: var(--radius-card, 16px);
+  /* The surface scale (15 Dec 2026, the Holo Arsenal dock look, "that should be our default surfaces and panels look").
+     Every panel picks one level instead of inventing its own glass; a theme or an app restyles a level once.
+       --surface-field    the page itself
+       --panel-surface    the dock glass: docks, sheets, side and bottom panels, float panels, cards
+       --surface-section  the inset card inside a panel: a faint ink fill, a hairline, a lower radius (with a small-caps head)
+       --surface-raised   what floats over a panel: popovers, menus, tooltips, toasts, dialogs, float-outs
+       --surface-sunken   wells and inputs
+     Each level has its -border, -radius (and -shadow, -blur where it floats). The glass alphas follow the comfort Panel
+     opacity (0.72 and about 0.8 at the default 80 %); Reduce transparency and the lite tiers make them solid and unblurred. */
+  --surface-field: var(--field);
+  --panel-surface: rgba(14, 15, 22, calc(var(--panel-opacity, 0.8) * 0.9));
+  --panel-surface-blur: blur(14px);
+  --panel-surface-border: rgba(190, 200, 230, 0.14);
+  --panel-surface-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --panel-surface-radius: calc(12px * var(--radius-scale, 1));
+  --surface-section: color-mix(in srgb, var(--ink) 4.5%, transparent);
+  --surface-section-border: rgba(190, 200, 230, 0.1);
+  --surface-section-radius: calc(10px * var(--radius-scale, 1));
+  --surface-raised: rgba(16, 17, 25, calc(var(--panel-opacity-strong, 0.9) * 0.92));
+  --surface-raised-blur: var(--panel-surface-blur);
+  --surface-raised-border: rgba(190, 200, 230, 0.18);
+  --surface-raised-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+  --surface-raised-radius: calc(12px * var(--radius-scale, 1));
+  --surface-sunken: rgba(0, 0, 0, 0.28);
+  --surface-sunken-border: rgba(190, 200, 230, 0.1);
+  --surface-sunken-radius: var(--radius-field);
+  /* The scale under its level names, so a component can say --surface-panel-* like the rest; the --panel-surface-*
+     names stay the ones a theme sets. */
+  --surface-panel: var(--panel-surface);
+  --surface-panel-blur: var(--panel-surface-blur);
+  --surface-panel-border: var(--panel-surface-border);
+  --surface-panel-shadow: var(--panel-surface-shadow);
+  --surface-panel-radius: var(--panel-surface-radius);
+  /* The holo spectrum (the dock's divider light, handles and grips): one set of stops for every holo accent. */
+  --holo-1: #7cf3ff;
+  --holo-2: #a99bff;
+  --holo-3: #ff8fd6;
+  --divider-light: var(--holo-1);
+  --divider-light-2: var(--holo-2);
+  --divider-light-3: var(--holo-3);
   /* Corners (7 Dec 2026: lowered, "a little too rounded, it makes the text look weird"). Every radius below scales with
      --radius-scale, the comfort Corner roundness (theme/comfort.ts writes it; 1 = these values, 0 = square). Pills stay
      pills: --radius-pill is a deliberate shape (chips, tags, the collapsed pop bubble) and never scales. */
@@ -84,7 +116,7 @@
   --on-accent: #040405;
   --selection: rgba(143, 179, 255, 0.22);
   --focus: #8fb3ff;
-  --surface-raised: #0c0c0f;
+  /* --surface-raised is the surface scale's raised level (above); a theme may write it solid. */
   --surface-overlay: #141418;
   --track-0: #ff8f8f; --track-1: #ffb27a; --track-2: #ffc97a; --track-3: #c4e49e; --track-4: #8affc1; --track-5: #84f0c9;
   --track-6: #7fe0d0; --track-7: #8fb3ff; --track-8: #aba7ff; --track-9: #c79bff; --track-10: #ff9bd2; --track-11: #ff95b1;

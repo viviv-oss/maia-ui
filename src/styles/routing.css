@@ -74,9 +74,9 @@
   align-content: start;
   width: 104px;
   padding: var(--space-3) var(--space-2);
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-field);
-  background: var(--glass);
+  border: 1px solid var(--surface-section-border);
+  border-radius: var(--surface-section-radius);
+  background: var(--surface-section);
 }
 .channel-strip[data-selected] { border-color: var(--hairline-hover); }
 .channel-strip-head { display: grid; justify-items: center; gap: 2px; width: 100%; }

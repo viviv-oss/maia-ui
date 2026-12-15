@@ -187,9 +187,9 @@
   bottom: calc(100% + 8px);
   transform: translateX(-50%);
   padding: 5px 9px;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--surface-raised-border);
   border-radius: 8px;
-  background: var(--glass-strong);
+  background: var(--surface-raised);
   color: var(--ink);
   font-size: 11px;
   font-weight: 500;
@@ -197,6 +197,9 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.18s ease;
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
+  box-shadow: var(--surface-raised-shadow);
 }
 
 .link-button.is-disabled:hover .link-tip,

@@ -5,13 +5,17 @@
 .search-deck {
   --deck-row: 28px;
   display: flex; flex-direction: column; min-height: 0; color: var(--ink); font-size: var(--text-sm);
-  background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: var(--radius-sheet); overflow: hidden;
+  background: var(--panel-surface); border: 1px solid var(--panel-surface-border); border-radius: var(--panel-surface-radius); overflow: hidden;
+  backdrop-filter: var(--panel-surface-blur);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
+  box-shadow: var(--panel-surface-shadow);
 }
 .search-deck[data-mode="overlay"] {
   width: min(980px, calc(100vw - 24px)); height: min(640px, 80vh);
-  /* Mostly opaque, like DockPanel: it sits over busy pages (a live background) and has to stay readable. */
-  background: color-mix(in srgb, var(--glass-strong) 25%, rgb(9 9 13 / calc(0.64 + var(--panel-opacity-strong, 0.9) * 0.4)));
-  backdrop-filter: blur(var(--blur-sheet)); box-shadow: var(--shadow-sheet); animation: maia-pop 110ms var(--ease);
+  /* over the page: the raised level, like every palette and menu */
+  background: var(--surface-raised); border-color: var(--surface-raised-border); border-radius: var(--surface-raised-radius);
+  backdrop-filter: var(--surface-raised-blur); box-shadow: var(--surface-raised-shadow); animation: maia-pop 110ms var(--ease);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
 }
 .search-deck[data-mode="page"] { width: 100%; height: min(720px, calc(100vh - 160px)); height: min(720px, calc(100dvh - 160px)); min-height: 420px; }
 .search-deck:not([data-preview]) .deck-body { grid-template-columns: 1fr; }
@@ -31,7 +35,7 @@
 .deck-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .deck-list { overflow: auto; padding: 4px; min-height: 0; }
 .deck-section + .deck-section { margin-top: 2px; }
-.deck-section-title { position: sticky; top: -4px; z-index: 1; padding: 6px 8px 2px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); background: var(--glass-strong); }
+.deck-section-title { position: sticky; top: -4px; z-index: 1; padding: 6px 8px 2px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); background: var(--surface-raised); }
 .deck-row { display: flex; align-items: center; gap: 8px; min-height: var(--deck-row); padding: 2px 8px; border-radius: 7px; cursor: pointer; }
 .deck-row[data-active] { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
 .deck-row[aria-disabled="true"] { opacity: 0.4; cursor: default; }
@@ -66,7 +70,7 @@
 }
 
 /* Performance mode: no blur, no pop, a solid ground. */
-html[data-performance="on"] .search-deck { backdrop-filter: none; animation: none; background: color-mix(in srgb, var(--glass-strong) 20%, rgb(9 9 13)); }
+html[data-performance="on"] .search-deck { backdrop-filter: none; animation: none; background: var(--glass-strong); }
 html[data-performance="on"] .deck-scrim { background: rgba(0, 0, 0, 0.6); }
-html[data-transparency="reduce"] .search-deck { backdrop-filter: none; background: rgb(14 14 18); }
+html[data-transparency="reduce"] .search-deck { backdrop-filter: none; background: var(--glass-strong); }
 @media (prefers-reduced-motion: reduce) { .search-deck { animation: none; } }

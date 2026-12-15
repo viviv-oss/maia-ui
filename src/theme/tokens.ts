@@ -183,10 +183,11 @@ export function resolveTheme(spec: ThemeSpec): Theme {
 }
 
 /** rgba(r, g, b, var(--name, fallback)) from a hex colour: its colour at the alpha a CSS variable gives. */
-function glassVar(hex: string, name: string, fallback: number): string {
+function glassVar(hex: string, name: string, fallback: number, scale = 1): string {
   const { r, g, b } = parseHex(hex);
   const c = (n: number) => Math.round(n * 255);
-  return `rgba(${c(r)}, ${c(g)}, ${c(b)}, var(${name}, ${fallback}))`;
+  const a = scale === 1 ? `var(${name}, ${fallback})` : `calc(var(${name}, ${fallback}) * ${scale})`;
+  return `rgba(${c(r)}, ${c(g)}, ${c(b)}, ${a})`;
 }
 
 /** The CSS custom properties for a theme (including `color-scheme`). Spread into a style or write to :root. */
@@ -196,6 +197,11 @@ export function themeVars(theme: Theme): Record<string, string> {
   // Glass follows the comfort Panel opacity (and Reduce transparency): the theme's colour, the setting's alpha.
   out['--glass'] = glassVar(theme.colors['surface.glass'], '--panel-opacity', 0.8);
   out['--glass-strong'] = glassVar(theme.colors['surface.glassStrong'], '--panel-opacity-strong', 0.9);
+  // The surface scale's glass levels (tokens.css) follow the theme too, at the dock's alphas: the dock glass and the
+  // raised level take the theme's raised colour, so a theme (a light one too) never leaves dark dock glass under its ink,
+  // and popovers stay glass instead of the solid surface.raised. Reduce transparency still makes both solid.
+  out['--panel-surface'] = glassVar(theme.colors['surface.raised'], '--panel-opacity', 0.8, 0.9);
+  out['--surface-raised'] = glassVar(theme.colors['surface.raised'], '--panel-opacity-strong', 0.9, 0.92);
   out['--scroll-thumb'] = alpha(theme.colors['text.primary'], 0.22);
   out['--scroll-thumb-hover'] = alpha(theme.colors['text.primary'], 0.42);
   return out;

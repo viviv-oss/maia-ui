@@ -9,8 +9,10 @@
 .expandable.is-open .expandable-button img { object-fit: contain; }
 .expandable figcaption { font-size: 12px; color: var(--ink-dim, rgba(255,255,255,.6)); padding: 6px 2px 0; }
 .expand-sheet-scrim { position: fixed; inset: 0; z-index: 1000; background: rgba(2, 2, 4, 0.72); display: flex; align-items: flex-end; }
-.expand-sheet { width: 100%; max-height: 92dvh; overflow: auto; background: var(--surface-raised, #0c0c0f); border-top: 1px solid var(--hairline, rgba(255,255,255,.12));
-  border-radius: 16px 16px 0 0; padding: 0 0 max(12px, env(safe-area-inset-bottom)); touch-action: pan-x; transition: transform .2s; scrollbar-width: thin; }
+.expand-sheet { width: 100%; max-height: 92dvh; overflow: auto; background: var(--surface-raised); border-top: 1px solid var(--hairline, rgba(255,255,255,.12));
+  border-radius: 16px 16px 0 0; padding: 0 0 max(12px, env(safe-area-inset-bottom)); touch-action: pan-x; transition: transform .2s; scrollbar-width: thin;
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur); }
 .expand-sheet img { display: block; width: 100%; height: auto; }
 .expand-sheet-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; height: 44px; background: inherit; z-index: 1; }
 .expand-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--hairline, rgba(255,255,255,.25)); }

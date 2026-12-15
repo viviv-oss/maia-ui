@@ -5,10 +5,10 @@
   --diff-left: var(--error);
   --diff-right: var(--live);
   display: grid;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-field);
+  border: 1px solid var(--surface-sunken-border);
+  border-radius: var(--surface-sunken-radius);
   overflow: hidden;
-  background: var(--glass);
+  background: var(--surface-sunken);
   font: 12px/1.55 var(--mono);
 }
 .diff-head,

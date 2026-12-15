@@ -49,6 +49,8 @@ html[data-transparency="reduce"]:root {
   --blur-sheet: none;
   --panel-surface: var(--glass-strong) !important;
   --panel-surface-blur: none !important;
+  --surface-raised: var(--glass-strong) !important;
+  --surface-raised-blur: none !important;
 }
 html[data-transparency="reduce"] * {
   backdrop-filter: none !important;
@@ -98,12 +100,12 @@ html[data-contrast="more"] {
   max-height: min(70vh, 560px);
   overflow-y: auto;
   padding: 12px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sheet);
-  background: var(--glass-strong);
-  backdrop-filter: var(--blur-sheet);
-  -webkit-backdrop-filter: var(--blur-sheet);
-  box-shadow: var(--shadow-sheet);
+  border: 1px solid var(--surface-raised-border);
+  border-radius: var(--surface-raised-radius);
+  background: var(--surface-raised);
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
+  box-shadow: var(--surface-raised-shadow);
   color: var(--ink);
 }
 .comfort-head {
@@ -147,11 +149,11 @@ html[data-contrast="more"] {
   padding: 0 12px;
   border-radius: calc(var(--radius-field) - 4px);
   border: 1px solid var(--hairline);
-  background: var(--glass);
+  background: var(--panel-surface); /* the panel glass the Panel opacity setting changes */
   color: var(--ink);
   font-size: var(--text-sm, 12px);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--panel-surface-blur);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
 }
 .comfort-opacity-glass span:last-child { font-family: var(--mono); color: var(--ink-dim); }
 
@@ -161,9 +163,9 @@ html[data-contrast="more"] {
   display: grid;
   gap: 2px;
   padding: 6px;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--panel-surface-border);
   border-radius: var(--radius-card);
-  background: var(--glass-strong);
+  background: var(--panel-surface);
 }
 .comfort-corners-row {
   padding: 6px 10px;

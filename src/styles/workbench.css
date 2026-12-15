@@ -14,13 +14,13 @@
 .readout-strip {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 1px;
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-field, 8px);
-  background: var(--hairline-soft);
+  gap: 0;
+  border: 1px solid var(--surface-sunken-border);
+  border-radius: var(--surface-sunken-radius);
+  background: var(--surface-sunken);
   overflow: hidden;
 }
-.readout { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 10px; background: var(--surface-raised, #0c0c0f); }
+.readout { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 10px; box-shadow: 1px 0 0 var(--hairline-soft), 0 1px 0 var(--hairline-soft); }
 .readout[data-wide] { grid-column: span 2; }
 .readout-label { font-size: var(--text-xs, 11px); color: var(--ink-faint); letter-spacing: 0.02em; white-space: nowrap; }
 .readout-value { font-size: var(--text-md, 13px); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -35,8 +35,10 @@ html:is([data-motion="reduce"], [data-calm="on"]) .drag-out-grip:is(:active, [da
 .drag-out-grip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); color: var(--ink); } /* inset: rows clip */
 .drag-out-ghost {
   position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -120%); padding: 4px 10px;
-  border-radius: var(--radius-pill); background: var(--glass-strong); border: 1px solid var(--accent); color: var(--ink);
-  font-size: var(--text-xs); white-space: nowrap; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius-pill); background: var(--surface-raised); border: 1px solid var(--accent); color: var(--ink);
+  font-size: var(--text-xs); white-space: nowrap; box-shadow: var(--surface-raised-shadow);
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
 }
 
 .widget-home {

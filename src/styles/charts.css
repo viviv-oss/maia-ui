@@ -17,7 +17,7 @@
   --chart-critical: #dc3c3d;
   --chart-neutral: rgba(246, 246, 243, 0.34);
   --chart-grid: var(--hairline-soft, rgba(255, 255, 255, 0.075));
-  --chart-surface: var(--surface-raised, #0c0c0f);
+  --chart-surface: var(--surface-field, #040405);
 }
 
 /* StatTile */
@@ -52,7 +52,7 @@
 .time-series-line { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .time-series-end, .time-series-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--chart-1); box-shadow: 0 0 0 2px var(--chart-surface); transform: translate(-50%, -50%); pointer-events: none; }
 .time-series-cross { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--hairline-strong, rgba(255, 255, 255, 0.16)); pointer-events: none; }
-.time-series-tip { position: absolute; top: 0; transform: translateX(10px); display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: var(--radius-menu, 12px); background: var(--surface-overlay, #141418); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); font-size: 12px; color: var(--ink-dim); white-space: nowrap; pointer-events: none; z-index: 2; }
+.time-series-tip { position: absolute; top: 0; transform: translateX(10px); display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: var(--surface-raised-radius); background: var(--surface-raised); border: 1px solid var(--surface-raised-border); font-size: 12px; color: var(--ink-dim); white-space: nowrap; pointer-events: none; z-index: 2; backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur); }
 .time-series-tip[data-side='left'] { transform: translateX(calc(-100% - 10px)); }
 .time-series-tip b { color: var(--ink); font-size: 14px; font-weight: 600; }
 .time-series-x { position: relative; height: 16px; margin-left: 40px; font-size: 11px; color: var(--ink-faint); }

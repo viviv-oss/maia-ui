@@ -7,10 +7,10 @@
   box-sizing: border-box; position: fixed; z-index: 400;
   display: flex; flex-direction: column; min-width: 0; max-width: calc(100vw - 16px); overflow: auto; overscroll-behavior: contain;
   font-family: var(--font); font-size: var(--control-text, 11.5px); color: var(--ink, #f6f6f3);
-  background: var(--glass-strong, rgba(9, 9, 11, 0.9));
-  -webkit-backdrop-filter: var(--blur-sheet, blur(40px) saturate(1.3)); backdrop-filter: var(--blur-sheet, blur(40px) saturate(1.3));
-  border: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); border-radius: var(--radius-menu, 12px);
-  box-shadow: var(--shadow-sheet);
+  background: var(--surface-raised);
+  -webkit-backdrop-filter: var(--surface-raised-blur); backdrop-filter: var(--surface-raised-blur);
+  border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius);
+  box-shadow: var(--surface-raised-shadow);
   outline: none;
   transform-origin: top center;
   animation: popover-in 0.18s var(--ease, ease-out);
@@ -30,12 +30,12 @@
 @media (min-resolution: 2dppx) { .popover::before { height: var(--popover-edge-width, 1.5px); } }
 
 /* keyboard focus on the layer itself: a spectrum ring, not a fill */
-.popover:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring), var(--shadow-sheet); }
+.popover:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring), var(--surface-raised-shadow); }
 
 /* Reduced motion, Calm and Performance mode: it appears in place. */
 @media (prefers-reduced-motion: reduce) { .popover { animation: none; } }
 html[data-motion="reduce"] .popover, html[data-calm="on"] .popover, html[data-performance="on"] .popover { animation: none; }
 /* Reduce transparency: an opaque layer. Higher contrast: a stronger rim. Forced colours: the system ones. */
-html[data-transparency="reduce"] .popover { background: var(--surface-overlay, #141418); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-transparency="reduce"] .popover { -webkit-backdrop-filter: none; backdrop-filter: none; } /* --surface-raised is solid there (comfort.css) */
 html[data-contrast="more"] .popover { border-color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
 @media (forced-colors: active) { .popover { background: Canvas; color: CanvasText; border-color: CanvasText; } .popover::before { display: none; } }

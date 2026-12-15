@@ -91,7 +91,7 @@
 .panel-add { position: relative; display: inline-flex; }
 .panel-add-button[aria-expanded="true"]::before { background: rgba(255, 255, 255, 0.17); }
 .panel-add-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; display: flex; flex-direction: column; min-width: 160px; max-width: 260px; padding: 4px;
-  border: 1px solid var(--panel-surface-border); border-radius: 10px; background: var(--panel-surface); -webkit-backdrop-filter: var(--panel-surface-blur); backdrop-filter: var(--panel-surface-blur); box-shadow: var(--panel-surface-shadow); }
+  border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius); background: var(--surface-raised); -webkit-backdrop-filter: var(--surface-raised-blur); backdrop-filter: var(--surface-raised-blur); box-shadow: var(--surface-raised-shadow); }
 .panel-add-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-xs, 11.5px); text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel-add-item:hover { background: rgba(255, 255, 255, 0.08); }
 .panel-add-item:focus-visible { background: rgba(255, 255, 255, 0.08); outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }

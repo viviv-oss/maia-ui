@@ -4,9 +4,10 @@
    touch. The only motion is the panel's short fade, gone under Reduce Motion. */
 .mini-transport {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px; box-sizing: border-box;
-  border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: var(--glass-strong);
-  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-radius: var(--radius-pill); border: 1px solid var(--panel-surface-border); background: var(--panel-surface);
+  backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur);
   color: var(--ink); pointer-events: auto;
+  box-shadow: var(--panel-surface-shadow);
 }
 .mini-transport .play-button { flex: none; }
 .mini-transport.is-fixed { position: fixed; z-index: 40; }
@@ -28,9 +29,9 @@
 .volume-pop-mute.is-on { opacity: 1; }
 .volume-pop-panel {
   position: absolute; left: 50%; z-index: 41; width: 200px; box-sizing: border-box; padding: 10px 14px;
-  transform: translateX(-50%); border-radius: var(--radius-lg, 14px); border: 1px solid var(--hairline-strong);
-  background: var(--glass-strong); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: volume-pop-in 120ms var(--ease);
+  transform: translateX(-50%); border-radius: var(--surface-raised-radius); border: 1px solid var(--surface-raised-border);
+  background: var(--surface-raised); backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur);
+  box-shadow: var(--surface-raised-shadow); animation: volume-pop-in 120ms var(--ease);
 }
 .volume-pop-panel[hidden] { display: none; }
 /* A bridge over the gap so the pointer can travel from the button to the panel without closing it. */

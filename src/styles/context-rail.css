@@ -1,6 +1,7 @@
 /* ContextRail: new in maia-ui (not in merope @ snapshot/flow-engine). A floating stack of tab rows; tokens only. */
 .context-rail { position: sticky; top: 8px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; margin: 0 auto 12px; width: fit-content; max-width: 100%;
-  border: 1px solid var(--hairline); border-radius: calc(var(--radius-field, 8px) + 6px); background: var(--glass-strong); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+  border: 1px solid var(--panel-surface-border); border-radius: var(--panel-surface-radius); background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); box-shadow: var(--panel-surface-shadow);
+  -webkit-backdrop-filter: var(--panel-surface-blur); }
 .context-rail-level { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; max-width: 100%; flex-wrap: wrap; justify-content: center; animation: context-rail-in 0.2s var(--ease) both; }
 .context-rail-level + .context-rail-level { padding-top: 6px; border-top: 1px solid var(--hairline-soft, var(--hairline)); width: 100%; justify-content: center; }
 .context-rail-level > li { flex: none; }

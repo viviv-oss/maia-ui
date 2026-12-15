@@ -1,5 +1,5 @@
 /* BottomTabBar: new in maia-ui, in the style of merope @ snapshot/flow-engine. A phone's glyph-first bottom bar; tokens only. */
-.bottom-tab-bar { display: flex; justify-content: space-around; gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline); background: var(--glass-strong); backdrop-filter: blur(18px); }
+.bottom-tab-bar { display: flex; justify-content: space-around; gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline); background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur); }
 .bottom-tab { all: unset; box-sizing: border-box; position: relative; flex: 1; max-width: 120px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: var(--radius-field, 8px); color: var(--ink-dim); font-size: 11px; font-weight: 550; cursor: pointer; }
 .bottom-tab:hover { color: var(--ink); }
 .bottom-tab[aria-current='page'] { color: var(--bottom-tab-glow, var(--info)); }

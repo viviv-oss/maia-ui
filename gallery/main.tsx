@@ -12,6 +12,7 @@ import {
   TrackerGrid, MacroGraph, ClipLanes, SongMap, TrackerStack, TrackerBar, type GridPos, type GridSel, type Clip,
   CaptureButton, RoutingMatrix, SendKnobRow, ChannelStrip, zoomMarks, type ZoomPoint,
 } from '../src/index';
+import { BrandKitSection } from './brand-kit';
 import { KitSection } from './kit';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
@@ -651,6 +652,7 @@ function PadCard() {
 }
 
 const SECTIONS = ([
+  ['BrandKitSection', BrandKitSection],
   ['TokensSection', TokensSection],
   ['ComfortSection', ComfortSection],
   ['PanelOpacitySection', PanelOpacitySection],

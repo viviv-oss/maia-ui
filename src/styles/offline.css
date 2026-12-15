@@ -9,8 +9,11 @@
 .offline-badge.is-ready .offline-badge-dot { background: var(--ob-accent); box-shadow: 0 0 6px var(--ob-accent); }
 .offline-badge.is-ready .offline-badge-pill { border-color: color-mix(in srgb, var(--ob-accent) 45%, transparent); }
 .offline-badge-note { position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(300px, 80vw);
-  padding: 8px 11px; border-radius: var(--radius-field, 10px); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.12));
-  background: var(--glass-strong, rgba(14, 14, 18, 0.94)); color: var(--ink, #f6f6f3); font-size: 12.5px; line-height: 1.4; text-align: left;
-  opacity: 0; visibility: hidden; pointer-events: none; }
+  padding: 8px 11px; border-radius: var(--radius-field, 10px); border: 1px solid var(--surface-raised-border);
+  background: var(--surface-raised); color: var(--ink, #f6f6f3); font-size: 12.5px; line-height: 1.4; text-align: left;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
+  box-shadow: var(--surface-raised-shadow); }
 .offline-badge-note[data-shown] { opacity: 1; visibility: visible; }
 @media (pointer: coarse) { .offline-badge-pill { min-height: 44px; } }

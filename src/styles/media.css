@@ -3,7 +3,7 @@
 .media-frame { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; min-width: 0; max-width: 100%; }
 .media-frame-stage { position: relative; display: block; max-width: 100%; line-height: 0; }
 .media-frame-pause { position: absolute; right: 8px; bottom: 8px; }
-.media-frame-box { display: block; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--surface-raised, #0c0c0f); line-height: 0; }
+.media-frame-box { display: block; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--surface-sunken-border); background: var(--surface-sunken); line-height: 0; }
 .media-frame-media { display: block; width: 100%; height: 100%; object-fit: contain; }
 .media-frame-open { all: unset; cursor: pointer; display: block; max-width: 100%; border-radius: 10px; }
 .media-frame-open:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }

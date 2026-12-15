@@ -168,7 +168,7 @@ describe('popover.css', () => {
   test('the spectrum edge faces the anchor, and the colours are tokens', () => {
     expect(css).toContain('.popover[data-side="above"]::before');
     expect(css).toContain('var(--popover-edge,');
-    expect(css).toMatch(/border: 1px solid var\(--hairline/);
+    expect(css).toMatch(/border: 1px solid var\(--surface-raised-border\)/); // the raised level of the surface scale
     // every literal colour is only a fallback inside var()
     for (const line of css.split('\n')) if (/#[0-9a-f]{3,6}\b/i.test(line) && !/^\s*\/\*/.test(line)) expect(line).toMatch(/var\(--[\w-]+, [^)]*#[0-9a-f]{3,6}/i);
   });

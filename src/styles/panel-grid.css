@@ -10,7 +10,7 @@
 
 /* Arrange mode: an outline per panel, a handle on top, grips on the right edge, the bottom edge and the corner. */
 .panel-grid[data-arrange] .panel-grid-item > .panel-grid-body { outline: 1px dashed var(--hairline); outline-offset: 2px; border-radius: var(--radius-panel, 16px); }
-.panel-grid-handle { position: absolute; z-index: 3; top: 6px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--hairline); background: var(--glass-strong, rgba(9, 9, 11, 0.9)); color: var(--ink); font: inherit; font-size: 12px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+.panel-grid-handle { position: absolute; z-index: 3; top: 6px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--surface-raised-border); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 12px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; white-space: nowrap; box-shadow: var(--surface-raised-shadow); backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur); }
 .panel-grid-handle span { overflow: hidden; text-overflow: ellipsis; }
 .panel-grid-handle:active { cursor: grabbing; }
 .panel-grid-handle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
@@ -32,7 +32,7 @@
 @media (prefers-reduced-motion: reduce) { .panel-grid-grip::after { transition: none; } }
 
 /* The layout bar (Arrange mode): load a layout, save the current one under a name, delete, reset. */
-.panel-grid-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-panel, 16px); border: 1px solid var(--hairline); background: var(--glass-strong, rgba(9, 9, 11, 0.9)); }
+.panel-grid-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--panel-surface-radius); border: 1px solid var(--panel-surface-border); background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur); box-shadow: var(--panel-surface-shadow); }
 .panel-grid-bar-title { align-self: center; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
 .panel-grid-bar-save { display: flex; align-items: end; gap: 8px; }
 .panel-grid-bar-save .text-field { min-width: 160px; }

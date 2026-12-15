@@ -29,6 +29,7 @@ html[data-tier="basic"] {
   --blur-glass: none;
   --blur-sheet: none;
   --panel-surface-blur: none !important;
+  --surface-raised-blur: none !important;
 }
 html[data-tier="lite"] *,
 html[data-tier="basic"] * {

@@ -1,11 +1,11 @@
 /* PaneTools (new in maia-ui, in the style of merope's controls @ snapshot/flow-engine): ZoomControl, CollapseCard, FloatingBar, PaneOverlay. Dark by the tokens, no white. */
 .zoom-control { display: inline-flex; align-items: center; gap: 6px; }
 .zoom-control-value { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--text-sm, 12px); color: var(--ink-dim); }
-.collapse-card { border: 1px solid var(--hairline); border-radius: var(--radius-field, 14px); background: var(--glass); overflow: clip; scroll-margin-top: 12px; }
+.collapse-card { border: 1px solid var(--surface-section-border); border-radius: var(--surface-section-radius); background: var(--surface-section); overflow: clip; scroll-margin-top: 12px; }
 .collapse-card[data-picked] { border-color: var(--accent); }
-.collapse-card-head { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; background: var(--glass-strong, rgba(255,255,255,.04)); min-width: 0; }
-.collapse-card[data-open="true"] .collapse-card-head { border-bottom: 1px solid var(--hairline-soft); }
-.collapse-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--ink); font-size: 16px; font-weight: 600; }
+.collapse-card-head { display: flex; align-items: center; gap: 12px; padding: 2px 8px 2px 2px; min-width: 0; }
+.collapse-card[data-open="true"] .collapse-card-head { border-bottom: 1px solid var(--surface-section-border); }
+.collapse-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 8px; border-radius: 8px; cursor: pointer; color: var(--ink-dim); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } /* the dock's small-caps section head */
 .collapse-card-toggle:hover { background: rgba(255,255,255,.04); }
 .collapse-card-toggle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .collapse-card-chevron { display: grid; place-items: center; transition: transform .15s var(--ease); transform: rotate(180deg); }
@@ -15,11 +15,11 @@
 .collapse-card-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .collapse-card-body { padding: 16px; }
 .floating-bar { position: sticky; z-index: 20; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 16px); margin-inline: auto; padding: 8px 12px;
-  border: 1px solid var(--hairline); border-radius: var(--radius-pill, 999px); background: rgba(14, 12, 22, .82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  border: 1px solid var(--panel-surface-border); border-radius: var(--radius-pill, 999px); background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur); box-shadow: var(--panel-surface-shadow); }
 .floating-bar[data-edge="bottom"] { bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--host-bottom-inset, 0px))); }
 .floating-bar[data-edge="top"] { top: 12px; }
 .pane-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 10, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: pane-overlay-in .14s var(--ease); }
-.pane-overlay-box { display: flex; flex-direction: column; width: min(100%, 1400px); max-height: 100%; border: 1px solid var(--hairline); border-radius: 18px; background: var(--field, #07070a); outline: none; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.pane-overlay-box { display: flex; flex-direction: column; width: min(100%, 1400px); max-height: 100%; border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius); background: var(--field, #07070a); outline: none; overflow: hidden; box-shadow: var(--surface-raised-shadow); }
 .pane-overlay-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--hairline-soft); }
 .pane-overlay-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-overlay-steps { display: inline-flex; align-items: center; gap: 6px; }
@@ -89,7 +89,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .pick-chip[data-current] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent); }
 .pick-chip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .pick-bar-more { position: relative; }
-.pick-bar-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 70; display: flex; flex-direction: column; gap: 6px; min-width: 160px; padding: 8px; border: 1px solid var(--hairline); border-radius: 14px; background: #0e0c16; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.pick-bar-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 70; display: flex; flex-direction: column; gap: 6px; min-width: 160px; padding: 8px; border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius); background: var(--surface-raised); box-shadow: var(--surface-raised-shadow); backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur); }
 .pick-bar-more[data-down] .pick-bar-menu { top: calc(100% + 6px); bottom: auto; }
 .pick-bar-notes { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .pick-bar-notes .pick-bar-note { flex: 1 1 auto; min-width: 0; }
@@ -115,11 +115,11 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 /* ThumbCard: a list of cards with a thumbnail (the Design Queue's left column). Rides the library tokens, dark by default. */
 .thumb-tile { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--hairline-soft); color: rgb(255 255 255 / .86);
   background: linear-gradient(135deg, hsl(var(--thumb-hue) 60% 30%), hsl(calc(var(--thumb-hue) + 50) 55% 13%)); font-weight: 700; letter-spacing: .02em; overflow: hidden; }
-.thumb-card { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 14px);
-  background: var(--glass); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-height: var(--pane-tap, 36px); }
+.thumb-card { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; border: 1px solid var(--surface-section-border); border-radius: var(--surface-section-radius);
+  background: var(--surface-section); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-height: var(--pane-tap, 36px); }
 .thumb-card:hover { border-color: var(--hairline-hover, var(--hairline)); }
 .thumb-card:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.thumb-card[data-on] { border-color: color-mix(in srgb, var(--live) 55%, transparent); background: var(--glass-strong, rgba(255,255,255,.05)); }
+.thumb-card[data-on] { border-color: color-mix(in srgb, var(--live) 55%, transparent); background: color-mix(in srgb, var(--live) 6%, var(--surface-section)); }
 .thumb-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .thumb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .thumb-card-title { font-size: var(--text-lg, 15px); overflow-wrap: anywhere; min-width: 0; }
@@ -178,7 +178,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .pick-bar-sheet { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
 .pick-bar-sheet .pick-bar-row { gap: var(--space-3); }
 .pick-bar-sheet .pick-bar-send { min-width: 10em; height: var(--pane-tap, 44px); font-weight: 700; }
-.pick-bar-sheet .pick-bar-body { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-3)); z-index: 30; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--hairline); border-radius: 16px; background: rgba(14, 12, 22, .96); box-shadow: 0 -8px 30px rgba(0,0,0,.5); }
+.pick-bar-sheet .pick-bar-body { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-3)); z-index: 30; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius); background: var(--surface-raised); box-shadow: var(--surface-raised-shadow); backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur); }
 
 /* ThumbStage: a live piece at its real width, scaled to a thumbnail; it clips and takes no clicks. */
 .thumb-stage { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid var(--hairline-soft); background: var(--field, #05050a); }

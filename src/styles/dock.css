@@ -23,8 +23,8 @@
 /* corner stacks never run off the screen: each pop shrinks and scrolls its own body */
 .dock-zone:is([data-side="top-left"], [data-side="top-right"], [data-side="bottom-left"], [data-side="bottom-right"]) .dock-zone-body > .dock-panel:not([data-dragging]) { flex: 0 1 auto; min-height: 0; max-height: 100%; }
 
-/* pops sit over live pages: a near-solid ground so the page under them never reads through */
-.dock-deck .dock-panel { background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.6 + var(--panel-opacity-strong, 0.9) * 0.4))); }
+/* pops wear the panel level of the surface scale (the dock glass); Reduce transparency makes it solid over busy pages */
+.dock-deck .dock-panel { background: var(--panel-surface); }
 .dock-deck .dock-body { align-content: start; }
 
 /* a panel inside a zone sits in the zone's flow instead of its own fixed place */
@@ -36,8 +36,8 @@
 .dock-zone[data-mode="tabs"] .dock-zone-body > .dock-panel { flex: 1 1 auto; }
 .dock-panel[hidden] { display: none !important; }
 
-.dock-zone-bar { display: flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--hairline); border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--glass-strong) 25%, rgb(9 9 13 / calc(0.64 + var(--panel-opacity-strong, 0.9) * 0.4))); align-self: flex-start; max-width: 100%; }
+.dock-zone-bar { display: flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--panel-surface-border); border-radius: var(--radius-pill);
+  background: var(--panel-surface); -webkit-backdrop-filter: var(--panel-surface-blur); backdrop-filter: var(--panel-surface-blur); align-self: flex-start; max-width: 100%; }
 .dock-zone[data-side$="right"] .dock-zone-bar { align-self: flex-end; }
 .dock-zone-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .dock-zone-tab { height: 24px; padding: 0 10px; border-radius: var(--radius-pill); font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap; }

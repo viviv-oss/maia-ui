@@ -18,8 +18,9 @@
 .command-scrim { position: fixed; inset: 0; z-index: 90; display: grid; justify-items: center; align-items: start; padding-top: 12vh; background: rgba(0, 0, 0, 0.35); }
 .command-palette {
   width: min(640px, calc(100vw - 24px)); max-height: 70vh; display: flex; flex-direction: column;
-  background: var(--glass-strong); backdrop-filter: blur(var(--blur-sheet)); border: 1px solid var(--hairline);
-  border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet); overflow: hidden; animation: maia-pop 120ms var(--ease);
+  background: var(--surface-raised); backdrop-filter: var(--surface-raised-blur); border: 1px solid var(--surface-raised-border);
+  border-radius: var(--surface-raised-radius); box-shadow: var(--surface-raised-shadow); overflow: hidden; animation: maia-pop 120ms var(--ease);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
 }
 .command-field { display: flex; align-items: center; gap: var(--space-2); padding: 10px 12px; border-bottom: 1px solid var(--hairline-soft); }
 .command-field:has(input:focus-visible) { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
@@ -53,11 +54,12 @@
 
 .dock-panel {
   position: fixed; z-index: 70; display: flex; flex-direction: column; color: var(--ink);
-  /* Mostly opaque: a panel that sits over busy pages (a live background) has to stay readable. Solid at the default
-     Panel opacity and above; the comfort setting can thin it a little (to about 0.92 at 40 %). */
-  background: color-mix(in srgb, var(--glass-strong) 25%, rgb(9 9 13 / calc(0.64 + var(--panel-opacity-strong, 0.9) * 0.4))); backdrop-filter: blur(var(--blur-glass)); border: 1px solid var(--hairline);
-  border-radius: var(--radius-panel); box-shadow: var(--shadow-card); overflow: hidden;
+  /* The panel level of the surface scale (15 Dec 2026, the Holo Arsenal dock look): the dock's glass, edge, corners
+     and shadow. Reduce transparency and the comfort Panel opacity make it solid where a page is too busy. */
+  background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); border: 1px solid var(--panel-surface-border);
+  border-radius: var(--panel-surface-radius); box-shadow: var(--panel-surface-shadow); overflow: hidden;
   width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
 }
 .dock-panel[data-side="left"] { left: 8px; top: 8px; bottom: 8px; }
 .dock-panel[data-side="right"] { right: 8px; top: 8px; bottom: 8px; }

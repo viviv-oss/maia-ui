@@ -1,0 +1,158 @@
+/* The brand kit page (gallery/brand-kit.tsx, 15 Dec 2026). Layout only: every colour, edge, corner and curve is a
+   token, so the Playground's brand switch restyles the page. Grids balance (auto-fit, never one long column), the
+   page answers to its own width (a phone frame or a wide stage), and it stays dark: inks show as letters, not fills. */
+.brand-kit {
+  container: brand-kit / inline-size;
+  display: grid;
+  gap: calc(var(--group-gap, 28px) * 2);
+  min-width: 0;
+  padding: var(--space-5, 24px) 0 var(--space-7, 40px);
+  color: var(--ink);
+}
+.brand-kit figure { margin: 0; min-width: 0; }
+.brand-kit code { font-family: var(--mono); }
+
+/* parts */
+.bk-part { display: grid; gap: var(--space-5, 24px); min-width: 0; scroll-margin-top: var(--space-5, 24px); }
+.bk-part-head { display: grid; gap: var(--space-2, 8px); max-width: 68ch; }
+.bk-part-head .eyebrow { margin: 0; }
+.bk-part-title { margin: 0; font-family: var(--font); font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
+.bk-lede { margin: 0; font-size: var(--text-lg, 15px); line-height: 1.5; color: var(--ink-dim); }
+.bk-small { margin: 0; font-size: var(--text-sm, 12px); line-height: 1.45; color: var(--ink-dim); }
+.bk-dim { color: var(--ink-dim); }
+.bk-card { min-width: 0; display: grid; align-content: start; gap: var(--form-gap, 16px); }
+.bk-card > .section-heading { margin-bottom: 0; }
+
+/* balanced grids */
+.bk-two, .bk-three, .bk-colour-grid, .bk-surface-row, .bk-screen-cards { display: grid; gap: var(--space-4, 16px); min-width: 0; align-items: start; }
+.bk-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.bk-three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+/* three cards go three across or one down, never two and a straggler */
+@container brand-kit (max-width: 931px) { .bk-three { grid-template-columns: minmax(0, 1fr); } }
+/* six groups: at most three across, so the rows are always full (1, 2 or 3 columns) */
+.bk-colour-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, calc((100% - 2 * var(--space-4, 16px)) / 3))), 1fr)); }
+/* five levels: five across when they fit, else the field spans the top and the other four go two by two */
+.bk-surface-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(124px, calc((100% - 4 * var(--space-4, 16px)) / 5))), 1fr)); align-items: stretch; }
+@container brand-kit (max-width: 719px) { .bk-surface-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bk-surface:first-child { grid-column: 1 / -1; } }
+@container brand-kit (max-width: 340px) { .bk-surface-row { grid-template-columns: minmax(0, 1fr); } }
+.bk-screen-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+/* 1. cover */
+.bk-cover { display: grid; gap: var(--space-4, 16px); padding: var(--space-6, 32px) 0 var(--space-2, 8px); min-width: 0; }
+.bk-wordmark .brand { font-size: clamp(18px, 5cqi, 40px); letter-spacing: 0.32em; gap: 0.6em; color: var(--ink); }
+.bk-wordmark .brand-mark { width: 0.55em; height: 0.55em; background: var(--holo-1, var(--accent)); box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--holo-2, var(--accent)) 18%, transparent), 0 0 1.2em var(--holo-1, var(--accent)); }
+.bk-ethos { margin: 0; max-width: 46ch; font-size: clamp(var(--text-lg, 15px), 2.6cqi, 22px); line-height: 1.4; letter-spacing: -0.01em; color: var(--ink-dim); }
+.bk-cover-edge { --divider-thickness: 2px; --divider-strength: 0.9; margin-top: var(--space-2, 8px);
+  background: linear-gradient(90deg, transparent, var(--holo-1, var(--accent)), var(--holo-2, var(--accent-2)), var(--holo-3, var(--accent-2)), transparent); }
+.bk-jump { min-width: 0; }
+
+/* shared token line */
+.bk-token { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.bk-token-name { font-size: 10.5px; color: var(--ink-dim); }
+.bk-token-value { font-size: 10px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.bk-token-fallback { font-size: 9.5px; color: var(--ink-faint); font-style: italic; }
+.bk-swatch-label { font-size: var(--text-sm, 12px); font-weight: 600; color: var(--ink); }
+
+/* 2. colour */
+.bk-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: var(--space-4, 16px) var(--space-3, 12px); }
+.bk-swatch { display: grid; gap: var(--space-2, 8px); align-content: start; }
+.bk-swatch figcaption { display: grid; gap: 4px; justify-items: start; }
+.bk-swatch-chip { height: 56px; border: 1px solid var(--hairline); border-radius: var(--radius-field); background: var(--field); }
+.bk-swatch-ink { display: grid; place-items: center; background: var(--surface-field, var(--field)); font-size: 26px; font-weight: 600; letter-spacing: -0.03em; }
+.bk-holo-strip { height: 10px; border-radius: var(--radius-pill); }
+
+/* 3. type */
+.bk-type-scale { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); }
+.bk-type-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-3, 12px); align-items: baseline; padding-bottom: var(--space-3, 12px); border-bottom: 1px solid var(--hairline-soft); }
+.bk-type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.bk-type-meta { display: grid; gap: 2px; }
+.bk-type-sample { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.bk-article { gap: var(--space-3, 12px); }
+.bk-article .eyebrow { margin: 0; }
+.bk-article-h { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.bk-article-p { margin: 0; font-size: var(--text-lg, 15px); line-height: 1.6; max-width: 62ch; }
+.bk-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--space-3, 12px); margin: var(--space-2, 8px) 0 0; }
+.bk-figures div { display: grid; gap: 2px; padding: var(--space-3, 12px); border: 1px solid var(--surface-sunken-border, var(--hairline-soft)); border-radius: var(--surface-sunken-radius, var(--radius-field)); background: var(--surface-sunken, rgba(0, 0, 0, 0.28)); }
+.bk-figures dt { font-size: 9.5px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-faint); }
+.bk-figures dd { margin: 0; font-family: var(--mono); font-size: var(--text-xl, 18px); font-variant-numeric: tabular-nums; }
+.bk-figures small { font-size: var(--text-xs, 11px); color: var(--ink-dim); }
+.bk-caption { margin: 0; font-size: var(--text-xs, 11px); color: var(--ink-faint); }
+@container brand-kit (max-width: 460px) { .bk-type-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* 4. surfaces */
+.bk-surface-row { padding: var(--space-4, 16px); border-radius: var(--radius-panel); background: var(--surface-field, var(--field)); border: 1px solid var(--hairline-soft); }
+.bk-surface { display: grid; gap: var(--space-2, 8px); grid-template-rows: 1fr auto; }
+.bk-surface-box { display: grid; align-content: end; gap: 4px; min-height: 120px; padding: var(--space-3, 12px); border: 1px solid; }
+.bk-surface figcaption { display: grid; gap: 2px; }
+.bk-dock { display: grid; gap: var(--panel-gap, 12px); min-width: 0; padding: var(--space-4, 16px);
+  background: var(--surface-panel, var(--panel-surface, var(--glass)));
+  border: 1px solid var(--surface-panel-border, var(--panel-surface-border, var(--hairline)));
+  border-radius: var(--surface-panel-radius, var(--panel-surface-radius, var(--radius-card)));
+  box-shadow: var(--surface-panel-shadow, var(--panel-surface-shadow, none));
+  -webkit-backdrop-filter: var(--surface-panel-blur, var(--panel-surface-blur, var(--blur-glass)));
+  backdrop-filter: var(--surface-panel-blur, var(--panel-surface-blur, var(--blur-glass))); }
+.bk-dock-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 8px); min-width: 0; }
+.bk-dock-head .section-heading { margin: 0; flex: 1; }
+.bk-dock-body { display: grid; gap: var(--panel-gap, 12px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.bk-section-box { display: grid; gap: var(--form-gap, 16px); min-width: 0; padding: var(--space-3, 12px);
+  background: var(--surface-section, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-section-border, var(--hairline-soft));
+  border-radius: var(--surface-section-radius, var(--radius-field)); }
+.bk-section-box .group-label, .bk-section-box > * { margin-top: 0; }
+.bk-well { padding: var(--space-3, 12px); background: var(--surface-sunken, rgba(0, 0, 0, 0.28));
+  border: 1px solid var(--surface-sunken-border, var(--hairline-soft)); border-radius: var(--surface-sunken-radius, var(--radius-field)); }
+
+/* 5. shape and space */
+.bk-radii { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr)); gap: var(--space-4, 16px) var(--space-3, 12px); }
+.bk-radius { display: grid; gap: var(--space-2, 8px); }
+.bk-radius-box { height: 56px; border: 1px solid var(--hairline); background: var(--surface-section, rgba(255, 255, 255, 0.03)); }
+.bk-radius figcaption, .bk-line figcaption { display: grid; gap: 2px; }
+.bk-lines { display: grid; gap: var(--space-5, 24px); }
+.bk-line { display: grid; gap: var(--space-2, 8px); }
+.bk-line-rule { height: 1px; width: 100%; }
+.bk-bars { display: grid; gap: var(--space-2, 8px); }
+.bk-bar-row { display: grid; grid-template-columns: minmax(0, 104px) minmax(0, 48px) minmax(0, 1fr); gap: var(--space-2, 8px); align-items: center; }
+.bk-bar { display: block; max-width: 48px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* 6. motion */
+.bk-ease svg { display: block; width: min(100%, 260px); height: auto; overflow: visible; margin: 0 auto var(--space-3, 12px); }
+.bk-ease-frame { fill: var(--surface-sunken, rgba(0, 0, 0, 0.28)); stroke: var(--hairline-soft); stroke-width: 0.5; }
+.bk-ease-handle { stroke: var(--ink-faint); stroke-width: 0.6; stroke-dasharray: 2 2; }
+.bk-ease-path { fill: none; stroke: var(--holo-1, var(--accent)); stroke-width: 2; stroke-linecap: round; }
+.bk-ease-dot { fill: var(--holo-2, var(--accent-2)); }
+.bk-hover-demo { position: relative; height: 44px; padding: 6px; border: 1px solid var(--surface-sunken-border, var(--hairline-soft));
+  border-radius: var(--radius-pill); background: var(--surface-sunken, rgba(0, 0, 0, 0.28)); cursor: default; }
+.bk-hover-demo:focus-visible { outline: 2px solid var(--focus-ring-outline, transparent); box-shadow: var(--focus-ring); }
+.bk-hover-dot { position: absolute; top: 6px; left: 6px; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--holo-1, var(--accent)), var(--holo-2, var(--accent-2)) 60%, var(--holo-3, var(--accent-2)));
+  transition: left 0.6s var(--ease); }
+.bk-hover-demo:is(:hover, :focus-visible) .bk-hover-dot { left: calc(100% - 36px); }
+.bk-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2, 8px); font-size: var(--text-sm, 12px); line-height: 1.5; color: var(--ink-dim); }
+.bk-rules .badge { margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .bk-hover-dot { transition: none; } }
+html[data-motion="reduce"] .bk-hover-dot { transition: none; }
+
+/* 7. focus and states: the held ring is the same token a real :focus-visible wears */
+/* flex, so a short last row stretches to the edge instead of leaving a hole */
+.bk-states { display: flex; flex-wrap: wrap; gap: var(--space-4, 16px) var(--space-3, 12px); }
+.bk-state { flex: 1 1 120px; display: grid; gap: var(--space-2, 8px); align-content: start; font-size: 10.5px; color: var(--ink-faint); }
+.bk-state-stage { display: grid; align-items: center; min-height: 64px; padding: var(--space-3, 12px); border-radius: var(--radius-field); background: var(--surface-section, rgba(255, 255, 255, 0.03)); }
+.bk-state-stage .pick-list { min-width: 0; }
+.bk-ring-btn .outline-pill { box-shadow: var(--focus-ring); }
+.bk-ring-field .text-field input { box-shadow: var(--focus-ring); }
+.bk-ring-row .pick-item:first-child { box-shadow: var(--focus-ring-inset); }
+.bk-hover-held .outline-pill { color: var(--ink); border-color: var(--hairline-hover); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* 8. icons */
+.bk-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: var(--space-2, 8px); }
+.bk-icon { display: grid; justify-items: center; gap: var(--space-2, 8px); padding: var(--space-4, 16px) var(--space-2, 8px) var(--space-3, 12px);
+  border: 1px solid var(--surface-section-border, var(--hairline-soft)); border-radius: var(--surface-section-radius, var(--radius-field));
+  background: var(--surface-section, rgba(255, 255, 255, 0.02)); color: var(--ink-dim); transition: color 0.2s var(--ease), border-color 0.2s var(--ease); }
+.bk-icon:hover { color: var(--ink); border-color: var(--hairline); }
+.bk-icon figcaption { font-size: 10px; color: var(--ink-faint); text-align: center; }
+
+/* 9. in use */
+.bk-screen { display: grid; gap: var(--space-4, 16px); padding: var(--space-4, 16px); border-radius: var(--radius-panel); background: var(--surface-field, var(--field)); border: 1px solid var(--hairline-soft); min-width: 0; }
+.bk-screen-bar.glass-card { width: 100%; min-height: 0; flex-wrap: wrap; padding: var(--space-2, 8px) var(--space-3, 12px); }
+.bk-screen-search { flex: 1 1 180px; min-width: 0; }
+.bk-screen-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }

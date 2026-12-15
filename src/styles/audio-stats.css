@@ -11,8 +11,10 @@
 .audio-stats-line { flex: 1; min-width: 0; display: flex; gap: 12px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .audio-stats-line b { color: var(--as-accent); font-weight: 600; }
 .audio-stats-chev { flex: none; font-family: var(--mono, monospace); color: var(--ink, #f6f6f3); }
-.audio-stats-panel { margin-top: 8px; padding: 12px 14px; border-radius: var(--radius-card, 14px); border: 1px solid var(--hairline, rgba(255, 255, 255, 0.1));
-  background: var(--glass-strong, rgba(14, 14, 18, 0.82)); backdrop-filter: blur(var(--blur-glass, 14px)); }
+.audio-stats-panel { margin-top: 8px; padding: 12px 14px; border-radius: var(--panel-surface-radius); border: 1px solid var(--panel-surface-border);
+  background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
+  box-shadow: var(--panel-surface-shadow); }
 .audio-stats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .audio-stats-src { font-size: 11px; color: var(--ink-faint, rgba(246, 246, 243, 0.4)); }
 .audio-stats h4 { margin: 10px 0 4px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint, rgba(246, 246, 243, 0.45)); }
@@ -35,7 +37,7 @@
 .audio-stats.is-overlay.at-top-right { right: 12px; top: 12px; align-items: flex-end; }
 .audio-stats.is-overlay.at-top-left { left: 12px; top: 12px; align-items: flex-start; }
 .audio-stats.is-overlay .audio-stats-status { margin-bottom: 6px; }
-.audio-stats.is-overlay .audio-stats-chip, .audio-stats.is-overlay .audio-stats-strip { background: var(--glass-strong, rgba(14, 14, 18, 0.86)); backdrop-filter: blur(var(--blur-glass, 14px)); }
+.audio-stats.is-overlay .audio-stats-chip, .audio-stats.is-overlay .audio-stats-strip { background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur); }
 .audio-stats.is-overlay .audio-stats-panel { max-height: min(60vh, 520px); overflow: auto; width: 100%; }
 .audio-stats.is-overlay.at-top-left .audio-stats-panel, .audio-stats.is-overlay.at-top-right .audio-stats-panel { order: 3; }
 .audio-stats.is-overlay.at-bottom-left .audio-stats-panel, .audio-stats.is-overlay.at-bottom-right .audio-stats-panel { order: -1; margin: 0 0 8px; }

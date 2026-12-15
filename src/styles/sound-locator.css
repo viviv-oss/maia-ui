@@ -11,8 +11,8 @@
 .sound-locate-count { font-variant-numeric: tabular-nums; }
 .sound-locate-panel {
   position: absolute; z-index: 41; left: 0; width: min(360px, 88vw); max-height: min(60vh, 420px); overflow: auto; box-sizing: border-box; padding: 8px;
-  border-radius: var(--radius-lg, 14px); border: 1px solid var(--hairline-strong); background: var(--glass-strong);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  border-radius: var(--surface-raised-radius); border: 1px solid var(--surface-raised-border); background: var(--surface-raised);
+  backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur); box-shadow: var(--surface-raised-shadow);
 }
 .sound-locate-panel[hidden] { display: none; }
 .sound-locate.opens-down .sound-locate-panel { top: calc(100% + 8px); }

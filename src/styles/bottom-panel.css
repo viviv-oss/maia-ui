@@ -1,8 +1,8 @@
 /* BottomPanel (src/components/BottomPanel.tsx), new in maia-ui (not in merope @ snapshot/flow-engine, df1621e), 7 Dec 2026: a panel across the foot of the page, in columns.
    Same quiet-row header as SidePanel. Tokens only. */
 .bottom-panel { --dock-hit: 28px; --dock-icon: 15px; --bp-pad: 14px; position: fixed; right: 8px; bottom: 8px; z-index: 71; display: flex; flex-direction: column; min-height: 0; color: var(--ink);
-  border: 1px solid var(--hairline); border-radius: 14px; background: color-mix(in srgb, var(--glass-strong) 12%, rgb(9 9 13 / calc(0.8 + var(--panel-opacity-strong, 0.9) * 0.2))); backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow: var(--shadow-sheet, 0 20px 60px rgb(0 0 0 / 0.5)); animation: bottom-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  border: 1px solid var(--panel-surface-border); border-radius: var(--panel-surface-radius); background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur);
+  box-shadow: var(--panel-surface-shadow); animation: bottom-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .bottom-panel[data-mode="floating"] { right: auto; bottom: auto; z-index: 74; }
 .bottom-panel[data-presence="out"] { animation: bottom-panel-out 180ms cubic-bezier(0.4, 0, 0.8, 0.4) both; pointer-events: none; }
 @keyframes bottom-panel-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

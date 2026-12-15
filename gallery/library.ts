@@ -8,6 +8,7 @@ import { libHash, matches, sectionName, slugOf, type Route } from './routes';
 export interface Folder { id: string; label: string; blurb: string }
 
 export const FOLDERS = [
+  { id: 'brand-kit', label: 'Brand kit', blurb: 'The design language on one page: colour, type, surfaces, shape, motion, focus, icons, and a screen in use.' },
   { id: 'foundations', label: 'Foundations', blurb: 'Tokens, themes, icons, comfort and what the device can do.' },
   { id: 'controls', label: 'Controls', blurb: 'Buttons, dials, sliders, pads and pickers.' },
   { id: 'forms', label: 'Forms and fields', blurb: 'Fields, rows, dates and times, and the settings sheet.' },
@@ -26,6 +27,8 @@ export type FolderId = (typeof FOLDERS)[number]['id'];
 
 /** Which folder each gallery card (by its component's name in main.tsx's SECTIONS) belongs to. */
 export const FOLDER_OF: Record<string, FolderId> = {
+  BrandKitSection: 'brand-kit',
+
   TokensSection: 'foundations', ThemesSection: 'foundations', IconsSection: 'foundations', GlyphSection: 'foundations',
   ComfortSection: 'foundations', PanelOpacitySection: 'foundations', CapabilitySection: 'foundations', HoloFoilSection: 'foundations',
 
@@ -71,6 +74,7 @@ export const folderById = (id: string | null | undefined): Folder | undefined =>
 /** Cards that are naturally wide (scopes, clip view, response graph, charts, rolls, trackers, tile layouts, panels):
  *  in a folder's grid they take two columns (or the whole row when there are fewer), so they never get squeezed. */
 export const WIDE_CARDS: ReadonlySet<string> = new Set([
+  'BrandKitSection',
   'TokensSection', 'KitSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',

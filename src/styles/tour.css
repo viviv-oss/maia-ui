@@ -8,8 +8,10 @@
 }
 .tour-card {
   position: fixed; z-index: 91; box-sizing: border-box; width: min(320px, calc(100vw - 24px)); padding: 16px 18px;
-  border-radius: var(--radius-panel); border: 1px solid var(--hairline-strong); background: rgba(9, 9, 11, 0.96); color: var(--ink);
-  box-shadow: var(--shadow-card); font-family: var(--font); transition: left 260ms var(--ease), top 260ms var(--ease);
+  border-radius: var(--surface-raised-radius); border: 1px solid var(--surface-raised-border); background: var(--surface-raised); color: var(--ink);
+  box-shadow: var(--surface-raised-shadow); font-family: var(--font); transition: left 260ms var(--ease), top 260ms var(--ease);
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur);
 }
 .tour-card:focus { outline: none; }
 .tour-card:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }

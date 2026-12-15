@@ -153,8 +153,8 @@
 .datepicker-pop {
   position: fixed; z-index: 80; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
   overflow-y: auto; padding: var(--space-3, 12px);
-  border: 1px solid var(--hairline); border-radius: var(--radius-menu, 12px);
-  background: var(--glass-strong); -webkit-backdrop-filter: var(--blur-sheet); backdrop-filter: var(--blur-sheet); box-shadow: var(--shadow-sheet);
+  border: 1px solid var(--surface-raised-border); border-radius: var(--surface-raised-radius);
+  background: var(--surface-raised); -webkit-backdrop-filter: var(--surface-raised-blur); backdrop-filter: var(--surface-raised-blur); box-shadow: var(--surface-raised-shadow);
   animation: datepicker-in 0.18s var(--ease) both;
 }
 .datepicker-pop::before { /* the spectrum edge along the top, as on the dock's pops and the caption */
@@ -180,7 +180,7 @@
 html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.calendar-day, .calendar-month, .calendar-title, .calendar-chevron, .datepicker input, .datepicker-glyph, .datepicker-clear) { transition: none; }
 html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .datepicker-pop { animation: none; }
 /* Reduce transparency: a solid popover. Higher contrast: stronger hairlines. Forced colours: system ones, a plain outline. */
-html[data-transparency="reduce"] .datepicker-pop { background: var(--surface-overlay, #141418); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-transparency="reduce"] .datepicker-pop { -webkit-backdrop-filter: none; backdrop-filter: none; } /* --surface-raised is solid there (comfort.css) */
 html[data-contrast="more"] :is(.calendar-day, .calendar-month, .datepicker input) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
 @media (forced-colors: active) {
   .calendar-day, .calendar-month, .datepicker input { border-color: CanvasText; }

@@ -9,9 +9,9 @@
   display: flex; flex-direction: column; min-height: 0;
   height: clamp(var(--bsheet-peek), calc(var(--bsheet-h) - var(--bsheet-drag)), 100dvh);
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-  background: var(--glass-strong); backdrop-filter: var(--blur-sheet); -webkit-backdrop-filter: var(--blur-sheet);
-  border: 1px solid var(--hairline); border-bottom: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  box-shadow: var(--shadow-sheet); color: var(--ink);
+  background: var(--panel-surface); backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur);
+  border: 1px solid var(--panel-surface-border); border-bottom: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--panel-surface-shadow); color: var(--ink);
   transition: height 260ms var(--ease), transform 260ms var(--ease), border-radius 260ms var(--ease);
 }
 .bsheet[data-detent="half"] { --bsheet-h: 52dvh; }

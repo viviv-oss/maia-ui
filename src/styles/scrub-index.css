@@ -2,8 +2,8 @@
 .scrub-index { position: fixed; top: 50%; transform: translateY(-50%); z-index: 20; right: max(2px, env(safe-area-inset-right)); }
 .scrub-index[data-side="left"] { right: auto; left: max(2px, env(safe-area-inset-left)); }
 .scrub-index ol { list-style: none; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; gap: 2px; touch-action: none; user-select: none; -webkit-user-select: none;
-  border-radius: var(--radius-pill, 999px); background: color-mix(in srgb, var(--field, #09090b) 72%, transparent); border: 1px solid var(--hairline-soft, rgba(255,255,255,0.08));
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; }
+  border-radius: var(--radius-pill, 999px); background: var(--panel-surface); border: 1px solid var(--panel-surface-border);
+  backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur); cursor: pointer; }
 .scrub-index ol:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .scrub-index li { position: relative; min-height: 22px; min-width: 32px; display: grid; place-items: center; border-radius: 8px; }
 .scrub-mark { font: 500 9.5px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.02em; color: var(--ink-dim, #a1a1aa); }
@@ -12,7 +12,9 @@
 .scrub-index li[data-held] .scrub-mark { color: var(--ink, #f6f6f3); transform: scale(1.15); transition: transform 0.12s; }
 .scrub-bubble { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
   padding: 6px 10px; border-radius: var(--radius-pill, 999px); font: 500 13px/1 var(--font, system-ui); color: var(--ink, #f6f6f3);
-  background: var(--glass-strong, rgba(20,20,24,0.92)); border: 1px solid var(--hairline, rgba(255,255,255,0.14)); box-shadow: var(--shadow-card, 0 6px 24px rgba(0,0,0,0.5)); }
+  background: var(--surface-raised); border: 1px solid var(--surface-raised-border); box-shadow: var(--surface-raised-shadow);
+  backdrop-filter: var(--surface-raised-blur);
+  -webkit-backdrop-filter: var(--surface-raised-blur); }
 .scrub-index[data-side="left"] .scrub-bubble { right: auto; left: calc(100% + 10px); }
 @media (prefers-reduced-motion: reduce) { .scrub-index li[data-held] .scrub-mark { transform: none; transition: none; } }
 :root[data-motion="reduce"] .scrub-index li[data-held] .scrub-mark, :root[data-calm="on"] .scrub-index li[data-held] .scrub-mark { transform: none; }

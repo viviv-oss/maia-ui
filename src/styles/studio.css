@@ -20,12 +20,12 @@
   grid-template-rows: minmax(0, 1fr);
   width: min(960px, 100%);
   height: min(620px, 100%);
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-panel);
-  background: var(--glass-strong);
-  backdrop-filter: var(--blur-sheet);
-  -webkit-backdrop-filter: var(--blur-sheet);
-  box-shadow: var(--shadow-sheet);
+  border: 1px solid var(--panel-surface-border);
+  border-radius: var(--panel-surface-radius);
+  background: var(--panel-surface);
+  backdrop-filter: var(--panel-surface-blur);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
+  box-shadow: var(--panel-surface-shadow);
   overflow: hidden;
   animation: rise-in 520ms var(--ease);
 }
@@ -226,9 +226,9 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
   flex-direction: column;
   gap: 1px;
   padding: 4px;
-  border: 1px solid var(--hairline-soft);
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--surface-section-border);
+  border-radius: var(--surface-section-radius);
+  background: var(--surface-section);
 }
 
 .column-item {
@@ -300,12 +300,12 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
   align-items: center;
   gap: 16px;
   padding: 10px 14px 10px 10px;
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-card);
-  background: var(--glass);
-  backdrop-filter: var(--blur-glass);
-  -webkit-backdrop-filter: var(--blur-glass);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--panel-surface-border);
+  border-radius: var(--panel-surface-radius);
+  background: var(--panel-surface);
+  backdrop-filter: var(--panel-surface-blur);
+  -webkit-backdrop-filter: var(--panel-surface-blur);
+  box-shadow: var(--panel-surface-shadow);
   overflow: hidden;
 }
 
@@ -323,9 +323,9 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
 .text-area { margin-top: 0; }
 .text-area textarea {
   padding: 10px 11px;
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-field);
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--surface-sunken-border);
+  border-radius: var(--surface-sunken-radius);
+  background: var(--surface-sunken);
   font-family: var(--mono);
   font-size: 10.5px;
   line-height: 1.5;

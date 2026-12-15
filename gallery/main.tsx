@@ -49,6 +49,7 @@ import { MidiStatusSection } from './midi-status';
 import { BeatPhaseSection } from './beat-phase';
 import { SandboxSection } from './sandbox';
 import { SliderSection } from './slider';
+import { Playground } from './playground';
 import { ResizeGripSection } from './resize-grip';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from './mini-transport';
@@ -643,7 +644,10 @@ function Gallery() {
         <header style={{ marginBottom: 28 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
             <Brand name="maia-ui" />
-            <EffectsToggle />
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <PrimaryButton size="sm" onClick={() => { location.hash = '#playground'; }}>Playground</PrimaryButton>
+              <EffectsToggle />
+            </div>
           </div>
           <h1 style={{ fontSize: 44, fontWeight: 500, letterSpacing: '-0.04em', margin: '18px 0 8px' }}>Gallery</h1>
           <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--ink-dim)', maxWidth: 520 }}>
@@ -724,12 +728,24 @@ function Gallery() {
   );
 }
 
+/** The gallery, or the Playground at #playground (the hash also carries the Playground's panel, so a link opens it). */
+function Root() {
+  const at = () => location.hash.startsWith('#playground');
+  const [play, setPlay] = useState(at);
+  useEffect(() => {
+    const on = () => { setPlay(at()); scrollTo(0, 0); };
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return play ? <Playground /> : <Gallery />;
+}
+
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
 createRoot(root).render(
   <StrictMode>
     <EffectsProvider engine={engine}>
-      <Gallery />
+      <Root />
     </EffectsProvider>
   </StrictMode>,
 );

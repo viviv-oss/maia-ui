@@ -1,7 +1,7 @@
 // Gallery card for Sandbox (new in maia-ui): three made-up settings to Remix, undo, flip between A and B, lock, and drag
 // out onto the page as floating widgets (compact FloatPanels in a PanelLayer).
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ControlGrid, DragOutGrip, FloatPanel, GlassCard, History, LockToggle, PanelLayer, Param, RemixBar, SectionHeading, WidgetHome, flipSnapshot, usePanels, type Slot, type Snapshots } from '../src/index';
+import { PrimaryButton, PropFields, fieldDefaults, type FieldSpec, type FieldValues, ControlGrid, DragOutGrip, FloatPanel, GlassCard, History, LockToggle, PanelLayer, Param, RemixBar, SectionHeading, WidgetHome, flipSnapshot, usePanels, type Slot, type Snapshots } from '../src/index';
 
 const CARD: CSSProperties = { width: '100%', maxWidth: 880 };
 type Look = Record<'zoom' | 'turn' | 'depth', number>;
@@ -11,7 +11,32 @@ type Key = keyof Look;
 const KEYS = Object.keys(SPEC) as Key[];
 
 export function SandboxSection() {
-  return <PanelLayer page="gallery-sandbox" storageKey="maia.gallery.sandbox.v1" cssVars={false}><Sandbox /></PanelLayer>;
+  return <><PlaygroundCard /><PanelLayer page="gallery-sandbox" storageKey="maia.gallery.sandbox.v1" cssVars={false}><Sandbox /></PanelLayer></>;
+}
+
+// PropFields: a spec of settings as data, drawn with maia-ui's controls (the Playground's inspector is this).
+const PROP_SPEC: FieldSpec[] = [
+  { kind: 'number', id: 'size', label: 'Size', min: 32, max: 120, step: 2, unit: 'px', default: 64 },
+  { kind: 'number', id: 'turn', label: 'Turn', min: 0, max: 1, step: 0.01, default: 0.4, control: 'dial' },
+  { kind: 'choice', id: 'look', label: 'Look', options: [{ value: 'hardware', label: 'Hardware' }, { value: 'line', label: 'Line' }], control: 'segmented' },
+  { kind: 'bool', id: 'glow', label: 'Glow', default: true },
+  { kind: 'color', id: 'accent', label: 'Accent', default: '#7cf3ff' },
+];
+
+/** The way into the Playground, with PropFields shown on its own. */
+function PlaygroundCard() {
+  const [values, setValues] = useState<FieldValues>(() => fieldDefaults(PROP_SPEC));
+  return (
+    <GlassCard variant="panel" style={{ ...CARD, marginBottom: 'var(--space-5)' }}>
+      <SectionHeading title="Playground" meta="build a panel from any component, change its props and the brand's tokens live, preview it at a phone's, a tablet's or any width" />
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+        <PrimaryButton size="sm" onClick={() => { location.hash = '#playground'; }}>Open the Playground</PrimaryButton>
+        <span style={{ color: 'var(--ink-dim)' }}>Generic, holo, ozo and viviv: the same components, only tokens change. Saved in this browser and in a link.</span>
+      </div>
+      <SectionHeading title="PropFields" meta="settings as data, drawn with maia-ui's own controls" />
+      <div style={{ maxWidth: 360 }}><PropFields fields={PROP_SPEC} values={values} onChange={(id, v) => setValues((x) => ({ ...x, [id]: v }))} /></div>
+    </GlassCard>
+  );
 }
 
 function Sandbox() {

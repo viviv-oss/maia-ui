@@ -1,0 +1,78 @@
+/* The Playground (gallery/playground.tsx): laid out like holo-arsenal's dock. A bar of the things you do to the whole
+   look, a rule under it, then three cards: Add, the preview frame, the inspector. Layout only: every control is
+   maia-ui's own. The preview frame is a size container, so the panel inside answers to its width, not the window's. */
+.pg { min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); background: var(--field); font-family: var(--font); font-size: 12px; }
+.pg-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 16px 6px; }
+.pg-bar-group { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 12px; border-left: 1px solid var(--hairline-soft); }
+.pg-title { border-left: 0; padding-left: 0; }
+.pg-title h1 { margin: 0 4px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.pg-tools { margin-left: auto; }
+.pg-tag, .pg-h { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.pg-h { margin: 0 0 6px; }
+.pg-bar-rule { margin: 4px 0 0; }
+.pg-body { flex: 1; display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 12px; padding: 12px; min-height: 0; }
+.pg-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-card); background: rgba(255, 255, 255, 0.02); }
+.pg-inspect { gap: 8px; overflow: auto; max-height: calc(100vh - 90px); position: sticky; top: 12px; }
+.pg-add-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg-add-list .outline-pill { gap: 4px; }
+.pg-fields { display: grid; gap: var(--form-gap, 12px); }
+.pg-tab { display: grid; gap: 12px; min-width: 0; }
+.pg-tab .code-block code { white-space: pre-wrap; word-break: break-word; font-size: 11px; }
+.pg-token-group { display: grid; gap: 4px; }
+.pg-token-tools { display: inline-flex; align-items: center; gap: 2px; }
+.pg-code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg-code-head .pg-h { margin: 0; }
+.pg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* the stage: the frame at the chosen width, centred, scrolling sideways when it is wider than the stage */
+.pg-stage { min-width: 0; overflow-x: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 24px;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%); border-radius: var(--radius-card); }
+.pg-ruler { margin: 0; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
+.pg-frame { position: relative; container-type: inline-size; max-width: none; flex: none; padding: 12px; box-sizing: border-box;
+  border: 1px dashed var(--hairline-soft); border-radius: calc(var(--radius-card) + 6px); transition: width 0.25s var(--ease); }
+.pg-frame[data-width="desktop"] { flex: initial; }
+.pg-frame > .resize-grip[data-edge="right"] { right: -8px; }
+@media (prefers-reduced-motion: reduce) { .pg-frame { transition: none; } }
+
+/* the panel: a dock card (holo's split-group), a glass card, or floating */
+.pg-dock-card { padding: 4px 12px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: rgba(255, 255, 255, 0.02); }
+.pg-card { padding: 14px 16px; }
+.pg-panel-title { margin: 6px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+.pg-card-rule { margin: 0 0 10px; }
+.pg-float-note { display: grid; gap: 8px; padding: 24px; text-align: center; justify-items: center; }
+.pg-float-body { padding: 8px 12px 12px; overflow: auto; height: 100%; box-sizing: border-box; }
+
+.pg-grid { display: grid; gap: 10px 14px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.pg-grid[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.pg-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-item[data-wide] { grid-column: 1 / -1; }
+.pg-item { position: relative; min-width: 0; padding: 18px 6px 6px; border-radius: var(--radius-field); outline: 1px solid transparent; transition: outline-color 0.15s, background 0.15s; }
+.pg-item:hover { outline-color: var(--hairline-soft); }
+.pg-item[data-selected] { outline-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.pg-item-bar { position: absolute; top: 0; left: 4px; right: 2px; display: flex; align-items: center; gap: 0; height: 18px; opacity: 0; transition: opacity 0.15s; }
+.pg-item:is(:hover, :focus-within, [data-selected]) .pg-item-bar { opacity: 1; }
+.pg-item-name { flex: 1; min-width: 0; font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-item-bar .icon-button { width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; }
+.pg-down svg { transform: rotate(180deg); }
+.pg-item-body { min-width: 0; }
+.pg-item[data-kind="slider"] .hw-slider.vertical { justify-self: start; }
+
+/* narrow frames: the panel answers to the frame (a phone's 390), not to the window */
+@container (max-width: 420px) {
+  .pg-grid[data-columns="2"] { grid-template-columns: minmax(0, 1fr); }
+  .pg-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+/* the window itself on a phone or a small tablet: one column, the preview first */
+@media (max-width: 1100px) {
+  .pg-body { grid-template-columns: 220px minmax(0, 1fr); }
+  .pg-inspect { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 720px) {
+  .pg-body { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .pg-stage { order: -1; }
+  .pg-tools { margin-left: 0; }
+  .pg-bar-group { border-left: 0; padding-left: 0; }
+  .pg-bar .segmented { overflow-x: auto; max-width: 100%; }
+  .pg-item-bar { opacity: 1; }
+}

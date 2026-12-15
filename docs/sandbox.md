@@ -53,3 +53,37 @@ const panels = usePanels();
 - `docks={[]}` keeps the widget floating, `sheet={false}` keeps it loose on a phone, and `compact` gives it a slim header.
   The panel's close button or Escape on its header sends it home.
 - `WidgetHome` sits where the control was: "Zoom is on the screen", with Bring back.
+
+## PropFields
+
+New 15 Dec 2026. Settings described as data, drawn with maia-ui's own controls, so an app with a spec of its settings
+gets an editing panel without hand-rolling one.
+
+```tsx
+const fields: FieldSpec[] = [
+  { kind: 'number', id: 'size', label: 'Size', min: 32, max: 120, step: 2, unit: 'px', default: 64 },   // hardware Slider
+  { kind: 'number', id: 'turn', label: 'Turn', min: 0, max: 1, control: 'dial' },                        // Dial-look knob
+  { kind: 'choice', id: 'look', label: 'Look', options, control: 'segmented' },                         // or a Select
+  { kind: 'bool', id: 'glow', label: 'Glow' },                                                           // Toggle
+  { kind: 'color', id: 'accent', label: 'Accent' },                                                      // ColorPicker
+  { kind: 'text', id: 'name', label: 'Name' },                                                           // TextField
+];
+<PropFields fields={fields} values={values} onChange={(id, v) => …} trailing={(f) => <LockToggle … />} />
+```
+
+`fieldDefaults(fields)` gives each field's starting value.
+
+## The Playground
+
+The gallery's Playground (`#playground`, or the Playground button at the top of the gallery) is where to try all of it:
+
+- **Add** any component (Dial, Knob, Slider, Select, Segmented, Toggle, Divider, buttons, Play, text, colour, XY pad,
+  heading) to a panel; move it up or down, or take it out. Press a component to change its props in the inspector.
+- **Frame** it as a dock card (holo-arsenal's), a glass card, or a real FloatPanel floating on the page.
+- **Width**: Phone (390), Tablet (768), Desktop, or Free with a grip to drag. The frame is a size container, so the
+  panel answers to its width, not the window's.
+- **Brand**: Generic, Holo, ozo or viviv (`BRANDS`, token sets only). The Tokens tab changes colours, corners, control
+  and slider sizes and easing over the brand; Remix tries new ones and leaves locked tokens alone.
+- **Code** copies the panel as JSX and the brand with your changes as CSS.
+- Undo, redo, A/B and Reset work over the whole thing. It is kept in this browser and in the address, so Copy link
+  (or the address itself) opens the same panel anywhere.

@@ -25,7 +25,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { BottomSheet, type SheetDetent } from './BottomSheet';
-import { CloseIcon } from './Icons';
+import { CloseIcon, PlusIcon } from './Icons';
 import {
   FOLDED_H, PHONE_MAX, arrange, clampRect, panelDockAt, dockRect, floatRegion, guessEdge, keyNudge, keyboardInset, readRect,
   regionInsets, safeRegion, snapRect, type PanelEdge, type PanelSpot, type PlaceOut, type PanelGuard, type PanelRect,
@@ -164,6 +164,16 @@ export function joinTabs(p: PanelPage, id: string, target: string): PanelPage {
   // a new stack starts fitting again (a fit panel's stack is as tall as its front panel's content) until it's resized
   for (const [mid, it] of Object.entries(next.items)) if (it.group === g && it.sized) next = setItem(next, mid, { sized: false });
   return touch({ ...next, front: { ...next.front, [g]: id } }, id);
+}
+/** Stack every panel of `from`'s frame into `target`'s frame (the + on a panel's head): the first one comes to the front. */
+export function stackInto(p: PanelPage, from: string, target: string): PanelPage {
+  const fg = groupOf(from, p.items[from]), tg = groupOf(target, p.items[target]);
+  if (fg === tg) return p;
+  const members = Object.entries(p.items).filter(([mid, it]) => it.open && groupOf(mid, it) === fg).map(([mid]) => mid);
+  const first = members.includes(from) ? from : members[0];
+  let next = p;
+  for (const mid of [...members.filter((m) => m !== first), ...(first ? [first] : [])]) next = joinTabs({ ...next, items: { ...next.items, [mid]: { ...next.items[mid]!, group: undefined } } }, mid, target);
+  return next;
 }
 /** Take `id` out of its frame, floating at `rect`. */
 export function detachTab(p: PanelPage, id: string, rect: PanelRect): PanelPage {
@@ -457,6 +467,7 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
   const frame = useRef<HTMLElement>(null);
   const head = useRef<HTMLElement>(null);
   const drag = useRef<{ kind: 'move' | 'size'; sx: number; sy: number; r: PanelRect; id: number; on: boolean; tab: boolean } | null>(null);
+  const [adding, setAdding] = useState(false); // the + menu: which other panel to stack here
   const [live, setLiveState] = useState<{ rect: PanelRect; dock: PanelSpot; join?: string } | null>(null);
   // the drag as last set, read on release: a quick flick can let go before React has drawn its first move
   const liveNow = useRef<{ rect: PanelRect; dock: PanelSpot; join?: string } | null>(null);
@@ -579,6 +590,8 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     if (Math.abs(h - r.h) > 1) up((q) => mine.members.reduce((acc, k) => setItem(acc, k, { rect: clampRect({ ...r, h }, region, m) }), q));
   };
   const unfit = () => { if (fit) up((q) => mine.members.reduce((acc, k) => setItem(acc, k, { sized: false }), q)); };
+  // the other open panels (or stacks) on this page, any of which the + can stack into this one
+  const stackable = groups.filter((x) => x.group !== g && defs[x.front]);
   const folded = !live && spot.folded;
   const rank = groups.findIndex((x) => x.group === g);
 
@@ -593,6 +606,22 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
         {mine.members.length > 1 && <Tabs ids={mine.members} front={id} defs={defs} onPick={(t) => up((q) => openPanel(q, t))} />}
         <span className="float-panel-tools">
           {tools}
+          {stackable.length > 0 && (
+            <span className="panel-add">
+              <button type="button" className="float-panel-close panel-add-button" aria-label={`Stack another panel with ${title}`} aria-haspopup="menu" aria-expanded={adding}
+                onClick={() => setAdding(!adding)}><PlusIcon size={compact ? 13 : 15} strokeWidth={2.1} /></button>
+              {adding && (
+                <span className="panel-add-menu" role="menu" aria-label="Stack a panel here"
+                  onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setAdding(false); } }}
+                  onBlur={(e) => { if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) setAdding(false); }}>
+                  {stackable.map((o) => (
+                    <button key={o.front} type="button" role="menuitem" className="panel-add-item"
+                      onClick={() => { setAdding(false); up((q) => stackInto(q, o.front, id)); }}>{o.members.map((m) => defs[m]?.title ?? m).join(' · ')}</button>
+                  ))}
+                </span>
+              )}
+            </span>
+          )}
           {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={close}><CloseIcon size={compact ? 13 : 16} strokeWidth={2.1} /></button>}
         </span>
       </header>

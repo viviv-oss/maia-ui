@@ -72,17 +72,28 @@
 .float-panel[data-dock="left"], .float-panel[data-dock="right"], .float-panel[data-dock="bottom"] { overflow: visible; }
 
 /* tabs: in a frame's header, and in the phone sheet's bar */
-.panel-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+/* a stack's tabs (only when two or more share a panel): maia's Tabs look, a glassy track inset from the panel's edge,
+   the front tab lifted a little and marked by the accent along its foot, never a solid pill */
+.float-panel[data-float-panel] .float-panel-head:has(.panel-tabs) { padding-top: 6px; padding-bottom: 6px; } /* beats the compact head's padding */
+.panel-tabs { display: flex; gap: 2px; min-width: 0; padding: 3px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x;
+  border: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.08)); border-radius: var(--radius-pill); background: rgba(0, 0, 0, 0.28); }
 .panel-tabs::-webkit-scrollbar { display: none; }
 .panel-tab-wrap { display: inline-flex; align-items: center; flex: none; }
-.panel-tab { height: 30px; padding: 0 12px; border-radius: var(--radius-pill); font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap; }
-.panel-tab:hover { color: var(--ink); }
-.panel-tab[aria-selected="true"] { background: rgba(246, 246, 243, 0.94); color: var(--ink-on-solid); cursor: grab; }
-/* the front tab of a stack carries the accent as a thin line along its foot (the handle colours: a brand's edge) */
-.panel-tab { position: relative; }
-.panel-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 2px; pointer-events: none;
+.panel-tab { position: relative; height: 26px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.24s var(--ease, ease); }
+.panel-tab:hover { color: var(--ink); background: transparent; }
+.panel-tab[aria-selected="true"] { background: rgba(255, 255, 255, 0.08); color: var(--ink); cursor: grab; }
+.panel-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2px; height: 2px; border-radius: 2px; pointer-events: none;
   background: linear-gradient(90deg, var(--_h1, var(--accent)), var(--_h2, var(--accent)), var(--_h3, var(--accent))); }
-.panel-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.panel-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus, #8fb3ff); }
+@media (prefers-reduced-motion: reduce) { .panel-tab { transition: none; } }
+/* the + on a panel's head: stack another open panel here */
+.panel-add { position: relative; display: inline-flex; }
+.panel-add-button[aria-expanded="true"]::before { background: rgba(255, 255, 255, 0.17); }
+.panel-add-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; display: flex; flex-direction: column; min-width: 160px; max-width: 260px; padding: 4px;
+  border: 1px solid var(--panel-surface-border); border-radius: 10px; background: var(--panel-surface); -webkit-backdrop-filter: var(--panel-surface-blur); backdrop-filter: var(--panel-surface-blur); box-shadow: var(--panel-surface-shadow); }
+.panel-add-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-size: var(--text-xs, 11.5px); text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-add-item:hover, .panel-add-item:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
 
 /* the phone sheet: above the app's own bars; its body is the front panel */
 .panel-sheet { --bsheet-z: 85; }

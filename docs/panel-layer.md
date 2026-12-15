@@ -129,3 +129,10 @@ goes back to fitting, and joining a new stack starts it fitting again.
 A resize holds the pointer from the press; a move follows the press on the window until it lets go (so a quick flick
 still moves and joins). A drag ends on release, cancel, lost capture or the window losing focus, and a pointer that
 moves with no button held ends it rather than resizing.
+
+## Stacks and their tabs
+
+A lone panel shows only its head. Tabs appear once two or more panels share a frame, in maia's Tabs look: a glassy
+track inset from the panel's edge, the front tab lifted slightly and marked by the accent along its foot (the handle
+colours, so a brand's edge). Stack panels by dropping one's head on another's, or with the + on a head, which lists
+the other open panels (`stackInto`); drag the front tab out to tear it off into its own panel.

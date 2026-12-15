@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   FOLDED_H, FloatPanel, PanelLayer, arrange, clampRect, closePanel, detachTab, dockRect, emptyPanelPage, floatRegion, freeSpot,
   guessEdge, joinTabs, keyNudge, keyboardInset, layoutPage, openGroups, openPanel, overlaps, panelDockAt, panelStore, readPanels,
-  regionInsets, safeRegion, snapRect,
+  regionInsets, safeRegion, snapRect, stackInto,
 } from '../src/components/PanelLayer';
 
 const view = { x: 0, y: 0, w: 390, h: 844 };
@@ -196,5 +196,26 @@ describe('fit, one surface, drags that always end', () => {
     expect(src.match(/onLostPointerCapture=\{lost\}/g)?.length).toBe(2);
     expect(src).toContain("window.addEventListener('blur', blur)");
     expect(src).toContain('const l = liveNow.current;');
+  });
+});
+
+describe('stack tabs', () => {
+  const css = readFileSync(new URL('../src/styles/panel-layer.css', import.meta.url), 'utf8');
+  const float = (extra: Record<string, unknown> = {}) => ({ open: true, dock: 'float' as const, rect: { x: 0, y: 0, w: 200, h: 120 }, ...extra });
+  test('the + stacks another panel (or a whole stack) into this one, the picked one in front', () => {
+    let p = emptyPanelPage();
+    p = { ...p, items: { a: float(), b: float({ group: 'c' }), c: float() } };
+    const n = stackInto(p, 'b', 'a');
+    expect(n.items.b!.group).toBe('a'); expect(n.items.c!.group).toBe('a');
+    expect(n.front.a).toBe('b');
+    expect(openGroups(n, ['a', 'b', 'c']).length).toBe(1);
+    expect(stackInto(n, 'c', 'a')).toBe(n); // already together
+  });
+  test('a lone panel shows no tabs; the front tab is marked by the accent line, never a solid pill', () => {
+    const out = renderToStaticMarkup(<PanelLayer page="t" storageKey="t-tabs" label="Panels"><FloatPanel id="solo" title="Solo" defaultOpen>x</FloatPanel></PanelLayer>);
+    expect(out).not.toContain('role="tablist"');
+    expect(css).toMatch(/\.panel-tab\[aria-selected="true"\] \{ background: rgba\(255, 255, 255, 0\.08\)/);
+    expect(css).toContain('.panel-tab[aria-selected="true"]::after');
+    expect(css).not.toContain('rgba(246, 246, 243, 0.94); color: var(--ink-on-solid); cursor: grab');
   });
 });

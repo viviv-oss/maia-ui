@@ -88,7 +88,7 @@ export function openGroups(p: PanelPage, known: readonly string[]): { group: str
 }
 
 /** Where every open group goes in a region: docked strips first, then floats arranged in what is left (oldest first). */
-export function layoutPage(p: PanelPage, known: readonly string[], region: PanelRect, defaults: Record<string, { rect: PanelRect; min?: { w: number; h: number } }>): Record<string, PlaceOut & { dock: PanelSpot }> {
+export function layoutPage(p: PanelPage, known: readonly string[], region: PanelRect, defaults: Record<string, { rect: PanelRect; min?: { w: number; h: number }; foldH?: number }>): Record<string, PlaceOut & { dock: PanelSpot }> {
   const out: Record<string, PlaceOut & { dock: PanelSpot }> = {};
   const groups = openGroups(p, known);
   const strips: { dock: Exclude<PanelSpot, 'float'>; rect: PanelRect }[] = [];
@@ -107,7 +107,7 @@ export function layoutPage(p: PanelPage, known: readonly string[], region: Panel
   }
   const floats = groups.filter((g) => !docked.has(g.group)).map((g) => {
     const def = defaults[g.front] ?? { rect: { x: region.x, y: region.y, w: 320, h: 240 } };
-    return { id: g.group, rect: p.items[g.front]?.rect ?? def.rect, min: def.min };
+    return { id: g.group, rect: p.items[g.front]?.rect ?? def.rect, min: def.min, foldH: def.foldH };
   });
   for (const o of arrange(floats, floatRegion(region, strips))) out[o.id] = { ...o, dock: 'float' };
   return out;
@@ -179,7 +179,7 @@ export function detachTab(p: PanelPage, id: string, rect: PanelRect): PanelPage 
 
 /* ---------- the layer ---------- */
 
-interface PanelDef { title: string; rect: PanelRect; min?: { w: number; h: number }; docks: readonly PanelSpot[] }
+interface PanelDef { title: string; rect: PanelRect; min?: { w: number; h: number }; docks: readonly PanelSpot[]; sheet: boolean; foldH: number }
 interface LayerCtx {
   page: string;
   store: PanelStore;
@@ -194,12 +194,15 @@ interface LayerCtx {
   /** The phone sheet's body, and the panel shown in it. */
   slot: HTMLElement | null;
   sheetFront: string | null;
+  crowdedMode: 'hide' | 'overlap';
   /** Header rectangles, so a drop on a header joins its tabs. */
   heads: Map<string, HTMLElement>;
 }
 const Ctx = createContext<LayerCtx | null>(null);
 
 const ZERO: PanelRect = { x: 0, y: 0, w: 0, h: 0 };
+/** A protected region counts only while it shows (a caption that comes and goes); its size observer re-measures it. */
+const shown = (el: HTMLElement) => !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
 const toRect = (r: DOMRect | { left: number; top: number; width: number; height: number }): PanelRect => ({ x: r.left, y: r.top, w: r.width, h: r.height });
 
 /** The safe-area insets, read through a probe (env() has no JavaScript API). */
@@ -231,10 +234,17 @@ export interface PanelLayerProps {
   cssVars?: boolean;
   /** Protected regions found by selector (the app's band and bar), as well as any useProtectedRegion. */
   protect?: readonly { selector: string; edge?: PanelEdge }[];
+  /** Where the panels are drawn (default document.body): a full-screen element, so they stay visible in fullscreen. */
+  container?: HTMLElement | null;
+  /** When even a folded panel will not fit: 'hide' (default) steps it aside until there is room; 'overlap' draws it
+   *  anyway, marked data-crowded. Never overlapping is the rule; 'overlap' is for a host that handles it itself. */
+  crowded?: 'hide' | 'overlap';
+  /** Told which panels stepped aside (or none), each time that changes: "1 of your widgets stepped aside". */
+  onCrowded?: (ids: string[]) => void;
   children?: ReactNode;
 }
 
-export function PanelLayer({ page, storageKey = 'maia.panels.v1', phoneMax = PHONE_MAX, label = 'Panels', cssVars = true, protect, children }: PanelLayerProps) {
+export function PanelLayer({ page, storageKey = 'maia.panels.v1', phoneMax = PHONE_MAX, label = 'Panels', cssVars = true, protect, container, crowded = 'hide', onCrowded, children }: PanelLayerProps) {
   const store = useMemo(() => panelStore(storageKey), [storageKey]);
   useSyncExternalStore(store.subscribe, store.get, store.get);
   const phone = usePhone(phoneMax);
@@ -262,11 +272,12 @@ export function PanelLayer({ page, storageKey = 'maia.panels.v1', phoneMax = PHO
         // selectors are looked up on every measure (the elements come and go); new ones are watched for size changes
         for (const { selector, edge } of protect ?? []) for (const el of document.querySelectorAll<HTMLElement>(selector)) {
           if (!seen.has(el)) { seen.add(el); ro.current?.observe(el); }
+          if (!shown(el)) continue;
           const r = toRect(el.getBoundingClientRect());
           list.push({ rect: r, edge: edge ?? guessEdge(r, innerWidth, innerHeight) });
         }
         for (const [el, edge] of guards.current) {
-          if (!el.isConnected) continue;
+          if (!el.isConnected || !shown(el)) continue;
           const r = toRect(el.getBoundingClientRect());
           list.push({ rect: r, edge: edge ?? guessEdge(r, innerWidth, innerHeight) });
         }
@@ -308,11 +319,18 @@ export function PanelLayer({ page, storageKey = 'maia.panels.v1', phoneMax = PHO
   }, []);
 
   const known = useMemo(() => Object.keys(defs), [defs]);
+  // on a phone, panels that opt out of the sheet (sheet={false}: a small widget) still float, the rest share the sheet
+  const floating = useMemo(() => (phone ? known.filter((id) => defs[id]?.sheet === false) : known), [phone, known, defs]);
+  const sheeted = useMemo(() => (phone ? known.filter((id) => defs[id]?.sheet !== false) : []), [phone, known, defs]);
   const p = store.page(page);
-  const placed = useMemo(() => (region.w > 0 ? layoutPage(p, known, region, Object.fromEntries(Object.entries(defs).map(([id, d]) => [id, { rect: d.rect, min: d.min }]))) : {}), [p, known, region, defs]);
-  const groups = phone ? openGroups(p, known) : [];
+  const placed = useMemo(() => (region.w > 0 ? layoutPage(p, floating, region, Object.fromEntries(Object.entries(defs).map(([id, d]) => [id, { rect: d.rect, min: d.min, foldH: d.foldH }]))) : {}), [p, floating, region, defs]);
+  const stepped = Object.values(placed).filter((o) => o.crowded).map((o) => o.id).sort();
+  const steppedKey = stepped.join(',');
+  const told = useRef<string | null>(null);
+  useEffect(() => { if (told.current === steppedKey) return; told.current = steppedKey; onCrowded?.(steppedKey ? steppedKey.split(',') : []); }, [steppedKey, onCrowded]);
+  const groups = phone ? openGroups(p, sheeted) : [];
   const sheetFront = phone ? (groups.length ? [...groups].pop()!.front : null) : null;
-  const ctx: LayerCtx = { page, store, region, phone, placed, defs, known, define, guard, host, slot, sheetFront, heads };
+  const ctx: LayerCtx = { page, store, region, phone, placed, defs, known, define, guard, host, slot, sheetFront, crowdedMode: crowded, heads };
 
   return (
     <Ctx.Provider value={ctx}>
@@ -324,7 +342,7 @@ export function PanelLayer({ page, storageKey = 'maia.panels.v1', phoneMax = PHO
             <PhoneSheet label={label} page={page} store={store} front={sheetFront} ids={groups.flatMap((g) => g.members)} defs={defs} detent={p.sheet} slotRef={setSlot} />
           )}
         </div>,
-        document.body,
+        container ?? document.body,
       )}
     </Ctx.Provider>
   );
@@ -373,12 +391,14 @@ export function useProtectedRegion(ref: RefObject<HTMLElement | null>, edge?: Pa
 export function useSafeRegion(): PanelRect | null { return useContext(Ctx)?.region ?? null; }
 
 /** Open, close and toggle panels from anywhere inside the layer. */
-export function usePanels(): { open: (id: string) => void; close: (id: string) => void; toggle: (id: string) => void; isOpen: (id: string) => boolean } {
+export function usePanels(): { open: (id: string, at?: { x: number; y: number }) => void; close: (id: string) => void; toggle: (id: string) => void; isOpen: (id: string) => boolean } {
   const ctx = useContext(Ctx);
   return useMemo(() => {
     const up = (f: (p: PanelPage) => PanelPage) => ctx?.store.update(ctx.page, f);
     const isOpen = (id: string) => !!ctx?.store.page(ctx.page).items[id]?.open;
-    return { open: (id) => up((p) => openPanel(p, id)), close: (id) => up((p) => closePanel(p, id)), toggle: (id) => up((p) => (isOpen(id) ? closePanel(p, id) : openPanel(p, id))), isOpen };
+    // open at a point (a control dropped where the pointer let go): floating there at its size; the newest gives way
+    const size = (id: string) => ctx?.defs[id]?.rect ?? { w: 320, h: 240 };
+    return { open: (id, at) => up((p) => openPanel(at ? detachTab(p, id, { x: at.x, y: at.y, w: size(id).w, h: size(id).h }) : p, id)), close: (id) => up((p) => closePanel(p, id)), toggle: (id) => up((p) => (isOpen(id) ? closePanel(p, id) : openPanel(p, id))), isOpen };
   }, [ctx]);
 }
 
@@ -398,18 +418,26 @@ export interface FloatPanelProps {
   closable?: boolean;
   tools?: ReactNode;
   className?: string;
+  /** On a phone, join the shared bottom sheet (default true). false: a small widget that stays floating. */
+  sheet?: boolean;
+  /** A slim 28 px header (44 px still to touch): for small widgets, a dial or a single control. */
+  compact?: boolean;
+  /** Called after the panel closes (its close button or Escape): "back to the dock". */
+  onClose?: () => void;
   children: ReactNode;
 }
 
 const THRESHOLD = 6;
+const COMPACT_H = 28;
 
-export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = { w: 200, h: 120 }, docks = ['left', 'right', 'bottom'], closable = true, tools, className, children }: FloatPanelProps) {
+export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = { w: 200, h: 120 }, docks = ['left', 'right', 'bottom'], closable = true, tools, className, sheet = true, compact = false, onClose, children }: FloatPanelProps) {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('FloatPanel must be inside a PanelLayer');
-  const { store, page, placed, region, phone, host, slot, sheetFront, heads, defs, known } = ctx;
+  const { store, page, placed, region, phone, host, slot, sheetFront, heads, defs, known, crowdedMode } = ctx;
   const rect0 = defaultRect ?? { x: 24, y: 96, w: 320, h: 240 };
   const allowed = useMemo(() => ['float' as PanelSpot, ...docks], [docks.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => ctx.define(id, { title, rect: rect0, min, docks: allowed }), [id, title, rect0.x, rect0.y, rect0.w, rect0.h, min.w, min.h, allowed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const foldH = compact ? COMPACT_H : FOLDED_H;
+  useEffect(() => ctx.define(id, { title, rect: rect0, min, docks: allowed, sheet, foldH }), [id, title, rect0.x, rect0.y, rect0.w, rect0.h, min.w, min.h, allowed, sheet, foldH]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (defaultOpen && !store.page(page).items[id]) store.update(page, (p) => openPanel(p, id)); }, [store, page, id, defaultOpen]);
 
   const p = store.page(page);
@@ -429,12 +457,13 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
   const front = mine.front === id;
 
   // On a phone the sheet holds the front panel: its body goes into the sheet's slot.
-  if (phone) {
+  if (phone && sheet) {
     return slot && sheetFront === id ? createPortal(<div className={['float-panel-body', className].filter(Boolean).join(' ')} role="tabpanel" aria-label={title}>{children}</div>, slot) : null;
   }
-  if (!host || !spot) return null;
+  if (!host || !spot || (spot.crowded && crowdedMode === 'hide')) return null;
 
   const up = (f: (p: PanelPage) => PanelPage) => store.update(page, f);
+  const close = () => { up((q) => closePanel(q, id)); onClose?.(); };
   const others = Object.entries(placed).filter(([k]) => k !== g).map(([, o]) => o.rect);
   const rect = live?.rect ?? spot.rect;
   const dock = live ? live.dock : spot.dock;
@@ -483,7 +512,7 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
   const raise = () => { if (p.order[p.order.length - 1] !== id) up((q) => touch(q, id)); };
   const key = (e: RKeyboardEvent<HTMLElement>) => {
     if (e.target !== e.currentTarget) return;
-    if (e.key === 'Escape' && closable) { e.preventDefault(); up((q) => closePanel(q, id)); return; }
+    if (e.key === 'Escape' && closable) { e.preventDefault(); close(); return; }
     if (spot.dock !== 'float') return;
     const n = keyNudge(spot.rect, e.key, e.shiftKey, e.altKey);
     if (!n) return;
@@ -495,16 +524,16 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
 
   return createPortal(
     <section ref={frame} className={['float-panel', className].filter(Boolean).join(' ')} role="dialog" aria-modal="false" aria-labelledby={titleId}
-      data-dock={dock} data-dragging={live ? '' : undefined} data-folded={folded || undefined} data-crowded={spot.crowded || undefined} data-join={live?.join ? '' : undefined}
+      data-float-panel={id} data-compact={compact || undefined} data-dock={dock} data-dragging={live ? '' : undefined} data-folded={folded || undefined} data-crowded={spot.crowded || undefined} data-join={live?.join ? '' : undefined}
       hidden={!front || undefined} onPointerDownCapture={raise}
-      style={{ left: rect.x, top: rect.y, width: rect.w, height: folded ? FOLDED_H : rect.h, zIndex: dock === 'float' ? 71 + Math.max(0, rank) : 70 }}>
+      style={{ left: rect.x, top: rect.y, width: rect.w, height: folded ? foldH : rect.h, zIndex: dock === 'float' ? 71 + Math.max(0, rank) : 70 }}>
       <header ref={head} className="float-panel-head" tabIndex={0} aria-label={`${title}: move with the arrow keys, resize with Alt and the arrow keys`}
         onPointerDown={down('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onKeyDown={key}>
         <span id={titleId} className="float-panel-title">{title}</span>
         {mine.members.length > 1 && <Tabs ids={mine.members} front={id} defs={defs} onPick={(t) => up((q) => openPanel(q, t))} />}
         <span className="float-panel-tools">
           {tools}
-          {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={() => up((q) => closePanel(q, id))}><CloseIcon size={14} /></button>}
+          {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={close}><CloseIcon size={14} /></button>}
         </span>
       </header>
       <div className="float-panel-body" hidden={folded || undefined}>{children}</div>

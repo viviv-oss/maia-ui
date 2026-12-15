@@ -10,7 +10,7 @@
 //   line with a neighbour's edge. A neighbour only pulls on an axis when it is near on the other one.
 // - Newest gives way: panels are placed oldest first; one that lands on a taken spot moves to the nearest free one.
 // - Fold before overlap: with no free spot at full size, a panel shows folded (its header only). Only when even that
-//   will not fit does it overlap, and it is marked crowded.
+//   will not fit is it crowded: by default it steps aside (is not drawn) and the host is told, so it can say so.
 // - Saved positions are clamped when they are read, so a layout saved on a desktop never opens off a phone's screen.
 
 export interface PanelRect { x: number; y: number; w: number; h: number }
@@ -118,11 +118,11 @@ export function freeSpot(want: PanelRect, region: PanelRect, taken: readonly Pan
   return best;
 }
 
-export interface PlaceIn { id: string; rect: PanelRect; min?: { w: number; h: number } }
+export interface PlaceIn { id: string; rect: PanelRect; min?: { w: number; h: number }; /** Its folded height (a compact header). */ foldH?: number }
 export interface PlaceOut { id: string; rect: PanelRect; folded: boolean; crowded: boolean }
 
 /** Place panels oldest first (the order given): each clamped into the region, then moved to the nearest free spot;
- *  folded when only its header fits; crowded (left overlapping) when even that will not. */
+ *  folded when only its header fits; crowded when even that will not (it takes no room: the layer hides it). */
 export function arrange(panels: readonly PlaceIn[], region: PanelRect, gap = PANEL_GAP): PlaceOut[] {
   const out: PlaceOut[] = [];
   const taken: PanelRect[] = [];
@@ -130,10 +130,10 @@ export function arrange(panels: readonly PlaceIn[], region: PanelRect, gap = PAN
     const want = clampRect(p.rect, region, p.min);
     const spot = freeSpot(want, region, taken, gap);
     if (spot) { out.push({ id: p.id, rect: spot, folded: false, crowded: false }); taken.push(spot); continue; }
-    const fold = freeSpot({ ...want, h: Math.min(want.h, FOLDED_H) }, region, taken, gap);
+    const fh = Math.min(want.h, p.foldH ?? FOLDED_H);
+    const fold = freeSpot({ ...want, h: fh }, region, taken, gap);
     if (fold) { out.push({ id: p.id, rect: { ...want, x: fold.x, y: fold.y }, folded: true, crowded: false }); taken.push(fold); continue; }
     out.push({ id: p.id, rect: want, folded: true, crowded: true });
-    taken.push({ ...want, h: Math.min(want.h, FOLDED_H) });
   }
   return out;
 }

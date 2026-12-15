@@ -32,10 +32,25 @@ The layer writes the region to `--layer-top`, `--layer-right`, `--layer-bottom` 
 | Gap | 8 px between any two panels, and between a panel and the region's edge. |
 | Snap | On drop, each axis snaps on its own within 12 px: to the region's edges, flush beside a neighbour, or in line with a neighbour's edge. A neighbour pulls on x only when it is level with the panel. |
 | Newest gives way | Panels are placed oldest first. One that lands on a taken spot moves to the nearest free one. |
-| Fold before overlap | When there is no free spot at full size, a panel shows folded (header only). Only when even that won't fit does it overlap, and it is marked `data-crowded`. |
+| Fold before overlap | When there is no free spot at full size, a panel shows folded (header only). When even that won't fit, it steps aside: it isn't drawn until there is room, and `onCrowded(ids)` tells the host so it can say "1 of your widgets stepped aside". `crowded="overlap"` draws it anyway, marked `data-crowded`, for a host that handles it itself. |
 | Dock | Drop with the pointer near the left, right or bottom edge to dock there as a strip the length of that edge. Each edge holds one strip; floating panels keep to what is left. `docks` limits the edges a panel may use. |
 | Tabs | Drop a panel's header on another panel's header to put both in one frame as tabs. Drag the front tab out to detach it. |
 | Remembered | Saved per page in localStorage. Rectangles are clamped when they are read and on every resize, so a layout saved on a desktop never opens off a phone's screen. |
+
+## Props worth knowing
+
+- **`PanelLayer`:**
+  - `container`: where panels are drawn. Default `document.body`. Pass a full-screen element so panels stay visible in fullscreen.
+  - `protect`: protected regions found by selector.
+  - `crowded` and `onCrowded`: see "Fold before overlap" above.
+- **`FloatPanel`:**
+  - `sheet={false}`: keeps a small widget floating on a phone instead of joining the sheet.
+  - `compact`: a 28 px header for a dial or a single control. It is still 44 px to touch.
+  - `onClose`: called after the close button or Escape. Use it for "back to the dock".
+  - `docks={[]}`: float only.
+- **`usePanels().open(id, { x, y })`:** opens a panel where the pointer let go, at its size. The newest gives way.
+- **Protected regions** count only while they show (not `hidden`, `display: none` or `visibility: hidden`), and are measured again when they appear.
+- **Stable hooks:** every panel carries the `float-panel` class and `data-float-panel="<id>"`, so a page can skip its own keys while focus is inside one.
 
 ## Gestures and keys
 
@@ -50,7 +65,7 @@ The layer writes the region to `--layer-top`, `--layer-right`, `--layer-bottom` 
 
 ## Phones
 
-Below 600 px wide (`phoneMax`), every open panel goes into one BottomSheet with peek, half and full detents. The sheet has one tab per panel, the front panel's body fills it, and its stacking level is 85.
+Below 600 px wide (`phoneMax`), every open panel (except those with `sheet={false}`) goes into one BottomSheet with peek, half and full detents. The sheet has one tab per panel, the front panel's body fills it, and its stacking level is 85.
 
 The sheet's drag, flick, handle and keys are BottomSheet's own; see bottom-sheet.md.
 

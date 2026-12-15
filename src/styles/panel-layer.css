@@ -64,3 +64,10 @@
 .panel-sheet .bsheet-peek { min-width: 0; }
 .panel-sheet .panel-tab { height: 36px; }
 .panel-sheet-body > .float-panel-body { padding: 0 var(--space-3, 12px) var(--space-3, 12px); overflow: visible; }
+
+/* compact: a slim 28 px header for small widgets (a dial, one control); still 44 px to touch, reaching into the body */
+.float-panel[data-compact] .float-panel-head { min-height: 28px; padding: 0 2px 0 10px; position: relative; }
+.float-panel[data-compact] .float-panel-head::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; }
+.float-panel[data-compact] .float-panel-title { font-size: var(--text-xs, 11px); }
+.float-panel[data-compact] .float-panel-close { width: 26px; height: 26px; }
+.float-panel[data-compact] .float-panel-body { padding: var(--space-2, 8px); }

@@ -73,6 +73,12 @@ describe('placing', () => {
     expect(overlaps(roomy[0]!.rect, roomy[1]!.rect, 8)).toBe(false);
     const tight = arrange([{ id: 'a', rect: { x: 0, y: 0, w: 300, h: 300 } }, { id: 'b', rect: { x: 0, y: 0, w: 300, h: 300 } }], { x: 0, y: 0, w: 300, h: 300 });
     expect(tight[1]).toMatchObject({ folded: true, crowded: true });
+    // a crowded panel steps aside and takes no room, so a later one can still use the space it would have had
+    const three = arrange([{ id: 'a', rect: { x: 0, y: 0, w: 300, h: 300 } }, { id: 'b', rect: { x: 0, y: 0, w: 300, h: 300 } }, { id: 'c', rect: { x: 0, y: 0, w: 300, h: 300 } }], { x: 0, y: 0, w: 300, h: 300 });
+    expect(three.map((o) => o.crowded)).toEqual([false, true, true]);
+    // a compact panel folds to its slim header, so it fits where a full header would not
+    const slim = arrange([{ id: 'a', rect: { x: 0, y: 0, w: 300, h: 260 } }, { id: 'b', rect: { x: 0, y: 0, w: 300, h: 90 }, foldH: 28 }], { x: 0, y: 0, w: 300, h: 300 });
+    expect(slim[1]).toMatchObject({ folded: true, crowded: false });
     expect(FOLDED_H).toBe(44);
   });
 });

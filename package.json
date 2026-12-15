@@ -10,6 +10,7 @@
     "./styles.css": "./src/styles/index.css",
     "./tokens.css": "./src/styles/tokens.css",
     "./color-picker.css": "./src/styles/color-picker.css",
+    "./styles/*": "./src/styles/*",
     "./tailnet": "./src/server/tailnet.ts",
     "./qr": "./src/qr.js",
     "./space-pad": "./src/components/SpacePad.tsx",

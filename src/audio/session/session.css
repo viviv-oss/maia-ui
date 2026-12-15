@@ -13,7 +13,7 @@
   color: var(--ink-dim);
   border: 1px solid var(--hairline-soft);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--session-slot, rgba(255, 255, 255, 0.015));
   cursor: pointer;
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
@@ -65,7 +65,7 @@
   width: 100%; height: 100%; padding: 0 var(--space-2);
   font: inherit; font-size: var(--text-xs); color: var(--ink);
   border: 1px solid var(--hairline); border-radius: 8px;
-  background: rgba(255, 255, 255, 0.035); cursor: pointer;
+  background: var(--session-scene, rgba(255, 255, 255, 0.035)); cursor: pointer;
 }
 .sg-scene:hover, .sg-stopall:hover, .sg-stop:hover { border-color: var(--hairline-hover); }
 .sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
@@ -85,7 +85,7 @@
   display: grid; gap: var(--space-1);
   min-width: 0; padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + 12px);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--session-track-header, rgba(255, 255, 255, 0.03));
 }
 /* the track's colour: a small dot before its name, never a coloured stripe down the rounded edge */
 .track-header::before {

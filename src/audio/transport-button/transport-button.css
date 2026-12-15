@@ -14,7 +14,7 @@
 .master-transport-meter { position: relative; width: 34px; height: 4px; border-radius: 2px; background: var(--hairline); overflow: hidden; flex: none; }
 .master-transport-meter-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--master-transport-level)); background: var(--accent, currentColor); }
 .master-transport.is-compact .master-transport-meter { width: 22px; }
-.master-transport.is-stopped .master-transport-main { border-color: color-mix(in srgb, var(--warn, #e0a030) 55%, var(--hairline-strong)); }
+.master-transport.is-stopped .master-transport-main { border-color: color-mix(in srgb, var(--warn) 55%, var(--hairline-strong)); }
 .master-transport.is-idle .master-transport-main { opacity: 0.6; cursor: default; }
 .master-transport-stop { display: grid; place-items: center; width: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--hairline-strong); background: transparent; color: inherit; cursor: pointer; }
 .master-transport-stop:hover { border-color: var(--hairline-hover); }

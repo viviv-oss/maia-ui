@@ -55,8 +55,8 @@
 .routing-matrix-cell[data-kind="send"] .routing-matrix-mark {
   width: 14px; height: 14px;
   background: conic-gradient(var(--live) calc(var(--send-level, 0) * 360deg), var(--hairline) 0);
-  -webkit-mask: radial-gradient(circle, transparent 3px, #000 3.5px);
-  mask: radial-gradient(circle, transparent 3px, #000 3.5px);
+  -webkit-mask: radial-gradient(circle, transparent 3px, black 3.5px);
+  mask: radial-gradient(circle, transparent 3px, black 3.5px);
 }
 .routing-matrix-cell[data-kind="send"][data-pre] .routing-matrix-mark { background: conic-gradient(var(--info) calc(var(--send-level, 0) * 360deg), var(--hairline) 0); }
 .routing-matrix-cell[data-off] .routing-matrix-mark { opacity: 0.4; }

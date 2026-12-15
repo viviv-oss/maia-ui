@@ -5,7 +5,7 @@
 .pr-key[data-black] { background: color-mix(in srgb, black 35%, transparent); }
 .pr-scroll { min-width: 0; }
 .pr-grid { position: relative; width: var(--pr-w); height: var(--pr-h); outline: none; cursor: default; touch-action: none;
-  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hairline) 140%, transparent) 0 1px, transparent 1px var(--pr-bar)), repeating-linear-gradient(90deg, var(--hairline-soft, rgb(255 255 255 / .05)) 0 1px, transparent 1px var(--pr-beat)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--hairline) 140%, transparent) 0 1px, transparent 1px var(--pr-bar)), repeating-linear-gradient(90deg, var(--hairline-soft) 0 1px, transparent 1px var(--pr-beat)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .piano-roll[data-draw] .pr-grid { cursor: crosshair; }
 .pr-grid:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
 .pr-row { position: absolute; left: 0; right: 0; height: var(--pr-row); pointer-events: none; border-bottom: 1px solid color-mix(in srgb, var(--hairline) 40%, transparent); }

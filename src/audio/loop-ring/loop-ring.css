@@ -3,13 +3,13 @@
 .loop-ring { position: relative; display: block; min-width: 0; flex: none; }
 .loop-ring canvas { display: block; width: 100%; height: 100%; }
 .loop-ring[data-variant="strip"] { width: 100%; flex: 1 1 auto; }
-.loop-ring[data-variant="strip"] canvas { border: 1px solid var(--hairline-soft); border-radius: 8px; background: rgba(0, 0, 0, 0.32); }
+.loop-ring[data-variant="strip"] canvas { border: 1px solid var(--hairline-soft); border-radius: 8px; background: var(--loop-ring-ground, rgba(0, 0, 0, 0.32)); }
 .loop-ring[data-variant="ring"] canvas { border-radius: 50%; }
 .loop-ring-btn, .loop-ring-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .loop-ring-btn { appearance: none; background: none; border: 1px solid transparent; border-radius: var(--radius-field, 12px); padding: 4px; color: var(--ink-dim); font: inherit; cursor: pointer; transition: border-color 0.15s var(--ease, ease), background 0.15s var(--ease, ease); }
 .loop-ring-btn:hover { border-color: var(--hairline-hover); }
 .loop-ring-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.loop-ring-btn[aria-pressed="true"] { border-color: var(--hairline-strong); background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+.loop-ring-btn[aria-pressed="true"] { border-color: var(--hairline-strong); background: var(--loop-ring-button-on, rgba(255, 255, 255, 0.04)); color: var(--ink); }
 .loop-ring-btn[data-variant="strip"], .loop-ring-wrap[data-variant="strip"] { flex-direction: row; width: 100%; }
 .loop-ring-cap { font-size: var(--text-xs, 11px); line-height: 1.2; letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .loop-ring-btn[data-variant="strip"] .loop-ring-cap { order: -1; min-width: 5.5em; text-align: left; }

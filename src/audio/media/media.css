@@ -19,14 +19,14 @@
 .month-cal-grid { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
 .month-cal-grid th { color: var(--ink-dim); font-size: 11px; font-weight: 500; text-align: center; padding-bottom: 2px; }
 .month-cal-day { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid transparent; color: var(--ink-dim); cursor: pointer; font-size: 13px; }
-.month-cal-day:hover { background: rgba(255, 255, 255, .05); color: var(--ink); }
+.month-cal-day:hover { background: var(--month-cal-day-hover, rgba(255, 255, 255, .05)); color: var(--ink); }
 .month-cal-day:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .month-cal-day.today { border-color: var(--hairline); color: var(--ink); }
-.month-cal-day.on { background: rgba(255, 255, 255, .1); border-color: var(--live); color: var(--ink); }
+.month-cal-day.on { background: var(--month-cal-day-on, rgba(255, 255, 255, .1)); border-color: var(--live); color: var(--ink); }
 .month-cal-day.marked { color: var(--ink); }
 .month-cal-dots { display: flex; gap: 3px; }
 .month-cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
 .month-cal-day.done .month-cal-dots i { background: var(--ink-dim); }
-.month-cal-day.tone-warn .month-cal-dots i { background: var(--warn, #e8b04a); }
-.month-cal-day.tone-good .month-cal-dots i { background: #6fd6a0; }
+.month-cal-day.tone-warn .month-cal-dots i { background: var(--warn); }
+.month-cal-day.tone-good .month-cal-dots i { background: var(--month-cal-good, #6fd6a0); }
 .month-cal-num { line-height: 1; font-variant-numeric: tabular-nums; }

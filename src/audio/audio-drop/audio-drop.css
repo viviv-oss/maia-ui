@@ -50,7 +50,7 @@
 .audio-drop-slot:not([data-full]):hover,
 .audio-drop-slot[data-over] {
   border-color: var(--hairline-hover);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--audio-drop-slot-hover, rgba(255, 255, 255, 0.04));
   color: var(--ink);
 }
 
@@ -61,7 +61,7 @@
 .audio-drop-slot[data-full] {
   border-style: solid;
   border-color: var(--hairline-soft);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--audio-drop-slot-full, rgba(255, 255, 255, 0.02));
   color: var(--ink);
   cursor: default;
 }

@@ -6,15 +6,15 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f4f4f0;
-  color: #08080a;
+  background: var(--ink-solid);
+  color: var(--ink-on-solid);
   transition:
     transform 0.2s var(--ease),
     background 0.2s ease;
 }
 
 .play-button:hover {
-  background: #fff;
+  background: var(--play-button-hover, #fff);
   transform: scale(1.04);
 }
 

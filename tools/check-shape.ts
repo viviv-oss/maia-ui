@@ -13,6 +13,18 @@ const warn = (where: string, what: string) => warnings.push(`${relative(ROOT, wh
 
 const pascal = (kebab: string) => kebab.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d/g;
+/** CSS with what may hold a literal taken out: comments, a control's own token declarations (`--sk-white: #2a2d36`)
+ *  and var() fallbacks (`var(--fader-cap, rgba(...))`), the default a token falls back to. What is left must be tokens. */
+function standingColours(css: string): string {
+  let s = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[;{\s])--[\w-]+\s*:[^;{}]*/g, '$1');
+  for (;;) {
+    const at = s.search(/var\(--[\w-]+\s*,/);
+    if (at < 0) return s;
+    let depth = 0, end = at;
+    for (; end < s.length; end++) { if (s[end] === '(') depth++; else if (s[end] === ')' && --depth === 0) break; }
+    s = s.slice(0, at) + s.slice(end + 1);
+  }
+}
 const IMPORT = /(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
 let folders = 0;
@@ -35,7 +47,7 @@ for (const group of GROUPS) {
       const path = join(dir, f);
       const text = readFileSync(path, 'utf8');
       if (f.endsWith('.css')) {
-        const hits = text.replace(/\/\*[\s\S]*?\*\//g, '').match(COLOUR);
+        const hits = standingColours(text).match(COLOUR);
         if (hits) warn(path, `${hits.length} colour literal(s), use tokens (${[...new Set(hits)].slice(0, 4).join(' ')})`);
       }
       if (/\.tsx?$/.test(f) && !f.includes('.test.') && !f.includes('.stories.')) {

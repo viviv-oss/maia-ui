@@ -20,7 +20,7 @@
 .play-orb-level { stroke: var(--orb-a); stroke-linecap: round; transition: stroke-dashoffset 60ms linear; }
 .play-orb.is-busy .play-orb-level { stroke-dashoffset: 220 !important; animation: play-orb-spin 1.2s linear infinite; transform-origin: 50% 50%; }
 .play-orb-icon { display: grid; place-items: center; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--orb-a) 60%, transparent)); }
-.play-orb-status { min-height: 1.3em; margin: 0; font-size: 13px; color: var(--ink-dim, rgba(246, 246, 243, 0.6)); text-align: center; max-width: 32ch; }
+.play-orb-status { min-height: 1.3em; margin: 0; font-size: 13px; color: var(--ink-dim); text-align: center; max-width: 32ch; }
 .play-orb-status:empty { display: none; }
 .play-orb-hint { margin: 0; font-size: 13px; color: var(--orb-ink); opacity: 0; transform: translateY(4px); transition: opacity 0.8s ease, transform 0.8s ease; pointer-events: none; text-align: center; }
 .play-orb-hint.is-shown { opacity: 0.85; transform: none; }

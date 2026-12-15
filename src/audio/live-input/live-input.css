@@ -4,7 +4,7 @@
 .live-input { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; font-size: var(--text-sm); color: var(--ink-dim); }
 .live-input.is-on {
   padding: 3px 4px 3px 11px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong);
-  background: rgba(255, 255, 255, 0.04); color: var(--ink);
+  background: var(--live-input-on, rgba(255, 255, 255, 0.04)); color: var(--ink);
 }
 .live-input.is-on.is-private { border-color: color-mix(in srgb, var(--error) 55%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
 .live-input-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); flex: none; }

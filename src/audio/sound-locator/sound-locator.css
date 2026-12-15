@@ -20,7 +20,7 @@
 .sound-locator { color: var(--ink); font-size: var(--text-sm, 13px); }
 .sound-locator-empty { margin: 8px; color: var(--ink-dim); }
 .sound-locator-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.sound-locator-row { --locate-level: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.03); }
+.sound-locator-row { --locate-level: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--sound-locator-row, rgba(255, 255, 255, 0.03)); }
 .sound-locator-row.is-muted { opacity: 0.55; }
 .sound-locator-row.is-soloed { border-color: var(--accent, var(--hairline-strong)); }
 .sound-locator-who { display: grid; min-width: 0; }
@@ -32,7 +32,7 @@
 .sound-locator-actions { grid-column: 1 / -1; display: flex; gap: 6px; }
 .sound-locator-actions button { min-height: 24px; padding: 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: transparent; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
 .sound-locator-actions button:hover { border-color: var(--hairline-hover); }
-.sound-locator-actions button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent, #7aa2ff) 22%, transparent); border-color: var(--accent, #7aa2ff); }
+.sound-locator-actions button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
 .sound-locator-footer { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--hairline); color: var(--ink-dim); font-size: 11px; }
 @media (pointer: coarse) { .sound-locate-button { min-height: 44px; } .sound-locator-actions button { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .sound-locator-fill { transition: none; } }

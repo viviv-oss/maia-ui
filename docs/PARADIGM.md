@@ -46,9 +46,14 @@ A control goes where **what it controls** says, not where an app uses it. The Di
    - When it builds on another control (a transport using the play icon), it imports that control's main file
      (`../../icons/…` or, until that control moves, `../../components/X`). It never imports another folder's internals.
 2. **Theme only.**
-   - No hex, `rgb()` or `rgba()` literals in a control's CSS. Colours are the tokens in `src/styles/tokens.css`, mixed with
-     `color-mix()`.
-   - When no token fits, add one to `tokens.css`, named for what it is (`--meter-hot`), and name it in the README.
+   - Colours are tokens. A global one from `src/styles/tokens.css` is used as it is, `var(--ink)`, with no fallback (it is
+     always set). Mix them with `color-mix()`.
+   - A control's own colour is its own token, named for what it is (`--fader-cap`, `--meter-groove`), used with its
+     default as the fallback: `background: var(--fader-cap, linear-gradient(…))`. The control keeps its look, and a brand
+     restyles it by setting the token on any ancestor. Name its tokens in its README.
+   - So a hex, `rgb()` or `rgba()` literal stands only as a token's default: a var() fallback, or a token declared at the
+     control's root (`.scale-keys { --sk-white: #2a2d36 }`). `check:shape` flags any other.
+   - A mask's colour only counts for its alpha: write `black`.
 3. **Agnostic.** No app or product names in code, comments or docs. A control says what it controls (a frequency response, a
    level, a step pattern), never which app uses it.
 4. **Accessible and calm.**

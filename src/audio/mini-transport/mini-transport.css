@@ -20,9 +20,9 @@
 .volume-pop { position: relative; display: inline-flex; }
 .volume-pop-button {
   position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
-  border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.04); color: var(--ink); cursor: pointer; padding: 0;
+  border: 1px solid var(--hairline); background: var(--volume-pop-button, rgba(255, 255, 255, 0.04)); color: var(--ink); cursor: pointer; padding: 0;
 }
-.volume-pop-button:hover, .volume-pop.is-open .volume-pop-button { border-color: var(--hairline-hover); background: rgba(255, 255, 255, 0.08); }
+.volume-pop-button:hover, .volume-pop.is-open .volume-pop-button { border-color: var(--hairline-hover); background: var(--volume-pop-button-hover, rgba(255, 255, 255, 0.08)); }
 .volume-pop-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 /* Muted: a slash through the speaker. */
 .volume-pop-mute { position: absolute; width: 22px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(-45deg); opacity: 0; }
@@ -52,7 +52,7 @@ html[data-motion="reduce"] .volume-pop-panel { animation: none; }
 }
 
 .volume-pop-mute-switch { margin-top: 8px; width: 100%; min-height: 28px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: transparent; color: var(--ink); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer; }
-.volume-pop-mute-switch[aria-pressed="true"] { background: color-mix(in srgb, var(--warn, #e0a030) 18%, transparent); border-color: var(--warn, #e0a030); }
+.volume-pop-mute-switch[aria-pressed="true"] { background: color-mix(in srgb, var(--warn) 18%, transparent); border-color: var(--warn); }
 .volume-pop-mute-switch:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 .volume-pop-panel.is-portal { position: fixed; transform: none; margin: 0; }

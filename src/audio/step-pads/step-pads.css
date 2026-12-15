@@ -29,7 +29,7 @@
   padding: 0;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--step-pad, rgba(255, 255, 255, 0.04));
   cursor: pointer;
   transition: background-color 0.08s linear, border-color 0.08s linear;
 }

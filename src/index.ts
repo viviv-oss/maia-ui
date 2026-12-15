@@ -86,6 +86,7 @@ export * from './components/SoundLocator';
 export * from './components/PanelPortal';
 export * from './components/ResizeGrip';
 export * from './components/Divider';
+export * from './components/ScrubIndex';
 export * from './components/PanelLayer';
 export * from './components/FindBar';
 export * from './components/Station';

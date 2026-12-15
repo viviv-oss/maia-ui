@@ -34,6 +34,7 @@ import { ScaleKeysSection } from './scale-keys';
 import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
 import { CaptionSection } from './caption';
+import { ScrubIndexSection } from './scrub-index';
 import { SiteFooterSection } from './site-footer';
 import { TileGridSection } from './tile-grid';
 import { TileLayoutSection } from './tile-layout';
@@ -678,6 +679,7 @@ const SECTIONS = ([
   ['PadsSection', PadsSection],
   ['ChordReadoutSection', ChordReadoutSection],
   ['CaptionSection', CaptionSection],
+  ['ScrubIndexSection', ScrubIndexSection],
   ['SiteFooterSection', SiteFooterSection],
   ['TileGridSection', TileGridSection],
   ['TileLayoutSection', TileLayoutSection],

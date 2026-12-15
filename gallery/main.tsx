@@ -35,6 +35,7 @@ import { PadsSection } from './pads';
 import { ChordReadoutSection } from './chord-readout';
 import { CaptionSection } from './caption';
 import { ScrubIndexSection } from './scrub-index';
+import { IslandSection } from './island';
 import { SiteFooterSection } from './site-footer';
 import { TileGridSection } from './tile-grid';
 import { TileLayoutSection } from './tile-layout';
@@ -680,6 +681,7 @@ const SECTIONS = ([
   ['ChordReadoutSection', ChordReadoutSection],
   ['CaptionSection', CaptionSection],
   ['ScrubIndexSection', ScrubIndexSection],
+  ['IslandSection', IslandSection],
   ['SiteFooterSection', SiteFooterSection],
   ['TileGridSection', TileGridSection],
   ['TileLayoutSection', TileLayoutSection],

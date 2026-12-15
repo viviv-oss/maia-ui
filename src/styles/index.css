@@ -79,5 +79,6 @@
 @import "./panel-grid.css";
 @import "./tile-layout.css";
 @import "./sandbox.css";
+@import "./resize-grip.css";
 @import "./panel-layer.css";
 @import "./site-footer.css";

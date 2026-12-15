@@ -1,0 +1,22 @@
+/* resize-grip.css is new in maia-ui (not in merope), on the hairline dividers of merope's prefs panes @ snapshot/flow-engine (df1621e).
+   A thin grip on a panel's edge: a short pill you can see, a wider strip you can hit (12 px, 44 under a finger). */
+.resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+.resize-grip[data-edge="top"] { top: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
+.resize-grip[data-edge="bottom"] { bottom: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
+.resize-grip[data-edge="left"] { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
+.resize-grip[data-edge="right"] { right: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
+.resize-grip-bar { display: block; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: background-color 0.15s, transform 0.15s; }
+.resize-grip:is([data-edge="top"], [data-edge="bottom"]) .resize-grip-bar { width: 40px; height: 4px; }
+.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 4px; height: 40px; }
+.resize-grip:hover .resize-grip-bar, .resize-grip:active .resize-grip-bar { background: rgba(255, 255, 255, 0.5); }
+.resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus, #8fb3ff) 40%, transparent); }
+@media (pointer: coarse) {
+  .resize-grip:is([data-edge="top"], [data-edge="bottom"]) { height: 44px; }
+  .resize-grip[data-edge="top"] { top: -22px; }
+  .resize-grip[data-edge="bottom"] { bottom: -22px; }
+  .resize-grip:is([data-edge="left"], [data-edge="right"]) { width: 44px; }
+  .resize-grip[data-edge="left"] { left: -22px; }
+  .resize-grip[data-edge="right"] { right: -22px; }
+}
+@media (prefers-reduced-motion: reduce) { .resize-grip-bar { transition: none; } }
+@media (forced-colors: active) { .resize-grip-bar { background: CanvasText; } .resize-grip:focus-visible .resize-grip-bar { background: Highlight; } }

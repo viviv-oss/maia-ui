@@ -48,6 +48,7 @@ import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { BeatPhaseSection } from './beat-phase';
 import { SandboxSection } from './sandbox';
+import { ResizeGripSection } from './resize-grip';
 import { MiniTransportSection } from './mini-transport';
 import { TransportButtonSection } from './transport-button';
 import { SoundLocatorSection } from './sound-locator';
@@ -702,6 +703,7 @@ function Gallery() {
         <MidiStatusSection />
         <BeatPhaseSection />
         <SandboxSection />
+        <ResizeGripSection />
         <MiniTransportSection />
         <TransportButtonSection />
         <SoundLocatorSection />

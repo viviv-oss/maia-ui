@@ -1,0 +1,46 @@
+// maia-ui tests for ResizeGrip and Collapsible's header actions (new in maia-ui, not in merope; on merope's prefs
+// dividers @ snapshot/flow-engine): keys grow away from the panel, ends and reset, a named separator with its value.
+import { describe, expect, test } from 'bun:test';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as ui from '../src/index';
+
+describe('gripKey', () => {
+  test('arrows away from the panel grow it, toward it shrink it; Shift moves four steps', () => {
+    expect(ui.gripKey('ArrowUp', 300, 'top', 100, 600)).toBe(316);
+    expect(ui.gripKey('ArrowDown', 300, 'top', 100, 600)).toBe(284);
+    expect(ui.gripKey('ArrowUp', 300, 'top', 100, 600, true)).toBe(364);
+    expect(ui.gripKey('ArrowRight', 300, 'right', 100, 600)).toBe(316);
+    expect(ui.gripKey('ArrowLeft', 300, 'left', 100, 600)).toBe(316);
+  });
+  test('clamped; Home and End go to the ends; Enter resets; other keys do nothing', () => {
+    expect(ui.gripKey('ArrowUp', 595, 'top', 100, 600)).toBe(600);
+    expect(ui.gripKey('Home', 300, 'top', 100, 600)).toBe(100);
+    expect(ui.gripKey('End', 300, 'top', 100, 600)).toBe(600);
+    expect(ui.gripKey('Enter', 300, 'top', 100, 600, false, 16, 400)).toBe(400);
+    expect(ui.gripKey('Enter', 300, 'top', 100, 600)).toBe(null);
+    expect(ui.gripKey('a', 300, 'top', 100, 600)).toBe(null);
+  });
+  test('a max under the min keeps the min (a very short window)', () => {
+    expect(ui.clampSize(500, 200, 150)).toBe(200);
+  });
+});
+
+describe('ResizeGrip', () => {
+  test('a focusable separator named for what it resizes, with its value', () => {
+    const html = renderToStaticMarkup(<ui.ResizeGrip label="Resize the settings" edge="top" value={400} min={200} max={700} onChange={() => {}} defaultValue={400} controls="dock" />);
+    expect(html).toContain('role="separator"');
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('aria-orientation="horizontal"');
+    expect(html).toContain('aria-label="Resize the settings"');
+    expect(html).toContain('aria-valuenow="400"');
+    expect(html).toContain('aria-controls="dock"');
+    expect(html).toContain('data-edge="top"');
+  });
+});
+
+describe('Collapsible actions', () => {
+  test('header buttons sit beside the toggle, never inside it', () => {
+    const html = renderToStaticMarkup(<ui.Collapsible title="Look" defaultOpen actions={<ui.IconButton size="sm" aria-label="Pop out">↗</ui.IconButton>}><p>x</p></ui.Collapsible>);
+    expect(html).toMatch(/<\/button><span class="collapsible-actions"><button[^>]*aria-label="Pop out"/);
+  });
+});

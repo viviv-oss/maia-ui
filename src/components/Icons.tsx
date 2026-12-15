@@ -327,3 +327,14 @@ export function CoffeeIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Music: two beamed eighth notes. For a Sound or music control. */
+export function MusicIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9 17.5V5.5l11-2v12" />
+      <circle cx="6.5" cy="17.5" r="2.5" />
+      <circle cx="17.5" cy="15.5" r="2.5" />
+    </svg>
+  );
+}

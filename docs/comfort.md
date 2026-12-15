@@ -141,3 +141,5 @@ capability tier: Auto, Full, Lite, Basic). See docs/capability.md.
 
 `MotionFullIcon`, `MotionGentleIcon` and `MotionStillIcon` draw the three amounts of motion a page can offer
 (everything moves, slow and gentle, one still picture). Use them beside the words, never instead of them.
+
+`MusicIcon` draws two beamed notes, for a Sound or music control (ozo fm's Sound sheet button).

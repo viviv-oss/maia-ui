@@ -1,6 +1,6 @@
 // maia-ui tests: markup contracts, CSS coverage and source headers. New in maia-ui (Merope has no UI tests).
 import { describe, expect, test } from 'bun:test';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as ui from '../src/index';
@@ -286,13 +286,20 @@ describe('styles', () => {
 
 describe('provenance', () => {
   test('every source file names its Merope source and tag', () => {
+    // Control folders (docs/PARADIGM.md) count too (src/lib holds helpers that were never covered); a forwarding file left at an old path ("Moved to …") doesn't.
+    const groups = ['audio', 'inputs', 'buttons', 'icons', 'layout', 'overlays', 'display', 'prefs', 'looks'];
+    const inGroups = groups.flatMap((g) => existsSync(join(root, 'src', g))
+      ? (readdirSync(join(root, 'src', g), { recursive: true }) as string[]).map((f) => `src/${g}/${f}`) : [])
+      .filter((f) => /\.(tsx?|css)$/.test(f) && !/\.(test|stories)\.tsx?$/.test(f));
     const files = [
       ...readdirSync(join(root, 'src/components')).map((f) => `src/components/${f}`),
       ...readdirSync(join(root, 'src/styles')).map((f) => `src/styles/${f}`),
+      ...inGroups,
       'src/index.ts',
     ];
     for (const f of files) {
       const head = readFileSync(join(root, f), 'utf8').split('\n').slice(0, 3).join('\n');
+      if (/^(\/\/|\/\*) Moved to /.test(head)) continue;
       expect(head, f).toContain('merope');
       expect(head, f).toContain('snapshot/flow-engine');
     }

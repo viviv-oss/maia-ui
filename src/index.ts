@@ -36,7 +36,7 @@ export * from './components/Theme';
 export * from './components/Media';
 export * from './components/SpectrumBars';
 export * from './components/PlayOrb';
-export * from './audioStats';
+export * from './lib/audioStats';
 export * from './offline';
 export * from './components/Offline';
 export * from './components/AudioStats';
@@ -113,7 +113,7 @@ export * from './components/PanelGrid';
 export * from './components/TileLayout';
 // AudioDrop (14 Dec 2026): numbered slots for your own songs, with waveforms decoded in the browser.
 export * from './components/AudioDrop';
-export * from './audioPeaks';
+export * from './lib/audioPeaks';
 // Sandbox (14 Dec 2026): undo history, A/B snapshots, the Remix bar with locks, and controls dragged out as floating widgets.
 export * from './components/Sandbox';
 export * from './components/SiteFooter';

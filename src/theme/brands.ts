@@ -2,7 +2,7 @@
 // restyles them only through tokens, never a fork. Each set below is the CSS custom properties that brand overrides on
 // top of tokens.css: colours, the Dial and Slider's fill and tip, the Divider's light, corners, control size and motion.
 // Colours come from each brand's own files: viviv from brand/TASTE.md (field, ink, sheen and notes), ozo from
-// ozo-site/brand.json (its accent and spectrum, the rounded display face), holo from holo-arsenal's gallery (its glass,
+// ozo-site/brand.json (its accent, the rounded display face) and ozo's src/app.css (its divider edge), holo from holo-arsenal's gallery (its glass,
 // ink and divider lights). Apply one with brandCss() on :root or brandStyle() on a panel.
 import type { CSSProperties } from 'react';
 
@@ -35,12 +35,13 @@ export const BRANDS: readonly BrandTokens[] = [
     },
   },
   {
-    id: 'ozo', name: 'ozo', note: 'ozo, the music studio: violet first, the spectrum ending in the amber notes, rounder and softer.',
+    id: 'ozo', name: 'ozo', note: 'ozo, the music studio: a violet accent, the holo edge (ecto, violet, pink) as its app has it, an amber tip, rounder and softer.',
     tokens: {
       '--field': '#05050a', '--ink': '#f6f6f3', '--ink-dim': 'rgba(246, 246, 243, 0.74)', '--ink-faint': 'rgba(246, 246, 243, 0.4)',
       '--accent': SHEEN.violet, '--focus': SHEEN.violet, '--live': SHEEN.cyan,
-      '--dial-arc-1': SHEEN.violet, '--dial-arc-2': SHEEN.pink, '--dial-arc-3': SHEEN.amber, '--dial-accent': SHEEN.violet,
-      '--divider-light': SHEEN.violet, '--divider-light-2': SHEEN.pink, '--divider-light-3': SHEEN.amber,
+      // the edge as ozo's app sets it (ozo src/app.css: ecto, violet, pink); the amber note lights the tip
+      '--dial-arc-1': SHEEN.cyan, '--dial-arc-2': SHEEN.violet, '--dial-arc-3': SHEEN.pink, '--dial-accent': SHEEN.violet,
+      '--divider-light': SHEEN.cyan, '--divider-light-2': SHEEN.violet, '--divider-light-3': SHEEN.pink,
       '--dial-tip': SHEEN.amber,
       '--radius-scale': '1.35', '--control-height': '34px',
       '--font': 'ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',

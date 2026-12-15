@@ -1,0 +1,56 @@
+/* HardwareSlider: new in maia-ui (not in merope), on merope's tokens @ snapshot/flow-engine (df1621e).
+   Made 15 Dec 2026: the slider made the Dial's way (studio.css has the Dial). A recessed
+   groove, a fill whose colours run along it (fixed to the groove, so a colour always sits at the same place, as on the
+   Dial's arc), a raised thumb with a lit tip, and a ring on hover or drag. Every part is a token (HardwareSlider.tsx
+   lists them); with none set it is plain: the accent on a quiet groove. */
+.hw-slider {
+  --_hs-thumb: var(--slider-thumb, 20px);
+  --_hs-h: var(--slider-height, 6px);
+  --_hs-1: var(--slider-fill-1, var(--dial-arc-1, var(--dial-accent, var(--accent))));
+  --_hs-2: var(--slider-fill-2, var(--slider-fill-1, var(--dial-arc-2, var(--dial-arc-1, var(--dial-accent, var(--accent))))));
+  --_hs-3: var(--slider-fill-3, var(--slider-fill-2, var(--slider-fill-1, var(--dial-arc-3, var(--dial-arc-2, var(--dial-arc-1, var(--dial-accent, var(--accent))))))));
+  display: grid; gap: 6px; min-width: 0; color: var(--ink);
+}
+.hw-slider.bare { gap: 0; }
+.hw-slider[data-disabled] { opacity: 0.45; }
+.hw-slider-groove { position: relative; height: var(--_hs-thumb); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: var(--radius-pill); }
+.hw-slider-groove[data-dragging] { cursor: grabbing; }
+.hw-slider[data-disabled] .hw-slider-groove { cursor: default; }
+.hw-slider-groove:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* the groove: recessed, like the Dial's track */
+.hw-slider-groove::before { content: ''; position: absolute; left: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); right: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2);
+  top: calc(50% - var(--_hs-h) / 2); height: var(--_hs-h); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 10%, var(--field)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05); }
+/* the fill: one gradient the groove's length, clipped to the value, glowing like the Dial's arc */
+.hw-slider-fill { position: absolute; left: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); right: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2);
+  top: calc(50% - var(--_hs-h) / 2); height: var(--_hs-h); border-radius: var(--radius-pill); pointer-events: none;
+  background: linear-gradient(90deg, var(--_hs-1), var(--_hs-2) 50%, var(--_hs-3));
+  clip-path: inset(0 calc((1 - var(--_hs-hi)) * (100% - var(--_hs-h))) 0 calc(var(--_hs-lo) * (100% - var(--_hs-h))) round var(--radius-pill));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--_hs-2) 55%, transparent)); transition: clip-path 0.08s linear; }
+/* the thumb: the Dial's raised face, small */
+.hw-slider-thumb { position: absolute; top: 0; left: calc(var(--_hs-t) * (100% - var(--_hs-thumb))); width: var(--_hs-thumb); height: var(--_hs-thumb); border-radius: 50%;
+  border: 1px solid var(--hairline-soft); pointer-events: none; transition: left 0.08s linear, border-color 0.15s;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)), var(--field);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.45); }
+.hw-slider-groove:hover .hw-slider-thumb, .hw-slider-groove[data-dragging] .hw-slider-thumb { border-color: color-mix(in srgb, var(--_hs-2) 45%, var(--hairline-soft)); }
+.hw-slider-tip { position: absolute; left: calc(50% - 1px); top: 26%; width: 2px; height: 48%; border-radius: 2px; opacity: 0.85;
+  background: var(--slider-tip, var(--dial-tip, var(--ink))); box-shadow: var(--slider-tip-glow, var(--dial-tip-glow, none)); }
+/* the ring: none unless a brand sets --slider-ring (or --dial-ring) */
+.hw-slider-thumb::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; padding: var(--slider-ring-width, var(--dial-ring-width, 1.5px));
+  background: var(--slider-ring, var(--dial-ring, none)); opacity: 0; transition: opacity 0.2s ease;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.hw-slider-groove:is(:hover, :focus-visible, [data-dragging]) .hw-slider-thumb::before { opacity: 1; }
+
+/* vertical: the groove stands up; the fill's colours run bottom to top */
+.hw-slider.vertical { justify-items: center; grid-template-rows: auto 1fr; height: var(--slider-length, 160px); }
+.hw-slider.vertical .hw-slider-groove { width: var(--_hs-thumb); height: 100%; }
+.hw-slider.vertical .hw-slider-groove::before, .hw-slider.vertical .hw-slider-fill { left: calc(50% - var(--_hs-h) / 2); right: auto; width: var(--_hs-h); height: auto;
+  top: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); bottom: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); }
+.hw-slider.vertical .hw-slider-fill { background: linear-gradient(0deg, var(--_hs-1), var(--_hs-2) 50%, var(--_hs-3));
+  clip-path: inset(calc((1 - var(--_hs-hi)) * (100% - var(--_hs-h))) 0 calc(var(--_hs-lo) * (100% - var(--_hs-h))) 0 round var(--radius-pill)); }
+.hw-slider.vertical .hw-slider-thumb { left: 0; top: auto; bottom: calc(var(--_hs-t) * (100% - var(--_hs-thumb))); transition: bottom 0.08s linear, border-color 0.15s; }
+.hw-slider.vertical .hw-slider-tip { left: 26%; top: calc(50% - 1px); width: 48%; height: 2px; }
+.hw-slider.vertical .slider-head { display: grid; justify-items: center; gap: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .hw-slider-fill, .hw-slider-thumb, .hw-slider-thumb::before { transition: none; } }
+html[data-motion="reduce"] :is(.hw-slider-fill, .hw-slider-thumb, .hw-slider-thumb::before) { transition: none; }

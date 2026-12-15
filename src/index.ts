@@ -113,3 +113,5 @@ export * from './audioPeaks';
 // Sandbox (14 Dec 2026): undo history, A/B snapshots, the Remix bar with locks, and controls dragged out as floating widgets.
 export * from './components/Sandbox';
 export * from './components/SiteFooter';
+// HardwareSlider (15 Dec 2026): the universal slider made the Dial's way; <Slider look="hardware"> draws it.
+export * from './components/HardwareSlider';

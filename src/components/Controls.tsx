@@ -8,6 +8,7 @@ import { useEffectLayer, useReducedMotion } from './Effects';
 import { ChevronUpIcon, SearchIcon } from './Icons';
 import { PanelPortal } from './PanelPortal';
 import { inside } from '../inside';
+import { HardwareSlider } from './HardwareSlider';
 
 export interface ToggleProps {
   label: string;
@@ -51,6 +52,11 @@ export interface SliderProps {
   /** Hide the label row (the slider is still named). */
   hideLabel?: boolean;
   disabled?: boolean;
+  /** 'line' (default): Merope's hairline slider on a native range. 'hardware': the slider made the Dial's way (a glowing
+   *  fill along a recessed groove, a raised thumb), drawn by HardwareSlider; `effects` doesn't apply to it. */
+  look?: 'line' | 'hardware';
+  /** Hardware look: fill from this value instead of from min (a pan, a detune). */
+  origin?: number;
   /** Effect layer on the fill while dragged (needs an EffectsProvider). Default true. */
   effects?: boolean;
 }
@@ -86,7 +92,16 @@ export function Slider({
   hideLabel = false,
   disabled,
   effects = true,
+  look = 'line',
+  origin,
 }: SliderProps) {
+  if (look === 'hardware') return <HardwareSlider label={label} value={value} min={min} max={max} step={step} display={display} onChange={onChange}
+    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} origin={origin} />;
+  return <LineSlider label={label} value={value} min={min} max={max} step={step} display={display} onChange={onChange}
+    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} effects={effects} />;
+}
+
+function LineSlider({ label, value, min, max, step = 0.05, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, effects = true }: SliderProps) {
   const fine = useRef<{ at: number; v: number; size: number } | null>(null);
   const host = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(false);

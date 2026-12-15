@@ -48,6 +48,7 @@ import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { BeatPhaseSection } from './beat-phase';
 import { SandboxSection } from './sandbox';
+import { SliderSection } from './slider';
 import { ResizeGripSection } from './resize-grip';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from './mini-transport';
@@ -698,6 +699,7 @@ function Gallery() {
         <ChangeConfirmSection />
         <TourSection />
         <DialSection />
+        <SliderSection />
         <AudioDropSection />
         <FindBarSection />
         <LiveInputSection />

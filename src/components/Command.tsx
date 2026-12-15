@@ -401,7 +401,9 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
   const nextOf = sides[(sides.indexOf(side) + 1) % sides.length];
   const nextSide = () => onSide(nextOf);
   const toggleFull = () => onState(state === 'full' ? 'open' : 'full');
-  const pos: CSSProperties = live ? { left: live.x, top: live.y } : side === 'floating' && at ? { left: at.x, top: at.y } : {};
+  const pos: CSSProperties = live ? { left: live.x, top: live.y } : side === 'floating' && at
+    // a saved spot is kept on screen live (a layout saved on a desktop, then opened on a phone or after a rotation)
+    ? { left: `clamp(0px, ${at.x}px, calc(100vw - 160px))`, top: `clamp(0px, ${at.y}px, calc(100dvh - 44px))` } : {};
   const collapsed = state === 'tab';
   const fold = () => onState(collapsed ? 'open' : 'tab');
   // tooltips open away from the edge the panel sits on

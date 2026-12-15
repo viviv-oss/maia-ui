@@ -271,6 +271,9 @@ export interface DockDeckProps {
   /** A way to the app's library of panels (a SidePanel of launchers): a ☰ button in each zone's bar opens it, and the
    *  stack-or-tabs button then shows ⧉ / ▤ so the two never look alike. */
   library?: { label: string; onOpen: () => void };
+  /** Write --dock-reserve and --dock-reserve-right for the page to keep room (default true). Pass false for overlay
+   *  panels that never move the page (PanelLayer's rule); a drag never changes the reserve either way. */
+  reserve?: boolean;
   children?: ReactNode;
 }
 
@@ -278,7 +281,7 @@ const ZONE_SIDES = DOCK_SIDES.filter((s) => s !== 'floating' && s !== 'panel');
 
 /** The deck: zones for each edge and corner, the idle fade, the show-all and clean keys, and the peek button. */
 const INK: readonly string[] = ['var(--ink)'];
-export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', dissolveColors = INK, library, children }: DockDeckProps) {
+export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, keys = { all: 'h', clean: 'Shift+h' }, peekLabel = 'Panels', dissolveColors = INK, library, reserve = true, children }: DockDeckProps) {
   const store = useMemo(() => dockDeck(storageKey), [storageKey]);
   useEffect(() => { store.setPage(page); }, [store, page]);
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
@@ -323,8 +326,11 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
   const off = s.hidden || s.clean;
   useEffect(() => {
     const el = root.current, html = typeof document === 'undefined' ? null : document.documentElement;
-    if (!el || !html) return;
+    if (!el || !html || !reserve) return;
     const measure = () => {
+      // a panel lifted out of its zone mid-drag would shrink the zone and move the page under the pointer: hold still
+      // until it lands (the drop measures again)
+      if (el.querySelector('[data-dragging]')) return;
       const r = off ? { bottom: 0, right: 0 } : dockReserve([...el.querySelectorAll<HTMLElement>('.dock-zone')].map((z) => ({ side: z.dataset.side as DockSide, rect: z.getBoundingClientRect() })), innerWidth, innerHeight);
       html.style.setProperty('--dock-reserve', `${r.bottom}px`);
       html.style.setProperty('--dock-reserve-right', `${r.right}px`);
@@ -334,7 +340,7 @@ export function DockDeck({ page, storageKey = 'maia.dock.v1', idleMs = 6000, key
     for (const z of el.querySelectorAll('.dock-zone, .dock-zone-body')) ro?.observe(z);
     addEventListener('resize', measure);
     return () => { ro?.disconnect(); removeEventListener('resize', measure); html.style.removeProperty('--dock-reserve'); html.style.removeProperty('--dock-reserve-right'); };
-  }, [off]);
+  }, [off, reserve]);
 
   const layout = pageLayout(s, page);
   // One stable ref callback per zone. An inline callback is called again (with null, then the element) on every

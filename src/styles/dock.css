@@ -3,15 +3,17 @@
 
 .dock-deck { position: fixed; inset: 0; pointer-events: none; z-index: 72; }
 .dock-zone, .dock-float, .dock-peek { pointer-events: auto; }
-.dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); min-width: 0; }
+.dock-zone { position: fixed; display: flex; flex-direction: column; gap: var(--space-2, 8px); max-height: calc(100vh - 16px); min-width: 0;
+  max-height: calc(100dvh - var(--layer-top, 8px) - var(--layer-bottom, 8px)); }
+/* Inside a PanelLayer, zones keep to its safe region (--layer-*: the band, the bar, notches, the keyboard); 8 px otherwise. */
 .dock-zone:not([data-count]):not(:has(.dock-panel)) { display: none; }
-.dock-zone[data-side="left"] { left: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
-.dock-zone[data-side="right"] { right: 8px; top: 8px; bottom: 8px; width: min(360px, calc(100vw - 16px)); }
-.dock-zone[data-side="bottom"] { left: 8px; right: 8px; bottom: 8px; }
-.dock-zone[data-side="top-left"] { left: 8px; top: 8px; }
-.dock-zone[data-side="top-right"] { right: 8px; top: 8px; align-items: flex-end; }
-.dock-zone[data-side="bottom-left"] { left: 8px; bottom: 8px; flex-direction: column-reverse; }
-.dock-zone[data-side="bottom-right"] { right: 8px; bottom: 8px; flex-direction: column-reverse; align-items: flex-end; }
+.dock-zone[data-side="left"] { left: var(--layer-left, 8px); top: var(--layer-top, 8px); bottom: var(--layer-bottom, 8px); width: min(360px, calc(100vw - var(--layer-left, 8px) - var(--layer-right, 8px))); }
+.dock-zone[data-side="right"] { right: var(--layer-right, 8px); top: var(--layer-top, 8px); bottom: var(--layer-bottom, 8px); width: min(360px, calc(100vw - var(--layer-left, 8px) - var(--layer-right, 8px))); }
+.dock-zone[data-side="bottom"] { left: var(--layer-left, 8px); right: var(--layer-right, 8px); bottom: var(--layer-bottom, 8px); }
+.dock-zone[data-side="top-left"] { left: var(--layer-left, 8px); top: var(--layer-top, 8px); }
+.dock-zone[data-side="top-right"] { right: var(--layer-right, 8px); top: var(--layer-top, 8px); align-items: flex-end; }
+.dock-zone[data-side="bottom-left"] { left: var(--layer-left, 8px); bottom: var(--layer-bottom, 8px); flex-direction: column-reverse; }
+.dock-zone[data-side="bottom-right"] { right: var(--layer-right, 8px); bottom: var(--layer-bottom, 8px); flex-direction: column-reverse; align-items: flex-end; }
 /* a SidePanel open at the right edge (--side-reserve): the right-hand zones and the peek move over beside it */
 .dock-zone:is([data-side="right"], [data-side="top-right"], [data-side="bottom-right"]) { margin-right: var(--side-reserve, 0px); }
 .dock-zone[data-side="bottom"] { margin-right: var(--side-reserve, 0px); }
@@ -54,7 +56,7 @@
 .dock-deck[data-clean] .dock-zone, .dock-deck[data-clean] .dock-float { display: none; }
 .dock-zone, .dock-float { transition: opacity 0.35s var(--ease, ease); }
 
-.dock-peek { position: fixed; right: calc(10px + var(--side-reserve, 0px)); bottom: 10px; height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
+.dock-peek { position: fixed; right: calc(max(10px, var(--layer-right, 10px)) + var(--side-reserve, 0px)); bottom: max(10px, var(--layer-bottom, 10px)); height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
 @media (max-width: 700px) { .dock-peek { height: 44px; min-width: 44px; } }
 .dock-peek:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* fully collapsed (every panel hidden): the peek bubble gets a still, soft glow in the app's hue. --dock-glow and

@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { ChevronUpIcon, CloseIcon } from './Icons';
 import type { Tone } from './Forms';
 import { placePanel } from './PanelPortal';
+import { inside } from '../inside';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -243,8 +244,7 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
   useEffect(() => {
     // Outside press / resize closes. Skip window `blur` — stream iframe focus was dismissing before apply.
     const down = (e: Event) => {
-      const t = e.target as Node;
-      if (!box.current?.contains(t) && !anchor?.current?.contains(t)) close.current();
+      if (!inside(e, box.current, anchor?.current)) close.current();
     };
     const onResize = () => close.current();
     addEventListener('pointerdown', down, true);

@@ -4,6 +4,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { CheckIcon, ChevronUpIcon, CopyIcon } from './Icons';
 import { useFinding } from './FindBar';
+import { inside } from '../inside';
 
 export function Keycap({ children }: { children: ReactNode }) {
   return <kbd className="keycap">{children}</kbd>;
@@ -91,7 +92,7 @@ export function Collapsible({ title, meta, defaultOpen = false, open: openProp, 
   useEffect(() => {
     if (!closeOnOutside || !open) return;
     const away = (e: PointerEvent) => {
-      if (root.current?.contains(e.target as Node)) return;
+      if (inside(e, root.current)) return;
       if (openProp === undefined) setOwn(false);
       onOpenChange?.(false);
     };

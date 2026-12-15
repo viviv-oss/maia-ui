@@ -14,6 +14,7 @@ import { PlayButton } from './Chrome';
 import { keyStep, Slider } from './Controls';
 import { VolumeIcon } from './Icons';
 import { PanelPortal } from './PanelPortal';
+import { inside } from '../inside';
 
 /** "Muted" at zero, else a whole percentage. */
 export const volumeWords = (v: number): string => (v <= 0 ? 'Muted' : `${Math.round(Math.min(1, v) * 100)}%`);
@@ -57,7 +58,7 @@ export function VolumePopover({ value, onChange, step = 0.05, defaultValue = 0.8
   const words = muted ? 'Muted' : volumeWords(value);
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => { const t = e.target as Node; if (host.current && !host.current.contains(t) && !panelEl.current?.contains(t)) setOpen(false); };
+    const down = (e: PointerEvent) => { if (host.current && !inside(e, host.current, panelEl.current)) setOpen(false); };
     addEventListener('pointerdown', down, true);
     return () => removeEventListener('pointerdown', down, true);
   }, [open]);

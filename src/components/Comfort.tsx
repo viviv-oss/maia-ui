@@ -14,6 +14,7 @@ import { Segmented, Slider, Toggle } from './Controls';
 import { BoltIcon, ComfortIcon } from './Icons';
 import { IconButton } from './Buttons';
 import { CapabilityControl } from './Capability';
+import { inside } from '../inside';
 
 const subscribe = (f: () => void) => {
   const a = subscribeComfort(f);
@@ -188,7 +189,7 @@ export function ComfortMenu({ sounds = false, weight = false, align = 'end', up 
   useEffect(() => {
     if (!open) return;
     panel.current?.querySelector<HTMLElement>('button')?.focus();
-    const down = (e: Event) => { const t = e.target as Node; if (!wrap.current?.contains(t) && !panel.current?.contains(t)) setOpen(false); };
+    const down = (e: Event) => { if (!inside(e, wrap.current, panel.current)) setOpen(false); };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
     addEventListener('pointerdown', down, true);
     addEventListener('keydown', key);

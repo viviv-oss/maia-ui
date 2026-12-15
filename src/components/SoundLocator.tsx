@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { PanelPortal } from './PanelPortal';
 import { transportMeter } from './TransportButton';
+import { inside } from '../inside';
 
 export interface LocatorRow {
   id: string;
@@ -107,7 +108,7 @@ export function SoundLocatePopover({ count, direction = 'down', onOpen, classNam
   const id = useId();
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => { const t = e.target as Node; if (host.current && !host.current.contains(t) && !panel.current?.contains(t)) setOpen(false); };
+    const down = (e: PointerEvent) => { if (host.current && !inside(e, host.current, panel.current)) setOpen(false); };
     addEventListener('pointerdown', down, true);
     return () => removeEventListener('pointerdown', down, true);
   }, [open]);

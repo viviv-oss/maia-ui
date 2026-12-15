@@ -4,6 +4,7 @@
 // (a larger icon and the longer description). Not a native select, so the icons can be seen; for plain text options use Select.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronUpIcon } from './Icons';
+import { inside } from '../inside';
 
 export interface IconOption {
   value: string;
@@ -73,7 +74,7 @@ export function IconSelect({ label, value, options, onChange, preview, placehold
   // A click or tap outside closes the list.
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const away = (e: PointerEvent) => { if (!inside(e, root.current)) setOpen(false); };
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
   }, [open]);

@@ -7,6 +7,7 @@ import { ChevronUpIcon, CloseIcon, NextIcon, PreviousIcon } from './Icons';
 import { IconButton, PillButton, PrimaryButton } from './Buttons';
 import { Segmented } from './Controls';
 import { Keycap, Meter } from './Extras';
+import { inside } from '../inside';
 
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 3;
@@ -93,7 +94,7 @@ export function OverflowMenu({ children, label = 'More', down = false, className
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!more) return;
-    const close = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
+    const close = (e: Event) => { if (!inside(e, menu.current)) setMore(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMore(false); } };
     addEventListener('pointerdown', close, true);
     addEventListener('keydown', esc, true);

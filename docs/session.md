@@ -5,6 +5,9 @@ down) and a track header that also heads ClipLanes' lanes, so one song can be sh
 timeline. Brand-neutral: colours come from `--track-N` or the app (`--slot`); the grid never keeps time itself, the
 app passes each slot's state.
 
+Inspired by Ableton Live's Session View (2001), the clip-launch grid many music tools now share: the pattern only, no
+code, names or artwork of theirs.
+
 ## SessionGrid
 
 ```tsx

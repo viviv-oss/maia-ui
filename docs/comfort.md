@@ -136,3 +136,8 @@ Mark an app's decoration with these attributes instead of writing its own media 
 
 `<ComfortPanel weight />`, `<ComfortMenu weight />` and `<ComfortControls weight />` add the Page weight row (the
 capability tier: Auto, Full, Lite, Basic). See docs/capability.md.
+
+## Motion icons
+
+`MotionFullIcon`, `MotionGentleIcon` and `MotionStillIcon` draw the three amounts of motion a page can offer
+(everything moves, slow and gentle, one still picture). Use them beside the words, never instead of them.

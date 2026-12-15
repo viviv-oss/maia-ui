@@ -238,3 +238,15 @@ describe('captions', () => {
     expect(html).toContain('<small class="captioned-word" aria-hidden="true">Lock</small>');
   });
 });
+
+describe('motion icons', () => {
+  test('draws full, gentle and still as line glyphs', async () => {
+    const { MotionFullIcon, MotionGentleIcon, MotionStillIcon } = await import('../src');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    for (const I of [MotionFullIcon, MotionGentleIcon, MotionStillIcon]) {
+      const svg = renderToStaticMarkup(<I size={20} />);
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('width="20"');
+    }
+  });
+});

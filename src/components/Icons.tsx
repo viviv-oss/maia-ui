@@ -190,6 +190,34 @@ export function BoltIcon(props: IconProps) {
   );
 }
 
+/** Motion, three steps (how much a page's pictures move): full is a wave with motion lines, gentle one slow wave,
+ *  still a level line. Pairs with Comfort's choices; new in maia-ui. */
+export function MotionFullIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.5 12c2-4.2 4-4.2 6 0s4 4.2 6 0 3-4.2 5 0" />
+      <path d="M4.5 6.5h3M16.5 17.5h3" />
+    </svg>
+  );
+}
+
+export function MotionGentleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.5 12c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0" />
+    </svg>
+  );
+}
+
+export function MotionStillIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 12h16" />
+      <circle cx="12" cy="12" r="1.4" />
+    </svg>
+  );
+}
+
 /** A flask: experimental pieces (the Experimental switch). New in maia-ui. */
 export function FlaskIcon(props: IconProps) {
   return (

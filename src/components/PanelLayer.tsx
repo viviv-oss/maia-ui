@@ -420,7 +420,7 @@ export interface FloatPanelProps {
   className?: string;
   /** On a phone, join the shared bottom sheet (default true). false: a small widget that stays floating. */
   sheet?: boolean;
-  /** A slim 28 px header (44 px still to touch): for small widgets, a dial or a single control. */
+  /** A slim 32 px header (44 px still to touch): for small widgets, a dial or a single control. */
   compact?: boolean;
   /** Called after the panel closes (its close button or Escape): "back to the dock". */
   onClose?: () => void;
@@ -428,7 +428,7 @@ export interface FloatPanelProps {
 }
 
 const THRESHOLD = 6;
-const COMPACT_H = 28;
+const COMPACT_H = 32;
 
 export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = { w: 200, h: 120 }, docks = ['left', 'right', 'bottom'], closable = true, tools, className, sheet = true, compact = false, onClose, children }: FloatPanelProps) {
   const ctx = useContext(Ctx);

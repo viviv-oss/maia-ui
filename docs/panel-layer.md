@@ -45,7 +45,7 @@ The layer writes the region to `--layer-top`, `--layer-right`, `--layer-bottom` 
   - `crowded` and `onCrowded`: see "Fold before overlap" above.
 - **`FloatPanel`:**
   - `sheet={false}`: keeps a small widget floating on a phone instead of joining the sheet.
-  - `compact`: a 28 px header for a dial or a single control. It is still 44 px to touch.
+  - `compact`: a 32 px header for a dial or a single control. It is still 44 px to touch. Its close button keeps a 32 px hit area like every panel's, with the round backing drawn smaller inside it.
   - `onClose`: called after the close button or Escape. Use it for "back to the dock".
   - `docks={[]}`: float only.
 - **`usePanels().open(id, { x, y })`:** opens a panel where the pointer let go, at its size. The newest gives way.

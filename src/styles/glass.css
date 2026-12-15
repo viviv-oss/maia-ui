@@ -142,9 +142,29 @@
   gap: var(--space-4, 16px);
   width: 100%;
   min-width: 0;
-  /* a little room on the switch side, so the switch never sits on a panel's border */
-  padding: 10px var(--space-1, 4px) 10px 0;
+  /* capped, so the switch stays near its words on a wide panel; even room on both sides, so neither the words nor the
+     switch sit on a panel's border */
+  max-width: var(--toggle-row-max, 480px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px var(--space-3, 12px);
+  /* a row of its own, not the page's button look (pages without maia's reset style every button) */
+  border: 1px solid transparent;
+  border-radius: var(--radius-row, 10px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: left;
+  cursor: pointer;
+}
+
+.toggle-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.toggle-row:focus-visible {
+  outline: 2px solid var(--focus, #8fb3ff);
+  outline-offset: -2px;
 }
 
 .toggle-copy {

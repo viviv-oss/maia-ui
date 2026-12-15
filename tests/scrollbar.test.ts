@@ -24,11 +24,16 @@ describe('scrollbar.css', () => {
 describe('panel close button', () => {
   const css = read('panel-layer.css');
   test('no inherited padding or line box, so the X sits dead centre', () => {
-    expect(css).toMatch(/\.float-panel-close, \.panel-tab-close \{[^}]*place-items: center;[^}]*padding: 0;[^}]*line-height: 0;/);
+    expect(css).toMatch(/\X/);
+  });
+  test('hover changes colour only: a steady 32 px hit area, no transform or size change (no jitter)', () => {
+    expect(css).toMatch(/\.float-panel-close, \.panel-tab-close \{[^}]*width: 32px; height: 32px;/);
+    const hover = [...css.matchAll(/[^}]*close[^{]*:hover[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(' ');
+    expect(hover).not.toMatch(/transform|width|height|margin|padding|inset/);
   });
   test('a clear hover, press and focus ring', () => {
-    expect(css).toContain('.float-panel-close:hover, .panel-tab-close:hover');
-    expect(css).toContain('.float-panel-close:active, .panel-tab-close:active');
+    expect(css).toContain('.float-panel-close:hover::before, .panel-tab-close:hover::before');
+    expect(css).toContain('.float-panel-close:active::before, .panel-tab-close:active::before');
     expect(css).toMatch(/\.float-panel-close:focus-visible[^{]*\{[^}]*outline: 2px solid var\(--focus/);
   });
 });

@@ -72,3 +72,11 @@ describe('rings and hovers that a host page cannot spoil', () => {
     expect(css('resize-grip.css')).toContain('.resize-grip:focus-visible { outline: none; }');
   });
 });
+
+describe('drag-out grip', () => {
+  test('hover lights the dots with no box behind them, and its ring is inset', () => {
+    const css = readFileSync(new URL('../src/styles/sandbox.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.drag-out-grip:hover, \.drag-out-grip:active \{[^}]*background: none/);
+    expect(css).toContain('.drag-out-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px;');
+  });
+});

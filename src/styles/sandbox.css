@@ -15,9 +15,13 @@
   background: none; color: var(--ink-faint); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; flex: none;
 }
 .drag-out-grip svg { fill: currentColor; }
-.drag-out-grip:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+/* hover lights the dots, no box behind them (a box got cut by the row it sits in); never a host page's button fill */
+.drag-out-grip:hover, .drag-out-grip:active { color: var(--drag-out-grip-hover, var(--ink)); background: none; box-shadow: none; }
+.drag-out-grip svg { transition: transform 0.15s ease; }
+.drag-out-grip:hover svg { transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .drag-out-grip svg { transition: none; } .drag-out-grip:hover svg { transform: none; } }
 .drag-out-grip:active { cursor: grabbing; }
-.drag-out-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
+.drag-out-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; color: var(--ink); } /* inset: rows clip */
 .drag-out-ghost {
   position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -120%); padding: 4px 10px;
   border-radius: var(--radius-pill); background: var(--glass-strong); border: 1px solid var(--accent); color: var(--ink);

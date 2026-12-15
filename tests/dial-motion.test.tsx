@@ -3,13 +3,16 @@
 // hand, the glow is no per-move filter, and a control re-renders only when what it shows changes.
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as ui from '../src/index';
 
 const noop = () => {};
-const read = (f: string) => readFileSync(join(import.meta.dir, '../src/styles', f), 'utf8');
+/** A stylesheet with its relative @imports inlined, so rules split into a control's folder (docs/PARADIGM.md) still count. */
+const inlined = (path: string): string => readFileSync(path, 'utf8')
+  .replace(/@import "(\.{1,2}\/[^"]+)";/g, (_, rel: string) => inlined(join(dirname(path), rel)));
+const read = (f: string) => inlined(join(import.meta.dir, '../src/styles', f));
 const studio = read('studio.css');
 const hw = read('hardware-slider.css');
 /** Every declaration block whose selector mentions `part`, as "selector { body }". */

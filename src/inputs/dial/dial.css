@@ -1,0 +1,40 @@
+/* Dial and DialField: split out of studio.css (15 Dec 2026, docs/PARADIGM.md). Built here, not in Merope; style source merope
+   src/styles/prefs.css @ snapshot/flow-engine (df1621e). */
+/* Dial: a raised face inside a glowing arc (14 Dec 2026). --dial-accent colours one, or a group of them. */
+.dial { position: relative; display: grid; place-items: center; flex: none; border-radius: 50%; color: var(--ink); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.dial[data-dragging] { cursor: grabbing; }
+.dial[data-disabled] { opacity: 0.45; cursor: default; }
+.dial:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.dial svg { position: absolute; inset: 0; }
+.dial-track, .dial-fill { fill: none; stroke-width: 3; stroke-linecap: round; }
+.dial-track { stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
+/* One value turns the whole dial (15 Dec 2026, "the indicator moves a little faster than the fill catches up"):
+   --dial-t (0 to 1) sits on the dial; the fill's dash and the tick's turn both read it, and nothing on them transitions,
+   so they always land in the same frame. --dial-t itself eases 100ms (registered, so it can) only for a jump nobody is
+   making by hand, a preset or a remix: never while the dial is hovered, focused, dragged or streaming (data-live, set by
+   useLiveMark), and never with reduced motion. The glow is a wide, faint copy of the arc under it, not a drop-shadow
+   filter, so nothing re-filters per move. The fill fades out right at zero, where a round cap would leave a dot. */
+@property --dial-t { syntax: '<number>'; inherits: true; initial-value: 0; }
+.dial { transition: --dial-t 100ms var(--ease); }
+.dial:is(:hover, :focus, [data-dragging], [data-live]) { transition: none; }
+.dial-fill, .dial-glow { fill: none; stroke-linecap: round; stroke-dasharray: calc(var(--dial-t) * var(--dial-sweep)) var(--dial-round); }
+.dial-fill { stroke: var(--dial-accent, var(--accent)); opacity: clamp(0, (var(--dial-t) - 0.002) * 100000, 1); }
+.dial-glow { stroke: var(--dial-accent, var(--accent)); stroke-width: 7; opacity: clamp(0, (var(--dial-t) - 0.002) * 100000, 0.22); }
+.dial-face { position: absolute; inset: 17%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 1px solid var(--hairline-soft);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--field); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); transition: border-color 0.15s; }
+.dial:hover .dial-face { border-color: color-mix(in srgb, var(--dial-accent, var(--accent)) 45%, var(--hairline-soft)); }
+.dial-tick { position: absolute; inset: 0; pointer-events: none; transform: rotate(calc(-135deg + var(--dial-t) * 270deg)); }
+.dial-tick::after { content: ''; position: absolute; top: 12px; left: calc(50% - 1px); width: 2px; height: 6px; border-radius: 2px; background: var(--dial-tip, var(--ink)); box-shadow: var(--dial-tip-glow, none); opacity: 0.85; }
+/* a brand's dial (every part a token, the plain dial unchanged): --dial-arc-1..3 run colours along the value arc (the
+   SVG gradient), --dial-tip and --dial-tip-glow light the indicator, --dial-ring draws a ring shown on hover or drag */
+.dial::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; padding: var(--dial-ring-width, 1.5px); background: var(--dial-ring, none);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+.dial:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dial, .dial::before { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.dial, .dial::before) { transition: none; }
+.dial-field { display: inline-flex; align-items: center; gap: 10px; }
+.dial-field-text { display: grid; gap: 2px; min-width: 46px; line-height: 1.15; }
+.dial-field-text b { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.dial-field-text small { font-size: 11.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dial-field[data-disabled] .dial-field-text { opacity: 0.5; }

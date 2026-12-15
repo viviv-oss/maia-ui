@@ -2,13 +2,17 @@
 // roles, names and states a screen reader or a keyboard depends on.
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as ui from '../src/index';
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 const noop = () => {};
 const root = join(import.meta.dir, '..');
+
+/** A stylesheet with its relative @imports inlined, so rules split into a control's folder (docs/PARADIGM.md) still count. */
+const inlined = (path: string): string => readFileSync(path, 'utf8')
+  .replace(/@import "(\.{1,2}\/[^"]+)";/g, (_, rel: string) => inlined(join(dirname(path), rel)));
 
 describe('forms', () => {
   test('Tabs is a tablist with one selected, roving tabindex and a linked panel', () => {
@@ -449,7 +453,7 @@ describe('Segmented and Toggle rows (6 Dec 2026 padding fix)', () => {
 });
 
 describe('a brand dial, through tokens only', () => {
-  const css = readFileSync(join(import.meta.dir, '../src/styles/studio.css'), 'utf8');
+  const css = inlined(join(import.meta.dir, '../src/styles/studio.css'));
   test('the value arc is painted by a gradient of --dial-arc-1..3, each falling back to the accent', () => {
     const out = renderToStaticMarkup(<ui.Dial label="Drive" value={40} onChange={() => {}} />);
     const id = out.match(/<linearGradient id="([^"]+)"/)?.[1];

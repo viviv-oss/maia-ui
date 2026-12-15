@@ -1,5 +1,9 @@
 /* maia-ui studio, built here, not in Merope: settings shell, knob, fader, control grid, column list, block queue,
    now bar. Style source: merope src/styles/prefs.css + player.css @ snapshot/flow-engine (df1621e). Tokens only. */
+/* Split out (15 Dec 2026, docs/PARADIGM.md); imported here so this file still brings in every rule it did. */
+@import "../inputs/dial/dial.css";
+@import "../audio/knob/knob.css";
+@import "../audio/fader/fader.css";
 
 /* Settings shell ------------------------------------------------------------ */
 
@@ -133,103 +137,6 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
 
 .pane-group .xy-field { aspect-ratio: 16 / 10; margin-top: 8px; }
 .pane-row { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
-
-/* Dial: a raised face inside a glowing arc (14 Dec 2026). --dial-accent colours one, or a group of them. */
-.dial { position: relative; display: grid; place-items: center; flex: none; border-radius: 50%; color: var(--ink); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.dial[data-dragging] { cursor: grabbing; }
-.dial[data-disabled] { opacity: 0.45; cursor: default; }
-.dial:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.dial svg { position: absolute; inset: 0; }
-.dial-track, .dial-fill { fill: none; stroke-width: 3; stroke-linecap: round; }
-.dial-track { stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
-/* One value turns the whole dial (15 Dec 2026, "the indicator moves a little faster than the fill catches up"):
-   --dial-t (0 to 1) sits on the dial; the fill's dash and the tick's turn both read it, and nothing on them transitions,
-   so they always land in the same frame. --dial-t itself eases 100ms (registered, so it can) only for a jump nobody is
-   making by hand, a preset or a remix: never while the dial is hovered, focused, dragged or streaming (data-live, set by
-   useLiveMark), and never with reduced motion. The glow is a wide, faint copy of the arc under it, not a drop-shadow
-   filter, so nothing re-filters per move. The fill fades out right at zero, where a round cap would leave a dot. */
-@property --dial-t { syntax: '<number>'; inherits: true; initial-value: 0; }
-.dial { transition: --dial-t 100ms var(--ease); }
-.dial:is(:hover, :focus, [data-dragging], [data-live]) { transition: none; }
-.dial-fill, .dial-glow { fill: none; stroke-linecap: round; stroke-dasharray: calc(var(--dial-t) * var(--dial-sweep)) var(--dial-round); }
-.dial-fill { stroke: var(--dial-accent, var(--accent)); opacity: clamp(0, (var(--dial-t) - 0.002) * 100000, 1); }
-.dial-glow { stroke: var(--dial-accent, var(--accent)); stroke-width: 7; opacity: clamp(0, (var(--dial-t) - 0.002) * 100000, 0.22); }
-.dial-face { position: absolute; inset: 17%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 1px solid var(--hairline-soft);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--field); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); transition: border-color 0.15s; }
-.dial:hover .dial-face { border-color: color-mix(in srgb, var(--dial-accent, var(--accent)) 45%, var(--hairline-soft)); }
-.dial-tick { position: absolute; inset: 0; pointer-events: none; transform: rotate(calc(-135deg + var(--dial-t) * 270deg)); }
-.dial-tick::after { content: ''; position: absolute; top: 12px; left: calc(50% - 1px); width: 2px; height: 6px; border-radius: 2px; background: var(--dial-tip, var(--ink)); box-shadow: var(--dial-tip-glow, none); opacity: 0.85; }
-/* a brand's dial (every part a token, the plain dial unchanged): --dial-arc-1..3 run colours along the value arc (the
-   SVG gradient), --dial-tip and --dial-tip-glow light the indicator, --dial-ring draws a ring shown on hover or drag */
-.dial::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; padding: var(--dial-ring-width, 1.5px); background: var(--dial-ring, none);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
-.dial:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .dial, .dial::before { transition: none; } }
-html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.dial, .dial::before) { transition: none; }
-.dial-field { display: inline-flex; align-items: center; gap: 10px; }
-.dial-field-text { display: grid; gap: 2px; min-width: 46px; line-height: 1.15; }
-.dial-field-text b { font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.dial-field-text small { font-size: 11.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dial-field[data-disabled] .dial-field-text { opacity: 0.5; }
-
-/* Knob ---------------------------------------------------------------------- */
-
-.knob { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; }
-.knob-dial { width: 40px; height: 40px; border-radius: 50%; cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.knob-dial[data-axis="vertical"] { cursor: ns-resize; }
-.knob-dial[data-axis="horizontal"] { cursor: ew-resize; }
-.knob-dial[data-dragging], .fader-track[data-dragging] { cursor: none; }
-.knob-dial:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.knob-dial svg { width: 40px; height: 40px; display: block; }
-.knob-text { display: contents; }
-/* layout="beside": the name and value to the right of the knob, like DialField (14 Dec 2026). */
-.knob[data-layout="beside"] { flex-direction: row; gap: 10px; width: auto; min-width: 0; }
-.knob[data-layout="beside"] .knob-text { display: grid; gap: 2px; min-width: 0; line-height: 1.15; }
-.knob[data-layout="beside"] .knob-label { font-size: 12px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
-.knob[data-layout="beside"] .knob-value { font-size: 11px; color: var(--ink-dim); }
-/* look="hardware": the Dial's raised face and glowing arc, at the size it is given. */
-.knob[data-look="hardware"] .knob-dial { cursor: grab; }
-.knob[data-look="hardware"] .knob-dial[data-dragging] { cursor: grabbing; }
-.knob[data-look="hardware"] .knob-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.knob[data-look="hardware"] .dial-tick::after { top: 10%; }
-.knob-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 2.5; stroke-linecap: round; }
-.knob-fill { fill: none; stroke: var(--ink-dim); stroke-width: 2.5; stroke-linecap: round; }
-.knob-pointer { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
-.knob-label { font-size: 10.5px; color: var(--ink-dim); white-space: nowrap; }
-.knob-value { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); white-space: nowrap; }
-
-/* Fader --------------------------------------------------------------------- */
-
-.fader { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; width: 52px; }
-.fader-track {
-  position: relative;
-  width: 6px;
-  height: 128px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.07);
-  cursor: ns-resize;
-  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.fader-track::before { content: ""; position: absolute; inset: -10px -22px; } /* a generous grab area around the thin track */
-.fader-track:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.fader-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: inherit; background: rgba(246, 246, 243, 0.32); }
-.fader-cap {
-  position: absolute;
-  left: 50%;
-  width: 34px;
-  height: 16px;
-  margin: 0 0 -8px -17px;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 6px;
-  background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-  transition: border-color 0.12s ease, background 0.12s ease;
-}
-.fader-track:hover .fader-cap, .fader-track[data-dragging] .fader-cap, .fader-track:focus-visible .fader-cap { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.4)); background: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14)); }
-@media (prefers-reduced-motion: reduce) { .fader-cap { transition: none; } }
-.fader-label { font-size: 10.5px; color: var(--ink-dim); }
-.fader-value { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); }
 
 /* Column list --------------------------------------------------------------- */
 

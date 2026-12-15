@@ -1,0 +1,74 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* StepSlider is new in maia-ui (15 Dec 2026). */
+/* A discrete slider over named stops, in the hairline Slider's look: a 2px track, an ink fill up to the current stop,
+   hollow hairline dots ahead, solid ink dots behind, and the current stop as the slider's round thumb. Focus draws the
+   holo spectrum ring around the thumb. Brand-neutral: a page sets --step-slider-ring (a gradient) and
+   --step-slider-fill to its own. */
+.step-slider {
+  --_ss-ring: var(--step-slider-ring, linear-gradient(135deg, var(--accent, #8fb3ff), var(--accent-2, #c79bff)));
+  --_ss-fill: var(--step-slider-fill, rgba(246, 246, 243, 0.7));
+  --_ss-track: var(--step-slider-track, rgba(255, 255, 255, 0.18));
+  --_ss-halo: var(--step-slider-halo, 0 0 0 4px rgba(255, 255, 255, 0.08));   /* the thumb's soft halo, as Slider's */
+  --_ss-drop: var(--step-slider-drop, 0 1px 4px rgba(0, 0, 0, 0.4));         /* the thumb's drop shadow */
+  display: block; padding: 11px 0; outline: none; cursor: pointer;
+  font-family: var(--font); color: var(--ink, #f6f6f3);
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.step-slider.bare { padding: 4px 0; }
+.step-slider[data-disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
+
+.step-slider-track {
+  position: relative; height: 2px; margin: 12px 6px 8px; border-radius: 2px;
+  background: var(--_ss-track); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.step-slider .slider-head + .step-slider-track { margin-top: calc(var(--label-gap, 8px) + 8px); }
+.step-slider.bare .step-slider-track { margin-top: 8px; }
+/* a taller invisible hit area */
+.step-slider-track::before { content: ""; position: absolute; inset: -12px -6px; }
+.step-slider-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--step-pct, 0%); border-radius: inherit;
+  background: var(--_ss-fill); transition: width 0.18s var(--ease);
+}
+
+.step-slider-dot {
+  position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  box-sizing: border-box; border: 1px solid var(--hairline-hover, rgba(255, 255, 255, 0.3)); background: var(--field, #040405);
+  transition: transform 0.18s var(--ease), background-color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.step-slider-dot[data-state="past"] { border-color: transparent; background: var(--_ss-fill); }
+.step-slider-dot[data-state="current"] {
+  width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 0; background: var(--ink-solid, #f4f4f0);
+  box-shadow: var(--_ss-halo), var(--_ss-drop);
+}
+.step-slider:hover .step-slider-dot[data-state="ahead"] { border-color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+/* focus: the holo spectrum ring around the thumb (a hairline gradient, masked to a ring) */
+.step-slider-dot[data-state="current"]::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; padding: 1.5px;
+  background: var(--_ss-ring); opacity: 0; transition: opacity 0.2s var(--ease);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.step-slider:focus-visible .step-slider-dot[data-state="current"]::after { opacity: 1; }
+.step-slider:focus-visible .step-slider-dot[data-state="current"] { box-shadow: var(--_ss-drop); }
+
+.step-slider-labels { position: relative; height: 1.4em; margin: 6px 6px 0; font-size: var(--control-value, 10.5px); color: var(--ink-faint, rgba(246, 246, 243, 0.34)); }
+.step-slider-labels span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; transition: color 0.18s var(--ease); }
+.step-slider-labels span:first-child { transform: none; }
+.step-slider-labels span:last-child:not(:first-child) { transform: translateX(-100%); }
+.step-slider-labels span[data-current] { color: var(--ink, #f6f6f3); }
+
+/* Reduced motion, Calm and Performance mode: stops change at once, nothing slides or fades. */
+@media (prefers-reduced-motion: reduce) {
+  .step-slider-fill, .step-slider-dot, .step-slider-dot::after, .step-slider-labels span { transition: none; }
+}
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.step-slider-fill, .step-slider-dot, .step-slider-dot::after, .step-slider-labels span) { transition: none; }
+/* Higher contrast: stronger dots and track. Forced colours: system ones, with an outline for focus. */
+html[data-contrast="more"] .step-slider { --_ss-track: var(--ink-faint, rgba(246, 246, 243, 0.34)); }
+html[data-contrast="more"] .step-slider-dot[data-state="ahead"] { border-color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+@media (forced-colors: active) {
+  .step-slider-track, .step-slider-fill, .step-slider-dot[data-state="past"], .step-slider-dot[data-state="current"] { background: CanvasText; forced-color-adjust: none; }
+  .step-slider-dot[data-state="ahead"] { background: Canvas; border-color: CanvasText; forced-color-adjust: none; }
+  .step-slider-fill, .step-slider-dot[data-state="current"] { background: Highlight; }
+  .step-slider:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .step-slider-dot::after { display: none; }
+}

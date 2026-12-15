@@ -1,0 +1,48 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* FitText is new in maia-ui (15 Dec 2026). */
+/* FitText: long strings that stay inside their box and reveal the rest in place (hover, focus, or a hovered .fit-text-host
+   row). No fills and no colours of its own: it takes the ink around it. Focus gets the focus ring and a thin holo spectrum
+   edge underneath. Set the public --fit-text-* on :root, a panel or one .fit-text to fold it into a brand. */
+.fit-text {
+  --fit-text-lines: 2; --fit-text-max: 12;
+  --_ft-lh: var(--fit-text-line-height, 1.4);
+  --_ft-edge: var(--fit-text-edge, linear-gradient(90deg, transparent, var(--viviv-ecto, #7cf3ff) 20%, var(--viviv-violet, #a99bff) 55%, var(--viviv-pink, #ff8fd6) 80%, transparent));
+  --_ft-speed: var(--fit-text-speed, 0.24s);
+  position: relative; display: block; box-sizing: border-box; min-width: 0; max-width: 100%;
+  line-height: var(--_ft-lh); overflow: hidden; overflow-wrap: anywhere; border-radius: var(--radius-row, 6px);
+  max-height: calc(var(--fit-text-lines) * var(--_ft-lh) * 1em);
+  transition: max-height var(--_ft-speed) var(--ease, ease);
+}
+a.fit-text { color: inherit; text-decoration-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); text-underline-offset: 2px; }
+.fit-text:focus { outline: none; }
+.fit-text:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; }
+/* the holo spectrum edge: a fine line under the text while it holds focus */
+.fit-text::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: var(--_ft-edge); opacity: 0; transition: opacity var(--_ft-speed) var(--ease, ease);
+}
+.fit-text:focus-visible::after { opacity: 1; }
+
+.fit-text[data-mode="wrap"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--fit-text-lines); line-clamp: var(--fit-text-lines); }
+.fit-text[data-mode="ellipsis"] { white-space: nowrap; text-overflow: ellipsis; }
+.fit-text[data-mode="middle"] { display: flex; white-space: pre; }
+.fit-text-head { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fit-text-tail { flex: none; white-space: pre; }
+/* In a flex row: the text takes the room and shrinks. */
+.fit-text-grow { flex: 1; min-width: 0; }
+
+/* revealed: the box grows in place to --fit-text-max lines and the clamp lifts */
+.fit-text:is(:hover, :focus, :focus-within), .fit-text-host:is(:hover, :focus-within) .fit-text { max-height: calc(var(--fit-text-max) * var(--_ft-lh) * 1em); }
+.fit-text[data-mode="wrap"]:is(:hover, :focus, :focus-within), .fit-text-host:is(:hover, :focus-within) .fit-text[data-mode="wrap"] { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.fit-text[data-mode="ellipsis"]:is(:hover, :focus, :focus-within), .fit-text-host:is(:hover, :focus-within) .fit-text[data-mode="ellipsis"] { white-space: normal; text-overflow: clip; }
+.fit-text[data-mode="middle"]:is(:hover, :focus, :focus-within), .fit-text-host:is(:hover, :focus-within) .fit-text[data-mode="middle"] { display: block; white-space: normal; }
+.fit-text[data-mode="middle"]:is(:hover, :focus, :focus-within) :is(.fit-text-head, .fit-text-tail),
+.fit-text-host:is(:hover, :focus-within) .fit-text[data-mode="middle"] :is(.fit-text-head, .fit-text-tail) { display: inline; white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Reduced motion, Calm and Performance mode: the reveal is instant, nothing slides. */
+@media (prefers-reduced-motion: reduce) { .fit-text, .fit-text::after { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .fit-text,
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .fit-text::after { transition: none; }
+/* Higher contrast: a solid focus edge. Forced colours: the system ring, no spectrum. */
+html[data-contrast="more"] .fit-text::after { background: var(--ink, #f6f6f3); }
+@media (forced-colors: active) { .fit-text:focus-visible { outline-color: Highlight; } .fit-text::after { display: none; } }

@@ -1,0 +1,191 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Calendar is new in maia-ui (15 Dec 2026). */
+/* Calendar, WeekStrip and DatePicker (src/components/Calendar.tsx), in the holo dock style: hairlines, not fills; the
+   spectrum edge on the chosen day, a range's ends and the focus ring; calm motion and a still path.
+   Brand-neutral: a page sets --calendar-edge (a gradient), --calendar-heat-ink (the heat colour) and --calendar-cell
+   (the day size) to its own. */
+.calendar {
+  --calendar-cell: 34px;
+  --_cal-edge: var(--calendar-edge, linear-gradient(135deg, var(--accent, #8fb3ff), var(--accent-2, #c79bff)));
+  --_cal-heat: var(--calendar-heat-ink, var(--accent, #8fb3ff));
+  display: inline-flex; flex-direction: column; gap: var(--space-2, 8px); min-width: 0; max-width: 100%;
+  font-family: var(--font); color: var(--ink);
+}
+.calendar[data-size="sm"] { --calendar-cell: 30px; }
+.calendar[data-size="lg"] { --calendar-cell: 56px; display: flex; width: 100%; }
+.calendar[data-fill] { display: flex; width: 100%; }
+
+/* the bar: previous, the title (opens the month and year jump), next, Today */
+.calendar-bar { display: flex; align-items: center; gap: var(--space-1, 4px); }
+.calendar-title {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  height: calc(var(--control-height, 30px) - 4px); padding: 0 var(--space-2, 8px);
+  border: 1px solid transparent; border-radius: var(--radius-field, 8px); background: none;
+  color: var(--ink); font: inherit; font-size: var(--control-label, 12.5px); font-weight: 600; letter-spacing: 0.01em;
+  white-space: nowrap; cursor: pointer; transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.calendar-title[data-static] { cursor: default; font-weight: 500; color: var(--ink-dim); }
+.calendar-title:not([data-static]):hover { border-color: var(--hairline); }
+.calendar-title[aria-expanded="true"] { border-color: var(--hairline-strong, rgba(255, 255, 255, 0.16)); }
+.calendar-chevron { flex: none; color: var(--ink-faint); transition: transform 0.2s var(--ease); }
+.calendar-chevron-left { transform: rotate(-90deg); }
+.calendar-chevron-right { transform: rotate(90deg); }
+.calendar-chevron-down { transform: rotate(180deg); }
+.calendar-title[aria-expanded="true"] .calendar-chevron-down { transform: rotate(0deg); }
+.calendar-nav .calendar-chevron { color: inherit; }
+.calendar-today { flex: none; }
+
+/* the grid */
+.calendar-grid { display: flex; flex-direction: column; gap: 3px; }
+.calendar-row { display: grid; grid-template-columns: repeat(var(--calendar-cols, 7), minmax(var(--calendar-cell), 1fr)); gap: 3px; }
+.calendar-dow, .calendar-week {
+  align-self: center; padding: 3px 0; text-align: center;
+  font-size: var(--control-value, 10.5px); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint);
+}
+.calendar-week { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; font-weight: 400; }
+
+.calendar-day {
+  position: relative; box-sizing: border-box; min-height: var(--calendar-cell); min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 5px 2px 4px;
+  border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 8px); background: transparent;
+  color: var(--ink); font: inherit; font-size: var(--control-text, 11.5px); cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.calendar-day:hover:not(:disabled) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
+.calendar-day[data-out] { color: var(--ink-faint); border-color: transparent; }
+.calendar-day[data-off] { opacity: 0.3; cursor: default; border-color: transparent; }
+.calendar-day[data-heat] { background: color-mix(in srgb, var(--_cal-heat) var(--calendar-heat), transparent); }
+.calendar-day[data-today] { border-color: var(--hairline-strong, rgba(255, 255, 255, 0.16)); }
+.calendar-day[data-today] .calendar-num { font-weight: 700; }
+.calendar-day[data-today]::before { /* a small tick under the number: today without colour alone */
+  content: ""; position: absolute; left: 50%; bottom: 3px; width: 10px; height: 1.5px; border-radius: 1px; translate: -50% 0;
+  background: var(--ink-dim);
+}
+/* chosen and inside a range: a quiet tint; the chosen day and a range's ends wear the spectrum edge */
+.calendar-day[aria-selected="true"] { background: color-mix(in srgb, var(--accent, #8fb3ff) 9%, transparent); border-color: transparent; }
+.calendar-day[aria-selected="true"]::after,
+.calendar-day:focus-visible::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: var(--_cal-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* inside a range (not its ends): the tint only, no edge */
+.calendar-grid:has([data-edge]) .calendar-day[aria-selected="true"]:not([data-edge]):not(:focus-visible)::after { content: none; }
+.calendar-day[data-edge] { background: color-mix(in srgb, var(--accent, #8fb3ff) 16%, transparent); }
+.calendar-day[data-edge] .calendar-num { font-weight: 700; }
+.calendar-day:focus-visible { outline: none; }
+.calendar-day:focus-visible::after { inset: -3px; border-radius: calc(var(--radius-field, 8px) + 2px); box-shadow: 0 0 10px color-mix(in srgb, var(--accent, #8fb3ff) 30%, transparent); }
+
+.calendar-num { font-variant-numeric: tabular-nums; line-height: 1.35; }
+.calendar-body { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: 100%; min-width: 0; }
+.calendar-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--_tone); }
+.calendar-badge {
+  min-width: 14px; padding: 0 4px; border-radius: var(--radius-pill, 999px); text-align: center;
+  font-family: var(--mono); font-size: 9.5px; line-height: 13px; font-variant-numeric: tabular-nums; color: var(--_tone);
+  border: 1px solid color-mix(in srgb, var(--_tone) 50%, transparent); background: color-mix(in srgb, var(--_tone) 10%, transparent);
+}
+:is(.calendar-dot, .calendar-badge) { --_tone: var(--accent, #8fb3ff); }
+:is(.calendar-dot, .calendar-badge)[data-tone="live"] { --_tone: var(--live, #8affc1); }
+:is(.calendar-dot, .calendar-badge)[data-tone="info"] { --_tone: var(--info, #8fb3ff); }
+:is(.calendar-dot, .calendar-badge)[data-tone="warn"] { --_tone: var(--warn, #ffc97a); }
+:is(.calendar-dot, .calendar-badge)[data-tone="error"] { --_tone: var(--error, #ff8f8f); }
+
+.calendar[data-size="lg"] .calendar-day { align-items: stretch; padding: 6px; text-align: left; }
+.calendar[data-size="lg"] .calendar-num { align-self: flex-start; }
+.calendar[data-size="lg"] .calendar-body { justify-content: flex-start; }
+.calendar[data-size="lg"] .calendar-day[data-today]::before { left: 14px; }
+
+/* the month and year jump */
+.calendar-jump { display: flex; flex-direction: column; gap: var(--space-2, 8px); min-width: 228px; }
+.calendar-year { display: flex; align-items: center; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: var(--control-label, 12.5px); }
+.calendar-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.calendar-month {
+  position: relative; padding: 9px 4px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 8px); background: transparent;
+  color: var(--ink-dim); font: inherit; font-size: var(--control-text, 11.5px); cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.calendar-month:hover:not(:disabled) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); color: var(--ink); }
+.calendar-month[data-today] { color: var(--ink); font-weight: 600; }
+.calendar-month[aria-pressed="true"] { color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--accent, #8fb3ff) 9%, transparent); }
+.calendar-month[aria-pressed="true"]::after, .calendar-month:focus-visible::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; background: var(--_cal-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.calendar-month:focus-visible { outline: none; }
+.calendar-month:disabled { opacity: 0.3; cursor: default; }
+.calendar-title:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; }
+
+/* DatePicker: a select-like field and its glass popover */
+.datepicker { position: relative; display: inline-flex; align-items: center; min-width: 0; font-family: var(--font); }
+.datepicker input {
+  box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height, 30px); padding: 0 34px 0 12px;
+  border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 8px); background: color-mix(in srgb, var(--field, #040405) 28%, transparent);
+  color: var(--ink); font: inherit; font-size: calc(var(--control-text, 11.5px) + 0.5px); font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis; cursor: pointer; outline: none;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.datepicker[data-size="sm"] input { height: calc(var(--control-height, 30px) - 4px); padding-left: 10px; font-size: var(--control-text, 11.5px); }
+.datepicker input::placeholder { color: var(--ink-faint); opacity: 1; }
+.datepicker:hover input:not(:disabled) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
+.datepicker[data-open] input, .datepicker input:focus { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); background: color-mix(in srgb, var(--field, #040405) 38%, transparent); cursor: text; }
+/* the field's focus ring: the spectrum edge, drawn around it */
+.datepicker:has(input:focus-visible)::after {
+  content: ""; position: absolute; inset: -3px; border-radius: calc(var(--radius-field, 8px) + 2px); padding: 1.5px; pointer-events: none;
+  background: var(--calendar-edge, linear-gradient(135deg, var(--accent, #8fb3ff), var(--accent-2, #c79bff)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.datepicker[data-disabled] { opacity: 0.45; }
+.datepicker[data-disabled] input { cursor: default; }
+.datepicker-glyph { position: absolute; right: 11px; top: 50%; translate: 0 -50%; color: var(--ink-faint); pointer-events: none; transition: color 0.2s var(--ease); }
+.datepicker[data-open] .datepicker-glyph { color: var(--ink); }
+.datepicker-clear {
+  position: absolute; right: 30px; top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; min-height: 20px; padding: 0; border: 0; border-radius: var(--radius-row, 6px);
+  background: none; color: var(--ink-faint); cursor: pointer; transition: color 0.2s var(--ease);
+}
+.datepicker-clear:hover { color: var(--ink); }
+.datepicker-clear:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 1px; }
+.datepicker-pop {
+  position: fixed; z-index: 80; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+  overflow-y: auto; padding: var(--space-3, 12px);
+  border: 1px solid var(--hairline); border-radius: var(--radius-menu, 12px);
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--blur-sheet); backdrop-filter: var(--blur-sheet); box-shadow: var(--shadow-sheet);
+  animation: datepicker-in 0.18s var(--ease) both;
+}
+.datepicker-pop::before { /* the spectrum edge along the top, as on the dock's pops and the caption */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: var(--calendar-edge-line, linear-gradient(90deg, transparent, var(--accent, #8fb3ff) 25%, var(--accent-2, #c79bff) 75%, transparent));
+}
+@media (min-resolution: 2dppx) { .datepicker-pop::before { height: 1.5px; } }
+@keyframes datepicker-in { from { opacity: 0; transform: translateY(-3px); } }
+
+/* touch: 44 px targets; iOS keeps its zoom out of a 16 px field */
+@media (pointer: coarse) {
+  .calendar { --calendar-cell: 44px; }
+  .calendar-month { min-height: 44px; }
+  .datepicker input { height: 44px; font-size: 16px; }
+  .datepicker-clear { min-width: 32px; min-height: 32px; right: 28px; }
+}
+
+/* Reduced motion, Calm and Performance mode: nothing moves; states change at once. */
+@media (prefers-reduced-motion: reduce) {
+  .calendar-day, .calendar-month, .calendar-title, .calendar-chevron, .datepicker input, .datepicker-glyph, .datepicker-clear { transition: none; }
+  .datepicker-pop { animation: none; }
+}
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.calendar-day, .calendar-month, .calendar-title, .calendar-chevron, .datepicker input, .datepicker-glyph, .datepicker-clear) { transition: none; }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .datepicker-pop { animation: none; }
+/* Reduce transparency: a solid popover. Higher contrast: stronger hairlines. Forced colours: system ones, a plain outline. */
+html[data-transparency="reduce"] .datepicker-pop { background: var(--surface-overlay, #141418); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-contrast="more"] :is(.calendar-day, .calendar-month, .datepicker input) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
+@media (forced-colors: active) {
+  .calendar-day, .calendar-month, .datepicker input { border-color: CanvasText; }
+  .calendar-day::after, .calendar-month::after, .datepicker::after, .datepicker-pop::before { display: none; }
+  .calendar-day[aria-selected="true"], .calendar-month[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .calendar-day:focus-visible, .calendar-month:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+/* Hooks the grid and strip read: the weekday header row and the one-week strip (sized like the month grid). */
+.calendar-head { pointer-events: none; }
+.calendar-strip { --calendar-strip: 1; }

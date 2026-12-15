@@ -1,0 +1,72 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* SyncStatus is new in maia-ui (15 Dec 2026). A freshness dot in a small pill; the words open beside it on hover, focus
+   or data-open. Tokens only. The tone colours are named here from maia's own status hues: a page sets --sync-good,
+   --sync-warn, --sync-bad or --sync-busy to restyle them (the --_ss-* are private: the public value, or the default). */
+.sync-status {
+  --_ss-good: var(--sync-good, var(--live, #8affc1));
+  --_ss-warn: var(--sync-warn, var(--warn, #ffc97a));
+  --_ss-bad: var(--sync-bad, var(--error, #ff8f8f));
+  --_ss-busy: var(--sync-busy, var(--viviv-violet, var(--accent, #8fb3ff)));
+  /* the holo spectrum: the syncing dot and the focus ring */
+  --_ss-holo: var(--sync-holo, var(--viviv-ecto, #7cf3ff), var(--viviv-violet, #a99bff), var(--viviv-pink, #ff8fd6), var(--viviv-amber, #ffd59a));
+  --_ss-c: var(--_ss-good);
+  box-sizing: border-box; position: relative;
+  display: inline-flex; align-items: center; gap: 0; height: calc(var(--control-height, 30px) - 4px); padding: 0 9px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--radius-pill, 999px); background: none;
+  color: var(--ink-dim, rgba(246, 246, 243, 0.58)); font: inherit; font-family: var(--font); font-size: var(--text-sm, 12px); line-height: 1;
+  white-space: nowrap; vertical-align: middle; -webkit-appearance: none; appearance: none;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), gap 0.25s var(--ease);
+}
+button.sync-status { cursor: pointer; }
+button.sync-status:disabled { cursor: progress; }
+.sync-status[data-tone="warn"] { --_ss-c: var(--_ss-warn); }
+.sync-status[data-tone="bad"] { --_ss-c: var(--_ss-bad); }
+.sync-status[data-tone="busy"] { --_ss-c: var(--_ss-busy); }
+
+/* the dot and its glow */
+.sync-status-dot {
+  flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--_ss-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_ss-c) 18%, transparent), 0 0 12px 1px color-mix(in srgb, var(--_ss-c) 55%, transparent);
+}
+.sync-status[data-tone="busy"] .sync-status-dot { background: conic-gradient(from 0deg, var(--_ss-holo), var(--viviv-ecto, #7cf3ff)); animation: sync-status-pulse 1.1s ease-in-out infinite; }
+@keyframes sync-status-pulse {
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--_ss-c) 10%, transparent), 0 0 18px 3px color-mix(in srgb, var(--_ss-c) 70%, transparent); }
+}
+
+/* the words: closed to nothing until it opens */
+.sync-status-words { display: inline-flex; gap: 8px; max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.3s var(--ease), opacity 0.2s var(--ease); }
+.sync-status-words b { color: var(--ink, #f6f6f3); font-weight: 600; }
+
+/* open: on hover, keyboard focus, or always (data-open) */
+.sync-status:hover, .sync-status:focus-visible, .sync-status[data-open] {
+  gap: 8px; color: var(--ink, #f6f6f3);
+  background: color-mix(in srgb, var(--ink, #f6f6f3) 6%, transparent); border-color: var(--hairline, rgba(255, 255, 255, 0.14));
+}
+.sync-status:hover .sync-status-words, .sync-status:focus-visible .sync-status-words, .sync-status[data-open] .sync-status-words { max-width: 320px; opacity: 1; }
+
+/* focus: a ring in the holo spectrum, a pill just outside the pill */
+.sync-status:focus-visible { outline: none; }
+.sync-status:focus-visible::after {
+  content: ""; position: absolute; inset: -4px; padding: 2px; border-radius: var(--radius-pill, 999px); pointer-events: none;
+  background: linear-gradient(90deg, var(--_ss-holo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* calm: no pulse and no transitions under reduced motion, Calm or Performance mode */
+@media (prefers-reduced-motion: reduce) {
+  .sync-status[data-tone="busy"] .sync-status-dot { animation: none; }
+  .sync-status, .sync-status-words { transition: none; }
+}
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .sync-status[data-tone="busy"] .sync-status-dot { animation: none; }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.sync-status, .sync-status-words) { transition: none; }
+
+/* higher contrast: the words show in full ink; forced colours: system ones, and a plain outline for focus */
+html[data-contrast="more"] .sync-status { color: var(--ink, #f6f6f3); }
+@media (forced-colors: active) {
+  .sync-status { border-color: CanvasText; color: CanvasText; }
+  .sync-status-dot { background: CanvasText; box-shadow: none; forced-color-adjust: none; }
+  .sync-status:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .sync-status:focus-visible::after { display: none; }
+}
+@media (pointer: coarse) { button.sync-status { min-height: 44px; min-width: 44px; } }

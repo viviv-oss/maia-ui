@@ -1,0 +1,46 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Row and Field are new in maia-ui (15 Dec 2026): a settings row and a stacked form field. */
+/* Hairlines, not fills: rows in a run are split by --hairline-soft; a focused control lights a thin holo spectrum edge on
+   the start side. A page restyles it with --form-row-edge (a gradient) and --form-row-edge-width. */
+.form-row, .form-field {
+  --_fr-edge: var(--form-row-edge, linear-gradient(180deg, transparent, var(--accent) 25%, var(--accent-2) 75%, transparent));
+  position: relative; box-sizing: border-box; min-width: 0;
+  font-family: var(--font); color: var(--ink);
+}
+.form-row::before, .form-field::before {
+  content: ''; position: absolute; inset-block: 4px; inset-inline-start: calc(-1 * var(--space-3, 12px));
+  width: var(--form-row-edge-width, 1px); background: var(--_fr-edge);
+  opacity: 0; pointer-events: none; transition: opacity 0.24s var(--ease);
+}
+@media (min-resolution: 2dppx) { .form-row::before, .form-field::before { width: var(--form-row-edge-width, 1.5px); } }
+.form-row:focus-within::before, .form-field:focus-within::before { opacity: 1; }
+
+/* Row: title and hint on the left, the control on the right; the control wraps under the text when it can't fit. */
+.form-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--space-2, 8px) var(--space-5, 24px);
+  min-height: var(--control-height, 30px); padding: var(--space-3, 12px) 0;
+}
+.form-row + .form-row { border-top: 1px solid var(--hairline-soft); }
+.form-row-text { display: flex; flex: 1 1 220px; flex-direction: column; gap: 3px; min-width: min(220px, 100%); }
+.form-row-title { font-size: var(--control-label, 12.5px); font-weight: 500; line-height: 1.35; }
+.form-row-hint { max-width: 52ch; font-size: var(--text-xs, 11px); line-height: 1.45; color: var(--ink-faint); }
+.form-row-actions { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: var(--space-2, 8px); }
+
+/* Field: label, control, hint, stacked on the form rhythm. */
+.form-field { display: flex; flex-direction: column; gap: var(--label-gap, 8px); }
+.form-field + .form-field, .form-row + .form-field, .form-field + .form-row { margin-top: var(--form-gap, 16px); }
+.form-field-label { font-size: var(--control-label, 12.5px); font-weight: 500; line-height: 1.35; color: var(--ink); cursor: default; }
+.form-field-hint { font-size: var(--text-xs, 11px); line-height: 1.45; color: var(--ink-faint); }
+.form-field:focus-within .form-field-label { color: var(--ink-solid); }
+
+/* Reduced motion, Calm and Performance: the edge appears at once. Higher contrast: firmer hairlines and hints.
+   Forced colours: the system ones. */
+@media (prefers-reduced-motion: reduce) { .form-row::before, .form-field::before { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.form-row, .form-field)::before { transition: none; }
+html[data-contrast="more"] .form-row + .form-row { border-top-color: var(--hairline-strong); }
+html[data-contrast="more"] :is(.form-row-hint, .form-field-hint) { color: var(--ink-dim); }
+@media (forced-colors: active) {
+  .form-row + .form-row { border-top-color: CanvasText; }
+  .form-row::before, .form-field::before { background: Highlight; }
+}

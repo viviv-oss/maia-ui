@@ -1,0 +1,38 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* Skeleton is new in maia-ui (15 Dec 2026). */
+/* A loading placeholder: hairline lines, narrowing like a paragraph, with a faint holo spectrum shimmer drifting across
+   and a calm rippling pulse. Still under reduced motion, Calm and Performance mode.
+   Knobs: --skeleton-line (line height, default 12px), --skeleton-gap (default 12px), --skeleton-shimmer (the gradient
+   that drifts across; default the viviv spectrum), --skeleton-speed (one sweep, default 2.4s). */
+.skeleton {
+  display: flex; flex-direction: column; gap: var(--skeleton-gap, 12px); padding: 4px 0;
+}
+.skeleton-line {
+  position: relative; display: block; box-sizing: border-box; overflow: hidden;
+  height: var(--skeleton-line, 12px);
+  border: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.075));
+  border-radius: var(--radius-pill, 999px);
+  background: var(--hairline-soft, rgba(255, 255, 255, 0.075));
+  animation: skeleton-pulse 1.4s var(--ease, ease-in-out) infinite;
+}
+.skeleton-line::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.22;
+  background: var(--skeleton-shimmer, linear-gradient(90deg,
+    transparent 0%, var(--viviv-ecto, #7cf3ff) 35%, var(--viviv-violet, #a99bff) 50%, var(--viviv-pink, #ff8fd6) 65%, transparent 100%));
+  background-size: 250% 100%; background-repeat: no-repeat;
+  animation: skeleton-shimmer var(--skeleton-speed, 2.4s) var(--ease, ease-in-out) infinite;
+}
+/* the lines ripple: every second and third line a beat behind */
+.skeleton-line:nth-child(3n + 2), .skeleton-line:nth-child(3n + 2)::after { animation-delay: 0.15s; }
+.skeleton-line:nth-child(3n), .skeleton-line:nth-child(3n)::after { animation-delay: 0.3s; }
+@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
+@keyframes skeleton-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/* Reduced motion, Calm and Performance mode: still lines, the spectrum resting faintly in place. */
+@media (prefers-reduced-motion: reduce) { .skeleton .skeleton-line, .skeleton .skeleton-line::after { animation: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .skeleton .skeleton-line,
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .skeleton .skeleton-line::after { animation: none; }
+/* Higher contrast (maia's setting or the OS one): a stronger hairline. Forced colours: system ones, no shimmer. */
+html[data-contrast="more"] .skeleton-line { border-color: var(--hairline-strong, rgba(255, 255, 255, 0.16)); }
+@media (prefers-contrast: more) { .skeleton-line { border-color: var(--hairline-strong, rgba(255, 255, 255, 0.16)); } }
+@media (forced-colors: active) { .skeleton-line { border-color: CanvasText; background: Canvas; } .skeleton-line::after { display: none; } }

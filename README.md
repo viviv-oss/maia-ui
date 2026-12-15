@@ -55,6 +55,12 @@ Components (`src/index.ts`):
 - **Buffers (new here):** `BufferWave` (a live look-back waveform with a meter and a "sound off" state, calm under Reduce
   Motion, Calm visuals and Performance mode) and `TrimView` (stereo L/R, start, loop and end markers, a fade handle,
   tune and gain read out).
+- **New 15 Dec 2026 (holo dock look):** `Calendar`, `WeekStrip` and `DatePicker` (a day or a range, marks and heat, a
+  typed-day field in a glass popover); `TimeField` (segmented HH:MM, 12 or 24 hour); `StepSlider` (a slider over named
+  stops); `Skeleton` (a calm loading placeholder); `Popover` (an anchored layer that flips and clamps); `ErrorBoundary`
+  (a crash card that reloads once on a stale chunk); `FitText` (long strings that fit, revealed in place);
+  `HScroll` (a strip with edge fades and arrows only where content is hidden); `Row` and `Field` (settings row and
+  stacked form field); `SyncStatus` (a freshness dot that opens into "Synced 3m ago · Refresh"). Notes in each `docs/*.md`.
 - **Scrolling and lists (new here):** `ScrollArea` keeps native scrolling but hides the native bar and draws a thin
   one (fades in while scrolling or hovered, the thumb drags, the rail pages, edge fades show there is more; vertical,
   horizontal or both). `PickList` is a listbox of rows with a highlighted current row, arrows, Home/End and typeahead.

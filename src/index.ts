@@ -121,3 +121,15 @@ export * from './components/SiteFooter';
 export * from './components/HardwareSlider';
 // PropFields (15 Dec 2026): settings described as data, drawn with maia-ui's own controls (the Playground's inspector).
 export * from './components/PropFields';
+// Ten components new on 15 Dec 2026 in the holo dock look: calendar, time field, step slider, skeleton, popover, error boundary,
+// fit-text, horizontal scroll, settings row and form field, and the sync status dot.
+export * from './components/Calendar';
+export * from './components/TimeField';
+export * from './components/StepSlider';
+export * from './components/Skeleton';
+export * from './components/Popover';
+export * from './components/ErrorBoundary';
+export * from './components/FitText';
+export * from './components/HScroll';
+export * from './components/FormRow';
+export * from './components/SyncStatus';

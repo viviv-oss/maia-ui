@@ -1,0 +1,57 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* ErrorBoundary is new in maia-ui (15 Dec 2026).
+   The crash card: a maia glass panel with a hairline border, a thin spectrum edge on top and the message in mono.
+   A page folds it into a brand with --error-boundary-edge (a gradient) and --error-boundary-width. */
+.error-boundary {
+  box-sizing: border-box; display: flex; justify-content: center;
+  width: 100%; padding: var(--space-5, 24px) var(--space-4, 16px);
+}
+.error-boundary .error-boundary-card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3, 12px);
+  width: 100%; max-width: var(--error-boundary-width, 40rem);
+  padding: var(--space-5, 24px);
+  color: var(--ink, #f6f6f3); font-family: var(--font);
+  border-color: var(--hairline, rgba(255, 255, 255, 0.14));
+  border-radius: var(--radius-panel, 16px);
+  animation: error-boundary-in 0.32s var(--ease) both;
+}
+/* the holo spectrum edge: the error tone leading into the spectrum, a fine line on top */
+.error-boundary .error-boundary-card::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: var(--error-boundary-edge, linear-gradient(90deg, transparent, var(--error, #ff8f8f) 20%, var(--accent-2, #c79bff) 55%, var(--accent, #8fb3ff) 80%, transparent));
+}
+@media (min-resolution: 2dppx) { .error-boundary .error-boundary-card::before { height: 1.5px; } }
+.error-boundary[data-state="reloading"] .error-boundary-card::before {
+  background: var(--error-boundary-edge, linear-gradient(90deg, transparent, var(--accent, #8fb3ff) 30%, var(--accent-2, #c79bff) 70%, transparent));
+}
+.error-boundary-title { font-size: var(--text-lg, 15px); font-weight: 600; letter-spacing: 0.005em; color: var(--ink, #f6f6f3); }
+.error-boundary-msg {
+  box-sizing: border-box; margin: 0; max-width: 100%; width: 100%;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  font-family: var(--mono); font-size: var(--text-sm, 12px); line-height: 1.5; color: var(--ink-dim, rgba(246, 246, 243, 0.58));
+  overflow-wrap: anywhere; white-space: pre-wrap;
+  border: 1px solid var(--hairline-soft, rgba(255, 255, 255, 0.075)); border-radius: var(--radius-field, 8px);
+  background: transparent;
+}
+.error-boundary-hint { font-size: var(--text-sm, 12px); line-height: 1.45; color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+.error-boundary-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
+.error-boundary-actions :focus-visible {
+  outline: 1px solid var(--focus, var(--accent, #8fb3ff)); outline-offset: 2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2, #c79bff) 35%, transparent);
+}
+@keyframes error-boundary-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* Reduced motion, Calm and Performance mode: the card is simply there. */
+@media (prefers-reduced-motion: reduce) { .error-boundary .error-boundary-card { animation: none; } }
+html[data-motion="reduce"] .error-boundary .error-boundary-card,
+html[data-calm="on"] .error-boundary .error-boundary-card,
+html[data-performance="on"] .error-boundary .error-boundary-card { animation: none; }
+/* Higher contrast: a stronger border and brighter text. Forced colours: the system ones. */
+html[data-contrast="more"] .error-boundary .error-boundary-card { border-color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+html[data-contrast="more"] .error-boundary-msg, html[data-contrast="more"] .error-boundary-hint { color: var(--ink, #f6f6f3); }
+@media (forced-colors: active) {
+  .error-boundary .error-boundary-card { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .error-boundary .error-boundary-card::before { background: CanvasText; }
+  .error-boundary-msg, .error-boundary-hint { color: CanvasText; border-color: CanvasText; }
+}

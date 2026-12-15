@@ -1,0 +1,77 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* TimeField is new in maia-ui (15 Dec 2026). */
+/* A segmented time of day: a hairline capsule the height of the other controls, mono digits, and a thin holo spectrum
+   edge along the bottom while it has focus. Brand-neutral: a page sets --time-field-edge (a gradient) to its own. */
+.time-field {
+  --_tf-edge: var(--time-field-edge, linear-gradient(90deg, transparent, var(--accent) 22%, var(--accent-2) 78%, transparent));
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; gap: 1px;
+  height: var(--control-height); padding: 0 var(--space-2);
+  border: 1px solid var(--hairline-soft); border-radius: var(--radius-pill);
+  background: transparent;
+  font-family: var(--mono); font-size: var(--control-text); font-variant-numeric: tabular-nums; color: var(--ink);
+  vertical-align: middle;
+  transition: border-color 0.2s var(--ease);
+}
+.time-field::after {
+  content: ''; position: absolute; left: var(--space-3); right: var(--space-3); bottom: -1px; height: 1px;
+  background: var(--_tf-edge); opacity: 0; pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+@media (min-resolution: 2dppx) { .time-field::after { height: 1.5px; } }
+.time-field:hover:not([data-disabled]) { border-color: var(--hairline-strong); }
+.time-field:focus-within { border-color: var(--hairline-hover); }
+.time-field:focus-within::after { opacity: 1; }
+.time-field[data-disabled] { opacity: 0.45; }
+
+.time-field-part {
+  box-sizing: content-box; width: 2ch; margin: 0; padding: 2px 3px;
+  border: 1px solid transparent; border-radius: var(--radius-row); outline: none;
+  background: transparent; box-shadow: none;
+  color: inherit; font: inherit; text-align: center;
+  transition: border-color 0.18s var(--ease);
+}
+.time-field-part::placeholder { color: var(--ink-faint); opacity: 1; }
+.time-field-part::selection { background: var(--selection); }
+/* the part being typed: a hairline round it, no fill */
+.time-field-part:focus { border-color: var(--hairline-hover); }
+.time-field-part:disabled { cursor: not-allowed; }
+.time-field[data-empty] .time-field-sep { color: var(--ink-faint); }
+.time-field-sep { color: var(--ink-dim); }
+
+.time-field-half {
+  margin-left: var(--space-1); padding: 1px 7px;
+  border: 1px solid var(--hairline-soft); border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-dim);
+  font: 600 var(--control-value) / 1.5 var(--mono); letter-spacing: 0.04em; cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.time-field-half:hover:not(:disabled) { color: var(--ink); border-color: var(--hairline-hover); }
+.time-field-half:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
+.time-field-half:disabled { cursor: not-allowed; }
+
+.time-field-row { display: grid; justify-items: start; gap: var(--label-gap); min-width: 0; }
+.time-field-label { font-family: var(--font); font-size: var(--control-label); font-weight: 500; color: var(--ink); }
+
+/* Touch: the field grows to 44 px; each part and the switch reach 32 px, above the 24 px minimum target */
+@media (pointer: coarse) {
+  .time-field { height: 44px; }
+  .time-field-part { min-height: 32px; min-width: 3ch; }
+  .time-field-half { min-height: 32px; padding: 0 10px; }
+}
+
+/* Reduced motion and Calm: nothing fades; the edge simply shows while focused. */
+@media (prefers-reduced-motion: reduce) { .time-field, .time-field::after, .time-field-part, .time-field-half { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"]) :is(.time-field, .time-field-part, .time-field-half),
+html:is([data-motion="reduce"], [data-calm="on"]) .time-field::after { transition: none; }
+/* Higher contrast: stronger hairlines. Forced colours: the system ones. */
+html[data-contrast="more"] .time-field, html[data-contrast="more"] .time-field-half { border-color: var(--ink-dim); }
+html[data-contrast="more"] .time-field-part:focus { border-color: var(--focus); }
+@media (forced-colors: active) {
+  .time-field { border-color: CanvasText; }
+  .time-field::after { display: none; }
+  /* a transparent border shows in forced colours, so the resting parts take the canvas colour */
+  .time-field-part { border-color: Canvas; }
+  .time-field-part:focus { border-color: Highlight; }
+  .time-field-half { border-color: ButtonText; color: ButtonText; }
+}

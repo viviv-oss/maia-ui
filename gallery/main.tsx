@@ -71,6 +71,16 @@ import { ComfortSection, PanelOpacitySection } from './comfort';
 import { CapabilitySection } from './capability';
 import { ExperimentalSection } from './experimental';
 import { SpaceSection } from './space';
+import { CalendarSection } from './calendar';
+import { TimeFieldSection } from './time-field';
+import { StepSliderSection } from './step-slider';
+import { SkeletonSection } from './skeleton';
+import { PopoverSection } from './popover';
+import { ErrorBoundarySection } from './error-boundary';
+import { FitTextSection } from './fit-text';
+import { HScrollSection } from './hscroll';
+import { FormRowSection } from './form-row';
+import { SyncStatusSection } from './sync-status';
 import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
 
 const engine = createMoteEngine();
@@ -714,6 +724,16 @@ const SECTIONS = ([
   ['PanelLayerSection', PanelLayerSection],
   ['SidePanelSection', SidePanelSection],
   ['SpaceSection', SpaceSection],
+  ['CalendarSection', CalendarSection],
+  ['TimeFieldSection', TimeFieldSection],
+  ['StepSliderSection', StepSliderSection],
+  ['SkeletonSection', SkeletonSection],
+  ['PopoverSection', PopoverSection],
+  ['ErrorBoundarySection', ErrorBoundarySection],
+  ['FitTextSection', FitTextSection],
+  ['HScrollSection', HScrollSection],
+  ['FormRowSection', FormRowSection],
+  ['SyncStatusSection', SyncStatusSection],
 ] as const).map(([id, Comp]) => { const name = sectionName(id); return { name, slug: slugOf(name), Comp }; });
 
 /** Search and a chip per section; a chip opens that section on its own (#/<slug>), All brings the page back. */

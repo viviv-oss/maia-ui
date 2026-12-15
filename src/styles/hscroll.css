@@ -1,0 +1,57 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* HScroll is new in maia-ui (15 Dec 2026): a horizontal strip with round glass arrows only where content is hidden.
+   The bar and the edge fades are ScrollArea's (lists.css); this adds the flex row, the arrows and a holo spectrum edge
+   for focus. Tokens only. Knobs: --hscroll-gap (the row's gap), --hscroll-edge (the focus edge, a gradient). */
+.hscroll {
+  --_hs-edge: var(--hscroll-edge, linear-gradient(90deg, var(--accent, #8fb3ff), var(--accent-2, #c79bff), var(--viviv-ecto, #7cf3ff)));
+  position: relative; min-width: 0; max-width: 100%;
+}
+.hscroll-track {
+  display: flex; gap: var(--hscroll-gap, var(--space-3, 12px));
+  width: max-content; min-width: 100%; box-sizing: border-box;
+  padding-bottom: 12px; /* room for the drawn bar under the row */
+}
+.hscroll-track > * { flex: none; }
+
+/* the strip's own focus: a thin spectrum edge under the row, not a box around it */
+.hscroll .scroll-view:focus-visible { outline: none; }
+.hscroll::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; pointer-events: none;
+  background: var(--_hs-edge); opacity: 0; transition: opacity 0.2s var(--ease);
+}
+.hscroll:has(.scroll-view:focus-visible)::after { opacity: 1; }
+
+/* arrows: maia IconButtons, centred on the row, resting hidden until their side hides content */
+.hscroll-arrow.icon-button {
+  position: absolute; z-index: 3; top: calc(50% - 6px); translate: 0 -50%;
+  border-radius: 50%; color: var(--ink-dim);
+  opacity: 0; pointer-events: none; transform: scale(0.85);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.hscroll-arrow[data-side="left"] { left: 6px; }
+.hscroll-arrow[data-side="right"] { right: 6px; }
+.hscroll[data-can-left] .hscroll-arrow[data-side="left"],
+.hscroll[data-can-right] .hscroll-arrow[data-side="right"] { opacity: 1; pointer-events: auto; transform: none; }
+.hscroll-arrow.icon-button:hover { color: var(--ink); border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
+/* focus: the holo spectrum edge as the arrow's ring */
+.hscroll-arrow.icon-button:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; color: var(--ink);
+  border-color: transparent;
+  background: linear-gradient(var(--glass-strong, rgba(9, 9, 11, 0.9)), var(--glass-strong, rgba(9, 9, 11, 0.9))) padding-box, var(--_hs-edge) border-box;
+}
+.hscroll-arrow[data-side="left"] .hscroll-chevron { transform: rotate(-90deg); }
+.hscroll-arrow[data-side="right"] .hscroll-chevron { transform: rotate(90deg); }
+@media (pointer: coarse) { .hscroll-arrow.icon-button { width: 36px; height: 36px; } }
+
+/* Reduced motion, Calm and Performance mode: arrows appear and go without moving. */
+@media (prefers-reduced-motion: reduce) { .hscroll-arrow.icon-button, .hscroll::after { transition: none; transform: none; } }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .hscroll-arrow.icon-button { transition: none; transform: none; }
+html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) .hscroll::after { transition: none; }
+/* Higher contrast: a stronger arrow edge. Forced colours: system ones, and a plain outline for focus. */
+html[data-contrast="more"] .hscroll-arrow.icon-button { border-color: var(--ink-dim); color: var(--ink); }
+@media (forced-colors: active) {
+  .hscroll-arrow.icon-button { background: Canvas; color: ButtonText; border-color: ButtonText; }
+  .hscroll-arrow.icon-button:focus-visible { outline: 2px solid Highlight; background: Canvas; }
+  .hscroll::after { display: none; }
+  .hscroll .scroll-view:focus-visible { outline: 2px solid Highlight; }
+}

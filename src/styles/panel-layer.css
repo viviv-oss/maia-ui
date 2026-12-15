@@ -87,3 +87,15 @@
 .float-panel[data-compact] .float-panel-close::before { inset: 5px; }
 .float-panel[data-compact] .float-panel-close { z-index: 1; } /* above the head's reach-down touch strip, so the pointer meets the button */
 .float-panel[data-compact] .float-panel-body { padding: var(--space-2, 8px); }
+
+/* handles carry the accent: the resize corner subtle at rest, full on hover; moving a panel grows a line out from the
+   middle of its head (one transform, no layout) */
+.float-panel { --_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff))); --_h2: var(--handle-2, var(--divider-light-2, var(--_h1))); --_h3: var(--handle-3, var(--divider-light-3, var(--_h2))); --_hrest: var(--handle-rest, 0.5); --_hgrow: var(--handle-grow, 0.32s); }
+.float-panel-grip::after { border-color: color-mix(in srgb, var(--_h1) 70%, var(--ink-dim, #aaa)) !important; }
+.float-panel-grip:hover::after { border-color: var(--_h2) !important; opacity: 1; }
+.float-panel-head { position: relative; }
+.float-panel-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));
+  transform: scaleX(0); transition: transform var(--_hgrow) cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.float-panel[data-dragging] .float-panel-head::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .float-panel-head::after { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"]) .float-panel-head::after { transition: none; }

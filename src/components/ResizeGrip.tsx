@@ -50,6 +50,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     start.current = { at: vertical ? e.clientY : e.clientX, size: value };
+    e.currentTarget.dataset.dragging = '';
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const s = start.current; if (!s) return;
@@ -57,7 +58,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
     const next = clampSize(s.size + d, min, max);
     if (next !== value) onChange(next);
   };
-  const up = (e: PointerEvent<HTMLDivElement>) => { start.current = null; e.currentTarget.releasePointerCapture?.(e.pointerId); };
+  const up = (e: PointerEvent<HTMLDivElement>) => { start.current = null; delete e.currentTarget.dataset.dragging; e.currentTarget.releasePointerCapture?.(e.pointerId); };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     const next = gripKey(e.key, value, edge, min, max, e.shiftKey, step, defaultValue);
     if (next === null) return;

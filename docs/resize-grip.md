@@ -23,3 +23,19 @@ its size. The app owns the size and where it is kept; the grip clamps it.
 
 `<Collapsible actions={…}>` puts buttons (small IconButtons) in the header row after the chevron, the chevron's size
 and vertically centred with it. They are outside the toggle, so pressing one never folds the section.
+
+## Handles carry the accent
+
+The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill, DragOutGrip's dots and a
+FloatPanel's resize corner take the accent, subtle at rest and full on hover. While dragging, a thin line grows from the
+handle's centre out to both edges and draws back on release. It's a single `transform`, so there's no layout; under
+reduced motion or calm it just appears.
+
+| Variable | Default | What |
+|---|---|---|
+| `--handle-1`, `--handle-2`, `--handle-3` | the divider's `--divider-light`… (else `--accent`) | the colours, a gradient when they differ |
+| `--handle-rest` | `0.5` | how strong at rest |
+| `--handle-grow` | `0.32s` | how fast the drag line grows |
+| `--handle-line` | `64px` | the drag line's length on a row grip |
+
+A theme that sets the divider's colours (holo, ozo, viviv.io) gets the same colours on every handle.

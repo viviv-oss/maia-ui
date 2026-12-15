@@ -76,7 +76,23 @@ describe('rings and hovers that a host page cannot spoil', () => {
 describe('drag-out grip', () => {
   test('hover lights the dots with no box behind them, and its ring is inset', () => {
     const css = readFileSync(new URL('../src/styles/sandbox.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.drag-out-grip:hover, \.drag-out-grip:active \{[^}]*background: none/);
+    expect(css).toMatch(/\.drag-out-grip:hover, \.drag-out-grip:active, \.drag-out-grip\[data-dragging\] \{[^}]*background: none/);
     expect(css).toContain('.drag-out-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px;');
+  });
+});
+
+describe('handles carry the accent', () => {
+  const css = (f: string) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), 'utf8');
+  test('every handle reads --handle-1..3, falling back to the divider colours, then the accent', () => {
+    for (const f of ['sandbox.css', 'resize-grip.css', 'panel-layer.css']) {
+      expect(css(f)).toContain('--_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff)))');
+      expect(css(f)).toContain('--_h3: var(--handle-3, var(--divider-light-3, var(--_h2)))');
+    }
+  });
+  test('dragging grows a line by transform only, and reduced motion drops the animation', () => {
+    expect(css('resize-grip.css')).toContain('.resize-grip[data-dragging]::after { transform: none; }');
+    expect(css('sandbox.css')).toContain('.drag-out-grip[data-dragging]::after { transform: scaleX(1); }');
+    expect(css('panel-layer.css')).toContain('.float-panel[data-dragging] .float-panel-head::after { transform: scaleX(1); }');
+    for (const f of ['sandbox.css', 'resize-grip.css', 'panel-layer.css']) expect(css(f)).toContain('prefers-reduced-motion: reduce');
   });
 });

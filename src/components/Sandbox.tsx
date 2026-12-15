@@ -133,7 +133,7 @@ export function DragOutGrip({ label, onOut, within }: DragOutGripProps) {
   };
   return (
     <>
-      <button type="button" className="drag-out-grip" aria-label={`Put ${label} on the screen`} title={`Drag ${label} onto the screen (or press Return)`}
+      <button type="button" className="drag-out-grip" data-dragging={ghost ? '' : undefined} aria-label={`Put ${label} on the screen`} title={`Drag ${label} onto the screen (or press Return)`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { start.current = null; setGhost(null); }} onKeyDown={key} onClick={(e) => e.preventDefault()}>
         <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">{[3, 7, 11].flatMap((y) => [<circle key={`a${y}`} cx="3" cy={y} r="1.2" />, <circle key={`b${y}`} cx="7" cy={y} r="1.2" />])}</svg>
       </button>

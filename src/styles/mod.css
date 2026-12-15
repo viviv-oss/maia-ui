@@ -1,15 +1,2 @@
-/* ModMeter and LfoScope (src/components/Mod.tsx): where modulation has a value now, and one cycle of its shape. New in
-   maia-ui (not in merope), in the style of merope's hairline slider @ snapshot/flow-engine (df1621e). Colour:
-   --mod-colour (or --accent). Dark only; nothing animates in CSS (the parent's updates move the marker). */
-.mod-meter { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
-.mod-meter-track { position: relative; flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--hairline-soft); }
-.mod-meter-band { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--mod-colour, var(--accent)) 28%, transparent); }
-.mod-meter-base { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--ink-dim); }
-.mod-meter-marker { position: absolute; top: -1px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--mod-colour, var(--accent)); box-shadow: 0 0 6px color-mix(in srgb, var(--mod-colour, var(--accent)) 60%, transparent); }
-.mod-meter[data-state="off"] .mod-meter-track { opacity: 0.6; }
-.mod-meter-cap { font-size: var(--text-xs, 11px); color: var(--ink-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.lfo-scope { display: block; flex: none; overflow: visible; }
-.lfo-scope-mid { stroke: var(--hairline-soft); stroke-width: 1; }
-.lfo-scope-line { fill: none; stroke: var(--mod-colour, var(--accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.lfo-scope-dot { fill: var(--ink); }
-.lfo-scope[data-off] .lfo-scope-line { stroke: var(--ink-faint); }
+/* Moved to src/audio/mod/mod.css (docs/PARADIGM.md); kept so imports of this path keep working. */
+@import "../audio/mod/mod.css";

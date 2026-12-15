@@ -7,12 +7,19 @@ import * as ui from '../src/index';
 import { hexToHsv, hsvToHex } from '../src/color';
 
 const root = join(import.meta.dir, '..');
+// A stylesheet moved into its control's folder leaves a forwarder here (docs/PARADIGM.md): read what it imports.
+const followMoved = (dir: string, f: string): string => {
+  const text = readFileSync(join(dir, f), 'utf8');
+  const moved = /^\/\* Moved to [^*]*\*\/\s*@import "([^"]+)";\s*$/.exec(text);
+  return moved ? readFileSync(join(dir, moved[1]), 'utf8') : text;
+};
 const css = readdirSync(join(root, 'src/styles'))
   .filter((f) => f.endsWith('.css'))
-  .map((f) => readFileSync(join(root, 'src/styles', f), 'utf8'))
+  .map((f) => followMoved(join(root, 'src/styles'), f))
   .join('\n');
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 const noop = () => {};
+
 
 describe('components', () => {
   test('ColorPicker exposes its label, current hex, and collapsed state', () => {

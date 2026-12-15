@@ -9,7 +9,12 @@ import { join } from 'node:path';
 
 const styles = join(import.meta.dir, '..', 'src/styles');
 const files = readdirSync(styles).filter((f) => f.endsWith('.css')).sort();
-const read = (f: string) => readFileSync(join(styles, f), 'utf8');
+// A stylesheet that moved into its control's folder (docs/PARADIGM.md) leaves a forwarder here: read the file it imports.
+const read = (f: string): string => {
+  const text = readFileSync(join(styles, f), 'utf8');
+  const moved = /^\/\* Moved to [^*]*\*\/\s*@import "([^"]+)";\s*$/.exec(text);
+  return moved ? readFileSync(join(styles, moved[1]), 'utf8') : text;
+};
 
 type Rule = { file: string; selector: string; body: string; atRules: string[] };
 

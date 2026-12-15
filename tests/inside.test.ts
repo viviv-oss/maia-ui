@@ -27,8 +27,11 @@ describe('inside', () => {
   });
   test("every popover's outside-press check goes through inside()", () => {
     for (const f of ['Comfort', 'Extras', 'IconSelect', 'MiniTransport', 'Overlays', 'PaneTools', 'SoundLocator']) {
-      const src = readFileSync(join(import.meta.dir, '../src/components', `${f}.tsx`), 'utf8');
-      expect(src).toContain("import { inside } from '../inside';");
+      // A control that moved into its folder (docs/PARADIGM.md) leaves a forwarder: read the file it points at.
+      let path = join(import.meta.dir, '../src/components', `${f}.tsx`);
+      const fwd = /^\/\/ Moved to (\S+) /.exec(readFileSync(path, 'utf8'));
+      if (fwd) path = join(import.meta.dir, '..', fwd[1]);
+      expect(readFileSync(path, 'utf8')).toMatch(/import \{ inside \} from '(\.\.\/)+(lib\/)?inside';/);
     }
   });
 });

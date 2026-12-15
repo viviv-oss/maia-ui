@@ -1,0 +1,24 @@
+/* live-input.css is new in maia-ui, on the .status-pill look of merope src/styles/base.css @ snapshot/flow-engine (df1621e). */
+/* LiveInputBadge (src/components/LiveInput.tsx): the privacy light while a mic, line, tab or system sound is live.
+   Red for the outside world (--error), the live green for internal sources (a bus). Slow pulse, still under Reduce Motion. */
+.live-input { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; font-size: var(--text-sm); color: var(--ink-dim); }
+.live-input.is-on {
+  padding: 3px 4px 3px 11px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.04); color: var(--ink);
+}
+.live-input.is-on.is-private { border-color: color-mix(in srgb, var(--error) 55%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent); }
+.live-input-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); flex: none; }
+.live-input.is-private .live-input-dot { background: var(--error); box-shadow: 0 0 10px var(--error); animation: live-input-pulse 1.6s var(--ease) infinite; }
+.live-input-what { font-weight: 600; }
+.live-input-note { color: var(--ink-dim); }
+.live-input-idle { color: var(--ink-faint); }
+.live-input-stop {
+  height: 24px; padding: 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong);
+  background: transparent; color: var(--ink); font: inherit; font-size: var(--text-xs); cursor: pointer;
+}
+.live-input-stop:hover { border-color: var(--hairline-hover); }
+.live-input-stop:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+@keyframes live-input-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .live-input.is-private .live-input-dot { animation: none; } }
+html[data-motion="reduce"] .live-input.is-private .live-input-dot { animation: none; }
+@media (pointer: coarse) { .live-input-stop { min-height: 44px; } }

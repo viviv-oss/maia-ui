@@ -1,0 +1,65 @@
+/* mini-transport.css is new in maia-ui (not in merope), on the .play-button of merope player.css @ snapshot/flow-engine (df1621e). */
+/* MiniTransport and VolumePopover (src/components/MiniTransport.tsx): a compact play/pause and volume pill that stays
+   when a page's own controls are hidden. The slider opens above (or below) the round volume button. 44 px targets on
+   touch. The only motion is the panel's short fade, gone under Reduce Motion. */
+.mini-transport {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px; box-sizing: border-box;
+  border-radius: var(--radius-pill); border: 1px solid var(--panel-surface-border); background: var(--panel-surface);
+  backdrop-filter: var(--panel-surface-blur); -webkit-backdrop-filter: var(--panel-surface-blur);
+  color: var(--ink); pointer-events: auto;
+  box-shadow: var(--panel-surface-shadow);
+}
+.mini-transport .play-button { flex: none; }
+.mini-transport.is-fixed { position: fixed; z-index: 40; }
+.mini-transport.at-top-left { top: calc(var(--mini-transport-y, 16px) + env(safe-area-inset-top, 0px)); left: calc(var(--mini-transport-x, 16px) + env(safe-area-inset-left, 0px)); }
+.mini-transport.at-top-right { top: calc(var(--mini-transport-y, 16px) + env(safe-area-inset-top, 0px)); right: calc(var(--mini-transport-x, 16px) + env(safe-area-inset-right, 0px)); }
+.mini-transport.at-bottom-left { bottom: calc(var(--mini-transport-y, 16px) + env(safe-area-inset-bottom, 0px)); left: calc(var(--mini-transport-x, 16px) + env(safe-area-inset-left, 0px)); }
+.mini-transport.at-bottom-right { bottom: calc(var(--mini-transport-y, 16px) + env(safe-area-inset-bottom, 0px)); right: calc(var(--mini-transport-x, 16px) + env(safe-area-inset-right, 0px)); }
+.mini-transport > .icon-button { width: 36px; height: 36px; border-radius: 50%; }
+
+.volume-pop { position: relative; display: inline-flex; }
+.volume-pop-button {
+  position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.04); color: var(--ink); cursor: pointer; padding: 0;
+}
+.volume-pop-button:hover, .volume-pop.is-open .volume-pop-button { border-color: var(--hairline-hover); background: rgba(255, 255, 255, 0.08); }
+.volume-pop-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+/* Muted: a slash through the speaker. */
+.volume-pop-mute { position: absolute; width: 22px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(-45deg); opacity: 0; }
+.volume-pop-mute.is-on { opacity: 1; }
+.volume-pop-panel {
+  position: absolute; left: 50%; z-index: 41; width: 200px; box-sizing: border-box; padding: 10px 14px;
+  transform: translateX(-50%); border-radius: var(--surface-raised-radius); border: 1px solid var(--surface-raised-border);
+  background: var(--surface-raised); backdrop-filter: var(--surface-raised-blur); -webkit-backdrop-filter: var(--surface-raised-blur);
+  box-shadow: var(--surface-raised-shadow); animation: volume-pop-in 120ms var(--ease);
+}
+.volume-pop-panel[hidden] { display: none; }
+/* A bridge over the gap so the pointer can travel from the button to the panel without closing it. */
+.volume-pop-panel::before { content: ""; position: absolute; left: 0; right: 0; height: 12px; }
+.volume-pop.opens-up .volume-pop-panel { bottom: calc(100% + 10px); }
+.volume-pop.opens-up .volume-pop-panel::before { top: 100%; }
+.volume-pop.opens-down .volume-pop-panel { top: calc(100% + 10px); }
+.volume-pop.opens-down .volume-pop-panel::before { bottom: 100%; }
+/* Pinned at a screen edge, the panel opens inward so it stays on screen. */
+.mini-transport.at-top-right .volume-pop-panel, .mini-transport.at-bottom-right .volume-pop-panel { left: auto; right: -40px; transform: none; }
+.mini-transport.at-top-left .volume-pop-panel, .mini-transport.at-bottom-left .volume-pop-panel { left: -40px; transform: none; }
+@keyframes volume-pop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .volume-pop-panel { animation: none; } }
+html[data-motion="reduce"] .volume-pop-panel { animation: none; }
+@media (pointer: coarse) {
+  .mini-transport .play-button, .volume-pop-button, .mini-transport > .icon-button { width: 44px; height: 44px; }
+  .volume-pop-panel { width: 240px; padding: 14px 16px; }
+}
+
+.volume-pop-mute-switch { margin-top: 8px; width: 100%; min-height: 28px; border-radius: var(--radius-pill); border: 1px solid var(--hairline-strong); background: transparent; color: var(--ink); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer; }
+.volume-pop-mute-switch[aria-pressed="true"] { background: color-mix(in srgb, var(--warn, #e0a030) 18%, transparent); border-color: var(--warn, #e0a030); }
+.volume-pop-mute-switch:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+.volume-pop-panel.is-portal { position: fixed; transform: none; margin: 0; }
+.volume-pop-panel.is-portal::before { display: none; }
+.panel-portal { box-sizing: border-box; }
+
+/* volume="dial": the Dial on the bar, its name hidden (the bar says what it is), its value small beside it */
+.mini-transport-dial { display: inline-flex; align-items: center; flex: none; }
+.mini-transport-dial .knob { gap: 0; }
+.mini-transport-dial .knob-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

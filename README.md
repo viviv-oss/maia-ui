@@ -75,7 +75,7 @@ Components (`src/index.ts`):
   audio and page numbers from the visitor's browser (downloads, time to first sound, audio load, sample rate, latency,
   memory and more), Simple and Full, inline or as a corner overlay, with live status lines (Ready offline, Running on
   this device, Nothing uploaded) shown only when measured true. **OfflineBadge:** "Works offline" only when a service
-  worker controls the page and every asset is cached ("Saving for offline… n/m" before). See `docs/play-orb.md`.
+  worker controls the page and every asset is cached ("Saving for offline… n/m" before). See `src/audio/play-orb/README.md`.
 - **Collapsible** takes `meta` (badges or a count on the right of its header); the plain-text `title` stays the button's name and `meta` is its description.
 - **Badge** takes `variant="outline"` (edge only) and `color` (any CSS colour or var()) for an app's own brand colour; maia-ui carries no brand colours.
 - **Marks and cards:** `BrandMark` draws any logo file in the text colour (`size`, and `aspect` for a wordmark wider
@@ -104,15 +104,15 @@ Components (`src/index.ts`):
 
 - **LiveInputBadge (new here):** the privacy light while a mic, line, tab or system sound is live: what is live, where
   the sound goes ("In memory only. Nothing leaves this device."), a Stop per input; red for the outside world, still
-  under Reduce Motion, a polite live region. Pure helpers `liveInputSummary`, `liveIsPrivate`. See `docs/live-input.md`.
+  under Reduce Motion, a polite live region. Pure helpers `liveInputSummary`, `liveIsPrivate`. See `src/audio/live-input/README.md`.
 
 - **MidiStatusChip (new here):** the top-of-page MIDI pill for anything playable: "MIDI: KeyStep · ch 1" with a dot
   that lights per note, or "Turn on MIDI" / "Connect a MIDI keyboard"; a button to the app's MIDI settings. Pure
-  helpers `midiChipLabel`, `midiChannelLabel`. See `docs/midi-status.md`.
+  helpers `midiChipLabel`, `midiChannelLabel`. See `src/audio/midi-status/README.md`.
 
 - **BeatPhase (new here):** a deck's tempo and beat at a glance: the BPM, a cell per beat of the bar (the downbeat
   marked) and a centre-zero needle for how far behind or ahead of the synced deck, with an optional Master tag. No
-  animation of its own. Pure helpers `bpmLabel`, `beatOffsetLabel`, `beatOf`. See `docs/beat-phase.md`.
+  animation of its own. Pure helpers `bpmLabel`, `beatOffsetLabel`, `beatOf`. See `src/audio/beat-phase/README.md`.
 
 - **OnAirDot and StationCard (new here):** a station list: the on-air light (live red, synced green, off grey; still
   under Reduce Motion and Performance mode), and a card with the station's title, what it plays, what is on now, a loop

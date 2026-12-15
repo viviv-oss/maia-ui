@@ -282,17 +282,38 @@
 
 /* The h3 only carries the heading level; its type comes from .collapsible-title. */
 .collapsible-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
   font: inherit;
 }
 
+/* a row of its own, never the page's button look (pages without maia's reset style every button) */
 .collapsible-head {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: left;
+  cursor: pointer;
 }
+.collapsible-head:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; border-radius: 6px; }
+
+/* header buttons: the chevron's size and shape, centred in the row beside it */
+.collapsible-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.collapsible-actions .icon-button { width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; }
+@media (pointer: coarse) { .collapsible-actions .icon-button { width: 36px; height: 36px; } }
 
 .collapsible-meta {
   display: inline-flex;
@@ -319,8 +340,10 @@
 .collapsible-chevron {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--hairline-soft);
   border-radius: 50%;
   color: var(--ink-faint);

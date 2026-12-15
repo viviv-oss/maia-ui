@@ -63,6 +63,9 @@ export interface CollapsibleProps {
   lazy?: boolean;
   /** Remember open or closed on this machine under this name (localStorage `maia:collapsible:<name>`). The saved choice beats `defaultOpen`. */
   storageKey?: string;
+  /** Buttons in the header row after the chevron (a pop-out, say): kept out of the toggle, so they never toggle it.
+   *  Use small IconButtons; they line up with the chevron. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -77,7 +80,7 @@ export function rememberCollapsible(key: string, open: boolean, store: Collapsib
   try { store?.setItem(COLLAPSIBLE_PREFIX + key, open ? '1' : '0'); } catch { /* private mode: it lasts until reload */ }
 }
 
-export function Collapsible({ title, meta, defaultOpen = false, open: openProp, onOpenChange, closeOnOutside = false, lazy = true, storageKey, children }: CollapsibleProps) {
+export function Collapsible({ title, meta, defaultOpen = false, open: openProp, onOpenChange, closeOnOutside = false, lazy = true, storageKey, actions, children }: CollapsibleProps) {
   const [own, setOwn] = useState(() => (storageKey ? collapsibleRemembered(storageKey) : undefined) ?? defaultOpen);
   const open = openProp ?? own;
   const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
@@ -117,6 +120,7 @@ export function Collapsible({ title, meta, defaultOpen = false, open: openProp, 
             <ChevronUpIcon size={12} />
           </span>
         </button>
+        {actions ? <span className="collapsible-actions">{actions}</span> : null}
       </h3>
       <div className="collapsible-body" id={id} data-open={open} inert={!open}>
         <div>{!lazy || open || finding ? children : null}</div>

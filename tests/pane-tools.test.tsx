@@ -219,6 +219,7 @@ describe('Filmstrip', () => {
     expect(h.match(/aria-current="true"/g)?.length).toBe(1);
     expect(h).toContain('filmstrip-mark');
     expect(renderToStaticMarkup(<Filmstrip items={items} value="o" onChange={() => {}} orientation="horizontal" />)).toContain('data-orientation="horizontal"');
+    expect(renderToStaticMarkup(<Filmstrip items={items} value="o" onChange={() => {}} orientation="grid" />)).toContain('data-orientation="grid"');
   });
 });
 

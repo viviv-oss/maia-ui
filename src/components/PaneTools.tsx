@@ -603,7 +603,8 @@ export interface FilmstripProps {
   value: string;
   onChange: (id: string) => void;
   /** Down one side (default) or along the bottom. */
-  orientation?: 'vertical' | 'horizontal';
+  /** A column, a row, or a grid of tiles (as many across as fit at `--filmstrip-tile`, default 112 px) that scrolls down. */
+  orientation?: 'vertical' | 'horizontal' | 'grid';
   label?: string;
   className?: string;
 }

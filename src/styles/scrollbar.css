@@ -1,0 +1,26 @@
+/* scrollbar.css is new in maia-ui (not in merope, 15 Dec 2026), on the --scroll-thumb tokens of tokens.css, in the style of
+   merope src/styles/prefs.css @ snapshot/flow-engine (df1621e). It takes over the global bars lists.css used to set. */
+/* One themed scrollbar for every scroll area: thin, dark track, a rounded thumb that is faint until you point at the
+   area and brighter on the thumb itself. Zero specificity (:where), so a part that hides its bar (scrollbar-width: none,
+   tab strips) or styles its own still wins. Keyboard, wheel and touch scrolling are the browser's, untouched. Import it
+   on its own (maia-ui/styles/scrollbar.css) to give a page that doesn't take the whole bundle the same bars; the colours
+   fall back to the tokens' values without tokens.css. */
+/* Firefox, Chrome 121+ and Edge: the standard properties. */
+:where(html, html *) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb, rgba(255, 255, 255, 0.22)) transparent; }
+:where(html *:hover) { scrollbar-color: var(--scroll-thumb-hover, rgba(255, 255, 255, 0.42)) transparent; }
+
+/* Safari and older Chrome: the -webkit- bars, only where the standard ones aren't supported (they'd be ignored there). */
+@supports not (scrollbar-color: auto) {
+  :where(html, html *)::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  :where(html, html *)::-webkit-scrollbar-track { background: transparent; }
+  :where(html, html *)::-webkit-scrollbar-corner { background: transparent; }
+  :where(html, html *)::-webkit-scrollbar-thumb { background: var(--scroll-thumb, rgba(255, 255, 255, 0.22)); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+  :where(html *:hover)::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb-hover, rgba(255, 255, 255, 0.42)); }
+  :where(html, html *)::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover, rgba(255, 255, 255, 0.42)); }
+  :where(html, html *)::-webkit-scrollbar-thumb:active { background-color: var(--scroll-thumb-active, rgba(255, 255, 255, 0.55)); }
+}
+
+/* Forced colours (Windows high contrast): the system's own bars. */
+@media (forced-colors: active) {
+  :where(html, html *) { scrollbar-color: auto; }
+}

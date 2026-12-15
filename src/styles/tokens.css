@@ -55,6 +55,7 @@
   --control-height: 30px;
   --scroll-thumb: rgba(255, 255, 255, 0.22);
   --scroll-thumb-hover: rgba(255, 255, 255, 0.42);
+  --scroll-thumb-active: rgba(255, 255, 255, 0.55);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

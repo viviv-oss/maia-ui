@@ -373,7 +373,7 @@ function Tabs({ ids, front, defs, onPick, onClose }: { ids: string[]; front: str
       {ids.map((id) => (
         <span key={id} className="panel-tab-wrap">
           <button type="button" role="tab" className="panel-tab" data-tab={id} aria-selected={id === front} tabIndex={id === front ? 0 : -1} onClick={() => onPick(id)}>{defs[id]?.title ?? id}</button>
-          {onClose && id === front && <button type="button" className="panel-tab-close" aria-label={`Close ${defs[id]?.title ?? id}`} onClick={() => onClose(id)}><CloseIcon size={12} /></button>}
+          {onClose && id === front && <button type="button" className="panel-tab-close" aria-label={`Close ${defs[id]?.title ?? id}`} onClick={() => onClose(id)}><CloseIcon size={12} strokeWidth={2.1} /></button>}
         </span>
       ))}
     </div>
@@ -533,7 +533,7 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
         {mine.members.length > 1 && <Tabs ids={mine.members} front={id} defs={defs} onPick={(t) => up((q) => openPanel(q, t))} />}
         <span className="float-panel-tools">
           {tools}
-          {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={close}><CloseIcon size={14} /></button>}
+          {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={close}><CloseIcon size={compact ? 13 : 16} strokeWidth={2.1} /></button>}
         </span>
       </header>
       <div className="float-panel-body" hidden={folded || undefined}>{children}</div>

@@ -1,33 +1,8 @@
 /* maia-ui scrolling and lists, new in maia-ui, in the style of merope src/styles/prefs.css (choice rows, hairlines)
-   @ snapshot/flow-engine (df1621e): thin dark scrollbars for anything that scrolls, ScrollArea's drawn overlay bar and
+   @ snapshot/flow-engine (df1621e): ScrollArea's drawn overlay bar and
    edge fades, PickList rows. Uses tokens.css only. */
 
-/* Anything that scrolls and isn't in a ScrollArea yet: a thin dark bar, no track. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-  background: transparent;
-}
-
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--scroll-thumb) padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover) padding-box;
-}
+/* The page's own scrollbars (thin, dark, rounded thumb) are scrollbar.css, the one home for them. */
 
 /* ScrollArea -------------------------------------------------------------- */
 

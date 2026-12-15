@@ -32,7 +32,7 @@ describe('Divider', () => {
   });
   test('every colour, size and timing is a variable a brand can override; no fixed brand colours', () => {
     const css = readFileSync(new URL('../src/styles/divider.css', import.meta.url), 'utf8');
-    for (const v of ['--divider-line', '--divider-light', '--divider-light-2', '--divider-light-3', '--divider-attention', '--divider-live', '--divider-thickness', '--divider-spread', '--divider-strength', '--divider-glow', '--divider-bead', '--divider-fade', '--divider-pulse']) expect(css).toContain(`${v}:`);
+    for (const v of ['--divider-line', '--divider-light', '--divider-light-2', '--divider-light-3', '--divider-attention', '--divider-live', '--divider-thickness', '--divider-spread', '--divider-strength', '--divider-glow', '--divider-bead', '--divider-fade', '--divider-pulse']) expect(css).toContain(`var(${v},`);
     expect(css).toContain('prefers-reduced-motion: reduce');
     expect(css).toContain('pointer: coarse');
     expect(css).toContain('[data-calm="on"]');

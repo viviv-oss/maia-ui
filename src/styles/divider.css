@@ -1,64 +1,65 @@
 /* divider.css is new in maia-ui (not in merope), on the hairlines between merope's panes @ snapshot/flow-engine (df1621e).
-   Every look is variables: override them on .divider, a panel, or :root to fold it into a brand. */
+   Every look is variables: set the public --divider-* on :root, a panel, or one .divider to fold it into a brand
+   (the --_dv-* are private: the public value, or the default). */
 .divider {
-  --divider-line: var(--hairline, rgba(255, 255, 255, 0.1));   /* the rule itself */
-  --divider-light: var(--ink, #f6f6f3);                          /* the light that follows the pointer */
-  --divider-light-2: var(--divider-light);                       /* a theme with several accents sets these: the */
-  --divider-light-3: var(--divider-light-2);                     /* spotlight melds them along the line */
-  --divider-attention: var(--warn, #ffcf6b);                     /* tone="attention" */
-  --divider-live: var(--live, #7cf3ff);                          /* tone="live" */
-  --divider-thickness: 1px;
-  --divider-spread: 22%;            /* how wide the light is, as a share of the line */
-  --divider-strength: 0.55;         /* the light's peak opacity */
-  --divider-glow: 6px;              /* soft glow around the light (0 for none) */
-  --divider-bead: 5px;              /* the bead's size (look="bead") */
-  --divider-fade: 0.35s;            /* how fast it comes and goes */
-  --divider-pulse: 2.8s;            /* tone="attention"'s breath */
+  --_dv-line: var(--divider-line, var(--hairline, rgba(255, 255, 255, 0.1)));   /* the rule itself */
+  --_dv-light: var(--divider-light, var(--ink, #f6f6f3));                          /* the light that follows the pointer */
+  --_dv-light-2: var(--divider-light-2, var(--_dv-light));                       /* a theme with several accents sets these: the */
+  --_dv-light-3: var(--divider-light-3, var(--_dv-light-2));                     /* spotlight melds them along the line */
+  --_dv-attention: var(--divider-attention, var(--warn, #ffcf6b));                     /* tone="attention" */
+  --_dv-live: var(--divider-live, var(--live, #7cf3ff));                          /* tone="live" */
+  --_dv-thickness: var(--divider-thickness, 1px);
+  --_dv-spread: var(--divider-spread, 22%);            /* how wide the light is, as a share of the line */
+  --_dv-strength: var(--divider-strength, 0.55);         /* the light's peak opacity */
+  --_dv-glow: var(--divider-glow, 6px);              /* soft glow around the light (0 for none) */
+  --_dv-bead: var(--divider-bead, 5px);              /* the bead's size (look="bead") */
+  --_dv-fade: var(--divider-fade, 0.35s);            /* how fast it comes and goes */
+  --_dv-pulse: var(--divider-pulse, 2.8s);            /* tone="attention"'s breath */
   --divider-at: 50%;
   --divider-on: 0;
-  position: relative; flex: none; height: var(--divider-thickness); width: 100%; margin: 0; border: 0;
-  background: var(--divider-line); pointer-events: none;
+  position: relative; flex: none; height: var(--_dv-thickness); width: 100%; margin: 0; border: 0;
+  background: var(--_dv-line); pointer-events: none;
 }
-.divider[data-tone="attention"] { --divider-light: var(--divider-attention); --divider-light-2: var(--divider-attention); --divider-light-3: var(--divider-attention); --divider-line: color-mix(in srgb, var(--divider-attention) 30%, transparent); }
-.divider[data-tone="live"] { --divider-light: var(--divider-live); --divider-light-2: var(--divider-live); --divider-light-3: var(--divider-live); --divider-line: color-mix(in srgb, var(--divider-live) 30%, transparent); }
-.divider::before, .divider::after { content: ""; position: absolute; pointer-events: none; transition: opacity var(--divider-fade) ease; }
+.divider[data-tone="attention"] { --_dv-light: var(--_dv-attention); --_dv-light-2: var(--_dv-attention); --_dv-light-3: var(--_dv-attention); --_dv-line: color-mix(in srgb, var(--_dv-attention) 30%, transparent); }
+.divider[data-tone="live"] { --_dv-light: var(--_dv-live); --_dv-light-2: var(--_dv-live); --_dv-light-3: var(--_dv-live); --_dv-line: color-mix(in srgb, var(--_dv-live) 30%, transparent); }
+.divider::before, .divider::after { content: ""; position: absolute; pointer-events: none; transition: opacity var(--_dv-fade) ease; }
 
 /* spotlight: a soft pool of light on the line, under the pointer */
 .divider[data-look="spotlight"]::before {
-  inset: 0; opacity: calc(var(--divider-on) * var(--divider-strength) / 0.55);
+  inset: 0; opacity: calc(var(--divider-on) * var(--_dv-strength) / 0.55);
   /* the accents run along the line (one accent: one colour); a soft pool under the pointer shows them */
-  background: linear-gradient(90deg, var(--divider-light), var(--divider-light-2), var(--divider-light-3));
-  -webkit-mask-image: radial-gradient(var(--divider-spread) 100% at var(--divider-at) 50%, #000, transparent);
-  mask-image: radial-gradient(var(--divider-spread) 100% at var(--divider-at) 50%, #000, transparent);
-  filter: drop-shadow(0 0 var(--divider-glow) color-mix(in srgb, var(--divider-light) 60%, transparent));
+  background: linear-gradient(90deg, var(--_dv-light), var(--_dv-light-2), var(--_dv-light-3));
+  -webkit-mask-image: radial-gradient(var(--_dv-spread) 100% at var(--divider-at) 50%, #000, transparent);
+  mask-image: radial-gradient(var(--_dv-spread) 100% at var(--divider-at) 50%, #000, transparent);
+  filter: drop-shadow(0 0 var(--_dv-glow) color-mix(in srgb, var(--_dv-light) 60%, transparent));
 }
 
 /* lean: the whole line is a two-tone gradient whose bright end leans toward the pointer */
-.divider[data-look="lean"] { background: linear-gradient(90deg, transparent, var(--divider-line) 12%, var(--divider-line) 88%, transparent); }
+.divider[data-look="lean"] { background: linear-gradient(90deg, transparent, var(--_dv-line) 12%, var(--_dv-line) 88%, transparent); }
 .divider[data-look="lean"]::before {
   inset: 0; opacity: calc(0.35 + var(--divider-on) * 0.65);
-  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--divider-light) calc(var(--divider-strength) * 100%), transparent) var(--divider-at), transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--_dv-light) calc(var(--_dv-strength) * 100%), transparent) var(--divider-at), transparent 100%);
 }
 
 /* bead: a plain hairline and a small glowing bead riding it */
 .divider[data-look="bead"]::before {
-  top: 50%; left: var(--divider-at); width: var(--divider-bead); height: var(--divider-bead); border-radius: 50%;
-  transform: translate(-50%, -50%); opacity: var(--divider-on); background: var(--divider-light);
-  box-shadow: 0 0 var(--divider-glow) var(--divider-light);
+  top: 50%; left: var(--divider-at); width: var(--_dv-bead); height: var(--_dv-bead); border-radius: 50%;
+  transform: translate(-50%, -50%); opacity: var(--divider-on); background: var(--_dv-light);
+  box-shadow: 0 0 var(--_dv-glow) var(--_dv-light);
 }
 .divider[data-look="bead"]::after {
-  inset: 0; opacity: calc(var(--divider-on) * var(--divider-strength));
-  background: radial-gradient(calc(var(--divider-spread) / 2) 100% at var(--divider-at) 50%, var(--divider-light), transparent);
+  inset: 0; opacity: calc(var(--divider-on) * var(--_dv-strength));
+  background: radial-gradient(calc(var(--_dv-spread) / 2) 100% at var(--divider-at) 50%, var(--_dv-light), transparent);
 }
 
 /* attention: a gentle breath along the whole line, even with the pointer away */
-.divider[data-tone="attention"]::after { inset: 0; background: var(--divider-attention); animation: divider-breathe var(--divider-pulse) ease-in-out infinite; }
+.divider[data-tone="attention"]::after { inset: 0; background: var(--_dv-attention); animation: divider-breathe var(--_dv-pulse) ease-in-out infinite; }
 @keyframes divider-breathe { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.6; } }
 
 /* still: reduced motion, calm, a touch screen: a quiet gradient, nothing follows or breathes */
 @media (prefers-reduced-motion: reduce), (pointer: coarse) {
   .divider::before, .divider::after { transition: none; animation: none; }
-  .divider:is([data-look="spotlight"], [data-look="bead"])::before { opacity: calc(var(--divider-strength) * 0.5); left: 50%; --divider-at: 50%; }
+  .divider:is([data-look="spotlight"], [data-look="bead"])::before { opacity: calc(var(--_dv-strength) * 0.5); left: 50%; --divider-at: 50%; }
   .divider[data-tone="attention"]::after { opacity: 0.35; }
 }
 html:is([data-motion="reduce"], [data-calm="on"]) .divider::before, html:is([data-motion="reduce"], [data-calm="on"]) .divider::after { transition: none; animation: none; }

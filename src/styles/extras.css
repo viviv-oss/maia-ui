@@ -309,6 +309,8 @@
   cursor: pointer;
 }
 .collapsible-head:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; border-radius: 6px; }
+/* a page's own `button:hover` fill (a square band) never lands on the header: its hover is the title and chevron lighting up */
+.collapsible-heading .collapsible-head, .collapsible-heading .collapsible-head:hover, .collapsible-heading .collapsible-head:active { background: none; box-shadow: none; }
 
 /* header buttons: the chevron's size and shape, centred in the row beside it */
 .collapsible-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
@@ -383,6 +385,12 @@
 .collapsible-body > div {
   min-height: 0;
   overflow: hidden;
+}
+
+/* open, the body still clips (for the fold) but leaves room for a control's focus ring at its edges */
+@supports (overflow-clip-margin: 6px) {
+  .collapsible-body > div { overflow: clip; }
+  .collapsible-body[data-open="true"] > div { overflow-clip-margin: 6px; }
 }
 
 .group-label {

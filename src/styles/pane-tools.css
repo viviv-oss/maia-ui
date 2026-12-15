@@ -142,7 +142,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .filmstrip[data-orientation="vertical"] .filmstrip-item { width: 100%; }
 .filmstrip[data-orientation="horizontal"] .filmstrip-item { width: 112px; }
 .filmstrip-item:hover { background: var(--glass); }
-.filmstrip-item:focus-visible { outline: 2px solid var(--live); outline-offset: 1px; }
+.filmstrip-item:focus-visible { outline: 2px solid var(--live); outline-offset: -2px; } /* inset: the strip scrolls, so an outer ring would be cut at its edges */
 .filmstrip-item[aria-current] { border-color: color-mix(in srgb, var(--live) 60%, transparent); background: var(--glass-strong, rgba(255,255,255,.05)); color: var(--ink); }
 .filmstrip-thumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--field, #07070a); }
 .filmstrip-thumb > :first-child { width: 100%; height: 100%; }

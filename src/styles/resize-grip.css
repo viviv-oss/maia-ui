@@ -9,6 +9,7 @@
 .resize-grip:is([data-edge="top"], [data-edge="bottom"]) .resize-grip-bar { width: 40px; height: 4px; }
 .resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 4px; height: 40px; }
 .resize-grip:hover .resize-grip-bar, .resize-grip:active .resize-grip-bar { background: rgba(255, 255, 255, 0.5); }
+.resize-grip:focus-visible { outline: none; }
 .resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus, #8fb3ff) 40%, transparent); }
 @media (pointer: coarse) {
   .resize-grip:is([data-edge="top"], [data-edge="bottom"]) { height: 44px; }

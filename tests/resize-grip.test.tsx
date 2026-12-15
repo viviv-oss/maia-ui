@@ -3,6 +3,7 @@
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as ui from '../src/index';
+import { readFileSync } from 'node:fs';
 
 describe('gripKey', () => {
   test('arrows away from the panel grow it, toward it shrink it; Shift moves four steps', () => {
@@ -52,5 +53,22 @@ describe('ColorPicker row', () => {
     expect(html).toContain('<span class="maia-color-value">#04110B</span>');
     expect(html).toContain('title="Second colour #04110B"');
     expect(html).toMatch(/<\/button><span class="maia-color-trailing"><button[^>]*aria-label="Lock"/);
+  });
+});
+
+describe('rings and hovers that a host page cannot spoil', () => {
+  const css = (f: string) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), 'utf8');
+  test("a collapsible header never takes a page's button:hover fill", () => {
+    expect(css('extras.css')).toContain('.collapsible-heading .collapsible-head:hover');
+  });
+  test('an open collapsible leaves room for focus rings at its edges', () => {
+    expect(css('extras.css')).toMatch(/\.collapsible-body\[data-open="true"\] > div \{ overflow-clip-margin: 6px; \}/);
+  });
+  test('the XY pad and filmstrip tiles draw their keyboard ring inside, so no scroller clips it', () => {
+    expect(css('glass.css')).toMatch(/\.xy-field:focus-visible \{[^}]*inset/);
+    expect(css('pane-tools.css')).toContain('.filmstrip-item:focus-visible { outline: 2px solid var(--live); outline-offset: -2px; }');
+  });
+  test('the resize grip shows focus on its bar, never an outline on its hit strip', () => {
+    expect(css('resize-grip.css')).toContain('.resize-grip:focus-visible { outline: none; }');
   });
 });

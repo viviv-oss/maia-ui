@@ -1,21 +1,21 @@
 // maia-ui gallery: the pieces built here after Merope (forms, overlays, size scale, Param). New in maia-ui; styles from
 // merope @ snapshot/flow-engine (df1621e). Each demo is its own library card (15 Dec 2026: the one Kit card was split,
 // it ran about 6,900 px tall); main.tsx lists them in SECTIONS (in the old order) and library.ts files them (SPLIT_CARDS keeps old links).
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { ShareLink } from '../src/index';
-import { OutputScope, outputScopeCost, type ScopePalette } from '../src/index';
-import { ClipView, type ClipRegion } from '../src/index';
-import { OrbitView, Toggle, type OrbitDot } from '../src/index';
+import { useCallback, useState, type CSSProperties } from 'react';
+import { ShareLink, Toggle } from '../src/index';
 import { OrbitField, OrbitTray, type OrbitFieldDrop, type OrbitFieldFlash, type OrbitFieldWell } from '../src/index';
-import { ResponseGraph } from '../src/index';
-import { SpectrumBars, DiffView, TiltCard, HoldPad, PadGrid, LevelMeter, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows, type EffectsLevel } from '../src/index';
 import {
-  Badge, Checkbox, Combobox, ConfirmDialog, ControlGrid, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
-  Param, PillButton, PlusIcon, PrimaryButton, Progress, ProgressRing, RadioGroup, RangeSlider, SectionHeading, Select,
-  Slider, StarIcon, Stepper, TabPanel, Table, Tabs, TextButton, ToastStack, Tooltip, useToasts, type ParamDisplay,
+  DiffView, TiltCard, HoldPad, PadGrid, EffectsProvider, EffectsToggle, XYPad, Knob, PickList, ScrollArea, diffRows,
+  type EffectsLevel,
+} from '../src/index';
+import {
+  Badge, Checkbox, Combobox, ConfirmDialog, Dialog, Dropdown, Dropzone, EmptyState, GlassCard, IconButton,
+  PillButton, PlusIcon, PrimaryButton, Progress, ProgressRing, RadioGroup, RangeSlider, SectionHeading, Select,
+  Slider, StarIcon, Stepper, TabPanel, Table, Tabs, TextButton, ToastStack, Tooltip, useToasts,
 } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
+
 const ROW: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 };
 
 export function ButtonScaleSection() {
@@ -73,26 +73,6 @@ export function FormsSection() {
           </div>
         </div>
       </div>
-    </GlassCard>
-  );
-}
-
-export function ParamSection() {
-  const [v, setV] = useState({ glow: 0.4, drift: 0.2, speed: 1, warp: 0.65, grain: 0.1, hue: 210 });
-  const set = (k: keyof typeof v) => (n: number) => setV({ ...v, [k]: n });
-  const [mode, setMode] = useState<ParamDisplay>('slider');
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="Param and ControlGrid" meta="Sliders / Dials" />
-      <ControlGrid title="Engine" columns="auto" minColumn={180} display={mode} onDisplay={setMode}>
-        <Param label="Glow" value={v.glow} min={0} max={1} step={0.01} defaultValue={0.4} format={(n) => `${Math.round(n * 100)}%`} onChange={set('glow')} />
-        <Param label="Drift" value={v.drift} min={0} max={1} step={0.01} defaultValue={0.2} onChange={set('drift')} />
-        <Param label="Speed" value={v.speed} min={0.25} max={4} step={0.05} defaultValue={1} unit="×" onChange={set('speed')} />
-        <Param label="Warp" value={v.warp} min={0} max={1} step={0.01} defaultValue={0.5} onChange={set('warp')} />
-        <Param label="Grain" value={v.grain} min={0} max={1} step={0.01} defaultValue={0} onChange={set('grain')} />
-        <Param label="Hue" value={v.hue} min={0} max={360} step={1} defaultValue={210} unit="°" onChange={set('hue')} />
-      </ControlGrid>
-      <p style={{ color: 'var(--ink-faint)', fontSize: 11, marginTop: 10 }}>Drag up or right to raise (dials take both axes and the wheel); Shift is ten times finer; double-click resets; arrows, Page Up/Down and Home/End work too.</p>
     </GlassCard>
   );
 }
@@ -235,25 +215,6 @@ export function HoldPadSection() {
   );
 }
 
-export function LevelMeterSection() {
-  // A made-up signal so the meter moves: a slow swell with a little flutter (no audio here).
-  const [t, setT] = useState(0);
-  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 80); return () => clearInterval(id); }, []);
-  const rms = 0.05 + 0.25 * (0.5 + 0.5 * Math.sin(t / 9)) * (0.85 + 0.15 * Math.sin(t * 1.7));
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="LevelMeter" meta="dBFS bar, peak tick, readout" />
-      <div style={{ display: 'grid', gap: 10, maxWidth: 360 }}>
-        <LevelMeter label="Moving level" level={rms} peak={Math.min(1, rms * 2)} />
-        <LevelMeter label="Quiet" level={0.01} />
-        <LevelMeter label="Hot" level={0.6} peak={0.95} />
-        <LevelMeter label="Silent" level={0} />
-        <LevelMeter label="No readout" level={0.2} showValue={false} />
-      </div>
-    </GlassCard>
-  );
-}
-
 export function ShareLinkSection() {
   return (
     <GlassCard variant="panel" style={CARD}>
@@ -265,7 +226,6 @@ export function ShareLinkSection() {
     </GlassCard>
   );
 }
-
 
 export function TiltCardSection() {
   // The tile only leans; the light on it is the app's own layer, driven by the --tilt-x / --tilt-y / --tilt-on vars.
@@ -291,35 +251,12 @@ export function TiltCardSection() {
   );
 }
 
-export function OrbitViewSection() {
-  // Three voices on sine paths around the listener; the view polls them every frame (still: once per change).
-  const [still, setStill] = useState(false);
-  const dots = useCallback((): OrbitDot[] => {
-    const t = performance.now() / 1000;
-    return [
-      { id: 'lead', label: 'lead', x: Math.sin(t * 0.7), z: Math.cos(t * 0.7) * 0.8, y: Math.sin(t * 1.3) },
-      { id: 'pad', label: 'pad', x: Math.sin(t * 0.4 + 2) * 0.6, z: Math.cos(t * 0.4 + 2) * 0.6 },
-      { id: 'bass', label: 'bass', x: Math.sin(t * 1.1 + 4) * 0.3, z: 0.5 + Math.cos(t * 1.1 + 4) * 0.3, y: -0.6 },
-    ];
-  }, []);
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="OrbitView" meta="voices around the listener, from above; front is up; Reduce Motion holds it still" />
-      <div style={{ ...ROW, gap: 22, marginTop: 12, alignItems: 'flex-start' }}>
-        <OrbitView label="Space" dots={dots} still={still} />
-        <OrbitView label="Space (small)" dots={dots} still={still} size={72} caption="Equal-power fallback: CPU high" />
-        <div style={{ minWidth: 200 }}><Toggle label="Still" description="Draw once, no animation loop" checked={still} onChange={setStill} /></div>
-      </div>
-    </GlassCard>
-  );
-}
-
-
 const FIELD_WELLS: OrbitFieldWell[] = [{ hole: 0.08, rings: [
   { outer: 1, gates: [0, 0.25, 0.5, 0.75], label: '4/4' },
   { outer: 0.66, gates: [0, 0.2, 0.4, 0.6, 0.8], label: '5:4' },
   { outer: 0.38, gates: Array.from({ length: 7 }, (_, i) => i / 7), label: '7/8' },
 ] }];
+
 const FIELD_TOKENS = [{ value: 'red', label: 'Coin', hue: 0.1 }, { value: 'blue', label: 'Planet', hue: 0.45 }, { value: 'gold', label: 'Comet', hue: 0.85 }];
 
 export function OrbitFieldSection() {
@@ -350,151 +287,6 @@ export function OrbitFieldSection() {
       <OrbitTray label="Bodies to drop" tokens={FIELD_TOKENS} armed={armed} onArm={setArmed} />
       <OrbitField label="Gallery well" wells={FIELD_WELLS} bodies={pos} flashes={() => flashList} live={live} height={300} performance={perf}
         armed={armed} onDrop={onDrop} caption={armed ? 'Press in the well and flick' : '4/4 · 5:4 · 7/8 rings'} />
-    </GlassCard>
-  );
-}
-
-const SCOPE_PALETTE: ScopePalette = { stops: ['#8fb3ff', '#c79bff', '#ff9bd2', '#ffc97a'], core: '#f6f6f3' };
-
-/** A detuned saw through a sweeping filter with a slow swell, so every view has something to show (quiet passages
- *  included: the wave auto-scales). Made only when Play is pressed. */
-function useDemoTone() {
-  const [an, setAn] = useState<AnalyserNode | null>(null);
-  const [ctx, setCtx] = useState<AudioContext | null>(null);
-  const start = () => {
-    const c = new AudioContext();
-    const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain(), a = c.createAnalyser();
-    const lfo = c.createOscillator(), lg = c.createGain(), sw = c.createOscillator(), sg = c.createGain();
-    o.type = 'sawtooth'; o.frequency.value = 110; o2.type = 'sawtooth'; o2.frequency.value = 110.6;
-    f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 6;
-    lfo.frequency.value = 0.2; lg.gain.value = 700; lfo.connect(lg).connect(f.frequency);
-    v.gain.value = 0.06; sw.frequency.value = 0.07; sg.gain.value = 0.055; sw.connect(sg).connect(v.gain);
-    a.fftSize = 2048;
-    o.connect(f); o2.connect(f); f.connect(v).connect(a).connect(c.destination);
-    [o, o2, lfo, sw].forEach((n) => n.start());
-    setCtx(c); setAn(a);
-  };
-  const stop = () => { void ctx?.close(); setCtx(null); setAn(null); };
-  useEffect(() => () => { void ctx?.close(); }, [ctx]);
-  return { an, playing: !!an, start, stop };
-}
-
-/** A made-up two-bar clip: sixteen decaying noise hits, so ClipView has slices to show. */
-const CLIP = (() => {
-  const n = 48000 * 2, l = new Float32Array(n);
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-  for (let k = 0; k < 16; k++) {
-    const at = (k * n) / 16, amp = k % 4 === 0 ? 0.9 : k % 2 ? 0.35 : 0.6;
-    for (let i = 0; i < n / 16; i++) l[at + i] = rnd() * amp * Math.exp(-i / (k % 4 === 0 ? 2400 : 900));
-  }
-  return [l];
-})();
-const CLIP_MARKS = Array.from({ length: 15 }, (_, i) => (i + 1) / 16);
-const CLIP_REGIONS: ClipRegion[] = Array.from({ length: 16 }, (_, i) => ({
-  start: i / 16, end: (i + 1) / 16,
-  tint: i === 5 ? '#ff9bd2' : i === 11 ? '#ffc97a' : undefined,
-  faded: i === 14,
-}));
-
-export function ClipViewSection() {
-  const [playing, setPlaying] = useState(false);
-  const [sel, setSel] = useState(3);
-  const [perf, setPerf] = useState(false);
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="ClipView" meta="a clip's waveform: slice markers, tinted and faded regions, a selected slice, a glowing playhead; the still layer is drawn once" />
-      <div style={{ ...ROW, marginBottom: 12 }}>
-        <PillButton size="md" pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? 'Stop playhead' : 'Run the playhead'}</PillButton>
-        <PillButton size="md" onClick={() => setSel((s) => (s + 1) % 16)}>Select next slice</PillButton>
-        <Toggle label="Performance mode" description="Flat fill, thin playhead, 8 fps" checked={perf} onChange={setPerf} />
-      </div>
-      <ClipView label="Example clip, sixteen slices" caption="Sixteen slices · 6 reversed (pink), 12 stuttered (gold), 15 muted" channels={CLIP} height={140}
-        markers={CLIP_MARKS} regions={CLIP_REGIONS} selected={sel} palette={SCOPE_PALETTE} performance={perf} playing={playing}
-        position={() => (playing ? (performance.now() / 4000) % 1 : null)} />
-    </GlassCard>
-  );
-}
-
-export function OutputScopeSection() {
-  const tone = useDemoTone();
-  const [perf, setPerf] = useState(false);
-  const [cost, setCost] = useState('');
-  useEffect(() => {
-    if (!tone.playing) return;
-    const id = setInterval(() => setCost(outputScopeCost().map((c) => `${c.label}: ${c.ms} ms × ${c.fps} fps`).join(' · ')), 1000);
-    return () => clearInterval(id);
-  }, [tone.playing]);
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="OutputScope" meta="wave (auto-scaled, triggered, peak and RMS) · spectrum (log, peak hold) · both · waterfall; 30 fps cap, pauses offscreen" />
-      <div style={{ ...ROW, marginBottom: 12 }}>
-        <PillButton size="md" pressed={tone.playing} onClick={tone.playing ? tone.stop : tone.start}>{tone.playing ? 'Stop tone' : 'Play a quiet tone'}</PillButton>
-        <Toggle label="Performance mode" description="One plain line at 8 fps, no glow" checked={perf} onChange={setPerf} />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18 }}>
-        <OutputScope label="Output" caption="Output" live={tone.playing} sources={() => [tone.an]} height={180} palette={SCOPE_PALETTE} performance={perf} resizable storageKey="maia-gallery:scope" />
-        <OutputScope label="Compact output" live={tone.playing} sources={() => [tone.an]} height={56} views={['wave', 'spectrum']} performance={perf} />
-      </div>
-      {cost ? <p style={{ color: 'var(--ink-dim)', fontSize: 'var(--text-xs)', marginTop: 10 }}>Draw cost: {cost}</p> : null}
-    </GlassCard>
-  );
-}
-
-export function SpectrumBarsSection() {
-  const [t, setT] = useState(0);
-  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 60); return () => clearInterval(id); }, []);
-  const levels = Array.from({ length: 10 }, (_, i) => 0.2 + 0.7 * Math.abs(Math.sin(t / 7 + i * 0.6)) * (1 - i / 14));
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="SpectrumBars" meta="CSS bars from an analyser (bandLevels), idle state" />
-      <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-        <SpectrumBars levels={levels} label="Moving level" />
-        <SpectrumBars levels={levels} height={28} />
-        <SpectrumBars levels={[]} count={10} active={false} />
-      </div>
-    </GlassCard>
-  );
-}
-
-/** Analytic RBJ peaking-bell magnitude in dB, for the gallery only (an app passes its own curves). */
-function bellDb(f0: number, g: number, q: number, hz: number, sr = 48000): number {
-  const A = 10 ** (g / 40), w0 = (2 * Math.PI * f0) / sr, al = Math.sin(w0) / (2 * q), cs = Math.cos(w0), w = (2 * Math.PI * hz) / sr;
-  const mag = (c0: number, c1: number, c2: number) => Math.hypot(c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w), c1 * Math.sin(w) + c2 * Math.sin(2 * w));
-  return 20 * Math.log10(mag(1 + al * A, -2 * cs, 1 - al * A) / mag(1 + al / A, -2 * cs, 1 - al / A));
-}
-const RG_FREQS = Array.from({ length: 240 }, (_, i) => 20 * 1000 ** (i / 239));
-
-export function ResponseGraphSection() {
-  const [nodes, setNodes] = useState([
-    { id: 1, freq: 90, gain: 3, q: 0.8, on: true }, { id: 2, freq: 900, gain: -4, q: 2, on: true }, { id: 3, freq: 6000, gain: 2, q: 1, on: true },
-  ]);
-  const [sel, setSel] = useState<string | number | null>(2);
-  const [perf, setPerf] = useState(false);
-  const curve = (n: (typeof nodes)[number], extra = 0) => RG_FREQS.map((hz) => (n.on ? bellDb(n.freq, n.gain + extra, n.q, hz) : 0));
-  const per = nodes.map((n) => curve(n));
-  const total = RG_FREQS.map((_, i) => per.reduce((a, c) => a + c[i]!, 0));
-  const set = (id: string | number, f: (n: (typeof nodes)[number]) => Partial<(typeof nodes)[number]>) => setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, ...f(n) } : n)));
-  return (
-    <GlassCard variant="panel" style={CARD}>
-      <SectionHeading title="ResponseGraph" meta="EQ editor: drag, scroll for width, double-click to add, Alt-click off; Tab, arrows, [ ], Delete; a live shaded range" />
-      <ResponseGraph label="Example EQ" freqs={RG_FREQS} height={240} performance={perf} selected={sel} onSelect={setSel}
-        nodes={nodes.map((n) => ({ id: n.id, freq: n.freq, gain: n.gain, q: n.q, tag: String(n.id), label: `Band ${n.id}`, off: !n.on, color: `var(--track-${n.id})` }))}
-        curves={[...per.map((db, i) => ({ db, dim: true, color: `var(--track-${nodes[i]!.id})` })), { db: total, main: true }]}
-        live={() => {
-          // Band 2 behaves like a dynamic band: it dips a little further and back, every two seconds.
-          const t = (performance.now() / 2000) % 1, move = -4 * Math.sin(Math.PI * t) ** 2;
-          const n = nodes[1]!;
-          return { shades: [{ lo: curve(n, -4), hi: curve(n), color: 'var(--track-2)' }], dynamic: { 2: move } };
-        }}
-        marks={[{ lo: 60, hi: 120, label: 'Kick masks here' }]}
-        onMove={(id, freq, gain) => set(id, () => ({ freq, gain }))}
-        onQ={(id, k) => set(id, (n) => ({ q: Math.min(18, Math.max(0.1, n.q * k)) }))}
-        onToggle={(id) => set(id, (n) => ({ on: !n.on }))}
-        onRemove={(id) => setNodes((ns) => ns.filter((n) => n.id !== id))}
-        onAdd={(freq, gain) => setNodes((ns) => ns.length >= 8 ? ns : [...ns, { id: Math.max(0, ...ns.map((n) => n.id)) + 1, freq, gain, q: 1, on: true }])}
-      />
-      <div style={{ ...ROW, marginTop: 10 }}><Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} /></div>
     </GlassCard>
   );
 }

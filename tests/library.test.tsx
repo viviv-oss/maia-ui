@@ -79,6 +79,12 @@ describe('components', () => {
     expect(e).toContain('width="18"'); expect(new Set([m, e, d]).size).toBe(3);
   });
 
+  test('the GitHub mark is filled, hidden from screen readers and credited', () => {
+    const g = html(<ui.GitHubMarkIcon size={14} />);
+    expect(g).toContain('aria-hidden="true"'); expect(g).toContain('fill="currentColor"'); expect(g).toContain('width="14"');
+    expect(readFileSync(join(root, 'THIRD_PARTY.md'), 'utf8')).toContain('Simple Icons');
+  });
+
   test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
     const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
     expect(on).toContain('<a class="link-button hero-cta btn-md"');

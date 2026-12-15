@@ -1,0 +1,52 @@
+# ResponseGraph
+
+A big frequency-response editor for EQs and filters: log frequency across, dB up, handles you drag. It draws what the
+app hands it and does no DSP itself.
+
+```tsx
+<ResponseGraph label="EQ" freqs={FREQS} height={240} selected={sel} onSelect={setSel}
+  nodes={bands.map((b) => ({ id: b.id, freq: b.freq, gain: b.gain, q: b.q, tag: String(b.id), label: `Band ${b.id}`, off: !b.on }))}
+  curves={[...perBand.map((db) => ({ db, dim: true })), { db: total, main: true }]}
+  onMove={(id, freq, gain) => setBand(id, { freq, gain })} onQ={(id, k) => setBand(id, { q: q(id) * k })}
+  onAdd={addBand} onToggle={toggleBand} onRemove={removeBand} onGesture={undoStep} />
+```
+
+- **For an EQ:** one `nodes` entry per band (`id`, `freq`, `gain`, `q`, a `tag` number, a spoken `label`, `color`,
+  `off`; `fixedGain` for cuts and notches, whose handle only moves sideways). `onMove(id, freq, gain)` takes the drag
+  and sets frequency and gain; `onQ(id, factor)` takes the wheel and multiplies Q by `factor`. `curves` holds each
+  band's response (`dim`) and the total (`main`, which glows and fills), all sampled at `freqs`. `selected` and
+  `onSelect` follow the picked band; `onAdd`, `onToggle` and `onRemove` add, switch and remove bands; `onGesture`
+  marks the start and end of a drag, for one undo step.
+- `freqs`: the frequencies every curve and shade is sampled at.
+- `shades`: `{ lo, hi }` ranges, such as a dynamic band's travel. `marks`: `{ lo, hi, label? }` frequency regions
+  (a masking hint). `spectrumRange`: the spectra's floor and ceiling in dBFS (default -96 to 0).
+- `live()`: polled each frame for fast data: `spectra` (pre filled, post as a line), moving `shades`, `curves`,
+  `marks` and `dynamic` offsets by node id (a tick shows where a dynamic band's gain has gone). React re-renders only
+  on edits.
+- `fps`: frames per second for live data (default 30, 8 in Performance mode); 0 draws only on changes.
+- `minHz` and `maxHz` (default 20 and 20000), `range` (± dB, default 18), `height` (default 320), `performance`,
+  `className`.
+- **Pointer:** drag a handle to move it (Shift for fine), wheel over or near a handle for its width (the selected one
+  otherwise), double-click empty space to add, double-click a handle to zero its gain, Alt-click to switch one on or
+  off.
+- **Keys:** the canvas takes focus. Tab and Shift-Tab pick handles inside it (past either end, focus leaves), Left and
+  Right move a semitone in frequency (Shift a quarter), Up and Down 0.5 dB (Shift 0.1), `[` and `]` change width,
+  Delete or Backspace removes, Space or Return switches on or off, Escape lets go.
+- **Accessibility:** an `application` canvas whose name gives the label and the gestures; a polite live region speaks
+  the picked handle ("Band 2: 900 Hz, −4 dB, Q 2.00").
+- **Motion:** Reduce Motion keeps the drawing but drops the glow. Performance mode (prop, or
+  `<html data-performance="on">`) draws at 8 fps or less with no glow or fills, plain lines and plain numbers. It
+  pauses offscreen and in hidden tabs.
+- Colours: `--rg-accent` (else `--accent`), `--rg-grid` (`--hairline-soft`), `--rg-grid-major` (`--hairline`),
+  `--rg-text` (`--ink-faint`), `--rg-dim` (`--ink-dim`), `--rg-spectrum-pre`, `--rg-spectrum-post` (the accent),
+  `--rg-mark` (`--error`), `--rg-bg`, `--focus` for the picked ring, and `--focus-ring-outline` and
+  `--focus-ring-inset` for keyboard focus. Node, curve and shade colours may be `var(--x)`; they are resolved for the
+  canvas.
+- `freqToX`, `xToFreq`, `dbToY`, `yToDb`, `formatHz`, `formatDb`, `freqGrid`, `hitNode` and `describeNode` are exported.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--response-graph-ground`: default `rgba(6, 8, 12, 0.55)`.
+- `--response-graph-ground-solid`: default `rgb(8, 10, 14)`.

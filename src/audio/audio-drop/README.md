@@ -36,3 +36,10 @@ length and its waveform.
   `isAudioFile` and `AUDIO_ACCEPT` are exported too.
 
 For any other kind of file, use `Dropzone`.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--audio-drop-slot-hover`: default `rgba(255, 255, 255, 0.04)`.
+- `--audio-drop-slot-full`: default `rgba(255, 255, 255, 0.02)`.

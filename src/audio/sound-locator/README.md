@@ -15,3 +15,9 @@ New in maia-ui, 7 Dec 2026 (made for ozo's global transport): "what is making th
 - **Popover:** `SoundLocatePopover` is a small button (search glass and the count) that opens the list below
   (`direction` "down", default) or above it; Escape or a press outside closes it; `onOpen` lets the app refresh its rows.
 - 44 px targets on touch. The only motion is the level bar.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--sound-locator-row`: default `rgba(255, 255, 255, 0.03)`.

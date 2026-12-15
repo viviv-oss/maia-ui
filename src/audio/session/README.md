@@ -44,3 +44,11 @@ level bar. `inline` lays the buttons beside the name for a lane head.
 `ClipLanes` takes `laneHead={(lane, i) => <TrackHeader inline … />}` to put a header on each lane in place of the
 plain label (set the column width with `--cl-head-w`, default 180 px). `rulerMarks(length, unitWidth, perBar = 4)`
 gives ruler marks a bar apart, thinned as you zoom out so labels never crowd.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--session-slot`: default `rgba(255, 255, 255, 0.015)`.
+- `--session-scene`: default `rgba(255, 255, 255, 0.035)`.
+- `--session-track-header`: default `rgba(255, 255, 255, 0.03)`.

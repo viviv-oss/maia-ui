@@ -57,3 +57,10 @@ The Dial is plain by default (one accent). A brand restyles it through tokens on
 | `--dial-ring-width` | `1.5px` | the ring's thickness |
 
 The hardware Knob (`look="hardware"`) reads the same tokens. The gallery's Dial card shows the plain dial and an example brand.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--dial-face`: default `radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--field)`.
+- `--dial-face-shadow`: default `inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3)`.

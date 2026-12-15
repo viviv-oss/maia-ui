@@ -28,3 +28,10 @@ own controls, pause and volume should never go with them. These two keep them on
   or `html[data-motion="reduce"]`).
 - Brand-neutral: colours come from the tokens (`--glass-strong`, `--hairline*`, `--focus`); an app tints the play
   button through its own `.play-button` rule.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--volume-pop-button`: default `rgba(255, 255, 255, 0.04)`.
+- `--volume-pop-button-hover`: default `rgba(255, 255, 255, 0.08)`.

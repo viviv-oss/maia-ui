@@ -17,3 +17,9 @@ to a microphone, a line input, a browser tab or the system sound.
   touch screens.
 - Always show it while a device or tab is open, and stop the device's tracks on Stop, so the browser's own indicator
   goes off too.
+
+## Colour tokens
+
+Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).
+
+- `--live-input-on`: default `rgba(255, 255, 255, 0.04)`.

@@ -35,27 +35,21 @@ A toolbar (`role="toolbar"`) of Remix, Undo, Redo, the A/B `Segmented`, Copy lin
 `onCopyLink`) and Reset. `captions` puts a word under each icon; `vertical` stacks it. The remix itself is the app's:
 `LockToggle` is how a setting says Remix should leave it alone.
 
-## Loose widgets: DragOutGrip, FloatWidget, WidgetHome
+## Loose widgets: DragOutGrip and WidgetHome
+
+A control dragged out of its panel becomes a compact `FloatPanel` in a `PanelLayer` (see panel-layer.md), which keeps it
+on screen and off everything else, and remembers where it is.
 
 ```tsx
-{out ? <WidgetHome label="Zoom" onReturn={back} />
-     : <><DragOutGrip label="Zoom" within={() => panel.getBoundingClientRect()} onOut={(at) => setOut(at)} /><Param … /></>}
-{out && <FloatWidget label="Zoom" at={out} onMove={setOut} onReturn={back} avoid={() => [panelRect, …otherWidgets]}><Param … /></FloatWidget>}
+const panels = usePanels();
+{panels.isOpen('zoom')
+  ? <WidgetHome label="Zoom" onReturn={() => panels.close('zoom')} />
+  : <><DragOutGrip label="Zoom" within={() => panel.getBoundingClientRect()} onOut={(at) => panels.open('zoom', at)} /><Param … /></>}
+<FloatPanel id="zoom" title="Zoom" defaultRect={{ x: 24, y: 120, w: 196, h: 104 }} docks={[]} sheet={false} compact><Param … /></FloatPanel>
 ```
 
 - Drag the grip outside `within` and let go: `onOut(at)` with where it was dropped. Return or Space on the grip does the
   same from the keyboard, just above the panel.
-- `FloatWidget` is fixed to the window. Drag its header (or arrow keys on it, Shift for bigger steps) to move it; the
-  close button or Delete on the header sends it home. It lands with `placeWidget`, so it stays on screen and off every
-  rect `avoid()` gives (the panel, a player bar, the other widgets), and settles again when the window changes size.
+- `docks={[]}` keeps the widget floating, `sheet={false}` keeps it loose on a phone, and `compact` gives it a slim header.
+  The panel's close button or Escape on its header sends it home.
 - `WidgetHome` sits where the control was: "Zoom is on the screen", with Bring back.
-- Keep where the widgets are in the app (localStorage, keyed by the setting) so they come back on reload.
-
-## placeWidget
-
-```ts
-placeWidget(want, { w, h }, { w: innerWidth, h: innerHeight }, avoid, 8)
-```
-
-Pure: the spot asked for if it is free, else the nearest free spot on a 12 px grid, else the nearest spot inside the
-window. Useful for any floating thing that must not cover the rest (a phone at 375 px has little room to spare).

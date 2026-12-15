@@ -3,14 +3,15 @@
 // - History: undo and redo, where changes close together are one step (a drag is one step).
 // - flipSnapshot: A and B, two versions to flip between.
 // - RemixBar: Remix, Undo, Redo, A/B, Copy link and Reset in one toolbar; LockToggle keeps a setting out of a remix.
-// - DragOutGrip, FloatWidget and WidgetHome: drag one control out of its panel onto the screen as a small floating
-//   widget; its home spot says it is out, with a way back. placeWidget keeps widgets on screen and off each other.
+// - DragOutGrip and WidgetHome: drag one control out of its panel onto the screen, and the note left at its home. The
+//   floating widget it becomes is a compact FloatPanel in a PanelLayer (PanelLayer.tsx), which keeps it on screen and off
+//   everything else.
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Captioned, IconButton, PillButton } from './Buttons';
 import { Segmented } from './Controls';
-import { CloseIcon, CopyIcon, LockIcon, RedoIcon, RestoreIcon, ShuffleIcon, UndoIcon, UnlockIcon } from './Icons';
+import { CopyIcon, LockIcon, RedoIcon, RestoreIcon, ShuffleIcon, UndoIcon, UnlockIcon } from './Icons';
 
 // ---------- history ----------
 
@@ -49,32 +50,6 @@ export function flipSnapshot<T>(slots: Snapshots<T>, current: T, from: Slot, to:
   const show = next[to] ?? current;
   next[to] = show;
   return { slots: next, show };
-}
-
-// ---------- placing a widget ----------
-
-export interface WidgetRect { x: number; y: number; w: number; h: number }
-const overlaps = (a: WidgetRect, b: WidgetRect, m: number) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
-
-/** Where a widget of `size` goes when dropped at `want`: inside `bounds` (with `margin`), and off every `avoid` rect
- *  (the panel, a player bar, other widgets). Tries the spot asked for, then the nearest free spot around it; if the
- *  screen is full, the nearest spot inside the bounds. */
-export function placeWidget(want: { x: number; y: number }, size: { w: number; h: number }, bounds: { w: number; h: number }, avoid: readonly WidgetRect[] = [], margin = 8): { x: number; y: number } {
-  const clampX = (x: number) => Math.max(margin, Math.min(x, bounds.w - size.w - margin));
-  const clampY = (y: number) => Math.max(margin, Math.min(y, bounds.h - size.h - margin));
-  const free = (x: number, y: number) => !avoid.some((r) => overlaps({ x, y, w: size.w, h: size.h }, r, margin / 2));
-  const x0 = clampX(want.x), y0 = clampY(want.y);
-  if (free(x0, y0)) return { x: x0, y: y0 };
-  let best: { x: number; y: number; d: number } | null = null;
-  const step = 12;
-  for (let y = margin; y <= bounds.h - size.h - margin; y += step) {
-    for (let x = margin; x <= bounds.w - size.w - margin; x += step) {
-      if (!free(x, y)) continue;
-      const d = (x - x0) ** 2 + (y - y0) ** 2;
-      if (!best || d < best.d) best = { x, y, d };
-    }
-  }
-  return best ? { x: best.x, y: best.y } : { x: x0, y: y0 };
 }
 
 // ---------- the bar ----------
@@ -161,52 +136,6 @@ export function DragOutGrip({ label, onOut, within }: DragOutGripProps) {
       </button>
       {ghost && typeof document !== 'undefined' ? createPortal(<div className="drag-out-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true">{label}</div>, document.body) : null}
     </>
-  );
-}
-
-export interface FloatWidgetProps {
-  label: string;
-  /** Top-left, in px from the top-left of the window. */
-  at: { x: number; y: number };
-  onMove: (at: { x: number; y: number }) => void;
-  /** Put the control back in its panel. */
-  onReturn: () => void;
-  /** What it must keep off when it lands: the panel, a player bar, the other widgets. */
-  avoid?: () => WidgetRect[];
-  children: ReactNode;
-}
-
-/** One control loose on the screen: a small card with a grip header to move it (arrow keys on the header move it too,
- *  Shift for bigger steps) and a button to send it home. It lands inside the window and off whatever `avoid` names. */
-export function FloatWidget({ label, at, onMove, onReturn, avoid, children }: FloatWidgetProps) {
-  const box = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ dx: number; dy: number } | null>(null);
-  const [live, setLive] = useState<{ x: number; y: number } | null>(null);
-  const land = (want: { x: number; y: number }) => {
-    const r = box.current?.getBoundingClientRect();
-    const size = { w: r?.width ?? 200, h: r?.height ?? 80 };
-    onMove(placeWidget(want, size, { w: innerWidth, h: innerHeight }, avoid?.() ?? []));
-  };
-  // keep it on screen when the window changes size, and settle it once it knows its own size
-  useEffect(() => { land(at); const f = () => land(at); addEventListener('resize', f); return () => removeEventListener('resize', f); }, [at.x, at.y]);
-  const pos = live ?? at;
-  return (
-    <div ref={box} className="float-widget" role="group" aria-label={`${label}, on the screen`} style={{ left: pos.x, top: pos.y }} data-dragging={live ? '' : undefined}>
-      <div className="float-widget-head" tabIndex={0} aria-label={`Move ${label}: drag, or arrow keys`}
-        onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; const r = box.current!.getBoundingClientRect(); drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top }; e.currentTarget.setPointerCapture?.(e.pointerId); }}
-        onPointerMove={(e) => { const d = drag.current; if (d) setLive({ x: e.clientX - d.dx, y: e.clientY - d.dy }); }}
-        onPointerUp={() => { drag.current = null; if (live) land(live); setLive(null); }}
-        onPointerCancel={() => { drag.current = null; setLive(null); }}
-        onKeyDown={(e) => {
-          const k = e.shiftKey ? 32 : 8, d = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key];
-          if (d) { e.preventDefault(); land({ x: at.x + d[0]!, y: at.y + d[1]! }); }
-          else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); onReturn(); }
-        }}>
-        <span className="float-widget-title">{label}</span>
-        <IconButton size="sm" aria-label={`Put ${label} back in the panel`} title="Back in the panel" onClick={onReturn}><CloseIcon size={12} /></IconButton>
-      </div>
-      <div className="float-widget-body">{children}</div>
-    </div>
   );
 }
 

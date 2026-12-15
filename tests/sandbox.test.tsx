@@ -1,4 +1,4 @@
-// maia-ui tests for Sandbox: undo grouping, A/B flipping, where a loose widget lands, and the bar's words.
+// maia-ui tests for Sandbox: undo grouping, A/B flipping, and the words of the bar, the grip and the home spot.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as ui from '../src/index';
@@ -41,23 +41,6 @@ describe('flipSnapshot', () => {
   });
 });
 
-describe('placeWidget', () => {
-  const size = { w: 100, h: 50 }, bounds = { w: 400, h: 300 };
-  test('stays inside the window', () => {
-    expect(ui.placeWidget({ x: 390, y: -40 }, size, bounds)).toEqual({ x: 292, y: 8 });
-  });
-  test('moves off a panel to the nearest free spot', () => {
-    const panel = { x: 0, y: 200, w: 400, h: 100 };
-    const at = ui.placeWidget({ x: 150, y: 220 }, size, bounds, [panel]);
-    expect(at.y + size.h).toBeLessThanOrEqual(panel.y);
-    expect(Math.abs(at.x - 150)).toBeLessThanOrEqual(12);
-  });
-  test('a full screen still gives a spot inside it', () => {
-    const at = ui.placeWidget({ x: 50, y: 50 }, size, bounds, [{ x: 0, y: 0, w: 400, h: 300 }]);
-    expect(at).toEqual({ x: 50, y: 50 });
-  });
-});
-
 describe('Sandbox markup', () => {
   test('RemixBar names every action and greys Undo when there is none', () => {
     const out = renderToStaticMarkup(<ui.RemixBar onRemix={noop} onUndo={noop} onRedo={noop} canUndo={false} canRedo slot="A" onSlot={noop} onCopyLink={noop} onReset={noop} captions />);
@@ -69,11 +52,8 @@ describe('Sandbox markup', () => {
     expect(renderToStaticMarkup(<ui.LockToggle label="Zoom" locked onChange={noop} />)).toContain('aria-label="Unlock Zoom"');
     expect(renderToStaticMarkup(<ui.LockToggle label="Zoom" locked={false} onChange={noop} />)).toContain('aria-pressed="false"');
   });
-  test('the grip, the widget and its home all name the control', () => {
+  test('the grip and its home both name the control', () => {
     expect(renderToStaticMarkup(<ui.DragOutGrip label="Zoom" onOut={noop} within={() => null} />)).toContain('Put Zoom on the screen');
-    const w = renderToStaticMarkup(<ui.FloatWidget label="Zoom" at={{ x: 10, y: 10 }} onMove={noop} onReturn={noop}><span>dial</span></ui.FloatWidget>);
-    expect(w).toContain('aria-label="Zoom, on the screen"');
-    expect(w).toContain('Put Zoom back in the panel');
     const h = renderToStaticMarkup(<ui.WidgetHome label="Zoom" onReturn={noop} />);
     expect(h).toContain('is on the screen');
     expect(h).toContain('Bring back');

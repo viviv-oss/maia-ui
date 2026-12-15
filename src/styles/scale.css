@@ -229,6 +229,11 @@
   max-width: 96px;
 }
 
+.control-grid[data-display="dial"] .knob[data-layout="beside"] {
+  max-width: none;
+  justify-content: flex-start;
+}
+
 .control-grid[data-display="dial"] .knob-label,
 .control-grid[data-display="dial"] .knob-value {
   max-width: 100%;

@@ -15,6 +15,28 @@ Brought in from the owner's own dial component.
 - `DialField` has the name and the value in words (`show`) beside the dial. Keep one size in a row.
 - `--dial-accent` colours a dial, or a group of them.
 - Use it for the few settings that matter most. For a tight grid of parameters use `Param`, which draws a Knob or a Slider.
+- Screen readers hear the value in words (`display`, or `show` on a DialField), never a bare 0 to 100, and, when it has
+  them, "Press Return for the next option. Delete resets it." The focus ring is the 2 px `--focus` outline.
+
+# Knob, with the Dial's ways
+
+Since 14 Dec 2026 `Knob` (and `Param` in dial mode) does everything the Dial does, so a grid of parameters gets it too:
+
+```tsx
+<Param label="Zoom" value={z} min={0.5} max={3} step={0.05} unit="×" defaultValue={1} onChange={setZ}
+  variant="dial" look="hardware" layout="beside" />
+<Knob label={`Style, ${style}`} value={v} min={0} max={100} display={`${v}%`} onChange={setV} onClick={nextStyle} />
+```
+
+- `onClick`: a press without a drag (Return and Space too) goes to the next option. With a `defaultValue` it waits a beat,
+  so a double-click (reset) never also counts as a press.
+- `defaultValue`: double-click, Delete or Backspace puts it back.
+- Drag, scroll or arrow keys turn it; Shift makes a drag or scroll ten times finer and an arrow key a tenth of the range.
+- `layout="beside"`: the name and value to the right, like DialField. Default `stacked` (under the knob), as before.
+- `look="hardware"`: drawn as the Dial (raised face, glowing arc, `--dial-accent`), `size` pixels across (default 44).
+  Default `line`, the small hairline knob, as before. Existing Knob and Param uses are unchanged.
+
+Credit: the Dial, its press-to-switch and its reset come from the owner's own dial component, brought into maia-ui.
 
 # SettingsShell, large
 

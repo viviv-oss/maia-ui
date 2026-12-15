@@ -161,8 +161,19 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
 .knob-dial[data-axis="vertical"] { cursor: ns-resize; }
 .knob-dial[data-axis="horizontal"] { cursor: ew-resize; }
 .knob-dial[data-dragging], .fader-track[data-dragging] { cursor: none; }
-.knob-dial:focus-visible { outline: 1px solid var(--hairline-hover); outline-offset: 2px; }
+.knob-dial:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .knob-dial svg { width: 40px; height: 40px; display: block; }
+.knob-text { display: contents; }
+/* layout="beside": the name and value to the right of the knob, like DialField (14 Dec 2026). */
+.knob[data-layout="beside"] { flex-direction: row; gap: 10px; width: auto; min-width: 0; }
+.knob[data-layout="beside"] .knob-text { display: grid; gap: 2px; min-width: 0; line-height: 1.15; }
+.knob[data-layout="beside"] .knob-label { font-size: 12px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.knob[data-layout="beside"] .knob-value { font-size: 11px; color: var(--ink-dim); }
+/* look="hardware": the Dial's raised face and glowing arc, at the size it is given. */
+.knob[data-look="hardware"] .knob-dial { cursor: grab; }
+.knob[data-look="hardware"] .knob-dial[data-dragging] { cursor: grabbing; }
+.knob[data-look="hardware"] .knob-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.knob[data-look="hardware"] .dial-tick::after { top: 10%; }
 .knob-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 2.5; stroke-linecap: round; }
 .knob-fill { fill: none; stroke: var(--ink-dim); stroke-width: 2.5; stroke-linecap: round; }
 .knob-pointer { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }

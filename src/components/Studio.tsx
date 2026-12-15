@@ -207,15 +207,23 @@ export interface ParamProps {
   /** Effect layer (needs an EffectsProvider). Default true. */
   effects?: boolean;
   disabled?: boolean;
+  /** Dial only: a press without a drag (Return and Space too), e.g. to go to the next option. */
+  onClick?: () => void;
+  /** Dial only: 'stacked' (name and value under the knob, the default) or 'beside' (name and value to its right). */
+  layout?: KnobLayout;
+  /** Dial only: 'line' (the small hairline knob, the default) or 'hardware' (the raised Dial with its glowing arc). */
+  look?: KnobLook;
 }
 
 /** One parameter, drawn as a Slider or a Knob with identical props, keys and screen-reader output. */
-export function Param({ variant, format, unit, axis, effects, ...rest }: ParamProps) {
+export function Param({ variant, format, unit, axis, effects, onClick, layout, look, ...rest }: ParamProps) {
   const grid = useContext(GridDisplay);
   const fallback = useContext(DisplayDefault);
   const mode = variant ?? grid ?? fallback;
   const display = format ? format(rest.value) : `${trimNum(rest.value, rest.step)}${unit ? ` ${unit}` : ''}`;
-  return mode === 'dial' ? <Knob {...rest} axis={axis} effects={effects} display={display} /> : <Slider {...rest} effects={effects} display={display} />;
+  return mode === 'dial'
+    ? <Knob {...rest} axis={axis} effects={effects} display={display} onClick={onClick} layout={layout} look={look} />
+    : <Slider {...rest} effects={effects} display={display} />;
 }
 
 const trimNum = (v: number, step = 0.01) => {
@@ -301,17 +309,43 @@ function useDrag(props: DragValue, pixels: number) {
   };
 }
 
-/** A small rotary knob, value inline below. Drag up or right to raise, down or left to lower (or set `axis`); the
- *  wheel turns it too. */
-export function Knob(props: DragValue) {
-  const { label, value, min, max, display, effects = true } = props;
-  const t = (value - min) / (max - min || 1);
+export type KnobLayout = 'stacked' | 'beside';
+export type KnobLook = 'line' | 'hardware';
+
+export interface KnobProps extends DragValue {
+  /** A press without a drag (Return and Space too), e.g. to go to the next option. A drag never counts as one, and
+   *  with a defaultValue the press waits a beat so a double-click (reset) never also counts as one. */
+  onClick?: () => void;
+  /** 'stacked' (default): name and value under the knob. 'beside': name and value to its right, like DialField. */
+  layout?: KnobLayout;
+  /** 'line' (default): the small hairline knob. 'hardware': the raised Dial, with its glowing arc and face. */
+  look?: KnobLook;
+  /** Hardware look: pixels across. Default 44. */
+  size?: number;
+}
+
+/** What a knob tells a screen reader beyond its value: how its press and reset work. */
+export function knobHint(onClick?: () => void, defaultValue?: number): string | undefined {
+  const parts = [onClick ? 'Press Return for the next option' : '', defaultValue !== undefined ? 'Delete resets it' : ''].filter(Boolean);
+  return parts.length ? `${parts.join('. ')}.` : undefined;
+}
+
+/** A small rotary knob, value inline below (or beside, with layout="beside"). Drag up or right to raise, down or left
+ *  to lower (or set `axis`); the wheel turns it too, Shift for finer drags and bigger key steps. Double-click, Delete or
+ *  Backspace resets to defaultValue; a press without a drag calls onClick. look="hardware" draws it as the Dial. */
+export function Knob(props: KnobProps) {
+  const { label, value, min, max, display, effects = true, onClick, layout = 'stacked', look = 'line', size = 44, defaultValue, disabled } = props;
+  const t = clamp((value - min) / (max - min || 1), 0, 1);
   const a0 = -135;
   const a = a0 + 270 * t;
   const dial = useRef<HTMLDivElement | null>(null);
   const [turning, setTurning] = useState(false);
-  useEffectLayer(dial, 'spinner', { value: (((a / 360) % 1) + 1) % 1, active: turning }, effects);
-  const drag = useDrag(props, 200);
+  useEffectLayer(dial, 'spinner', { value: (((a / 360) % 1) + 1) % 1, active: turning }, effects && look === 'line');
+  const drag = useDrag(props, look === 'hardware' ? 167 : 200);
+  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const click = () => { if (!onClick) return; clearTimeout(wait.current); wait.current = setTimeout(onClick, defaultValue === undefined ? 0 : 230); };
   const arc = (from: number, to: number) => {
     const r = 15;
     const p = (deg: number) => [20 + r * Math.sin((deg * Math.PI) / 180), 20 - r * Math.cos((deg * Math.PI) / 180)];
@@ -319,22 +353,46 @@ export function Knob(props: DragValue) {
     const [x1, y1] = p(to);
     return `M ${x0} ${y0} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
+  const r = size / 2 - 5, round = 2 * Math.PI * r, sweep = 0.75 * round, mid = size / 2;
+  const ring = (cls: string, part: number) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={`${part * sweep} ${round}`} transform={`rotate(135 ${mid} ${mid})`} />;
+  const hint = knobHint(onClick, defaultValue);
+  const dialClass = look === 'hardware' ? 'knob-dial dial' : 'knob-dial';
   return (
-    <div className="knob" data-disabled={props.disabled || undefined}>
-      <div className="knob-dial" role="slider" tabIndex={props.disabled ? -1 : 0} aria-label={label} aria-disabled={props.disabled || undefined} aria-valuemin={min} aria-valuemax={max}
-        aria-valuenow={value} aria-valuetext={display} {...drag}
+    <div className="knob" data-layout={layout} data-look={look} data-disabled={disabled || undefined}>
+      <div className={dialClass} role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-disabled={disabled || undefined}
+        aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={display} aria-description={hint}
+        style={look === 'hardware' ? { width: size, height: size } : undefined} {...drag}
         ref={(node) => { drag.ref(node); dial.current = node; }}
-        onPointerDown={(e) => { setTurning(true); drag.onPointerDown(e); }}
-        onPointerUp={(e) => { setTurning(false); drag.onPointerUp(e); }}
-        onPointerCancel={(e) => { setTurning(false); drag.onPointerCancel(e); }}>
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <path d={arc(a0, 135)} className="knob-track" />
-          {t > 0.002 ? <path d={arc(a0, a)} className="knob-fill" /> : null}
-          <line x1="20" y1="20" x2={20 + 9 * Math.sin((a * Math.PI) / 180)} y2={20 - 9 * Math.cos((a * Math.PI) / 180)} className="knob-pointer" />
-        </svg>
+        onPointerDown={(e) => { if (!disabled && e.button === 0) press.current = { x: e.clientX, y: e.clientY, moved: false }; setTurning(true); drag.onPointerDown(e); }}
+        onPointerMove={(e) => {
+          const p = press.current;
+          if (p && !p.moved) { if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 3) return; p.moved = true; }
+          drag.onPointerMove(e);
+        }}
+        onPointerUp={(e) => { const p = press.current; press.current = null; setTurning(false); drag.onPointerUp(e); if (p && !p.moved) click(); }}
+        onPointerCancel={(e) => { press.current = null; setTurning(false); drag.onPointerCancel(e); }}
+        onDoubleClick={() => { clearTimeout(wait.current); drag.onDoubleClick(); }}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          if ((e.key === 'Enter' || e.key === ' ') && onClick) { e.preventDefault(); onClick(); }
+          else if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); props.onChange(defaultValue); }
+          else drag.onKeyDown(e);
+        }}>
+        {look === 'hardware' ? (
+          <>
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">{ring('dial-track', 1)}{t > 0.002 ? ring('dial-fill', t) : null}</svg>
+            <span className="dial-face" />
+            <i className="dial-tick" style={{ transform: `rotate(${a}deg)` }} aria-hidden="true" />
+          </>
+        ) : (
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d={arc(a0, 135)} className="knob-track" />
+            {t > 0.002 ? <path d={arc(a0, a)} className="knob-fill" /> : null}
+            <line x1="20" y1="20" x2={20 + 9 * Math.sin((a * Math.PI) / 180)} y2={20 - 9 * Math.cos((a * Math.PI) / 180)} className="knob-pointer" />
+          </svg>
+        )}
       </div>
-      <span className="knob-label">{label}</span>
-      <span className="knob-value">{display}</span>
+      <span className="knob-text" aria-hidden="true"><span className="knob-label">{label}</span><span className="knob-value">{display}</span></span>
     </div>
   );
 }
@@ -374,7 +432,7 @@ export function Dial({ label, value, onChange, min = 0, max = 100, step = 1, def
   const ring = (cls: string, part: number) => <circle className={cls} cx={mid} cy={mid} r={r} strokeDasharray={`${part * arc} ${round}`} transform={`rotate(135 ${mid} ${mid})`} />;
   return (
     <div className="dial" role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={display}
-      aria-disabled={disabled || undefined} data-disabled={disabled || undefined} style={{ width: size, height: size }} {...drag}
+      aria-description={knobHint(onClick, defaultValue)} aria-disabled={disabled || undefined} data-disabled={disabled || undefined} style={{ width: size, height: size }} {...drag}
       onPointerDown={(e) => { if (!disabled) press.current = { x: e.clientX, y: e.clientY, moved: false }; drag.onPointerDown(e); }}
       onPointerMove={(e) => {
         const p = press.current;

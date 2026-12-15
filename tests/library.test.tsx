@@ -49,6 +49,25 @@ describe('components', () => {
     expect(html(<ui.Dial label="Drive" value={9} max={5} onChange={noop} />)).toContain('aria-valuenow="5"');
   });
 
+  test('Knob takes the Dial\'s press, reset and layouts, and says so to screen readers', () => {
+    const k = html(<ui.Knob label="Zoom" value={1.05} min={0.5} max={3} display="1.05 ×" defaultValue={1} onClick={noop} layout="beside" look="hardware" size={44} onChange={noop} />);
+    for (const x of ['data-layout="beside"', 'data-look="hardware"', 'aria-valuetext="1.05 ×"', 'aria-valuenow="1.05"', 'class="dial-face"', 'width:44px'])
+      expect(k).toContain(x);
+    expect(k).toContain('aria-description="Press Return for the next option. Delete resets it."');
+    const plain = html(<ui.Knob label="Zoom" value={1} min={0} max={2} display="1" onChange={noop} />);
+    expect(plain).toContain('data-layout="stacked"');
+    expect(plain).not.toContain('aria-description');
+    expect(ui.knobHint(undefined, 0)).toBe('Delete resets it.');
+  });
+
+  test('Param passes the Dial props to its knob, and a slider ignores them', () => {
+    const d = html(<ui.Param label="Turn" value={0} min={-180} max={180} step={1} unit="°" variant="dial" layout="beside" look="hardware" onChange={noop} />);
+    expect(d).toContain('data-look="hardware"');
+    expect(d).toContain('aria-valuetext="0 °"');
+    const s = html(<ui.Param label="Turn" value={0} min={-180} max={180} step={1} variant="slider" layout="beside" look="hardware" onChange={noop} />);
+    expect(s).not.toContain('data-look');
+  });
+
   test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
     const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
     expect(on).toContain('<a class="link-button hero-cta btn-md"');

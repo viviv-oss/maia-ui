@@ -10,3 +10,4 @@ export * from './prefs';
 export * from './comfort';
 export * from './capability';
 export * from './experimental';
+export * from './brands';

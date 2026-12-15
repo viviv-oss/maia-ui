@@ -151,3 +151,16 @@ gate dotted). `wirePath(x1, y1, x2, y2, sag)` returns a hanging cubic for SVG.
 Packs are data: `classic`, `quiet` (the tuned-down one), `patchbay`, `neon`, `schematic` and `ink`. Apps add their own
 with `registerWirePack({ id, name, note, tunables, look })`. `look` is open for a renderer's own fields, which are the
 hooks for the Playground's design pass.
+
+## Brands (token sets)
+
+New 15 Dec 2026. maia-ui's components are opinionated by default; a brand restyles them only through tokens, never a
+fork. `BRANDS` holds four: `generic` (sets nothing), `holo`, `ozo` and `viviv`, with colours from each brand's own files.
+
+```ts
+const tokens = brandTokens('ozo', { '--accent': '#ff8fd6' }); // the brand, with your changes ('' drops one)
+brandCss(tokens, ':root');   // paste into the brand's stylesheet
+<div style={brandStyle(tokens)}>…</div>  // or brand one panel
+```
+
+Every token a brand sets is one maia-ui reads (a test checks it). Try them in the gallery's Playground.

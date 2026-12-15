@@ -110,3 +110,4 @@ export * from './components/AudioDrop';
 export * from './audioPeaks';
 // Sandbox (14 Dec 2026): undo history, A/B snapshots, the Remix bar with locks, and controls dragged out as floating widgets.
 export * from './components/Sandbox';
+export * from './components/SiteFooter';

@@ -1,0 +1,17 @@
+/* New in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e). */
+/* SiteFooter: the small line at the very bottom of a page. Page font, small, dim; links underline on hover and focus.
+   The support link looks like every other link: quiet on purpose. */
+.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+  padding: 28px clamp(16px, 4vw, 40px) 32px; border-top: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
+  font: 13px/1.5 var(--font, system-ui, sans-serif); color: var(--ink-dim, rgba(246, 246, 243, 0.58)); }
+.site-footer-line { display: flex; align-items: center; gap: 8px; margin: 0; }
+.site-footer-mark { display: inline-flex; align-items: center; opacity: 0.9; }
+.site-footer-mark svg, .site-footer-mark img { height: 18px; width: auto; display: block; }
+.site-footer-dot { opacity: 0.6; }
+.site-footer-links ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.site-footer-link { color: inherit; text-decoration: none; border-radius: 4px; }
+.site-footer-link:hover { color: var(--ink, #f6f6f3); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer-link:focus-visible { color: var(--ink, #f6f6f3); outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 560px) { .site-footer { flex-direction: column; align-items: flex-start; } }
+/* The support link: the same as the others (a hook for a site that wants a ☕ before it, never a button). */
+.site-footer-support { white-space: nowrap; }

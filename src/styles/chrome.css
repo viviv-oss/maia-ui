@@ -1,4 +1,8 @@
 /* maia-ui chrome: field, brand, buttons, pills. Source: merope src/styles/base.css + player.css (transport, chips, search, equalizer) @ snapshot/flow-engine (df1621e). */
+/* Split out (15 Dec 2026, docs/PARADIGM.md); imported here so this file still brings in every rule it did. */
+@import "../audio/transport/transport.css";
+@import "../audio/play-button/play-button.css";
+@import "../audio/equalizer/equalizer.css";
 /* Full-bleed field ------------------------------------------------------- */
 
 .field {
@@ -283,51 +287,7 @@
   margin-top: 14px;
 }
 
-.transport {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: none;
-}
 
-.transport-button {
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--ink-dim);
-  transition:
-    color 0.18s ease,
-    background 0.18s ease;
-}
-
-.transport-button:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.play-button {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #f4f4f0;
-  color: #08080a;
-  transition:
-    transform 0.2s var(--ease),
-    background 0.2s ease;
-}
-
-.play-button:hover {
-  background: #fff;
-  transform: scale(1.04);
-}
-
-.play-button:active {
-  transform: scale(0.97);
-}
 
 .search-field {
   display: flex;
@@ -420,40 +380,6 @@
   color: rgba(8, 8, 10, 0.55);
 }
 
-.equalizer {
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  height: 10px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.equalizer i {
-  display: block;
-  width: 2px;
-  height: 3px;
-  background: currentColor;
-  border-radius: 1px;
-  animation: equalize 0.85s ease-in-out infinite alternate;
-}
-
-.equalizer i:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.equalizer i:nth-child(3) {
-  animation-delay: -0.55s;
-}
-
-@keyframes equalize {
-  from {
-    height: 2px;
-  }
-  to {
-    height: 10px;
-  }
-}
 
 
 /* Captioned: a one-word caption under a button (Buttons.tsx). New in maia-ui. Also used by ComfortControls `captions`. */

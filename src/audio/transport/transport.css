@@ -1,0 +1,25 @@
+/* Transport: split out of chrome.css (15 Dec 2026, docs/PARADIGM.md). Source: merope src/styles/player.css
+   @ snapshot/flow-engine (df1621e). */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.transport-button {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink-dim);
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.transport-button:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}

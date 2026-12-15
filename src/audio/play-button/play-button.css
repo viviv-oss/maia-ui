@@ -1,0 +1,23 @@
+/* PlayButton: split out of chrome.css (15 Dec 2026, docs/PARADIGM.md). Source: merope src/styles/player.css
+   @ snapshot/flow-engine (df1621e). */
+.play-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f4f0;
+  color: #08080a;
+  transition:
+    transform 0.2s var(--ease),
+    background 0.2s ease;
+}
+
+.play-button:hover {
+  background: #fff;
+  transform: scale(1.04);
+}
+
+.play-button:active {
+  transform: scale(0.97);
+}

@@ -78,6 +78,7 @@ export * from './components/TileGrid';
 export * from './components/Charts';
 export * from './components/LiveInput';
 export * from './components/MidiStatus';
+export * from './components/BeatPhase';
 export * from './components/MiniTransport';
 export * from './components/TransportButton';
 export * from './components/SoundLocator';

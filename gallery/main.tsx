@@ -44,6 +44,7 @@ import { AudioDropSection } from './audio-drop';
 import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
+import { BeatPhaseSection } from './beat-phase';
 import { MiniTransportSection } from './mini-transport';
 import { TransportButtonSection } from './transport-button';
 import { SoundLocatorSection } from './sound-locator';
@@ -693,6 +694,7 @@ function Gallery() {
         <FindBarSection />
         <LiveInputSection />
         <MidiStatusSection />
+        <BeatPhaseSection />
         <MiniTransportSection />
         <TransportButtonSection />
         <SoundLocatorSection />

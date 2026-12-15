@@ -54,6 +54,7 @@
 @import "./tile-grid.css";
 @import "./live-input.css";
 @import "./midi-status.css";
+@import "./beat-phase.css";
 @import "./mini-transport.css";
 @import "./transport-button.css";
 @import "./sound-locator.css";

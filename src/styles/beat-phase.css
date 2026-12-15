@@ -1,0 +1,19 @@
+/* beat-phase.css is new in maia-ui (not in merope, 14 Dec 2026), on the --accent, --live, --warn and --hairline tokens of
+   merope src/styles/tokens.css @ snapshot/flow-engine (df1621e). */
+/* BeatPhase (src/components/BeatPhase.tsx): BPM, a cell per beat (the sounding one lit, the downbeat marked), and a
+   centre-zero needle for how far behind or ahead of the other deck. No transitions: it moves only when the app passes a
+   new phase, so Reduce Motion needs nothing extra. */
+.beat-phase { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; font-size: var(--text-sm); color: var(--ink-dim); min-width: 0; }
+.beat-phase-bpm { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
+.beat-phase-master { justify-self: start; padding: 0 8px; border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--live) 55%, transparent); color: var(--live); font-size: var(--text-xs); line-height: 18px; }
+.beat-phase-beats { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.beat-phase-beats i { display: block; height: 8px; border-radius: 2px; background: var(--hairline-soft); }
+.beat-phase-beats i.is-down { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.beat-phase-beats i.is-on { background: var(--accent); }
+.beat-phase-beats i.is-down.is-on { background: var(--live); }
+.beat-phase-offset { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--hairline-strong) calc(50% - 0.5px), var(--hairline-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px)), var(--hairline-soft); }
+.beat-phase-offset.is-empty { opacity: 0.4; }
+.beat-phase-offset i { position: absolute; top: -1px; width: 4px; height: 10px; margin-left: -2px; border-radius: 2px; background: var(--live); }
+.beat-phase.is-off .beat-phase-offset i { background: var(--warn); }
+.beat-phase-note { grid-column: 1 / -1; }
+@media (forced-colors: active) { .beat-phase-beats i.is-on, .beat-phase-offset i { background: Highlight; } }

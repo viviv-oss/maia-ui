@@ -103,6 +103,10 @@ Components (`src/index.ts`):
   that lights per note, or "Turn on MIDI" / "Connect a MIDI keyboard"; a button to the app's MIDI settings. Pure
   helpers `midiChipLabel`, `midiChannelLabel`. See `docs/midi-status.md`.
 
+- **BeatPhase (new here):** a deck's tempo and beat at a glance: the BPM, a cell per beat of the bar (the downbeat
+  marked) and a centre-zero needle for how far behind or ahead of the synced deck, with an optional Master tag. No
+  animation of its own. Pure helpers `bpmLabel`, `beatOffsetLabel`, `beatOf`. See `docs/beat-phase.md`.
+
 - **OnAirDot and StationCard (new here):** a station list: the on-air light (live red, synced green, off grey; still
   under Reduce Motion and Performance mode), and a card with the station's title, what it plays, what is on now, a loop
   bar and Tune in (a link or a button; `current` says Listening). StationTile and StationGrid: one tap target per

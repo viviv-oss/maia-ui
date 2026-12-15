@@ -41,7 +41,7 @@ Puts a panel of pads **above, below or right** of the main thing (the keyboard),
 
 ## IconSelect
 
-A drop-down whose options carry an icon, a name and a one-line kind. Not a native select (so icons show).
+A drop-down whose options carry an icon, a name and a one-line kind (Select is the same without icons; neither is a native select).
 
 ```tsx
 <IconSelect label="Instrument" value={id} options={[{ value: 'three-osc', label: 'wawaw', kind: 'Subtractive synth', icon: <EngineIcon .../> }]}

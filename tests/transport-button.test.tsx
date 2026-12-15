@@ -115,3 +115,34 @@ describe('placePanel', () => {
     expect(ui.placePanel({ left: -50, right: -20, top: 0, bottom: 4 }, 100, 100, 400, 300)).toEqual({ left: 8, top: 12 });
   });
 });
+
+describe('placePanelFit', () => {
+  test('a panel that fits opens as placePanel would', () => {
+    const a = { left: 100, right: 130, top: 40, bottom: 70 };
+    expect(ui.placePanelFit(a, 200, 200, 1280, 800)).toEqual(ui.placePanel(a, 200, 200, 1280, 800));
+  });
+  test('too tall for either side: the roomier side, shrunk to the room (a select low in a bottom dock opens up)', () => {
+    // anchor near the bottom of a 600 px screen: 492 px above, 64 below
+    expect(ui.placePanelFit({ left: 20, right: 140, top: 508, bottom: 528 }, 200, 900, 400, 600)).toEqual({ left: 20, top: 8, maxHeight: 492 });
+    // near the top: below wins
+    expect(ui.placePanelFit({ left: 20, right: 140, top: 40, bottom: 60 }, 200, 900, 400, 600)).toEqual({ left: 20, top: 68, maxHeight: 524 });
+  });
+  test('shifts left to stay on a narrow screen', () => {
+    expect(ui.placePanelFit({ left: 300, right: 380, top: 500, bottom: 520 }, 200, 900, 390, 844).left).toBe(182);
+  });
+});
+
+describe('Select', () => {
+  const html = renderToStaticMarkup(<ui.Select label="Palette" value="b" options={[{ value: 'a', label: 'Winter pine' }, { value: 'b', label: 'Gingerbread' }]} onChange={() => {}} />);
+  test("is maia-ui's own pill, never a native select", () => {
+    expect(html).not.toContain('<select');
+    expect(html).toContain('class="select-trigger"');
+    expect(html).toContain('aria-haspopup="listbox"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('<span class="select-value">Gingerbread</span>');
+  });
+  test('named by its label (visible or not)', () => {
+    expect(html).toMatch(/<label id="([^"]+)-label" for="\1">Palette<\/label>/);
+    expect(html).toMatch(/aria-labelledby="[^"]+-label [^"]+"/);
+  });
+});

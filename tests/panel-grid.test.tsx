@@ -79,7 +79,7 @@ describe('markup', () => {
   test('arrange mode shows the layout bar with the built-in layouts; a start column places the panel', () => {
     const html = renderToStaticMarkup(<PanelGrid label="C" arrange storageKey="k" builtins={{ Default: emptyPanelLayout() }} defaults={{ jam: { cols: 8, col: 5 } }}><PanelGridItem id="jam" label="Jam"><p>hi</p></PanelGridItem></PanelGrid>);
     expect(html).toContain('panel-grid-bar');
-    expect(html).toContain('Default (built in)');
+    expect(html).toContain('Load a layout'); // the built-in layouts are in its list, drawn when it opens
     expect(html).toContain('grid-column:5 / span 8');
   });
   test('a default size sets the column span', () => {

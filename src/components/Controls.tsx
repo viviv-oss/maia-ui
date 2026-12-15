@@ -6,6 +6,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useEffectLayer, useReducedMotion } from './Effects';
 import { ChevronUpIcon, SearchIcon } from './Icons';
+import { PanelPortal } from './PanelPortal';
+import { inside } from '../inside';
 
 export interface ToggleProps {
   label: string;
@@ -253,22 +255,72 @@ export interface SelectProps<T extends string> {
   wide?: boolean;
 }
 
-/** A native select (so phones and tablets get their own picker) in a hairline pill. */
+/** A select in a hairline pill whose list is maia-ui's own (no native menu on any device): a themed list beside the
+ *  pill that opens in whichever direction fits, shifts to stay on screen, and scrolls when it is long. Keys as a native
+ *  select: Up/Down, Home/End and typing a letter move, Enter or Space picks, Escape and Tab close; on the closed pill,
+ *  Up and Down open it. One quiet focus ring, only for the keyboard. */
 export function Select<T extends string>({ label, value, options, onChange, layout = 'row', disabled, title, wide = false }: SelectProps<T>) {
-  const id = useId();
+  const id = useId(), listId = `${id}-list`, labelId = `${id}-label`;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const typed = useRef({ text: '', at: 0 });
+  const [open, setOpen] = useState(false);
+  const at = Math.max(0, options.findIndex((o) => o.value === value));
+  const [active, setActive] = useState(at);
+  const current = options[at];
+  const usable = (i: number) => !!options[i] && !options[i].disabled;
+  const step = (from: number, way: 1 | -1) => { for (let i = from + way; i >= 0 && i < options.length; i += way) if (usable(i)) return i; return from; };
+  const show = () => { if (disabled) return; setActive(at); setOpen(true); };
+  const close = (refocus = true) => { setOpen(false); if (refocus) trigger.current?.focus({ preventScroll: true }); };
+  const pick = (i: number) => { if (!usable(i)) return; if (options[i].value !== value) onChange(options[i].value); close(); };
+  useEffect(() => {
+    if (!open) return;
+    list.current?.focus({ preventScroll: true });
+    const down = (e: Event) => { if (!inside(e, trigger.current, list.current)) setOpen(false); };
+    addEventListener('pointerdown', down, true);
+    return () => removeEventListener('pointerdown', down, true);
+  }, [open]);
+  useEffect(() => { if (open) list.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, active]);
+  const typeAhead = (key: string) => {
+    const t = typed.current, now = Date.now();
+    t.text = (now - t.at > 700 ? '' : t.text) + key.toLowerCase(); t.at = now;
+    const from = t.text.length === 1 ? active + 1 : active;
+    for (let k = 0; k < options.length; k++) { const i = (from + k) % options.length; if (usable(i) && options[i].label.toLowerCase().startsWith(t.text)) return i; }
+    return -1;
+  };
+  const onListKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); setActive(step(active, k === 'ArrowDown' ? 1 : -1)); }
+    else if (k === 'Home' || k === 'End') { e.preventDefault(); setActive(k === 'Home' ? step(-1, 1) : step(options.length, -1)); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); pick(active); }
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (k === 'Tab') close(false);
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { const i = typeAhead(k); if (i >= 0) setActive(i); }
+  };
+  const onTriggerKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show(); }
+  };
   return (
     <div className={`select-row ${layout}${wide ? ' wide' : ''}`} title={title}>
-      <label htmlFor={id} className={layout === 'bare' ? 'visually-hidden' : undefined}>{label}</label>
+      <label id={labelId} htmlFor={id} className={layout === 'bare' ? 'visually-hidden' : undefined}>{label}</label>
       <span className="select-wrap">
-        <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as T)}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <button ref={trigger} id={id} type="button" className="select-trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
+          aria-labelledby={`${labelId} ${id}`} onClick={() => (open ? close() : show())} onKeyDown={onTriggerKey}>
+          <span className="select-value">{current?.label ?? ''}</span>
+        </button>
         <ChevronUpIcon size={12} />
       </span>
+      <PanelPortal open={open} anchor={trigger} panelRef={list} id={listId} role="listbox" label={label} className="select-list" fit maxHeight={340} prefer="below"
+        width={Math.max(160, trigger.current?.offsetWidth ?? 160)}
+        panelProps={{ tabIndex: -1, 'aria-activedescendant': `${id}-o${active}`, onKeyDown: onListKey, style: undefined }}>
+        {options.map((o, i) => (
+          <div key={o.value} id={`${id}-o${i}`} data-i={i} role="option" aria-selected={i === at} aria-disabled={o.disabled || undefined}
+            className="select-option" data-active={i === active || undefined}
+            onPointerMove={() => { if (usable(i) && i !== active) setActive(i); }} onClick={() => pick(i)}>
+            {o.label}
+          </div>
+        ))}
+      </PanelPortal>
     </div>
   );
 }

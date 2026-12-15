@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { inside } from '../src/inside';
 
 type FakeNode = { name: string; kids: FakeNode[]; contains(n: unknown): boolean };
-const node = (name: string, ...kids: FakeNode[]): FakeNode => ({ name, kids, contains(n) { return n === this || this.kids.some((k) => k.contains(n)); } });
+const node = (name: string, ...kids: FakeNode[]) => ({ name, kids, contains(n: unknown): boolean { return n === this || this.kids.some((k) => k.contains(n)); } }) as FakeNode & Node;
 const press = (target: FakeNode, path: FakeNode[] | null) => ({ target, composedPath: path ? () => path : undefined }) as unknown as Event;
 
 describe('inside', () => {

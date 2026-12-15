@@ -24,7 +24,7 @@
   color: var(--ink-faint);
 }
 
-.select-wrap select {
+.select-wrap :is(select, .select-trigger) {
   appearance: none;
   -webkit-appearance: none;
   height: 30px;
@@ -42,7 +42,7 @@
     background 0.2s ease;
 }
 
-.select-wrap select:hover {
+.select-wrap :is(select, .select-trigger):hover {
   color: var(--ink);
   border-color: var(--hairline-hover);
   background: rgba(255, 255, 255, 0.06);
@@ -59,6 +59,60 @@
   background: #121215;
   color: var(--ink);
 }
+
+/* Select: the pill is a button (max-width so a long name ends in an ellipsis), with one quiet ring for the keyboard only */
+.select-wrap .select-trigger {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  text-align: left;
+  line-height: 1;
+  outline: none;
+}
+.select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-wrap .select-trigger[aria-expanded="true"] { color: var(--ink); border-color: var(--hairline-hover); background: rgba(255, 255, 255, 0.06); }
+.select-wrap .select-trigger:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; }
+
+/* its list: drawn beside the pill (PanelPortal), opens where it fits, scrolls when long */
+.select-list {
+  box-sizing: border-box;
+  min-width: 160px;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: min(340px, calc(100vh - 16px));
+  max-height: min(340px, calc(100dvh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--menu-bg, rgba(18, 18, 22, 0.97));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  color: var(--ink-dim);
+  font-size: var(--control-text, 12px);
+  outline: none;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px 6px 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-option[data-active] { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.select-option[aria-selected="true"] { color: var(--ink); }
+.select-option[aria-selected="true"]::before { content: ""; position: absolute; left: 10px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--live, #8fb3ff); }
+.select-option[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.select-list:focus-visible .select-option[data-active] { box-shadow: inset 0 0 0 1px var(--focus, #8fb3ff); }
+@media (pointer: coarse) { .select-option { min-height: 44px; } }
+@media (forced-colors: active) { .select-list { border-color: CanvasText; background: Canvas; } .select-option[data-active] { outline: 1px solid Highlight; } }
 
 /* Segmented --------------------------------------------------------------- */
 

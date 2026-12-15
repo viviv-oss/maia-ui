@@ -10,7 +10,7 @@ describe('touch', () => {
   test('fields are 16 px on touch screens, so iOS does not zoom the page when one takes focus', () => {
     const scale = sheets.find((s) => s.f === 'scale.css')!.css;
     const coarse = scale.slice(scale.indexOf('@media (pointer: coarse)'));
-    for (const sel of ['.text-field input', '.search-field input', '.number-field input', '.select-wrap select', '.combobox-field input', '.stepper-input']) expect(coarse).toContain(sel);
+    for (const sel of ['.text-field input', '.search-field input', '.number-field input', '.select-wrap :is(select, .select-trigger)', '.combobox-field input', '.stepper-input']) expect(coarse).toContain(sel);
     expect(coarse).toMatch(/\.stepper-input \{\s*font-size: 16px;/);
   });
 

@@ -127,7 +127,7 @@
   font-size: calc(var(--control-label) - 1.5px);
 }
 
-.select-wrap select {
+.select-wrap :is(select, .select-trigger) {
   height: var(--control-height);
   padding: 0 30px 0 var(--space-3);
   font-size: var(--control-text);
@@ -194,12 +194,12 @@
 
 .select-row.wide .select-wrap,
 .select-row.stack .select-wrap,
-.select-row.wide select,
-.select-row.stack select {
+.select-row.wide :is(select, .select-trigger),
+.select-row.stack :is(select, .select-trigger) {
   width: 100%;
 }
 
-.select-wrap select:disabled {
+.select-wrap :is(select, .select-trigger):disabled {
   opacity: 0.45;
   cursor: default;
 }
@@ -255,7 +255,7 @@
   .icon-button:is(.btn-sm, .btn-md) {
     min-width: 44px;
   }
-  .select-wrap select,
+  .select-wrap :is(select, .select-trigger),
   .segment,
   .chip {
     min-height: 44px;
@@ -272,7 +272,7 @@
   .text-field input,
   .search-field input,
   .number-field input,
-  .select-wrap select,
+  .select-wrap :is(select, .select-trigger),
   .combobox-field input,
   .stepper-input {
     font-size: 16px;

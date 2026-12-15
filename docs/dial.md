@@ -43,3 +43,17 @@ Credit: the Dial, its press-to-switch and its reset come from the owner's own di
 `size="large"` takes most of the window, `entrance="sprout"` grows it out of the middle, and `seeThrough` makes it go
 faint while a slider or dial in it is dragged, so the thing being changed shows behind it. On a phone the categories are
 a block of buttons above the pane, so all of them show. Tab stays inside and focus goes back where it was.
+
+## A brand's dial
+
+The Dial is plain by default (one accent). A brand restyles it through tokens only, set on `:root` or a panel:
+
+| Variable | Default | What |
+|---|---|---|
+| `--dial-arc-1`, `--dial-arc-2`, `--dial-arc-3` | `--dial-accent`, then `--accent` | colours along the value arc, as a gradient |
+| `--dial-tip` | `--ink` | the indicator tick |
+| `--dial-tip-glow` | none | a `box-shadow` round the tick |
+| `--dial-ring` | none | a ring round the dial, shown on hover, keyboard focus or drag |
+| `--dial-ring-width` | `1.5px` | the ring's thickness |
+
+The hardware Knob (`look="hardware"`) reads the same tokens. The gallery's Dial card shows the plain dial and an example brand.

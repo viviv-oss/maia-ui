@@ -447,3 +447,21 @@ describe('Segmented and Toggle rows (6 Dec 2026 padding fix)', () => {
     expect(css).toMatch(/\.segmented \{[^}]*max-width: 100%[^}]*overflow-x: auto/);
   });
 });
+
+describe('a brand dial, through tokens only', () => {
+  const css = readFileSync(join(import.meta.dir, '../src/styles/studio.css'), 'utf8');
+  test('the value arc is painted by a gradient of --dial-arc-1..3, each falling back to the accent', () => {
+    const out = renderToStaticMarkup(<ui.Dial label="Drive" value={40} onChange={() => {}} />);
+    const id = out.match(/<linearGradient id="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(out).toContain(`stroke:url(#${id})`);
+    expect(out).toContain('var(--dial-arc-3, var(--dial-arc-2, var(--dial-arc-1, var(--dial-accent, var(--accent)))))');
+    const knob = renderToStaticMarkup(<ui.Knob label="Zoom" value={0.5} min={0} max={1} step={0.01} display="0.5" onChange={() => {}} look="hardware" />);
+    expect(knob).toContain('<linearGradient');
+  });
+  test('the tip and the ring are tokens that are off by default, and the ring shows on hover, focus or drag', () => {
+    expect(css).toContain('background: var(--dial-tip, var(--ink)); box-shadow: var(--dial-tip-glow, none)');
+    expect(css).toContain('background: var(--dial-ring, none)');
+    expect(css).toContain('.dial:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }');
+  });
+});

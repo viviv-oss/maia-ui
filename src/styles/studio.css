@@ -147,7 +147,14 @@ html[data-motion="reduce"] :is(.settings-backdrop, .settings-backdrop[data-entra
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--field); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); transition: border-color 0.15s; }
 .dial:hover .dial-face { border-color: color-mix(in srgb, var(--dial-accent, var(--accent)) 45%, var(--hairline-soft)); }
 .dial-tick { position: absolute; inset: 0; pointer-events: none; }
-.dial-tick::after { content: ''; position: absolute; top: 12px; left: calc(50% - 1px); width: 2px; height: 6px; border-radius: 2px; background: var(--ink); opacity: 0.85; }
+.dial-tick::after { content: ''; position: absolute; top: 12px; left: calc(50% - 1px); width: 2px; height: 6px; border-radius: 2px; background: var(--dial-tip, var(--ink)); box-shadow: var(--dial-tip-glow, none); opacity: 0.85; }
+/* a brand's dial (every part a token, the plain dial unchanged): --dial-arc-1..3 run colours along the value arc (the
+   SVG gradient), --dial-tip and --dial-tip-glow light the indicator, --dial-ring draws a ring shown on hover or drag */
+.dial::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; padding: var(--dial-ring-width, 1.5px); background: var(--dial-ring, none);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+.dial:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dial::before { transition: none; } }
 .dial-field { display: inline-flex; align-items: center; gap: 10px; }
 .dial-field-text { display: grid; gap: 2px; min-width: 46px; line-height: 1.15; }
 .dial-field-text b { font-size: 12.5px; font-weight: 600; color: var(--ink); }

@@ -3,6 +3,11 @@ import { useState, type CSSProperties } from 'react';
 import { Captioned, ControlGrid, Dial, DialField, GlassCard, IconButton, Knob, Param, PillButton, RedoIcon, SectionHeading, SettingsShell, UndoIcon } from '../src/index';
 
 const CARD: CSSProperties = { width: '100%', maxWidth: 880 };
+// an example brand (three made-up stops); a real brand sets these on :root or its panel, never in maia-ui
+const STOPS = { a: '#6fe3c4', b: '#8f9bff', c: '#f59ac8' };
+const BRAND_ARC = { display: 'contents', '--dial-arc-1': STOPS.a, '--dial-arc-2': STOPS.b, '--dial-arc-3': STOPS.c } as CSSProperties;
+const BRAND_TIP = { display: 'contents', '--dial-tip': '#fff', '--dial-tip-glow': `0 0 4px ${STOPS.a}, 0 0 10px ${STOPS.b}, 0 0 16px ${STOPS.c}` } as CSSProperties;
+const BRAND_RING = { display: 'contents', '--dial-ring': `conic-gradient(from 225deg, ${STOPS.a}, ${STOPS.b}, ${STOPS.c}, ${STOPS.a})` } as CSSProperties;
 const WAVES = ['Sine', 'Saw', 'Square'];
 const CATS = [{ id: 'sound', label: 'Sound', hint: 'What you hear' }, { id: 'picture', label: 'Picture', hint: 'What you see' }, { id: 'comfort', label: 'Comfort' }];
 
@@ -18,6 +23,13 @@ export function DialSection() {
         {room2}
         <DialField label="Width" value={50} onChange={() => {}} show="Off" disabled />
         <PillButton size="sm" onClick={() => setOpen(true)}>Open the large window</PillButton>
+      </div>
+      <SectionHeading title="A brand's dial" meta="the same Dial, restyled only through tokens: --dial-arc-1..3 along the arc, --dial-tip and --dial-tip-glow on the tick, --dial-ring on hover or drag" />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
+        <Captioned word="Plain"><Dial label="Drive, plain" value={drive} defaultValue={40} onChange={setDrive} size={64} /></Captioned>
+        <Captioned word="Arc"><span style={BRAND_ARC}><Dial label="Drive, brand arc" value={drive} defaultValue={40} onChange={setDrive} size={64} /></span></Captioned>
+        <Captioned word="Tip"><span style={BRAND_TIP}><Dial label="Drive, brand tip" value={drive} defaultValue={40} onChange={setDrive} size={64} /></span></Captioned>
+        <Captioned word="Ring"><span style={BRAND_RING}><Dial label="Drive, brand ring" value={drive} defaultValue={40} onChange={setDrive} size={64} /></span></Captioned>
       </div>
       <SectionHeading title="Knob, with the Dial's ways" meta="look=hardware, layout=beside: a press goes to the next option, Delete or double-click resets" />
       <ControlGrid columns={2}>

@@ -1,4 +1,4 @@
-// maia-ui tests for ResizeGrip and Collapsible's header actions (new in maia-ui, not in merope; on merope's prefs
+// maia-ui tests for ResizeGrip, Collapsible's header actions and the ColorPicker row (new in maia-ui, not in merope; on merope's prefs
 // dividers @ snapshot/flow-engine): keys grow away from the panel, ends and reset, a named separator with its value.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -42,5 +42,15 @@ describe('Collapsible actions', () => {
   test('header buttons sit beside the toggle, never inside it', () => {
     const html = renderToStaticMarkup(<ui.Collapsible title="Look" defaultOpen actions={<ui.IconButton size="sm" aria-label="Pop out">↗</ui.IconButton>}><p>x</p></ui.Collapsible>);
     expect(html).toMatch(/<\/button><span class="collapsible-actions"><button[^>]*aria-label="Pop out"/);
+  });
+});
+
+describe('ColorPicker row', () => {
+  test('swatch · name · the whole hex in one button, with trailing things beside it', () => {
+    const html = renderToStaticMarkup(<ui.ColorPicker label="Second colour" value="#04110b" onChange={() => {}} trailing={<ui.IconButton size="sm" aria-label="Lock">L</ui.IconButton>} />);
+    expect(html).toContain('class="maia-color-row"');
+    expect(html).toContain('<span class="maia-color-value">#04110B</span>');
+    expect(html).toContain('title="Second colour #04110B"');
+    expect(html).toMatch(/<\/button><span class="maia-color-trailing"><button[^>]*aria-label="Lock"/);
   });
 });

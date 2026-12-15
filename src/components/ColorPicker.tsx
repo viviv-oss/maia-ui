@@ -1,5 +1,5 @@
 // ColorPicker is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { hexToHsv, hsvToHex, type Hsv } from '../color';
 
 export interface ColorPickerProps {
@@ -7,6 +7,8 @@ export interface ColorPickerProps {
   /** Six-digit #rrggbb colour. */
   value: string;
   onChange: (value: string) => void;
+  /** Something at the end of the row, outside the button (a lock, say): small IconButtons line up with the swatch. */
+  trailing?: ReactNode;
 }
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -19,7 +21,7 @@ function fromHex(value: string, previous: Hsv): Hsv {
 }
 
 /** Compact controlled colour picker with a field, accessible sliders, and a hex input. */
-export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
+export function ColorPicker({ label, value, onChange, trailing }: ColorPickerProps) {
   const [open, setOpen] = useState(false);
   const [hsv, setHsv] = useState(() => hexToHsv(value));
   const [draft, setDraft] = useState(value);
@@ -56,11 +58,14 @@ export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
     <div className="maia-color-picker" onKeyDown={event => {
       if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); button.current?.focus(); }
     }}>
-      <button ref={button} type="button" className="maia-color-trigger" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(o => !o)}>
-        <span className="maia-color-swatch" style={{ backgroundColor: value }} aria-hidden="true" />
-        <span className="maia-color-name">{label}</span>
-        <span className="maia-color-value">{value.toUpperCase()}</span>
-      </button>
+      <div className="maia-color-row">
+        <button ref={button} type="button" className="maia-color-trigger" aria-expanded={open} aria-controls={panelId} title={`${label} ${value.toUpperCase()}`} onClick={() => setOpen(o => !o)}>
+          <span className="maia-color-swatch" style={{ backgroundColor: value }} aria-hidden="true" />
+          <span className="maia-color-name">{label}</span>
+          <span className="maia-color-value">{value.toUpperCase()}</span>
+        </button>
+        {trailing ? <span className="maia-color-trailing">{trailing}</span> : null}
+      </div>
       {open && <div ref={panel} id={panelId} className="maia-color-panel">
         <div className="maia-color-field" aria-hidden="true"
           style={{ backgroundColor: `hsl(${hsv.h} 100% 50%)` }}

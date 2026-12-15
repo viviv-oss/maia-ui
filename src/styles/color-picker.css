@@ -1,15 +1,20 @@
 /* Color picker is new in maia-ui, using merope tokens @ snapshot/flow-engine (df1621e). */
 .maia-color-picker { min-width: 0; color: var(--ink, #f6f6f3); font: inherit; }
+/* one line for every colour: swatch · name (ellipsis, full name in the title) · the whole hex · anything trailing */
+.maia-color-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.maia-color-row > .maia-color-trigger { flex: 1; min-width: 0; }
+.maia-color-trailing { display: inline-flex; align-items: center; flex: none; }
+.maia-color-trailing .icon-button { width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; }
 .maia-color-trigger {
-  display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 6px 8px;
   border: 1px solid var(--hairline-soft, rgba(255,255,255,.075)); border-radius: 8px;
   background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .maia-color-trigger:hover, .maia-color-trigger[aria-expanded="true"] { border-color: var(--hairline-hover, rgba(255,255,255,.3)); }
 .maia-color-trigger:focus-visible, .maia-color-panel input:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
 .maia-color-swatch { flex: none; width: 20px; height: 20px; border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 6px; }
-.maia-color-name { flex: 1; min-width: 0; color: var(--ink-dim, rgba(246,246,243,.58)); }
-.maia-color-value { color: var(--ink-dim, rgba(246,246,243,.58)); font: 10px var(--mono, monospace); }
+.maia-color-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-dim, rgba(246,246,243,.58)); }
+.maia-color-value { flex: none; color: var(--ink-dim, rgba(246,246,243,.58)); font: 10.5px var(--mono, monospace); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .maia-color-panel { display: flex; flex-direction: column; gap: 8px; padding: 10px 2px; }
 .maia-color-field {
   position: relative; box-sizing: border-box; height: 110px; margin: 3px;

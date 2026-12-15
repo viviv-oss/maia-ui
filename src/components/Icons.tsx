@@ -327,3 +327,32 @@ export function CoffeeIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Three bars: opens a page's menu (a slim mobile header). */
+export function MenuIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 7h16M4 12h16M4 17h16" strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** An envelope: email, or copy an address. */
+export function MailIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" strokeWidth={2} />
+      <path d="m4 7.5 8 6 8-6" strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** A page with lines: a document, a résumé. */
+export function DocumentIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 3h7l4 4v14H7z" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M14 3v4h4M10 12h5M10 16h5" strokeWidth={2} />
+    </svg>
+  );
+}

@@ -73,6 +73,12 @@ describe('components', () => {
     expect(u).toContain('aria-hidden="true"'); expect(r).toContain('width="20"'); expect(u).not.toBe(r);
   });
 
+  test('Menu, Mail and Document icons are hidden from screen readers and differ', () => {
+    const m = html(<ui.MenuIcon />), e = html(<ui.MailIcon size={18} />), d = html(<ui.DocumentIcon />);
+    for (const x of [m, e, d]) expect(x).toContain('aria-hidden="true"');
+    expect(e).toContain('width="18"'); expect(new Set([m, e, d]).size).toBe(3);
+  });
+
   test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
     const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
     expect(on).toContain('<a class="link-button hero-cta btn-md"');

@@ -1,6 +1,6 @@
 // Gallery card for Dial and DialField, and the large settings window that grows out of the middle.
 import { useState, type CSSProperties } from 'react';
-import { Captioned, ControlGrid, Dial, DialField, GlassCard, IconButton, Knob, Param, PillButton, RedoIcon, SectionHeading, SettingsShell, UndoIcon } from '../src/index';
+import { Captioned, ControlGrid, Dial, DialField, GlassCard, IconButton, Knob, Param, PillButton, RedoIcon, SectionHeading, MenuIcon, MailIcon, DocumentIcon, SettingsShell, UndoIcon } from '../src/index';
 
 const CARD: CSSProperties = { width: '100%', maxWidth: 880 };
 // an example brand (three made-up stops); a real brand sets these on :root or its panel, never in maia-ui
@@ -43,6 +43,9 @@ export function DialSection() {
         <Knob label="Turn" value={turn} min={-180} max={180} step={1} display={`${turn}°`} defaultValue={0} onChange={setTurn} layout="beside" />
         <Captioned word="Undo"><IconButton aria-label="Undo"><UndoIcon size={18} /></IconButton></Captioned>
         <Captioned word="Redo"><IconButton aria-label="Redo"><RedoIcon size={18} /></IconButton></Captioned>
+        <Captioned word="Menu"><IconButton aria-label="Menu"><MenuIcon size={18} /></IconButton></Captioned>
+        <Captioned word="Mail"><IconButton aria-label="Email"><MailIcon size={18} /></IconButton></Captioned>
+        <Captioned word="Document"><IconButton aria-label="Document"><DocumentIcon size={18} /></IconButton></Captioned>
       </div>
       {open ? (
         <SettingsShell title="Gallery" size="large" entrance="sprout" seeThrough categories={CATS} active={cat} onActive={setCat} onClose={() => setOpen(false)} closeLabel="Close">

@@ -1,7 +1,7 @@
 // maia-ui gallery card for ResponseGraph, moved here from gallery/kit.tsx (15 Dec 2026, docs/PARADIGM.md): a control's
 // stories sit in its folder. main.tsx lists it in SECTIONS.
-import { useState, type CSSProperties } from 'react';
-import { Toggle, ResponseGraph, GlassCard, SectionHeading } from '../../index';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Toggle, ResponseGraph, GlassCard, SectionHeading, Popover, InlineNumber, formatHz, type GraphAnchor } from '../../index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -22,6 +22,10 @@ export function ResponseGraphSection() {
   ]);
   const [sel, setSel] = useState<string | number | null>(2);
   const [perf, setPerf] = useState(false);
+  const [pop, setPop] = useState(true);
+  const [anchor, setAnchor] = useState<GraphAnchor | null>(null);
+  const canvasRef = useMemo(() => ({ current: anchor?.element ?? null }), [anchor]);
+  const band = nodes.find((n) => n.id === sel);
   const curve = (n: (typeof nodes)[number], extra = 0) => RG_FREQS.map((hz) => (n.on ? bellDb(n.freq, n.gain + extra, n.q, hz) : 0));
   const per = nodes.map((n) => curve(n));
   const total = RG_FREQS.map((_, i) => per.reduce((a, c) => a + c[i]!, 0));
@@ -43,9 +47,23 @@ export function ResponseGraphSection() {
         onQ={(id, k) => set(id, (n) => ({ q: Math.min(18, Math.max(0.1, n.q * k)) }))}
         onToggle={(id) => set(id, (n) => ({ on: !n.on }))}
         onRemove={(id) => setNodes((ns) => ns.filter((n) => n.id !== id))}
+        onSelectedAnchor={setAnchor}
         onAdd={(freq, gain) => setNodes((ns) => ns.length >= 8 ? ns : [...ns, { id: Math.max(0, ...ns.map((n) => n.id)) + 1, freq, gain, q: 1, on: true }])}
       />
-      <div style={{ ...ROW, marginTop: 10 }}><Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} /></div>
+      <Popover open={pop && !!band && !!anchor} anchor={canvasRef} at={anchor?.box} prefer="above" label={band ? `Band ${band.id}` : 'Band'}
+        onClose={() => setSel(null)}>
+        {band ? (
+          <div style={{ ...ROW, gap: 4, padding: '6px 8px' }}>
+            <InlineNumber label="Frequency" value={band.freq} min={20} max={20000} step={1} scale="log" format={formatHz} onChange={(freq) => set(band.id, () => ({ freq }))} />
+            <InlineNumber label="Gain" value={band.gain} min={-18} max={18} step={0.1} unit="dB" defaultValue={0} onChange={(gain) => set(band.id, () => ({ gain }))} />
+            <InlineNumber label="Q" value={band.q} min={0.1} max={18} step={0.01} scale="log" showLabel defaultValue={1} onChange={(q) => set(band.id, () => ({ q }))} />
+          </div>
+        ) : null}
+      </Popover>
+      <div style={{ ...ROW, marginTop: 10 }}>
+        <Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} />
+        <Toggle label="Band popover (InlineNumber, anchored Popover)" checked={pop} onChange={setPop} />
+      </div>
     </GlassCard>
   );
 }

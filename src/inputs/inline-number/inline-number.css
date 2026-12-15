@@ -1,0 +1,37 @@
+/* InlineNumber (new in maia-ui, 15 Dec 2026): a number in a line you scrub, step or type. Built here, not in Merope;
+   style source merope src/styles/prefs.css @ snapshot/flow-engine (df1621e). Tokens only (docs/PARADIGM.md). */
+.inline-number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 5px;
+  border-radius: var(--radius-row);
+  font-family: var(--mono);
+  font-size: var(--control-value);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.inline-number-label { font-family: var(--font); color: var(--ink-faint); }
+.inline-number:hover, .inline-number[data-dragging] { background: var(--inline-number-hover, color-mix(in srgb, var(--ink) 7%, transparent)); }
+.inline-number[data-dragging] { color: var(--inline-number-active, var(--accent)); }
+.inline-number:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 1px; box-shadow: var(--focus-ring); }
+.inline-number[data-disabled] { opacity: 0.45; cursor: default; }
+.inline-number[data-editing] { cursor: text; }
+.inline-number-field {
+  min-width: 3ch;
+  padding: 0 2px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-row);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+}
+.inline-number-field:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 1px; box-shadow: var(--focus-ring); }
+@media (pointer: coarse) { .inline-number { min-height: 44px; align-items: center; padding: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .inline-number { transition: none; } }
+html[data-motion="reduce"] .inline-number { transition: none; }

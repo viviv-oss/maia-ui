@@ -62,6 +62,19 @@ export function hitNode(nodes: readonly Pick<GraphNode, 'id' | 'freq' | 'gain'>[
 }
 
 /** Spoken summary of a node for screen readers. */
+/** A handle's box in viewport pixels, from the canvas's own box: what a Popover's `at` takes to open beside it. `radius`
+ *  is half the box (default 12, the hit radius). Pure (tested). */
+export function nodeBox(n: Pick<GraphNode, 'freq' | 'gain'>, canvas: { left: number; top: number }, s: GraphScale, radius = 12) {
+  const x = canvas.left + freqToX(n.freq, s), y = canvas.top + dbToY(n.gain, s);
+  return { left: x - radius, top: y - radius, right: x + radius, bottom: y + radius, width: 2 * radius, height: 2 * radius };
+}
+
+/** What `onSelectedAnchor` hands over: the canvas (a Popover's `anchor`) and the selected handle's live box (its `at`). */
+export interface GraphAnchor {
+  element: HTMLCanvasElement;
+  box: () => ReturnType<typeof nodeBox> | null;
+}
+
 export function describeNode(n: GraphNode): string {
   return `${n.label ?? `Node ${n.id}`}: ${formatHz(n.freq)}, ${formatDb(n.gain)}${n.q !== undefined ? `, Q ${n.q.toFixed(2)}` : ''}${n.off ? ', off' : ''}${n.dynamic ? `, moving ${formatDb(n.dynamic)}` : ''}`;
 }
@@ -126,6 +139,9 @@ export interface ResponseGraphProps {
   onRemove?(id: GraphNode['id']): void;
   /** Gestures start and end (for one undo step per drag). */
   onGesture?(phase: 'start' | 'end'): void;
+  /** The selected handle, to open a Popover beside it (`anchor={{ current: a.element }} at={a.box}`); null with none
+   *  selected. `box` reads the handle's place each time, so the popover follows it while it is dragged. */
+  onSelectedAnchor?(anchor: GraphAnchor | null): void;
   className?: string;
 }
 
@@ -241,6 +257,22 @@ export function ResponseGraph(props: ResponseGraphProps) {
   focusRef.current = props.selected ?? focusId;
   // Any prop change redraws.
   useEffect(() => { redraw.current(); });
+
+  // The selected handle's anchor, handed over when the selection changes.
+  const chosen = props.selected ?? focusId;
+  useEffect(() => {
+    const c = canvas.current, tell = ref.current.onSelectedAnchor;
+    if (!tell) return;
+    if (!c || chosen === null || chosen === undefined) { tell(null); return; }
+    tell({
+      element: c,
+      box: () => {
+        const p = ref.current, n = p.nodes.find((q) => q.id === chosen), r = c.getBoundingClientRect();
+        if (!n || !r.width) return null;
+        return nodeBox(n, r, { width: r.width, height: r.height, minHz: p.minHz ?? 20, maxHz: p.maxHz ?? 20000, range: p.range ?? 18 });
+      },
+    });
+  }, [chosen]);
 
   const scale = (): GraphScale => {
     const c = canvas.current!, r = c.getBoundingClientRect();

@@ -17,7 +17,8 @@ const [open, setOpen] = useState(false);
 | Prop | Default | |
 | --- | --- | --- |
 | `open`, `anchor`, `onClose(reason)` | | The caller owns `open`. `reason` is `'outside'` or `'escape'`. |
-| `matchWidth` | `true` | Take the anchor's width, or use it as a minimum and grow to the content. |
+| `at` | | Place it beside this box (viewport pixels) instead of the anchor: a canvas handle, a word, a click (`popoverPoint(x, y)`). A function is read each time it is placed, so it follows something that moves. The anchor still owns outside presses, Escape's focus return and where it is drawn. |
+| `matchWidth` | `true` (`false` with `at`) | Take the anchor's width, or use it as a minimum and grow to the content. |
 | `maxHeight` | `320` | Tallest it grows before its content scrolls. |
 | `prefer` | `'below'` | Open below or above; it flips when that side has no room. |
 | `align` | `'start'` | Line up with the anchor's left edge, or (`'end'`) its right edge. |
@@ -50,7 +51,7 @@ const [open, setOpen] = useState(false);
   setting) show it in place.
 - Reduce transparency gives an opaque layer; higher contrast a stronger rim; forced colours the system ones.
 
-**Pieces:** `placePopover`, `samePopoverPlace`, `watchPopover` (the outside-press and Escape listeners, without React),
+**Pieces:** `placePopover`, `popoverPoint`, `samePopoverPlace`, `watchPopover` (the outside-press and Escape listeners, without React),
 `popoverKey` (the layer's own Escape),
 `popoverHoldsFocus`, `POPOVER_GAP` (6), `POPOVER_EDGE` (8), `POPOVER_MIN_ROOM` (80).
 

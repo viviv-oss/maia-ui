@@ -94,6 +94,9 @@ export function popoverKey(e: { key: string; defaultPrevented: boolean; stopProp
   return true;
 }
 
+/** A point in the viewport as a box with no size, for `at`: a popover beside a canvas handle or a click. */
+export const popoverPoint = (x: number, y: number): PopoverBox => ({ left: x, top: y, right: x, bottom: y, width: 0, height: 0 });
+
 export interface PopoverProps {
   open: boolean;
   /** The element it hangs from. Presses on it are not outside, so the anchor's own click can toggle `open`. */
@@ -101,7 +104,11 @@ export interface PopoverProps {
   /** Called with why it should close; the caller sets `open` to false. */
   onClose: (reason: PopoverCloseReason) => void;
   children: ReactNode;
-  /** Take the anchor's width (default) or use it as a minimum and grow to the content. */
+  /** Place it beside this box (viewport pixels) instead of the anchor's own: a handle on a canvas, a word in a text, a
+   *  click (`popoverPoint`). A function is read each time it is placed, so it follows something that moves. The anchor
+   *  still owns the rest: presses on it are not outside, Escape returns focus to it. */
+  at?: PopoverBox | (() => PopoverBox | null);
+  /** Take the anchor's width (default without `at`) or use it as a minimum and grow to the content (default with `at`). */
   matchWidth?: boolean;
   /** Tallest it may grow before its content scrolls. Default 320. */
   maxHeight?: number;
@@ -121,7 +128,7 @@ export interface PopoverProps {
 }
 
 export function Popover({
-  open, anchor, onClose, children, matchWidth = true, maxHeight = 320, prefer = 'below', align = 'start', onOpen, role = 'dialog', label, id, className, style,
+  open, anchor, onClose, children, at, matchWidth = at === undefined, maxHeight = 320, prefer = 'below', align = 'start', onOpen, role = 'dialog', label, id, className, style,
 }: PopoverProps) {
   const box = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<PopoverPlace | null>(null);
@@ -143,7 +150,8 @@ export function Popover({
     const measure = () => {
       const a = anchor.current, p = box.current;
       if (!a || !p) return;
-      const next = placePopover(a.getBoundingClientRect(), p.scrollHeight, p.offsetWidth, { width: innerWidth, height: innerHeight }, { maxHeight, matchWidth, prefer, align });
+      const target = typeof at === 'function' ? at() : at;
+      const next = placePopover(target ?? a.getBoundingClientRect(), p.scrollHeight, p.offsetWidth, { width: innerWidth, height: innerHeight }, { maxHeight, matchWidth, prefer, align });
       setPlace((cur) => (samePopoverPlace(cur, next) ? cur : next));
     };
     measure();
@@ -163,7 +171,7 @@ export function Popover({
   const side = matchWidth ? 'width' : 'minWidth';
   const placed: CSSProperties = place
     ? { left: place.left, top: place.top, [side]: place.width, maxHeight: place.maxHeight }
-    : { left: 0, top: 0, visibility: 'hidden', [side]: anchor.current?.getBoundingClientRect().width };
+    : { left: 0, top: 0, visibility: 'hidden', [side]: at === undefined ? anchor.current?.getBoundingClientRect().width : undefined };
   const node = (
     <div
       ref={box}

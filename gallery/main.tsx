@@ -20,6 +20,7 @@ import { StepPadsSection } from '../src/audio/step-pads/step-pads.stories';
 import { RoutingSection } from '../src/audio/routing/routing.stories';
 import { TrackerSection } from '../src/audio/tracker/tracker.stories';
 import { SignalSection } from '../src/audio/scope-frame/scope-frame.stories';
+import { InlineNumberSection } from '../src/inputs/inline-number/inline-number.stories';
 import { ParamSection } from '../src/audio/param/param.stories';
 import { LevelMeterSection } from '../src/audio/level-meter/level-meter.stories';
 import { OrbitViewSection } from '../src/audio/orbit-view/orbit-view.stories';
@@ -527,6 +528,7 @@ const SECTIONS = ([
   ['ChangeConfirmSection', ChangeConfirmSection],
   ['TourSection', TourSection],
   ['DialSection', DialSection],
+  ['InlineNumberSection', InlineNumberSection],
   ['SliderSection', SliderSection],
   ['AudioDropSection', AudioDropSection],
   ['FindBarSection', FindBarSection],

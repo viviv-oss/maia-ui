@@ -49,3 +49,23 @@ describe('ResponseGraph markup', () => {
     expect(html).toContain('Alt-click');
   });
 });
+
+describe('the selected handle as a popover anchor', () => {
+  test('nodeBox is the handle\'s square in viewport pixels, from the canvas box', () => {
+    const s = { width: 600, height: 300, minHz: 20, maxHz: 20000, range: 18 };
+    const b = ui.nodeBox({ freq: 20, gain: 0 }, { left: 100, top: 50 }, s);
+    expect(b).toEqual({ left: 88, top: 188, right: 112, bottom: 212, width: 24, height: 24 });
+    const top = ui.nodeBox({ freq: 20000, gain: 18 }, { left: 0, top: 0 }, s, 4);
+    expect(top.left).toBe(596);
+    expect(top.top).toBe(-4);
+  });
+  test('popoverPoint is a box with no size', () => {
+    expect(ui.popoverPoint(10, 20)).toEqual({ left: 10, top: 20, right: 10, bottom: 20, width: 0, height: 0 });
+  });
+  test('a popover beside a point grows to its content and keeps inside the viewport', () => {
+    const p = ui.placePopover(ui.popoverPoint(790, 590), 100, 160, { width: 800, height: 600 }, { maxHeight: 320, matchWidth: false, prefer: 'below', align: 'start' });
+    expect(p.width).toBe(160);
+    expect(p.above).toBe(true);
+    expect(p.left + p.width).toBeLessThanOrEqual(800 - ui.POPOVER_EDGE);
+  });
+});

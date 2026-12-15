@@ -44,6 +44,24 @@ app hands it and does no DSP itself.
   canvas.
 - `freqToX`, `xToFreq`, `dbToY`, `yToDb`, `formatHz`, `formatDb`, `freqGrid`, `hitNode` and `describeNode` are exported.
 
+
+## A popover beside the selected handle
+
+`onSelectedAnchor(a)` hands over the selected handle when the selection changes (null with none): `a.element` is the
+canvas and `a.box()` the handle's live box. Give them to a Popover and it opens beside the handle and follows it while
+it is dragged; InlineNumbers inside edit the band in place.
+
+```tsx
+const [a, setA] = useState<GraphAnchor | null>(null);
+const canvas = useMemo(() => ({ current: a?.element ?? null }), [a]);
+<ResponseGraph … onSelectedAnchor={setA} />
+<Popover open={!!a && !!band} anchor={canvas} at={a?.box} prefer="above" label="Band" onClose={() => select(null)}>
+  <InlineNumber label="Frequency" scale="log" format={formatHz} … />
+</Popover>
+```
+
+`nodeBox(node, canvasBox, scale, radius = 12)` is the same box as a pure function.
+
 ## Colour tokens
 
 Set any of these on the control or an ancestor to restyle it; unset, it keeps its look (docs/PARADIGM.md).

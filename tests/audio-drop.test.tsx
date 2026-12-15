@@ -1,7 +1,7 @@
 // AudioDrop (new in maia-ui): peaks, lengths, which files are songs, and the slots' markup.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AUDIO_ACCEPT, AudioDrop, isAudioFile, peaksFromMinMax, peaksOf, songLength } from '../src/index';
+import { AUDIO_ACCEPT, AudioDrop, audioDropRoom, isAudioFile, peaksFromMinMax, peaksFromPairs, peaksOf, songLength } from '../src/index';
 
 const noop = () => {};
 
@@ -11,8 +11,18 @@ describe('audio helpers', () => {
     expect(peaksOf([[0.1, -2]], 4)).toEqual([0.1, 1]); // never more points than samples; clipped to 1
     expect(peaksOf([], 10)).toEqual([]);
   });
-  test('peaksFromMinMax folds a server’s min and max', () => {
+  test('peaksFromMinMax and peaksFromPairs fold a server’s lows and highs', () => {
     expect(peaksFromMinMax([-0.8, -0.1], [0.2, 0.4])).toEqual([0.8, 0.4]);
+    expect(peaksFromPairs([-0.8, 0.2, -0.1, 0.4, -0.5])).toEqual([0.8, 0.4]); // a stray last value is left out
+  });
+  test('audioDropRoom: a filled slot is replaced, the free ones take the rest, never more', () => {
+    expect(audioDropRoom(4, 4, 0)).toBe(1); // a full meld: only the one dropped on
+    expect(audioDropRoom(4, 4, 4)).toBe(0);
+    expect(audioDropRoom(4, 2, 2)).toBe(2);
+    expect(audioDropRoom(4, 2, 1)).toBe(3);
+    expect(audioDropRoom(1, 0, 0)).toBe(1);
+    expect(audioDropRoom(1, 1, 0)).toBe(1);
+    expect(audioDropRoom(4, 0, 0)).toBe(4);
   });
   test('songLength is a clock', () => {
     expect(songLength(221)).toBe('3:41');
@@ -24,7 +34,10 @@ describe('audio helpers', () => {
     expect(isAudioFile({ name: 'a.FLAC' })).toBe(true);
     expect(isAudioFile({ name: 'take', type: 'audio/mpeg' })).toBe(true);
     expect(isAudioFile({ name: 'cover.png', type: 'image/png' })).toBe(false);
+    expect(isAudioFile({ name: 'groove.mid', type: 'audio/midi' })).toBe(false); // not every audio/*
+    expect(isAudioFile({ name: 'x', type: 'audio/x-m4a' })).toBe(true);
     expect(AUDIO_ACCEPT).toContain('.aiff');
+    expect(AUDIO_ACCEPT).not.toContain('audio/*');
   });
 });
 
@@ -34,7 +47,8 @@ describe('AudioDrop markup', () => {
       <AudioDrop label="Sounds" slots={4} onFiles={noop} onRemove={noop} onMove={noop} actions={(it) => <button type="button">Play {it.name}</button>}
         items={[{ id: 'a', name: 'one.wav', duration: 221, peaks: [0.2, 0.8] }, { id: 'b', name: 'two.flac', status: 'reading' }]} />,
     );
-    for (const x of ['role="group"', 'aria-label="Sounds"', 'Slot 1: one.wav, 3:41.', 'Alt and an arrow key move it.', 'audio-drop-wave', 'Reading…', 'aria-label="Remove two.flac"', 'data-state="reading"', 'Play one.wav']) expect(h).toContain(x);
+    for (const x of ['role="group"', 'aria-label="Sounds"', 'role="list"', 'role="listitem"', 'aria-label="Slot 1: one.wav, 3:41"', 'aria-describedby=', 'Alt and an arrow key move it. Delete removes it.', 'role="status"', 'audio-drop-wave', 'Reading…', 'aria-label="Remove two.flac"', 'data-state="reading"', 'Play one.wav']) expect(h).toContain(x);
+    expect(h.match(/role="listitem"/g)?.length).toBe(4);
     expect(h.match(/type="file"/g)?.length).toBe(2);
     expect(h).toContain('multiple=""'); // two slots left: choose several
     expect(h).toContain('draggable="true"');
@@ -49,5 +63,10 @@ describe('AudioDrop markup', () => {
     expect(bad).toContain('data-state="error"');
     expect(bad).toContain('Could not read it');
     expect(bad).toContain('draggable="false"');
+    expect(bad).not.toContain('Alt and an arrow key'); // one song: nothing to move
+    const off = renderToStaticMarkup(<AudioDrop label="Deck A" slots={2} disabled onMove={noop} items={[{ id: 'a', name: 'a.wav', peaks: [0.5] }, { id: 'b', name: 'b.wav', peaks: [0.5] }]} onFiles={noop} onRemove={noop} />);
+    expect(off).not.toContain('Delete removes it'); // disabled: no keys promised
+    expect(off).not.toContain('aria-describedby');
+    expect(off).toContain('draggable="false"');
   });
 });

@@ -1,14 +1,32 @@
 /* AudioDrop is new in maia-ui (not in merope), on the hairline and glass tokens of merope src/styles/base.css @
    snapshot/flow-engine (df1621e). Numbered slots for songs (design pass ozo-audio-drop, look C). Nothing moves. */
 .audio-drop {
+  position: relative;
+  min-width: 0;
+}
+
+.audio-drop:focus {
+  outline: none;
+}
+
+.audio-drop-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 8px;
   min-width: 0;
 }
 
-.audio-drop[data-single] {
+.audio-drop[data-single] .audio-drop-list {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.audio-drop-cell {
+  display: flex;
+  min-width: 0;
+}
+
+.audio-drop-cell > .audio-drop-slot {
+  flex: 1;
 }
 
 .audio-drop-slot {

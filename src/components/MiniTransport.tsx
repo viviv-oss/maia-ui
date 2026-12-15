@@ -7,13 +7,15 @@
 // Home mutes, End is full), so volume is one key away without opening anything. 44 px on touch.
 //
 // MiniTransport: a compact pill with play/pause and a VolumePopover, for when a page's own bar is hidden or folded,
-// so pause and volume always stay reachable. Fixed in a corner (`corner`) or inline. Extra buttons (a "show the
+// so pause and volume always stay reachable. volume="dial" puts the volume on the bar itself as the hardware Dial
+// (Knob look="hardware"): no popover to open, drag, wheel or arrows turn it, double-click puts it back. Fixed in a corner (`corner`) or inline. Extra buttons (a "show the
 // controls" button, say) go in as children. Brand-neutral: the app picks colours through the tokens.
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { PlayButton } from './Chrome';
 import { keyStep, Slider } from './Controls';
 import { VolumeIcon } from './Icons';
 import { PanelPortal } from './PanelPortal';
+import { Knob } from './Studio';
 import { inside } from '../inside';
 
 /** "Muted" at zero, else a whole percentage. */
@@ -106,17 +108,21 @@ export interface MiniTransportProps {
   label?: string;
   step?: number;
   defaultVolume?: number;
+  /** The volume as a round button that opens a slider ('popover', default) or as a Dial on the bar ('dial'). */
+  volumeControl?: 'popover' | 'dial';
   /** Extra buttons after the volume (keep them small: IconButton). */
   children?: ReactNode;
   className?: string;
 }
 
-export function MiniTransport({ playing, onPlay, volume, onVolume, playLabels, corner, label = 'Playback', step, defaultVolume, children, className }: MiniTransportProps) {
+export function MiniTransport({ playing, onPlay, volume, onVolume, playLabels, corner, label = 'Playback', step, defaultVolume, volumeControl = 'popover', children, className }: MiniTransportProps) {
   const up = !corner || corner.startsWith('bottom');
   return (
     <div role="group" aria-label={label} className={['mini-transport', corner ? `is-fixed at-${corner}` : '', className].filter(Boolean).join(' ')}>
       <PlayButton playing={playing} onClick={onPlay} label={playLabels} />
-      <VolumePopover value={volume} onChange={onVolume} step={step} defaultValue={defaultVolume} direction={up ? 'up' : 'down'} portal={!!corner} />
+      {volumeControl === 'dial'
+        ? <span className="mini-transport-dial"><Knob look="hardware" layout="beside" size={34} label="Volume" value={volume} min={0} max={1} step={step ?? 0.05} defaultValue={defaultVolume ?? 0.8} display={volumeWords(volume)} onChange={onVolume} effects={false} /></span>
+        : <VolumePopover value={volume} onChange={onVolume} step={step} defaultValue={defaultVolume} direction={up ? 'up' : 'down'} portal={!!corner} />}
       {children}
     </div>
   );

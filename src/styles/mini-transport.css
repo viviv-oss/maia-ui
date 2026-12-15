@@ -57,3 +57,8 @@ html[data-motion="reduce"] .volume-pop-panel { animation: none; }
 .volume-pop-panel.is-portal { position: fixed; transform: none; margin: 0; }
 .volume-pop-panel.is-portal::before { display: none; }
 .panel-portal { box-sizing: border-box; }
+
+/* volume="dial": the Dial on the bar, its name hidden (the bar says what it is), its value small beside it */
+.mini-transport-dial { display: inline-flex; align-items: center; flex: none; }
+.mini-transport-dial .knob { gap: 0; }
+.mini-transport-dial .knob-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

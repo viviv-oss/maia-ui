@@ -146,3 +146,13 @@ describe('Select', () => {
     expect(html).toMatch(/aria-labelledby="[^"]+-label [^"]+"/);
   });
 });
+
+describe('MiniTransport volumeControl="dial"', () => {
+  test('the volume is a Dial on the bar, with no popover', () => {
+    const html = renderToStaticMarkup(<ui.MiniTransport playing={false} onPlay={() => {}} volume={0.25} onVolume={() => {}} volumeControl="dial" />);
+    expect(html).toContain('class="mini-transport-dial"');
+    expect(html).toContain('data-look="hardware"');
+    expect(html).toContain('25%');
+    expect(html).not.toContain('volume-pop');
+  });
+});

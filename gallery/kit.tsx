@@ -15,7 +15,6 @@ import {
 } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
-
 const ROW: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 };
 
 export function ButtonScaleSection() {
@@ -256,7 +255,6 @@ const FIELD_WELLS: OrbitFieldWell[] = [{ hole: 0.08, rings: [
   { outer: 0.66, gates: [0, 0.2, 0.4, 0.6, 0.8], label: '5:4' },
   { outer: 0.38, gates: Array.from({ length: 7 }, (_, i) => i / 7), label: '7/8' },
 ] }];
-
 const FIELD_TOKENS = [{ value: 'red', label: 'Coin', hue: 0.1 }, { value: 'blue', label: 'Planet', hue: 0.45 }, { value: 'gold', label: 'Comet', hue: 0.85 }];
 
 export function OrbitFieldSection() {

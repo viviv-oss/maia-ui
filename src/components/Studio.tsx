@@ -139,8 +139,8 @@ const readStored = (k?: string): ParamDisplay | null => {
 };
 
 export interface ControlGridProps {
-  /** Columns in slider mode, or 'auto' for as many as fit at minColumn wide. Dial mode always packs as many as fit. */
-  columns?: 2 | 3 | 4 | 'auto';
+  /** Columns in slider mode (1 for a single stacked column), or 'auto' for as many as fit at minColumn wide. Dial mode always packs as many as fit. */
+  columns?: 1 | 2 | 3 | 4 | 'auto';
   /** Narrowest slider column with columns='auto', in px. */
   minColumn?: number;
   /** Heading shown beside the Sliders / Dials toggle. */

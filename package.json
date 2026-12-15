@@ -23,6 +23,7 @@
     "build": "bun --bun tsc -b && bun --bun vite build",
     "test": "bun test",
     "check": "bun --bun tsc -b && bun test",
+    "check:shape": "bun tools/check-shape.ts",
     "test:qr": "bun tools/qr-decode.ts"
   },
   "peerDependencies": {

@@ -82,6 +82,11 @@ describe('markup', () => {
     expect(out).toContain('<span class="inline-number-label" aria-hidden="true">Q</span>');
     expect(out).toContain('Delete resets it');
   });
+  test('accessibleName names it when the label shown is short', () => {
+    const out = html(<ui.InlineNumber label="Q" accessibleName="Band 2 Q" value={0.9} min={0.1} max={18} showLabel onChange={noop} />);
+    expect(out).toContain('aria-label="Band 2 Q"');
+    expect(out).toContain('<span class="inline-number-label" aria-hidden="true">Q</span>');
+  });
   test('disabled leaves the tab order', () => {
     const out = html(<ui.InlineNumber label="Gain" value={0} min={-18} max={18} disabled onChange={noop} />);
     expect(out).toContain('tabindex="-1"');

@@ -2,8 +2,10 @@
    style source merope src/styles/prefs.css @ snapshot/flow-engine (df1621e). Tokens only (docs/PARADIGM.md). */
 .inline-number {
   display: inline-flex;
+  flex: none;
   align-items: baseline;
   gap: 5px;
+  white-space: nowrap;
   padding: 1px 5px;
   border-radius: var(--radius-row);
   font-family: var(--mono);

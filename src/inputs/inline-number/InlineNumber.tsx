@@ -7,8 +7,10 @@ import { clamp, trimNum } from '../../lib/drag';
 export type InlineNumberScale = 'linear' | 'log';
 
 export interface InlineNumberProps {
-  /** Its accessible name ("Frequency"). Shown before the value only with `showLabel`. */
+  /** Its name ("Frequency"). Shown before the value only with `showLabel`; also what a screen reader says, unless `accessibleName` is set. */
   label: string;
+  /** The name a screen reader says, when it needs more than the label shown ("Band 2 Q" for a label of "Q"). */
+  accessibleName?: string;
   value: number;
   min: number;
   max: number;
@@ -72,7 +74,7 @@ export function inlineKey(key: string, shift: boolean, v: number, min: number, m
 /** A number in a line of text. Drag left, right, up or down to scrub it (Shift: ten times finer), use the arrow keys,
  *  or double-click (or press Return) to type one; Return keeps it, Escape drops it. */
 export function InlineNumber({
-  label, value, min, max, step = 0.01, onChange, scale = 'linear', defaultValue, unit, format, parse = parseInlineNumber,
+  label, accessibleName, value, min, max, step = 0.01, onChange, scale = 'linear', defaultValue, unit, format, parse = parseInlineNumber,
   pixels = 240, showLabel = false, disabled, onGesture, className,
 }: InlineNumberProps) {
   const v = clamp(value, min, max);
@@ -131,14 +133,14 @@ export function InlineNumber({
     return (
       <span className={cls} data-editing="true">
         {showLabel ? <span className="inline-number-label" aria-hidden="true">{label}</span> : null}
-        <input ref={field} className="inline-number-field" aria-label={label} value={draft} inputMode="decimal" spellCheck={false}
+        <input ref={field} className="inline-number-field" aria-label={accessibleName ?? label} value={draft} inputMode="decimal" spellCheck={false}
           size={Math.max(3, draft.length + 1)} onChange={(e) => setDraft(e.target.value)} onBlur={() => commit(true)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); commit(false); } }} />
       </span>
     );
   }
   return (
-    <span ref={host} className={cls} role="spinbutton" tabIndex={disabled ? -1 : 0} aria-label={label}
+    <span ref={host} className={cls} role="spinbutton" tabIndex={disabled ? -1 : 0} aria-label={accessibleName ?? label}
       aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={shown} aria-disabled={disabled || undefined}
       aria-description={`Drag or use the arrow keys to change it. Return to type a value${defaultValue !== undefined ? '. Delete resets it' : ''}.`}
       data-disabled={disabled || undefined}

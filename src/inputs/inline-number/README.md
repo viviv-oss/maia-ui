@@ -19,7 +19,8 @@ you scrub, step or type, with no box around it until you type.
   ("1.2k", "1.2 kHz"). The value is always snapped to `step` and held inside the range.
 - `format` decides the shown text (wins over `unit`); `showLabel` puts the name before it.
 - `onGesture('start' | 'end')` brackets one drag or one typed edit, for one undo step.
-- **Accessibility:** `role="spinbutton"` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and the
+- **Accessibility:** `role="spinbutton"` named by `label` (or `accessibleName`, when the label shown needs context: a
+  label of "Q" in a row for band 2 is named "Band 2 Q"), with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and the
   shown text as `aria-valuetext`; a description says how to drag, type and reset. The field is named by `label` too.
 - **Touch:** at least 44 px tall under a finger (`pointer: coarse`).
 - **Motion:** a 0.15 s colour change on hover, none under Reduce Motion.

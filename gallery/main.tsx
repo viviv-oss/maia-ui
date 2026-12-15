@@ -45,6 +45,7 @@ import { FindBarSection } from './find-bar';
 import { LiveInputSection } from './live-input';
 import { MidiStatusSection } from './midi-status';
 import { BeatPhaseSection } from './beat-phase';
+import { SandboxSection } from './sandbox';
 import { MiniTransportSection } from './mini-transport';
 import { TransportButtonSection } from './transport-button';
 import { SoundLocatorSection } from './sound-locator';
@@ -695,6 +696,7 @@ function Gallery() {
         <LiveInputSection />
         <MidiStatusSection />
         <BeatPhaseSection />
+        <SandboxSection />
         <MiniTransportSection />
         <TransportButtonSection />
         <SoundLocatorSection />

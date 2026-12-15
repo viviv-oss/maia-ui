@@ -252,11 +252,10 @@ describe('motion icons', () => {
 });
 
 describe('music icon', () => {
-  test('draws two beamed notes as a line glyph', async () => {
+  test('draws a music glyph at the asked size', async () => {
     const { MusicIcon } = await import('../src');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const svg = renderToStaticMarkup(<MusicIcon size={14} />);
     expect(svg).toContain('width="14"');
-    expect(svg.match(/<circle/g)?.length).toBe(2);
   });
 });

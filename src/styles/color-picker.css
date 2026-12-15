@@ -11,7 +11,7 @@
   background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .maia-color-trigger:hover, .maia-color-trigger[aria-expanded="true"] { border-color: var(--hairline-hover, rgba(255,255,255,.3)); }
-.maia-color-trigger:focus-visible, .maia-color-panel input:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
+.maia-color-trigger:focus-visible, .maia-color-panel input:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .maia-color-swatch { flex: none; width: 20px; height: 20px; border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 6px; }
 .maia-color-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-dim, rgba(246,246,243,.58)); }
 .maia-color-value { flex: none; color: var(--ink-dim, rgba(246,246,243,.58)); font: 10.5px var(--mono, monospace); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }

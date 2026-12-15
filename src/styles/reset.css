@@ -67,10 +67,15 @@ img {
   display: block;
 }
 
+/* Every keyboard focus wears the shared ring (tokens.css, --focus-ring); a mouse or touch focus stays quiet. */
 :focus-visible {
-  outline: 1.5px solid rgba(255, 255, 255, 0.85);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 ::selection {

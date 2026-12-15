@@ -12,7 +12,7 @@
   box-shadow: var(--shadow-card); font-family: var(--font); transition: left 260ms var(--ease), top 260ms var(--ease);
 }
 .tour-card:focus { outline: none; }
-.tour-card:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+.tour-card:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .tour-count { margin: 0 0 4px; font-size: var(--text-xs); color: var(--ink-dim); }
 .tour-title { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.25; }
 .tour-body { margin-top: 6px; font-size: 14px; line-height: 1.45; color: rgba(246, 246, 243, 0.82); }

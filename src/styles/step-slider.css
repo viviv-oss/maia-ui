@@ -10,7 +10,7 @@
   --_ss-track: var(--step-slider-track, rgba(255, 255, 255, 0.18));
   --_ss-halo: var(--step-slider-halo, 0 0 0 4px rgba(255, 255, 255, 0.08));   /* the thumb's soft halo, as Slider's */
   --_ss-drop: var(--step-slider-drop, 0 1px 4px rgba(0, 0, 0, 0.4));         /* the thumb's drop shadow */
-  display: block; padding: 11px 0; outline: none; cursor: pointer;
+  display: block; padding: 11px 0; outline: none; box-shadow: none; cursor: pointer;
   font-family: var(--font); color: var(--ink, #f6f6f3);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }

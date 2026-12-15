@@ -16,7 +16,7 @@
 .hw-slider-groove { position: relative; height: var(--_hs-thumb); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: var(--radius-pill); }
 .hw-slider-groove[data-dragging] { cursor: grabbing; }
 .hw-slider[data-disabled] .hw-slider-groove { cursor: default; }
-.hw-slider-groove:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.hw-slider-groove:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 /* the groove: recessed, like the Dial's track */
 .hw-slider-groove::before { content: ''; position: absolute; left: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2); right: calc(var(--_hs-thumb) / 2 - var(--_hs-h) / 2);
   top: calc(50% - var(--_hs-h) / 2); height: var(--_hs-h); border-radius: var(--radius-pill);

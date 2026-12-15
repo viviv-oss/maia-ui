@@ -14,7 +14,7 @@
 .hscroll-track > * { flex: none; }
 
 /* the strip's own focus: a thin spectrum edge under the row, not a box around it */
-.hscroll .scroll-view:focus-visible { outline: none; }
+.hscroll .scroll-view:focus-visible { outline: none; box-shadow: none; }
 .hscroll::after {
   content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; pointer-events: none;
   background: var(--_hs-edge); opacity: 0; transition: opacity 0.2s var(--ease);
@@ -35,7 +35,7 @@
 .hscroll-arrow.icon-button:hover { color: var(--ink); border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
 /* focus: the holo spectrum edge as the arrow's ring */
 .hscroll-arrow.icon-button:focus-visible {
-  outline: 2px solid var(--focus); outline-offset: 2px; color: var(--ink);
+  outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); color: var(--ink);
   border-color: transparent;
   background: linear-gradient(var(--glass-strong, rgba(9, 9, 11, 0.9)), var(--glass-strong, rgba(9, 9, 11, 0.9))) padding-box, var(--_hs-edge) border-box;
 }

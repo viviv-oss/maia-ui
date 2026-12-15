@@ -45,7 +45,7 @@
 .time-series-y { position: relative; height: var(--ts-h, 140px); min-width: 32px; font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .time-series-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
 .time-series-plot { position: relative; height: var(--ts-h, 140px); border-bottom: 1px solid var(--hairline, rgba(255, 255, 255, 0.14)); outline: none; border-radius: 2px; touch-action: pan-y; }
-.time-series-plot:focus-visible { box-shadow: 0 0 0 2px var(--focus, var(--accent, #8fb3ff)); }
+.time-series-plot:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .time-series-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .time-series-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--chart-grid); pointer-events: none; }
 .time-series-area { fill: var(--chart-1); opacity: 0.1; }

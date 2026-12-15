@@ -48,12 +48,10 @@
 }
 .diff-row[data-kind="same"] .diff-text { color: var(--ink-dim); }
 .diff-row:is([data-kind="removed"], [data-kind="changed"]) .diff-cell[data-side="left"] {
-  background: color-mix(in srgb, var(--diff-left) 10%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--diff-left) 70%, transparent);
+  background: color-mix(in srgb, var(--diff-left) 12%, transparent);
 }
 .diff-row:is([data-kind="added"], [data-kind="changed"]) .diff-cell[data-side="right"] {
-  background: color-mix(in srgb, var(--diff-right) 9%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--diff-right) 65%, transparent);
+  background: color-mix(in srgb, var(--diff-right) 11%, transparent);
 }
 .diff-cell[data-empty="true"] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hairline-soft) 6px 7px); }
 .diff-fold {

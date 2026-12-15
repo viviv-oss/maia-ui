@@ -17,7 +17,7 @@
   cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .orbit-field[data-armed] .orbit-field-canvas { cursor: crosshair; border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
 .orbit-field[data-draw] .orbit-field-canvas { cursor: cell; }
-.orbit-field-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.orbit-field-canvas:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .orbit-field-caption {
   color: var(--ink-dim);
   font-size: var(--text-xs, 12px);
@@ -47,7 +47,7 @@
 .orbit-token:hover { border-color: color-mix(in oklab, var(--orbit-token) 60%, transparent); }
 .orbit-token:active { cursor: grabbing; }
 .orbit-token[data-armed] { border-color: var(--orbit-token); background: color-mix(in oklab, var(--orbit-token) 18%, transparent); }
-.orbit-token:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.orbit-token:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .orbit-token-coin {
   width: 16px;
   height: 16px;

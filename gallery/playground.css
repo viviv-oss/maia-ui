@@ -1,7 +1,8 @@
-/* The Playground (gallery/playground.tsx): laid out like holo-arsenal's dock. A bar of the things you do to the whole
-   look, a rule under it, then three cards: Add, the preview frame, the inspector. Layout only: every control is
-   maia-ui's own. The preview frame is a size container, so the panel inside answers to its width, not the window's. */
-.pg { min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); background: var(--field); font-family: var(--font); font-size: 12px; }
+/* The Playground (gallery/playground.tsx), the workbench's home page: laid out like holo-arsenal's dock. A bar of the
+   things you do to the whole look, a rule under it, then three columns: the library's tree (with Add under it in
+   Compose), the preview frame, the inspector (just the tokens in the library). Layout only: every control is maia-ui's
+   own. The preview frame is a size container, so what is inside answers to its width, not the window's. */
+.pg { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); background: var(--field); font-family: var(--font); font-size: 12px; }
 .pg-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 16px 6px; }
 .pg-bar-group { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 12px; border-left: 1px solid var(--hairline-soft); }
 .pg-title { border-left: 0; padding-left: 0; }
@@ -10,7 +11,11 @@
 .pg-tag, .pg-h { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 .pg-h { margin: 0 0 6px; }
 .pg-bar-rule { margin: 4px 0 0; }
-.pg-body { flex: 1; display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 12px; padding: 12px; min-height: 0; }
+.pg-body { flex: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr) 320px; gap: 12px; padding: 12px; min-height: 0; }
+/* S and A (gallery/shortcuts.ts) hide the sidebar and the inspector; full screen hides both and the bar */
+.pg-body[data-side="off"][data-inspect="on"] { grid-template-columns: minmax(0, 1fr) 320px; }
+.pg-body[data-side="on"][data-inspect="off"] { grid-template-columns: 232px minmax(0, 1fr); }
+.pg-body[data-side="off"][data-inspect="off"] { grid-template-columns: minmax(0, 1fr); }
 .pg-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-card); background: rgba(255, 255, 255, 0.02); }
 .pg-inspect { gap: 8px; overflow: auto; max-height: calc(100vh - 90px); position: sticky; top: 12px; }
 .pg-add-list { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -57,6 +62,10 @@
 .pg-item-body { min-width: 0; }
 .pg-item[data-kind="slider"] .hw-slider.vertical { justify-self: start; }
 
+/* keyboard focus in the Playground's own pieces wears the shared ring (tokens.css), as the library's controls do */
+.pg :is(.pg-lib-crumb, .pg-lib-card-title .link-button, .pg-lib-step .icon-button, .pg-help, .pg-full-tools .icon-button):focus-visible {
+  outline: 2px solid var(--focus-ring-outline, transparent); outline-offset: 2px; box-shadow: var(--focus-ring, 0 0 0 2px var(--accent)); }
+
 /* narrow frames: the panel answers to the frame (a phone's 390), not to the window */
 @container (max-width: 420px) {
   .pg-grid[data-columns="2"] { grid-template-columns: minmax(0, 1fr); }
@@ -65,11 +74,12 @@
 
 /* the window itself on a phone or a small tablet: one column, the preview first */
 @media (max-width: 1100px) {
-  .pg-body { grid-template-columns: 220px minmax(0, 1fr); }
+  .pg-body, .pg-body[data-side][data-inspect] { grid-template-columns: 232px minmax(0, 1fr); }
+  .pg-body[data-side="off"][data-inspect] { grid-template-columns: minmax(0, 1fr); }
   .pg-inspect { grid-column: 1 / -1; position: static; max-height: none; }
 }
 @media (max-width: 720px) {
-  .pg-body { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .pg-body, .pg-body[data-side][data-inspect] { grid-template-columns: minmax(0, 1fr); padding: 8px; }
   .pg-stage { order: -1; }
   .pg-tools { margin-left: 0; }
   .pg-bar-group { border-left: 0; padding-left: 0; }
@@ -80,3 +90,57 @@
 /* in a device frame (DeviceFrame lays the screen out at the device's width and scales it to fit the stage) */
 .pg-device { width: 100%; }
 .pg-screen { container-type: inline-size; padding: 16px; min-height: 100%; box-sizing: border-box; background: var(--field); }
+
+/* the library (the home page): the gallery's field shows through, the tree sits on the left and stays in view */
+.pg[data-mode="library"] { background: transparent; }
+.pg[data-phone] { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.pg-left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pg[data-mode="library"] .pg-left { position: sticky; top: 12px; align-self: start; }
+.pg-nav { padding: 8px 6px; background: var(--glass); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); }
+.pg-nav-body, .pg-sheet-nav { display: grid; gap: 8px; padding: 2px; }
+.pg-sheet-nav { padding: 4px 12px 16px; }
+.pg-sheet-now { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pg-lib-head { align-self: stretch; display: grid; gap: 4px; padding: 10px 16px 2px; }
+.pg-lib-crumb { justify-self: start; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); text-decoration: none; }
+.pg-lib-crumb:hover { color: var(--ink); }
+.pg-lib-name { margin: 0; min-width: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; }
+.pg-lib-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pg-lib-step { display: inline-flex; align-items: center; gap: 2px; }
+.pg-prev svg { transform: rotate(-90deg); }
+.pg-next svg { transform: rotate(90deg); }
+.pg-lib-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pg-lib-docs { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); }
+.pg-lib-blurb { margin: 0; max-width: 620px; font-size: 13px; line-height: 1.55; color: var(--ink-dim); }
+.pg-lib-one { min-width: 0; }
+/* a folder's cards (FolderGrid, gallery/masonry.ts): columns of at least 360px, each card in the shortest column, wide
+   ones across two, so the columns end about level. Until the cards are measured they sit in plain rows; measured, the
+   grid has thin 4px rows (masonry.ts's ROW) and each card spans its height plus the gap. */
+.pg-lib-grid { display: grid; gap: 18px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.pg-lib-grid[data-masonry] { row-gap: 0; grid-auto-rows: 4px; }
+.pg-lib-grid:not([data-masonry]) > .pg-lib-card[data-wide] { grid-column: 1 / -1; }
+.pg-lib-card { min-width: 0; align-self: start; display: grid; gap: 6px; }
+.pg-lib-card-title { margin: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.pg-lib-card-title .link-button { color: var(--ink-dim); text-decoration: none; }
+.pg-lib-card-title .link-button:hover { color: var(--ink); }
+.pg-frame:is([data-width="fit"]) { width: 100%; border-color: transparent; padding: 0 12px; }
+
+/* full screen: the stage alone, with a small corner group to leave it or open the shortcuts */
+.pg[data-full] .pg-body { padding-top: 16px; }
+.pg-full-tools { position: fixed; top: 10px; right: 12px; z-index: 5; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-field); background: var(--glass); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); }
+.pg-help-anchor { display: inline-flex; }
+.pg-help span { font-size: 13px; font-weight: 600; line-height: 1; }
+
+/* the shortcuts menu (?, or the bar's button) */
+.pg-keys { display: grid; gap: 8px; min-width: 300px; padding: 12px 14px; }
+.pg-keys .pg-h { margin: 0; }
+.pg-keys-list { display: grid; gap: 6px; margin: 0; }
+.pg-keys-row { display: grid; grid-template-columns: minmax(120px, auto) 1fr; align-items: center; gap: 12px; }
+.pg-keys-row dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pg-keys-row dd { margin: 0; color: var(--ink-dim); }
+.pg-keys-or { font-size: 10px; color: var(--ink-faint); }
+.pg-keys-note { margin: 0; font-size: 11px; color: var(--ink-faint); }
+
+/* the Tokens card's ease dot (gallery/main.tsx's TokensSection): it slides on hover */
+.gallery-ease:hover .gallery-ease-dot { transform: translateX(86px); }

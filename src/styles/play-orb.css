@@ -12,7 +12,7 @@
   transition: transform 0.25s var(--ease, ease), box-shadow 0.12s linear; isolation: isolate; }
 .play-orb-button:hover { transform: scale(1.03); }
 .play-orb-button:active { transform: scale(0.97); }
-.play-orb-button:focus-visible { outline: 2px solid var(--orb-ink); outline-offset: 5px; }
+.play-orb-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .play-orb-skin { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: -1; pointer-events: none; }
 .play-orb-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; }
 .play-orb-ring circle { fill: none; stroke-width: 2.4; }

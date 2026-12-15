@@ -1,0 +1,218 @@
+// maia-ui design rules, checked across every stylesheet in src/styles (owner's rules, 15 Dec 2026):
+// (a) no side-stripe accents: a coloured border-left / border-right / border-inline-start (or an inset side box-shadow)
+//     never marks a selected, active, current or callout row. Use a soft fill, brighter ink and weight, or a dot.
+//     Plain hairline dividers between panes, cells and columns are structure, not accents, and stay.
+// (b) no browser focus outline: every :focus-visible rule that draws focus uses the shared ring, var(--focus-ring)
+//     (or its inset twin), with a transparent outline so forced colours still show one.
+import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const styles = join(import.meta.dir, '..', 'src/styles');
+const files = readdirSync(styles).filter((f) => f.endsWith('.css')).sort();
+const read = (f: string) => readFileSync(join(styles, f), 'utf8');
+
+type Rule = { file: string; line: number; selector: string; body: string; atRules: string[] };
+
+/** Every style rule, with its selector, body and enclosing at-rules. Comments are blanked so line numbers hold. */
+function rulesOf(file: string): Rule[] {
+  const src = read(file).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const out: Rule[] = [];
+  const stack: string[] = [];
+  let buf = '';
+  let start = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '{') { stack.push(buf.trim()); buf = ''; start = i + 1; }
+    else if (c === '}') {
+      const selector = stack.pop() ?? '';
+      if (selector && !selector.startsWith('@')) {
+        out.push({ file, line: src.slice(0, start).split('\n').length, selector: selector.replace(/\s+/g, ' '), body: buf.trim(), atRules: stack.filter((s) => s.startsWith('@')) });
+      }
+      buf = '';
+    } else if (c === ';' && stack.length === 0) buf = '';
+    else buf += c;
+  }
+  return out;
+}
+
+const all = files.flatMap(rulesOf);
+const decls = (body: string) =>
+  body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => {
+    const i = d.indexOf(':');
+    return { prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim() };
+  });
+const where = (r: Rule) => `${r.file}:${r.line} ${r.selector}`;
+const inForcedColors = (r: Rule) => r.atRules.some((a) => /forced-colors/.test(a));
+
+/* ---- (a) side stripes ---------------------------------------------------------------------------------------- */
+
+/** Neutral, structural colours a divider may use: hairlines, quiet ink, plain white/black alpha, system colours. */
+const NEUTRAL = /^(0|none|transparent|currentcolor|inherit|initial|unset)$|var\(--(hairline|line|ink-faint|ink-dim|sk-black|field)|rgba?\(\s*(255,\s*255,\s*255|0,\s*0,\s*0)|rgb\(\s*(255 255 255|0 0 0)|\bblack\b|\bwhite\b|CanvasText|GrayText|ButtonBorder/i;
+/** Selectors about a picked / current / active state. */
+const SELECTION = /\[aria-(selected|current|pressed|checked)|:checked|\.active\b|\.is-active|\.selected\b|\.current\b|\[data-(active|selected|current|play|on|picked)\b/;
+const SIDE_BORDER = /^border-(left|right|inline-start|inline-end|inline)(-color|-width|-style)?$/;
+
+/** True exceptions to (a), one line each. Keyed by file and selector. */
+const SIDE_EXCEPTIONS: Record<string, string> = {
+  'tracker.css .cl-loop': 'the loop region in a clip lane: its two edges are the loop-in and loop-out points, data, not a selection marker',
+  'tracker.css .cl-seam': 'a dashed vertical rule where a looped clip repeats, in the clip\'s own colour: data inside the clip, not a marker',
+};
+
+/** Colour-carrying words in a value, stripped of lengths and keywords, to judge whether it is neutral. */
+function sideColour(value: string): string | null {
+  const v = value.replace(/!important/, '').trim();
+  if (/^(0|none)$/.test(v)) return null;
+  const colour = v.replace(/(^|\s)-?[\d.]+(px|rem|em)?(?=\s|$)/g, ' ').replace(/\b(solid|dashed|dotted|double|inset|thin|medium|thick)\b/g, ' ').trim();
+  return colour || null;
+}
+
+/** Inset box-shadow layers that light one side only: inset Xpx 0 ... with X not zero. */
+function sideShadows(value: string): string[] {
+  const layers: string[] = [];
+  let depth = 0, cur = '';
+  for (const ch of value) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) { layers.push(cur.trim()); cur = ''; } else cur += ch;
+  }
+  layers.push(cur.trim());
+  return layers.filter((l) => /^inset\s+-?[\d.]+px\s+0(px)?\s/.test(l) && !/^inset\s+0(px)?\s/.test(l));
+}
+
+describe('design rule (a): no side-stripe accents', () => {
+  test('the parser sees the stylesheets', () => {
+    expect(files.length).toBeGreaterThan(50);
+    expect(all.length).toBeGreaterThan(1000);
+  });
+
+  test('no coloured side border marks a selection, state or callout', () => {
+    const bad: string[] = [];
+    for (const r of all) {
+      if (SIDE_EXCEPTIONS[`${r.file} ${r.selector}`]) continue;
+      for (const d of decls(r.body)) {
+        if (!SIDE_BORDER.test(d.prop)) continue;
+        const colour = sideColour(d.value);
+        if (colour === null) continue;
+        const coloured = !NEUTRAL.test(colour);
+        if (coloured || SELECTION.test(r.selector)) bad.push(`${where(r)} { ${d.prop}: ${d.value} }`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('no inset side box-shadow is used as a stripe', () => {
+    const bad: string[] = [];
+    for (const r of all) {
+      if (SIDE_EXCEPTIONS[`${r.file} ${r.selector}`]) continue;
+      for (const d of decls(r.body)) {
+        if (d.prop !== 'box-shadow') continue;
+        for (const layer of sideShadows(d.value)) {
+          const colour = layer.replace(/^inset\s+(-?[\d.]+px\s+){2,4}/, '').trim();
+          const neutral = NEUTRAL.test(colour) || /color-mix\([^,]+,\s*(black|white)\b/.test(colour);
+          if (!neutral || SELECTION.test(r.selector)) bad.push(`${where(r)} { box-shadow: ${layer} }`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('a structural hairline divider is still allowed (the rule does not over-reach)', () => {
+    const dividers = all.filter((r) => decls(r.body).some((d) => SIDE_BORDER.test(d.prop) && /var\(--hairline/.test(d.value)));
+    expect(dividers.length).toBeGreaterThan(3);
+  });
+
+  test('TreeNav marks the picked row with a soft fill and weight, not an edge', () => {
+    const picked = all.find((r) => r.file === 'tree-nav.css' && r.selector === '.tree-nav-item[aria-selected="true"] > .tree-nav-row' && !inForcedColors(r));
+    expect(picked).toBeDefined();
+    expect(picked!.body).toContain('color-mix(in srgb, var(--tree-pick) 8%, transparent)');
+    expect(picked!.body).toContain('font-weight: 600');
+    expect(picked!.body).not.toMatch(/box-shadow|border-(left|inline-start)/);
+  });
+});
+
+/* ---- (b) focus rings ------------------------------------------------------------------------------------------ */
+
+/** True exceptions to (b), one line each: rules that draw focus another, designed way, or hand it to a proxy. */
+const FOCUS_EXCEPTIONS: Record<string, string> = {
+  'calendar.css .calendar-day:focus-visible': 'the day wears the calendar\'s holo spectrum edge (::after) instead; the shared ring is switched off so it is not doubled',
+  'calendar.css .calendar-day:focus-visible::after': 'the soft glow behind that holo edge, part of the same designed ring',
+  'calendar.css .calendar-month:focus-visible': 'the month wears the calendar\'s holo spectrum edge (::after) instead, as the day does',
+  'sync-status.css .sync-status:focus-visible': 'the pill wears its own holo spectrum ring (::after, a masked gradient), so the shared ring is switched off',
+  'hscroll.css .hscroll .scroll-view:focus-visible': 'the strip shows focus as a spectrum edge under the row (.hscroll::after), not a box round a whole scroller',
+  'bottom-sheet.css .bsheet-handle:focus-visible': 'the shared ring is drawn on the grip (.bsheet-grip) inside the invisible 64 px hit target',
+  'resize-grip.css .resize-grip:focus-visible': 'focus is drawn on the grip\'s bar, never on its invisible hit strip',
+  'step-slider.css .step-slider:focus-visible .step-slider-dot[data-state="current"]': 'the thumb trades its halo for a plain drop while its holo spectrum ring (::after) shows focus',
+};
+
+/** A rule about keyboard focus: :focus-visible outside a :not(...), so `:focus:not(:focus-visible)` is not one. */
+const focusVisible = (r: Rule) => r.selector.replace(/:not\(:focus-visible\)/g, '').includes(':focus-visible');
+const DRAWS = /^(outline|outline-color|outline-style|outline-width|box-shadow)$/;
+const QUIET = /^(none|0|transparent|0 solid transparent|2px solid var\(--focus-ring-outline\))$/;
+
+describe('design rule (b): one designed focus ring, no browser outline', () => {
+  const tokens = read('tokens.css');
+  const reset = read('reset.css');
+
+  test('tokens.css defines the shared ring, an inset twin and the forced-colours outline', () => {
+    expect(tokens).toMatch(/--focus-ring:\s*0 0 0 2px var\(--focus-ring-gap\)/);
+    expect(tokens).toContain('--focus-ring-inset:');
+    expect(tokens).toContain('--focus-ring-outline: transparent;');
+    expect(tokens).toMatch(/:root, \.theme-scope \{[^}]*--focus-ring-a: var\(--focus\)/);
+  });
+
+  test('the base focus style is the shared ring, and a mouse focus stays quiet', () => {
+    const base = rulesOf('reset.css').find((r) => r.selector === ':focus-visible');
+    expect(base?.body).toContain('box-shadow: var(--focus-ring)');
+    expect(base?.body).toContain('outline: 2px solid var(--focus-ring-outline)');
+    expect(reset).toMatch(/:focus:not\(:focus-visible\) \{\s*outline: none;/);
+  });
+
+  test('every :focus-visible rule that draws focus uses var(--focus-ring)', () => {
+    const bad: string[] = [];
+    for (const r of all) {
+      if (!focusVisible(r) || inForcedColors(r)) continue;
+      if (FOCUS_EXCEPTIONS[`${r.file} ${r.selector}`]) continue;
+      const drawing = decls(r.body).filter((d) => DRAWS.test(d.prop));
+      if (!drawing.length) continue; // colour, opacity or background only: the base ring still applies
+      if (r.body.includes('var(--focus-ring')) continue;
+      bad.push(`${where(r)} { ${drawing.map((d) => `${d.prop}: ${d.value}`).join('; ')} }`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('no focus rule paints a visible outline; the outline stays the transparent forced-colours fallback', () => {
+    const bad: string[] = [];
+    for (const r of all) {
+      if (!focusVisible(r) || inForcedColors(r)) continue;
+      for (const d of decls(r.body)) {
+        if (d.prop === 'outline' && !QUIET.test(d.value)) bad.push(`${where(r)} { outline: ${d.value} }`);
+        if (d.prop === 'outline-color' && !/^(transparent|var\(--focus-ring-outline\))$/.test(d.value)) bad.push(`${where(r)} { outline-color: ${d.value} }`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test('nothing uses outline: auto (the browser default ring)', () => {
+    const bad = all.filter((r) => decls(r.body).some((d) => d.prop === 'outline' && /\bauto\b/.test(d.value))).map(where);
+    expect(bad).toEqual([]);
+  });
+
+  test('every exception still exists (a stale entry would hide nothing and should go)', () => {
+    for (const key of [...Object.keys(FOCUS_EXCEPTIONS), ...Object.keys(SIDE_EXCEPTIONS)]) {
+      const [file, ...sel] = key.split(' ');
+      expect(all.some((r) => r.file === file && r.selector === sel.join(' '))).toBe(true);
+    }
+  });
+});
+
+/* ---- SectionHeading ------------------------------------------------------------------------------------------- */
+
+describe('SectionHeading in a narrow card', () => {
+  const rule = (sel: string) => rulesOf('glass.css').find((r) => r.selector === sel)?.body ?? '';
+  test('title and meta wrap as plain text: the meta drops below, the title never stacks word by word', () => {
+    expect(rule('.section-heading')).toContain('flex-wrap: wrap');
+    expect(rule('.section-heading h3')).toContain('min-width: 0');
+    expect(rule('.section-heading h3')).toContain('flex: 0 1 auto');
+  });
+});

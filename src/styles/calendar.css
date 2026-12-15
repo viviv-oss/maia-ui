@@ -74,7 +74,7 @@
 .calendar-grid:has([data-edge]) .calendar-day[aria-selected="true"]:not([data-edge]):not(:focus-visible)::after { content: none; }
 .calendar-day[data-edge] { background: color-mix(in srgb, var(--accent, #8fb3ff) 16%, transparent); }
 .calendar-day[data-edge] .calendar-num { font-weight: 700; }
-.calendar-day:focus-visible { outline: none; }
+.calendar-day:focus-visible { outline: none; box-shadow: none; }
 .calendar-day:focus-visible::after { inset: -3px; border-radius: calc(var(--radius-field, 8px) + 2px); box-shadow: 0 0 10px color-mix(in srgb, var(--accent, #8fb3ff) 30%, transparent); }
 
 .calendar-num { font-variant-numeric: tabular-nums; line-height: 1.35; }
@@ -113,9 +113,9 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.calendar-month:focus-visible { outline: none; }
+.calendar-month:focus-visible { outline: none; box-shadow: none; }
 .calendar-month:disabled { opacity: 0.3; cursor: default; }
-.calendar-title:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 2px; }
+.calendar-title:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 /* DatePicker: a select-like field and its glass popover */
 .datepicker { position: relative; display: inline-flex; align-items: center; min-width: 0; font-family: var(--font); }
@@ -123,7 +123,7 @@
   box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-height, 30px); padding: 0 34px 0 12px;
   border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 8px); background: color-mix(in srgb, var(--field, #040405) 28%, transparent);
   color: var(--ink); font: inherit; font-size: calc(var(--control-text, 11.5px) + 0.5px); font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis; cursor: pointer; outline: none;
+  text-overflow: ellipsis; cursor: pointer; outline: none; box-shadow: none;
   transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 .datepicker[data-size="sm"] input { height: calc(var(--control-height, 30px) - 4px); padding-left: 10px; font-size: var(--control-text, 11.5px); }
@@ -131,6 +131,8 @@
 .datepicker:hover input:not(:disabled) { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); }
 .datepicker[data-open] input, .datepicker input:focus { border-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); background: color-mix(in srgb, var(--field, #040405) 38%, transparent); cursor: text; }
 /* the field's focus ring: the spectrum edge, drawn around it */
+/* forced colours drop the ::after edge; this transparent outline becomes the system focus colour */
+.datepicker:has(input:focus-visible) { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; border-radius: var(--radius-field, 8px); }
 .datepicker:has(input:focus-visible)::after {
   content: ""; position: absolute; inset: -3px; border-radius: calc(var(--radius-field, 8px) + 2px); padding: 1.5px; pointer-events: none;
   background: var(--calendar-edge, linear-gradient(135deg, var(--accent, #8fb3ff), var(--accent-2, #c79bff)));
@@ -147,7 +149,7 @@
   background: none; color: var(--ink-faint); cursor: pointer; transition: color 0.2s var(--ease);
 }
 .datepicker-clear:hover { color: var(--ink); }
-.datepicker-clear:focus-visible { outline: 2px solid var(--focus, #8fb3ff); outline-offset: 1px; }
+.datepicker-clear:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .datepicker-pop {
   position: fixed; z-index: 80; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
   overflow-y: auto; padding: var(--space-3, 12px);

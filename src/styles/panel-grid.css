@@ -13,7 +13,7 @@
 .panel-grid-handle { position: absolute; z-index: 3; top: 6px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--hairline); background: var(--glass-strong, rgba(9, 9, 11, 0.9)); color: var(--ink); font: inherit; font-size: 12px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
 .panel-grid-handle span { overflow: hidden; text-overflow: ellipsis; }
 .panel-grid-handle:active { cursor: grabbing; }
-.panel-grid-handle:focus-visible { outline: 2px solid var(--accent, #8fb3ff); outline-offset: 2px; }
+.panel-grid-handle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .panel-grid-size { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
 .panel-grid-grip { position: absolute; z-index: 3; touch-action: none; -webkit-user-select: none; user-select: none; }
 .panel-grid-grip[data-axis="x"] { top: 24px; bottom: calc(var(--panel-grid-gap, 12px) + 24px); right: -9px; width: 12px; cursor: ew-resize; }

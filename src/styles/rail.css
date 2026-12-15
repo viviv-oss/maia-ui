@@ -2,15 +2,15 @@
    Hairlines and ink from the tokens. */
 
 /* ResizeHandle: a thin strip on a panel's edge, a short grip that lights on hover and focus. */
-.resize-handle { position: relative; width: 10px; display: grid; place-items: center; cursor: col-resize; touch-action: none; outline: none; user-select: none; }
+.resize-handle { position: relative; width: 10px; display: grid; place-items: center; cursor: col-resize; touch-action: none; outline: none; box-shadow: none; user-select: none; }
 .resize-handle > span { display: block; width: 2px; height: 40px; border-radius: var(--radius-pill); background: transparent; transition: background 0.15s var(--ease), height 0.15s var(--ease); }
 .resize-handle:hover > span { background: var(--hairline-hover); height: 56px; }
-.resize-handle:focus-visible > span { background: var(--info); height: 56px; }
+.resize-handle:focus-visible > span { background: var(--info); height: 56px; box-shadow: var(--focus-ring); }
 
 /* FoldGroup: a quiet small-caps heading with a chevron that points down when open. */
 .fold-group-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px 4px; border: 0; border-radius: var(--radius-field, 8px); background: none; color: var(--ink-faint); font: inherit; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; text-align: left; cursor: pointer; }
 .fold-group-head:hover { color: var(--ink-dim); }
-.fold-group-head:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.fold-group-head:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
 .fold-group-chevron { display: inline-grid; place-items: center; transform: rotate(180deg); transition: transform 0.18s var(--ease); }
 .fold-group-head[aria-expanded="false"] .fold-group-chevron { transform: rotate(90deg); }
 .fold-group-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -19,7 +19,7 @@
 /* PinButton: rests hidden in its row until the row is hovered or holds focus; a pinned one stays lit. */
 .pin-button { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-faint); cursor: pointer; transition: opacity 0.15s var(--ease), color 0.15s var(--ease); }
 .pin-button:hover { color: var(--ink); background: var(--hairline-soft); }
-.pin-button:focus-visible { outline: 2px solid var(--info); outline-offset: 0; opacity: 1; }
+.pin-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); opacity: 1; }
 .pin-button[aria-pressed="true"] { color: var(--ink-dim); }
 .pin-button-reveal { opacity: 0; }
 .pin-host:hover .pin-button-reveal, .pin-host:focus-within .pin-button-reveal, .pin-button-reveal:focus-visible { opacity: 1; }

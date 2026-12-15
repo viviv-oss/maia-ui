@@ -45,7 +45,7 @@ button.sync-status:disabled { cursor: progress; }
 .sync-status:hover .sync-status-words, .sync-status:focus-visible .sync-status-words, .sync-status[data-open] .sync-status-words { max-width: 320px; opacity: 1; }
 
 /* focus: a ring in the holo spectrum, a pill just outside the pill */
-.sync-status:focus-visible { outline: none; }
+.sync-status:focus-visible { outline: none; box-shadow: none; }
 .sync-status:focus-visible::after {
   content: ""; position: absolute; inset: -4px; padding: 2px; border-radius: var(--radius-pill, 999px); pointer-events: none;
   background: linear-gradient(90deg, var(--_ss-holo));

@@ -4,7 +4,7 @@
 .scrub-index ol { list-style: none; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; gap: 2px; touch-action: none; user-select: none; -webkit-user-select: none;
   border-radius: var(--radius-pill, 999px); background: color-mix(in srgb, var(--field, #09090b) 72%, transparent); border: 1px solid var(--hairline-soft, rgba(255,255,255,0.08));
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; }
-.scrub-index ol:focus-visible { outline: 2px solid var(--focus, var(--accent, #8fb3ff)); outline-offset: 2px; }
+.scrub-index ol:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .scrub-index li { position: relative; min-height: 22px; min-width: 32px; display: grid; place-items: center; border-radius: 8px; }
 .scrub-mark { font: 500 9.5px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.02em; color: var(--ink-dim, #a1a1aa); }
 .scrub-index li[data-current] .scrub-mark { color: var(--scrub-accent, var(--accent, #8fb3ff)); }

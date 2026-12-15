@@ -8,7 +8,7 @@
   user-select: none; -webkit-user-select: none; transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 80ms var(--ease);
 }
 .hold-pad:hover { border-color: var(--hairline-hover); }
-.hold-pad:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.hold-pad:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .hold-pad.is-held { background: color-mix(in srgb, var(--live) 22%, var(--glass-strong)); border-color: var(--live); transform: scale(0.985); }
 .hold-pad.is-learning { border-style: dashed; border-color: var(--warn); }
 .hold-pad:disabled { opacity: 0.4; cursor: default; }

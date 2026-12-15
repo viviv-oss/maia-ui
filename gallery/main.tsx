@@ -1,9 +1,9 @@
-// maia-ui gallery: every token and component on one page. New in maia-ui; styles from merope @ snapshot/flow-engine (df1621e). Drafted by OpenCode (big-pickle).
+// maia-ui gallery: every token and component, as cards the Playground's library shows. New in maia-ui; styles from merope @ snapshot/flow-engine (df1621e). Drafted by OpenCode (big-pickle).
 import { StrictMode, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/styles/index.css';
 import {
-  ArrowUpRightIcon, Brand, CheckIcon, ChevronUpIcon, Chip, ChipRow, ChoiceList, CloseIcon, CodeBlock,
+  ArrowUpRightIcon, CheckIcon, ChevronUpIcon, Chip, ChipRow, ChoiceList, CloseIcon, CodeBlock,
   Badge, Collapsible, ColorPicker, CopyButton, CopyIcon, Equalizer, Eyebrow, FieldBackdrop, GearIcon, GlassCard, GroupLabel,
   Help, IconButton, Keycap, LinkButton, Meter, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon, PillButton, PlayButton,
   PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, ScopeFrame, SearchField, SearchIcon,
@@ -54,7 +54,7 @@ import { BeatPhaseSection } from './beat-phase';
 import { SandboxSection } from './sandbox';
 import { SliderSection } from './slider';
 import { Playground } from './playground';
-import { matches, parseRoute, sectionName, slugOf } from './routes';
+import { sectionName, slugOf } from './routes';
 import { ResizeGripSection } from './resize-grip';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from './mini-transport';
@@ -81,7 +81,7 @@ import { FitTextSection } from './fit-text';
 import { HScrollSection } from './hscroll';
 import { FormRowSection } from './form-row';
 import { SyncStatusSection } from './sync-status';
-import { createMoteEngine, EffectsProvider, EffectsToggle } from '../src/index';
+import { createMoteEngine, EffectsProvider } from '../src/index';
 
 const engine = createMoteEngine();
 
@@ -734,68 +734,17 @@ const SECTIONS = ([
   ['HScrollSection', HScrollSection],
   ['FormRowSection', FormRowSection],
   ['SyncStatusSection', SyncStatusSection],
-] as const).map(([id, Comp]) => { const name = sectionName(id); return { name, slug: slugOf(name), Comp }; });
+] as const).map(([id, Comp]) => { const name = sectionName(id); return { id, name, slug: slugOf(name), Comp }; });
 
-/** Search and a chip per section; a chip opens that section on its own (#/<slug>), All brings the page back. */
-function Sections() {
-  const [route, setRoute] = useState(() => parseRoute(location.hash));
-  const [query, setQuery] = useState('');
-  useEffect(() => { const on = () => setRoute(parseRoute(location.hash)); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
-  const one = route.page === 'gallery' && route.section ? SECTIONS.find((x) => x.slug === route.section) ?? null : null;
-  const found = SECTIONS.filter((x) => matches(x.name, query));
-  const shown = one ? [one] : found;
-  return (
-    <>
-      <nav className="gallery-nav" aria-label="Sections">
-        <SearchField value={query} onChange={setQuery} placeholder={`Search ${SECTIONS.length} sections`} label="Search the sections" />
-        <ChipRow>
-          <Chip label="All" count={found.length} active={!one} onClick={() => { location.hash = ''; }} />
-          {found.map((x) => <Chip key={x.slug} label={x.name} active={one?.slug === x.slug} onClick={() => { location.hash = `#/${x.slug}`; }} />)}
-        </ChipRow>
-      </nav>
-      {shown.length ? shown.map(({ slug, Comp }) => <div key={slug} id={slug} className="gallery-section"><Comp /></div>) : <Note>No section matches “{query}”.</Note>}
-    </>
-  );
-}
-
-function Gallery() {
-  return (
-    <>
-      <style>{`.gallery-ease:hover .gallery-ease-dot { transform: translateX(86px); }
-.gallery-nav { position: sticky; top: 0; z-index: 5; display: grid; gap: 8px; margin: 0 -12px 20px; padding: 10px 12px; border-radius: var(--radius-card); background: var(--glass-strong); backdrop-filter: var(--blur-glass); border: 1px solid var(--hairline-soft); }
-.gallery-nav .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-.gallery-section { scroll-margin-top: 120px; }`}</style>
-      <FieldBackdrop />
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1080, margin: '0 auto', padding: '48px 28px' }}>
-        <header style={{ marginBottom: 28 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-            <Brand name="maia-ui" />
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <PrimaryButton size="sm" onClick={() => { location.hash = '#playground'; }}>Playground</PrimaryButton>
-              <EffectsToggle />
-            </div>
-          </div>
-          <h1 style={{ fontSize: 44, fontWeight: 500, letterSpacing: '-0.04em', margin: '18px 0 8px' }}>Gallery</h1>
-          <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--ink-dim)', maxWidth: 520 }}>
-            Tokens and components, taken from Merope. This page shows every one of them.
-          </p>
-        </header>
-        <Sections />
-      </div>
-    </>
-  );
-}
-
-/** The gallery, or the Playground at #playground (the hash also carries the Playground's panel, so a link opens it). */
+/** The workbench: the Playground is the home page. Its library shows these cards one at a time or a folder at once
+ *  (#lib/...), and Compose builds a panel (#playground). Old #/<slug> links open that card's page. */
 function Root() {
-  const at = () => parseRoute(location.hash).page === 'playground';
-  const [play, setPlay] = useState(at);
-  useEffect(() => {
-    const on = () => { setPlay(at()); scrollTo(0, 0); };
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
-  return play ? <Playground /> : <Gallery />;
+  return (
+    <>
+      <FieldBackdrop />
+      <Playground sections={SECTIONS} />
+    </>
+  );
 }
 
 const root = document.getElementById('root');

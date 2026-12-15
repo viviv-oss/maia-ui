@@ -7,6 +7,7 @@
 
 .audio-drop:focus {
   outline: none;
+  box-shadow: none;
 }
 
 .audio-drop-list {
@@ -80,8 +81,9 @@
 
 .audio-drop-slot[data-full]:focus-visible,
 .audio-drop-slot:has(.audio-drop-input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .audio-drop-input {

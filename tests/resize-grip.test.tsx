@@ -66,7 +66,7 @@ describe('rings and hovers that a host page cannot spoil', () => {
   });
   test('the XY pad and filmstrip tiles draw their keyboard ring inside, so no scroller clips it', () => {
     expect(css('glass.css')).toMatch(/\.xy-field:focus-visible \{[^}]*inset/);
-    expect(css('pane-tools.css')).toContain('.filmstrip-item:focus-visible { outline: 2px solid var(--live); outline-offset: -2px; }');
+    expect(css('pane-tools.css')).toMatch(/\.filmstrip-item:focus-visible \{[^}]*box-shadow: var\(--focus-ring-inset\)/);
   });
   test('the resize grip shows focus on its bar, never an outline on its hit strip', () => {
     expect(css('resize-grip.css')).toContain('.resize-grip:focus-visible { outline: none; }');
@@ -77,7 +77,7 @@ describe('drag-out grip', () => {
   test('hover lights the dots with no box behind them, and its ring is inset', () => {
     const css = readFileSync(new URL('../src/styles/sandbox.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.drag-out-grip:hover, \.drag-out-grip:active, \.drag-out-grip\[data-dragging\] \{[^}]*background: none/);
-    expect(css).toContain('.drag-out-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px;');
+    expect(css).toMatch(/\.drag-out-grip:focus-visible \{[^}]*box-shadow: var\(--focus-ring-inset\)/);
   });
 });
 

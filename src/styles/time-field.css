@@ -47,7 +47,7 @@
   transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 .time-field-half:hover:not(:disabled) { color: var(--ink); border-color: var(--hairline-hover); }
-.time-field-half:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
+.time-field-half:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); color: var(--ink); }
 .time-field-half:disabled { cursor: not-allowed; }
 
 .time-field-row { display: grid; justify-items: start; gap: var(--label-gap); min-width: 0; }

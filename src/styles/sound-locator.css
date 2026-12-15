@@ -7,7 +7,7 @@
   border: 1px solid var(--hairline-strong); background: var(--glass-strong); color: var(--ink); font: inherit; font-size: var(--text-sm, 13px); cursor: pointer;
 }
 .sound-locate-button:hover, .sound-locate.is-open .sound-locate-button { border-color: var(--hairline-hover); }
-.sound-locate-button:focus-visible, .sound-locator button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sound-locate-button:focus-visible, .sound-locator button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .sound-locate-count { font-variant-numeric: tabular-nums; }
 .sound-locate-panel {
   position: absolute; z-index: 41; left: 0; width: min(360px, 88vw); max-height: min(60vh, 420px); overflow: auto; box-sizing: border-box; padding: 8px;

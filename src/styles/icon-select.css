@@ -7,7 +7,7 @@
   border: 1px solid var(--hairline); border-radius: var(--radius-field, 10px); background: var(--field); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .icon-select-trigger:hover:not(:disabled) { border-color: var(--hairline-hover, var(--hairline)); }
 .icon-select-trigger:disabled { opacity: .5; cursor: default; }
-.icon-select-trigger:focus-visible, .icon-select-search:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.icon-select-trigger:focus-visible, .icon-select-search:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .icon-select-icon { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; }
 .icon-select-icon:empty { display: none; }
 .icon-select-text { display: grid; min-width: 0; flex: 1; line-height: 1.2; }

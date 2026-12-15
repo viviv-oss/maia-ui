@@ -4,7 +4,7 @@
 .offline-badge-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px; border-radius: var(--radius-pill, 999px);
   border: 1px solid var(--hairline, rgba(255, 255, 255, 0.12)); background: var(--glass, rgba(255, 255, 255, 0.04)); color: var(--ink, #f6f6f3);
   font: inherit; font-size: 12.5px; cursor: help; font-variant-numeric: tabular-nums; }
-.offline-badge-pill:focus-visible { outline: 2px solid var(--ink, #f6f6f3); outline-offset: 2px; }
+.offline-badge-pill:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .offline-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint, rgba(246, 246, 243, 0.4)); }
 .offline-badge.is-ready .offline-badge-dot { background: var(--ob-accent); box-shadow: 0 0 6px var(--ob-accent); }
 .offline-badge.is-ready .offline-badge-pill { border-color: color-mix(in srgb, var(--ob-accent) 45%, transparent); }

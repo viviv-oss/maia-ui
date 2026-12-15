@@ -95,6 +95,20 @@
   --cable-audio: #7fe0d0; --cable-note: #8affc1; --cable-mod: #c79bff; --cable-gate: #ffc97a;
 }
 
+/* The focus ring (15 Dec 2026): ONE designed ring for every :focus-visible in the library, never the browser outline.
+   A 2px two-tone holo ring (focus colour top-left, accent-2 bottom-right) 2px off the edge, drawn with box-shadow so it
+   follows the element's border-radius. Pair it with `outline: 2px solid var(--focus-ring-outline)` (transparent): forced
+   colours drop box-shadow and paint that outline in the system colour instead. --focus-ring-inset is the same ring drawn
+   inside the box, for rows and panes whose parent clips. Re-declared on .theme-scope so a scoped theme recolours it. */
+:root, .theme-scope {
+  --focus-ring-a: var(--focus);
+  --focus-ring-b: var(--accent-2);
+  --focus-ring-gap: var(--field);
+  --focus-ring-outline: transparent;
+  --focus-ring: 0 0 0 2px var(--focus-ring-gap), -1px -1px 0 3px var(--focus-ring-a), 1px 1px 0 3px var(--focus-ring-b);
+  --focus-ring-inset: inset 1px 1px 0 1px var(--focus-ring-a), inset -1px -1px 0 1px var(--focus-ring-b);
+}
+
 /* The viviv spectrum (8 Dec 2026, from ozo; the same colours as VIVIV_SPECTRUM in src/spectrum.ts). */
 :root {
   --viviv-field: #05050a;

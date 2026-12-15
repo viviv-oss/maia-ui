@@ -11,7 +11,7 @@
 .context-rail-item[data-on] .context-rail-icon { color: var(--context-rail-glow, var(--info)); }
 .context-rail-item[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .context-rail-item[aria-disabled="true"]:hover { background: none; color: var(--ink-dim); }
-.context-rail-item:focus-visible { outline: 2px solid var(--context-rail-glow, var(--info)); outline-offset: -1px; }
+.context-rail-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -1px; box-shadow: var(--focus-ring-inset); }
 .context-rail-icon { display: inline-grid; place-items: center; flex: none; }
 .context-rail-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--context-rail-glow, var(--info)); color: #05050a; font: 600 10.5px/16px system-ui; text-align: center; }
 /* a folded row keeps only the item on the path, and opens while hovered or holding focus */

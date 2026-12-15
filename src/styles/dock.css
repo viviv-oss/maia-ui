@@ -58,7 +58,7 @@
 
 .dock-peek { position: fixed; right: calc(max(10px, var(--layer-right, 10px)) + var(--side-reserve, 0px)); bottom: max(10px, var(--layer-bottom, 10px)); height: 32px; padding: 0 14px; font-size: var(--text-xs, 11px); z-index: 1; }
 @media (max-width: 700px) { .dock-peek { height: 44px; min-width: 44px; } }
-.dock-peek:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.dock-peek:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 /* fully collapsed (every panel hidden): the peek bubble gets a still, soft glow in the app's hue. --dock-glow and
    --dock-glow-2 are app tokens (maia-ui sets none, so without them the bubble is as before); dimmed in Performance mode. */
 .dock-deck[data-hidden] .dock-peek { --glow-k: 1;

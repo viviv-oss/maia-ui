@@ -7,7 +7,7 @@
 .try-bar button { font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--ink-dim); padding: 5px 13px; }
 .try-bar .try-use { background: var(--ink); color: var(--ink-on-solid, var(--field)); border-color: transparent; font-weight: 600; }
 .try-bar .try-fold { padding: 5px 9px; }
-.try-bar button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.try-bar button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .try-bar.folded { padding: 4px; }
 .try-bar.folded .try-chip { border: 0; color: var(--ink); padding: 4px 12px; }
 .try-cancel { color: var(--ink-dim); }

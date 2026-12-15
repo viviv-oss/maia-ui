@@ -3,7 +3,7 @@
 .expandable { margin: 0; min-width: 0; }
 .expandable-button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: inherit; }
 .expandable-button img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: inherit; }
-.expandable-button:focus-visible { outline: 2px solid var(--expand-accent, var(--accent, #fff)); outline-offset: 2px; }
+.expandable-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .expandable.is-open { grid-column: 1 / -1; }
 .expandable.is-open .expandable-button { cursor: zoom-out; }
 .expandable.is-open .expandable-button img { object-fit: contain; }
@@ -16,7 +16,7 @@
 .expand-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--hairline, rgba(255,255,255,.25)); }
 .expand-sheet-close { position: absolute; right: 8px; top: 4px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline, rgba(255,255,255,.18));
   background: rgba(255,255,255,.06); color: var(--ink, #eee); display: grid; place-items: center; cursor: pointer; }
-.expand-sheet-close:focus-visible { outline: 2px solid var(--expand-accent, var(--accent, #fff)); }
+.expand-sheet-close:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .expand-sheet-caption { margin: 8px 14px 0; font-size: 13px; color: var(--ink-dim, rgba(255,255,255,.65)); }
 ::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .expand-sheet { transition: none; } ::view-transition-group(*) { animation: none; } }

@@ -220,7 +220,7 @@ describe('TimeField styles', () => {
   test('a holo spectrum edge shows while it has focus; a visible focus ring on AM/PM', () => {
     expect(css).toMatch(/--_tf-edge: var\(--time-field-edge, linear-gradient\(90deg, transparent, var\(--accent\)[^;]*var\(--accent-2\)/);
     expect(css).toMatch(/\.time-field:focus-within::after \{ opacity: 1; \}/);
-    expect(css).toMatch(/\.time-field-half:focus-visible \{ outline: 2px solid var\(--focus\)/);
+    expect(css).toMatch(/\.time-field-half:focus-visible \{[^}]*box-shadow: var\(--focus-ring\)/);
   });
   test('reduced motion and Calm turn transitions off; touch targets reach 44 px', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce) { .time-field, .time-field::after, .time-field-part, .time-field-half { transition: none; } }');

@@ -9,7 +9,7 @@
 }
 .midi-chip.is-button { cursor: pointer; }
 .midi-chip.is-button:hover { border-color: var(--hairline-hover); }
-.midi-chip.is-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.midi-chip.is-button:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .midi-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .midi-chip-dot {
   flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint);

@@ -1,17 +1,37 @@
-// maia-ui tests for the gallery's routes: the whole page, one section, the Playground, section names and search.
+// maia-ui tests for the workbench's routes: the library (a folder, one component, old #/<slug> links), the Playground's
+// Compose, section names and search.
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { matches, parseRoute, sectionName, slugOf } from '../gallery/routes';
+import { libHash, matches, parseRoute, sectionName, slugOf } from '../gallery/routes';
 
 describe('routes', () => {
   test('the hash picks the page', () => {
-    expect(parseRoute('')).toEqual({ page: 'gallery', section: null });
-    expect(parseRoute('#/dial')).toEqual({ page: 'gallery', section: 'dial' });
-    expect(parseRoute('#/bottom-tab-bar/')).toEqual({ page: 'gallery', section: 'bottom-tab-bar' });
-    expect(parseRoute('#nonsense')).toEqual({ page: 'gallery', section: null });
+    expect(parseRoute('')).toEqual({ page: 'library', folder: null, slug: null });
+    expect(parseRoute('#')).toEqual({ page: 'library', folder: null, slug: null });
+    expect(parseRoute('#nonsense')).toEqual({ page: 'library', folder: null, slug: null });
     expect(parseRoute('#playground')).toEqual({ page: 'playground', data: null });
     expect(parseRoute('#playground/abc_-1')).toEqual({ page: 'playground', data: 'abc_-1' });
+  });
+  test('old gallery links (#/<slug>) open that component in the library', () => {
+    expect(parseRoute('#/dial')).toEqual({ page: 'library', folder: null, slug: 'dial' });
+    expect(parseRoute('#/bottom-tab-bar/')).toEqual({ page: 'library', folder: null, slug: 'bottom-tab-bar' });
+  });
+  test('library routes: the root, a folder, one component', () => {
+    expect(parseRoute('#lib')).toEqual({ page: 'library', folder: null, slug: null });
+    expect(parseRoute('#lib/')).toEqual({ page: 'library', folder: null, slug: null });
+    expect(parseRoute('#lib/controls')).toEqual({ page: 'library', folder: 'controls', slug: null });
+    expect(parseRoute('#lib/controls/')).toEqual({ page: 'library', folder: 'controls', slug: null });
+    expect(parseRoute('#lib/controls/dial')).toEqual({ page: 'library', folder: 'controls', slug: 'dial' });
+    expect(parseRoute('#lib/con trols/dial')).toEqual({ page: 'library', folder: null, slug: null });
+    expect(parseRoute('#lib/controls/<x>')).toEqual({ page: 'library', folder: 'controls', slug: null });
+    expect(parseRoute('#library')).toEqual({ page: 'library', folder: null, slug: null });
+  });
+  test('libHash builds what parseRoute reads', () => {
+    expect(libHash('music')).toBe('#lib/music');
+    expect(libHash('music', 'piano-roll')).toBe('#lib/music/piano-roll');
+    expect(libHash('music', null)).toBe('#lib/music');
+    expect(parseRoute(libHash('music', 'piano-roll'))).toEqual({ page: 'library', folder: 'music', slug: 'piano-roll' });
   });
   test('names and slugs', () => {
     expect(sectionName('BottomTabBarSection')).toBe('Bottom tab bar');

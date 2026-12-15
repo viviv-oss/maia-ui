@@ -65,7 +65,9 @@
 }
 
 .tab-panel:focus-visible {
-  outline-offset: 6px;
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 /* Checkbox and radio ------------------------------------------------------ */
@@ -172,8 +174,9 @@
 .check-input:focus-visible + .check-box,
 .radio-input:focus-visible + .radio-dot,
 .dropzone:has(.dropzone-input:focus-visible) {
-  outline: 1.5px solid rgba(255, 255, 255, 0.85);
-  outline-offset: 3px;
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .check-copy {
@@ -268,8 +271,9 @@
 }
 
 .range-thumb:focus-visible {
-  outline-offset: 4px;
-  border-radius: 50%;
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring), 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .range-thumb:active {
@@ -329,6 +333,13 @@
   border-color: rgba(255, 255, 255, 0.32);
 }
 
+/* keyboard focus in the number: the shared ring round the whole stepper */
+.stepper:has(.stepper-input:focus-visible) {
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
 .stepper[data-disabled] {
   opacity: 0.45;
 }
@@ -367,6 +378,7 @@
   text-align: center;
   color: var(--ink);
   outline: none;
+  box-shadow: none;
 }
 
 .stepper-unit {

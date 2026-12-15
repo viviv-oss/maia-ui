@@ -3,7 +3,7 @@
 .bottom-tab { all: unset; box-sizing: border-box; position: relative; flex: 1; max-width: 120px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: var(--radius-field, 8px); color: var(--ink-dim); font-size: 11px; font-weight: 550; cursor: pointer; }
 .bottom-tab:hover { color: var(--ink); }
 .bottom-tab[aria-current='page'] { color: var(--bottom-tab-glow, var(--info)); }
-.bottom-tab:focus-visible { outline: 2px solid var(--bottom-tab-glow, var(--info)); outline-offset: -2px; }
+.bottom-tab:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
 .bottom-tab:disabled { opacity: 0.45; cursor: default; }
 .bottom-tab-icon { display: inline-flex; }
 .bottom-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

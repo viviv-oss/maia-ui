@@ -5,8 +5,10 @@
   border-radius: 10px; background: rgba(4, 8, 8, 0.92); border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   font-family: var(--mono); font-size: 13px; color: #c8ffe6;
 }
-.command-line:focus-within { border-color: rgba(124, 243, 200, 0.55); box-shadow: 0 0 0 3px rgba(124, 243, 200, 0.12); }
+.command-line:focus-within { border-color: rgba(124, 243, 200, 0.55); }
+/* the field's keyboard focus: the shared ring round the whole line, not the bare input inside it */
+.command-line:has(input:focus-visible) { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .command-line-prompt { color: #7cf3c8; white-space: nowrap; }
-.command-line input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: inherit; font: inherit; caret-color: #7cf3c8; }
+.command-line input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; box-shadow: none; color: inherit; font: inherit; caret-color: #7cf3c8; }
 .command-line input::placeholder { color: rgba(200, 255, 230, 0.35); }
 .command-line[data-disabled] { opacity: 0.5; }

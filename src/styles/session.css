@@ -18,7 +18,7 @@
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .clip-slot:hover { border-color: var(--hairline-hover); }
-.clip-slot:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.clip-slot:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .clip-slot[data-selected] { box-shadow: inset 0 0 0 1px var(--ink); }
 .clip-slot:not([data-state="empty"]) {
   color: var(--ink);
@@ -68,7 +68,7 @@
   background: rgba(255, 255, 255, 0.035); cursor: pointer;
 }
 .sg-scene:hover, .sg-stopall:hover, .sg-stop:hover { border-color: var(--hairline-hover); }
-.sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .sg-scene[data-state="playing"] { border-color: var(--live); background: color-mix(in srgb, var(--live) 14%, var(--field)); }
 .sg-scene[data-state="queued"] { border-style: dashed; border-color: var(--live); }
 .sg-stop {
@@ -83,11 +83,19 @@
   --slot: var(--info);
   position: relative;
   display: grid; gap: var(--space-1);
-  min-width: 0; padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + 3px);
+  min-width: 0; padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + 12px);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
-  box-shadow: inset 3px 0 0 var(--slot);
 }
+/* the track's colour: a small dot before its name, never a coloured stripe down the rounded edge */
+.track-header::before {
+  content: ""; position: absolute; left: calc(var(--space-2) + 1px); top: calc(var(--space-2) + 0.5em);
+  width: 6px; height: 6px; border-radius: 50%; background: var(--slot); pointer-events: none;
+}
+.track-header[data-inline]::before { top: 50%; translate: 0 -50%; }
+/* a track with an icon wears its colour on the icon instead */
+.track-header:has(> .th-name[data-icon]) { padding-left: var(--space-2); }
+.track-header:has(> .th-name[data-icon])::before { content: none; }
 .track-header[data-inline] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; height: 100%; border-radius: 0; background: transparent; }
 .track-header[data-muted] .th-name { opacity: 0.55; }
 .th-name { display: grid; min-width: 0; }
@@ -97,7 +105,7 @@
 .th-label, .th-open { font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-open { padding: 0; text-align: left; border: 0; background: none; cursor: pointer; }
 .th-open:hover { text-decoration: underline; text-underline-offset: 3px; }
-.th-open:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
+.th-open:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 4px; }
 .th-detail { font-size: 10px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-buttons { display: flex; gap: 4px; }
 .th-btn {
@@ -106,11 +114,11 @@
   border: 1px solid var(--hairline); border-radius: 6px; background: transparent; cursor: pointer;
 }
 .th-btn:hover { border-color: var(--hairline-hover); color: var(--ink); }
-.th-btn:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.th-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
 .th-btn[aria-pressed="true"][data-kind="mute"] { color: var(--ink-on-solid); background: var(--warn); border-color: var(--warn); }
 .th-btn[aria-pressed="true"][data-kind="solo"] { color: var(--ink-on-solid); background: var(--info); border-color: var(--info); }
 .th-btn[aria-pressed="true"][data-kind="arm"] { color: var(--ink-on-solid); background: var(--error); border-color: var(--error); }
-.th-level { position: absolute; left: 3px; right: 0; bottom: 0; height: 2px; background: var(--hairline-soft); overflow: hidden; }
+.th-level { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--hairline-soft); overflow: hidden; }
 .th-level > span { display: block; height: 100%; background: var(--slot); transform-origin: left center; }
 
 /* ClipLanes with lane heads */

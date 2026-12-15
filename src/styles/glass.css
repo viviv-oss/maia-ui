@@ -163,8 +163,9 @@
 }
 
 .toggle-row:focus-visible {
-  outline: 2px solid var(--focus, #8fb3ff);
+  outline: 2px solid var(--focus-ring-outline);
   outline-offset: -2px;
+  box-shadow: var(--focus-ring-inset);
 }
 
 .toggle-copy {
@@ -327,8 +328,9 @@
 /* the themed ring, drawn inside the pad so no card or fold can clip it (keyboard only) */
 .xy-field:focus { outline: none; }
 .xy-field:focus-visible {
-  border-color: var(--focus, #8fb3ff);
-  box-shadow: inset 0 0 0 1px var(--focus, #8fb3ff), 0 0 0 3px color-mix(in srgb, var(--focus, #8fb3ff) 22%, transparent);
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: -2px;
+  box-shadow: var(--focus-ring-inset);
 }
 
 .xy-thumb {
@@ -641,15 +643,21 @@
   margin-top: 26px;
 }
 
+/* Title left, meta right; in a narrow card the meta wraps under the title and the title wraps as plain text, line by
+   line, never one word per line (a flex item would otherwise shrink to its longest word). */
 .section-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   margin-bottom: 12px;
 }
 
 .section-heading h3 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -658,6 +666,8 @@
 }
 
 .section-heading span {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-family: var(--mono);
   font-size: 8.5px;
   letter-spacing: 0.04em;

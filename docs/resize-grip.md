@@ -26,9 +26,10 @@ and vertically centred with it. They are outside the toggle, so pressing one nev
 
 ## Handles carry the accent
 
-The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill, DragOutGrip's dots and a
-FloatPanel's resize corner take the accent, subtle at rest and full on hover. While dragging, a thin line grows from the
-handle's centre out to both edges and draws back on release. It's a single `transform`, so there's no layout; under
+The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill (a ghost pill: outline only), DragOutGrip's dots and
+a FloatPanel's resize corner take the accent, subtle at rest and full on hover. Dragging the pill (or moving a panel)
+grows a thin, tapered line from the centre that fades toward the edges and draws back on release; grabbing the dots
+gives them one quick shimmer instead. It's a single `transform`, so there's no layout; under
 reduced motion or calm it just appears.
 
 | Variable | Default | What |
@@ -36,6 +37,9 @@ reduced motion or calm it just appears.
 | `--handle-1`, `--handle-2`, `--handle-3` | the divider's `--divider-light`… (else `--accent`) | the colours, a gradient when they differ |
 | `--handle-rest` | `0.5` | how strong at rest |
 | `--handle-grow` | `0.32s` | how fast the drag line grows |
-| `--handle-line` | `64px` | the drag line's length on a row grip |
+| `--handle-pill-border` | `1.25px` | the ghost pill's outline |
+| `--handle-shimmer` | `0.45s` | the grip's shimmer on grab |
 
-A theme that sets the divider's colours (holo, ozo, viviv.io) gets the same colours on every handle.
+Generic, holo and ozo grips are the same components: the generic grip takes `--accent`; a theme that sets the
+divider's colours (holo, ozo, viviv.io) gets them on every handle too, or sets `--handle-1..3` to differ. maia-ui ships
+no brand colours: each app keeps its own stops in its theme.

@@ -2,6 +2,7 @@
 // (read defensively, tabs join and detach), and the markup outside a browser.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import {
   FOLDED_H, FloatPanel, PanelLayer, arrange, clampRect, closePanel, detachTab, dockRect, emptyPanelPage, floatRegion, freeSpot,
   guessEdge, joinTabs, keyNudge, keyboardInset, layoutPage, openGroups, openPanel, overlaps, panelDockAt, panelStore, readPanels,
@@ -166,5 +167,34 @@ describe('keys and markup', () => {
   });
   test('a FloatPanel outside a layer says so', () => {
     expect(() => renderToStaticMarkup(<FloatPanel id="m" title="Mixer">x</FloatPanel>)).toThrow(/PanelLayer/);
+  });
+});
+
+describe('fit, one surface, drags that always end', () => {
+  const css = (f: string) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../src/components/PanelLayer.tsx', import.meta.url), 'utf8');
+  test('a new stack fits again: joining clears sized on every member', () => {
+    let p = emptyPanelPage();
+    p = { ...p, items: { a: { open: true, dock: 'float', sized: true, rect: { x: 0, y: 0, w: 200, h: 300 } }, b: { open: true, dock: 'float', rect: { x: 300, y: 0, w: 200, h: 100 } } } };
+    const j = joinTabs(p, 'b', 'a');
+    expect(Object.values(j.items).some((it) => it.sized)).toBe(false);
+  });
+  test('sized survives a reload, and only as true', () => {
+    const s = readPanels({ pages: { x: { items: { a: { open: true, dock: 'float', sized: true }, b: { open: true, dock: 'float', sized: 'yes' } } } } });
+    expect(s.pages.x!.items.a!.sized).toBe(true);
+    expect(s.pages.x!.items.b!.sized).toBeUndefined();
+  });
+  test('every floating panel draws the one panel surface, which comfort and the lite tiers can make solid', () => {
+    expect(css('panel-layer.css')).toContain('background: var(--panel-surface); -webkit-backdrop-filter: var(--panel-surface-blur)');
+    for (const t of ['--panel-surface:', '--panel-surface-blur:', '--panel-surface-border:', '--panel-surface-shadow:', '--panel-surface-radius:']) expect(css('tokens.css')).toContain(t);
+    expect(css('comfort.css')).toContain('--panel-surface-blur: none !important');
+    expect(css('capability.css')).toContain('--panel-surface-blur: none !important');
+  });
+  test('a drag ends however the release comes: captured resize, no button held, lost capture, window blur, a quick flick', () => {
+    expect(src).toContain("if (kind === 'size') { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); }");
+    expect(src).toContain("(e.buttons & 1) === 0) { end(e); return; }");
+    expect(src.match(/onLostPointerCapture=\{lost\}/g)?.length).toBe(2);
+    expect(src).toContain("window.addEventListener('blur', blur)");
+    expect(src).toContain('const l = liveNow.current;');
   });
 });

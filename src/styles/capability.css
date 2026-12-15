@@ -28,6 +28,7 @@ html[data-tier="basic"] {
   --panel-opacity-strong: 0.98 !important;
   --blur-glass: none;
   --blur-sheet: none;
+  --panel-surface-blur: none !important;
 }
 html[data-tier="lite"] *,
 html[data-tier="basic"] * {

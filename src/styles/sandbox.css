@@ -15,14 +15,16 @@
   background: none; color: var(--ink-faint); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; flex: none;
 }
 .drag-out-grip svg { fill: currentColor; }
-/* handles carry the accent (the divider's colours by default; --handle-1..3 to restyle): subtle at rest, full on hover,
-   and while dragging a thin line grows out from the grip's centre (one transform, no layout) */
+/* handles carry the accent (the divider's colours by default; --handle-1..3 to restyle): subtle at rest, full on hover */
 .drag-out-grip { --_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff))); --_h2: var(--handle-2, var(--divider-light-2, var(--_h1))); --_h3: var(--handle-3, var(--divider-light-3, var(--_h2))); --_hrest: var(--handle-rest, 0.5); --_hgrow: var(--handle-grow, 0.32s); position: relative; color: color-mix(in srgb, var(--_h1) calc(var(--_hrest) * 100%), var(--ink-faint, rgba(255,255,255,.4))); }
-.drag-out-grip::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--handle-line, 64px); height: 1px; margin-left: calc(var(--handle-line, 64px) / -2);
-  background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3)); transform: scaleX(0); transition: transform var(--_hgrow) cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
-.drag-out-grip[data-dragging]::after { transform: scaleX(1); }
-@media (prefers-reduced-motion: reduce) { .drag-out-grip::after { transition: none; } }
-html:is([data-motion="reduce"], [data-calm="on"]) .drag-out-grip::after { transition: none; }
+.drag-out-grip { overflow: hidden; }
+/* a grab gets a shimmer: one quick bright sweep across the dots (a transform on one layer, nothing else moves) */
+.drag-out-grip::after { content: ""; position: absolute; inset: 0 -50%; pointer-events: none; opacity: 0; transform: translateX(-60%);
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--_h2) 55%, #fff) 50%, transparent 65%); mix-blend-mode: screen; }
+.drag-out-grip:is(:active, [data-dragging])::after { animation: drag-out-shimmer var(--handle-shimmer, 0.45s) ease-out 1 both; }
+@keyframes drag-out-shimmer { from { opacity: 1; transform: translateX(-60%); } to { opacity: 0; transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .drag-out-grip:is(:active, [data-dragging])::after { animation: none; } }
+html:is([data-motion="reduce"], [data-calm="on"]) .drag-out-grip:is(:active, [data-dragging])::after { animation: none; }
 
 /* hover lights the dots, no box behind them (a box got cut by the row it sits in); never a host page's button fill */
 .drag-out-grip:hover, .drag-out-grip:active, .drag-out-grip[data-dragging] { color: var(--drag-out-grip-hover, var(--_h1)); background: none; box-shadow: none; }

@@ -91,7 +91,8 @@ describe('handles carry the accent', () => {
   });
   test('dragging grows a line by transform only, and reduced motion drops the animation', () => {
     expect(css('resize-grip.css')).toContain('.resize-grip[data-dragging]::after { transform: none; }');
-    expect(css('sandbox.css')).toContain('.drag-out-grip[data-dragging]::after { transform: scaleX(1); }');
+    expect(css('sandbox.css')).toContain('.drag-out-grip:is(:active, [data-dragging])::after { animation: drag-out-shimmer');
+    expect(css('sandbox.css')).not.toContain('--handle-line');
     expect(css('panel-layer.css')).toContain('.float-panel[data-dragging] .float-panel-head::after { transform: scaleX(1); }');
     for (const f of ['sandbox.css', 'resize-grip.css', 'panel-layer.css']) expect(css(f)).toContain('prefers-reduced-motion: reduce');
   });

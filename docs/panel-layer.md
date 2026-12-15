@@ -109,3 +109,23 @@ The ideas behind this come from:
 - **Own earlier work:** ozo fm's measured free space.
 
 No code was copied.
+
+## One panel surface (15 Dec 2026)
+
+Every floating panel and stack draws the same glass, from five tokens a theme sets once (and its dock can use too, so
+they never drift): `--panel-surface` (the glass colour and alpha), `--panel-surface-blur` (the backdrop filter),
+`--panel-surface-border`, `--panel-surface-shadow` and `--panel-surface-radius`. Reduce transparency makes it solid and
+drops the blur; the lite tiers drop the blur. Accents (a brand's edge) stay on the handles, the divider and the front
+tab's foot line, never on the surface.
+
+## Fit
+
+`fit` on a FloatPanel makes it, or the stack it fronts, as tall as its content while it floats, so it doesn't scroll
+when there's room (it stops at the room it has). Resizing keeps the size you chose; a double-click on the resize corner
+goes back to fitting, and joining a new stack starts it fitting again.
+
+## Drags always end
+
+A resize holds the pointer from the press; a move follows the press on the window until it lets go (so a quick flick
+still moves and joins). A drag ends on release, cancel, lost capture or the window losing focus, and a pointer that
+moves with no button held ends it rather than resizing.

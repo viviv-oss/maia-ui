@@ -47,6 +47,8 @@ html[data-transparency="reduce"]:root {
   --panel-opacity-strong: 1 !important;
   --blur-glass: none;
   --blur-sheet: none;
+  --panel-surface: var(--glass-strong) !important;
+  --panel-surface-blur: none !important;
 }
 html[data-transparency="reduce"] * {
   backdrop-filter: none !important;

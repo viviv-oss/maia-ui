@@ -35,7 +35,7 @@ export * from './panelPlace';
 
 /* ---------- saved layout (pure, tested) ---------- */
 
-export interface PanelItem { open: boolean; dock: PanelSpot; rect?: PanelRect; size?: number; group?: string }
+export interface PanelItem { open: boolean; dock: PanelSpot; rect?: PanelRect; size?: number; group?: string; /** the person resized it: a fit panel keeps that size */ sized?: boolean }
 export interface PanelPage { items: Record<string, PanelItem>; front: Record<string, string>; order: string[]; sheet: SheetDetent }
 export interface PanelLayoutState { pages: Record<string, PanelPage> }
 
@@ -62,6 +62,7 @@ export function readPanels(raw: unknown): PanelLayoutState {
         ...(rect ? { rect } : {}),
         ...(typeof it.size === 'number' && Number.isFinite(it.size) && it.size > 0 ? { size: it.size } : {}),
         ...(typeof it.group === 'string' && ID.test(it.group) ? { group: it.group } : {}),
+        ...(it.sized === true ? { sized: true } : {}),
       };
     }
     for (const [g, id] of Object.entries((p.front as Record<string, unknown>) ?? {})) if (ID.test(g) && typeof id === 'string' && ID.test(id)) out.front[g] = id;
@@ -160,6 +161,8 @@ export function joinTabs(p: PanelPage, id: string, target: string): PanelPage {
   for (const [mid, it] of Object.entries(p.items)) if (it.group === id) next = setItem(next, mid, { group: g });
   next = setItem(next, target, { group: g });
   next = setItem(next, id, { open: true, group: g, dock: t?.dock ?? 'float', ...(t?.rect ? { rect: t.rect } : {}), ...(t?.size ? { size: t.size } : {}) });
+  // a new stack starts fitting again (a fit panel's stack is as tall as its front panel's content) until it's resized
+  for (const [mid, it] of Object.entries(next.items)) if (it.group === g && it.sized) next = setItem(next, mid, { sized: false });
   return touch({ ...next, front: { ...next.front, [g]: id } }, id);
 }
 /** Take `id` out of its frame, floating at `rect`. */
@@ -425,12 +428,16 @@ export interface FloatPanelProps {
   /** Called after the panel closes (its close button or Escape): "back to the dock". */
   onClose?: () => void;
   children: ReactNode;
+  /** Fit the content: while it floats and nobody has resized it, the panel (or the stack it fronts) is as tall as its
+   *  content, so it never scrolls when there is room. A resize keeps the person's size; a double-click on the resize
+   *  corner goes back to fitting. */
+  fit?: boolean;
 }
 
 const THRESHOLD = 6;
 const COMPACT_H = 32;
 
-export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = { w: 200, h: 120 }, docks = ['left', 'right', 'bottom'], closable = true, tools, className, sheet = true, compact = false, onClose, children }: FloatPanelProps) {
+export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = { w: 200, h: 120 }, docks = ['left', 'right', 'bottom'], closable = true, tools, className, sheet = true, compact = false, fit = false, onClose, children }: FloatPanelProps) {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('FloatPanel must be inside a PanelLayer');
   const { store, page, placed, region, phone, host, slot, sheetFront, heads, defs, known, crowdedMode } = ctx;
@@ -450,9 +457,31 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
   const frame = useRef<HTMLElement>(null);
   const head = useRef<HTMLElement>(null);
   const drag = useRef<{ kind: 'move' | 'size'; sx: number; sy: number; r: PanelRect; id: number; on: boolean; tab: boolean } | null>(null);
-  const [live, setLive] = useState<{ rect: PanelRect; dock: PanelSpot; join?: string } | null>(null);
+  const [live, setLiveState] = useState<{ rect: PanelRect; dock: PanelSpot; join?: string } | null>(null);
+  // the drag as last set, read on release: a quick flick can let go before React has drawn its first move
+  const liveNow = useRef<{ rect: PanelRect; dock: PanelSpot; join?: string } | null>(null);
+  const setLive = (v: { rect: PanelRect; dock: PanelSpot; join?: string } | null) => { liveNow.current = v; setLiveState(v); };
   useEffect(() => { const h = head.current; if (!h || !mine || mine.front !== id) return; heads.set(g, h); return () => { if (heads.get(g) === h) heads.delete(g); }; });
 
+  // Fit (the prop): watch the content's own height (not the body's, which stretches); syncFit, set further down, keeps
+  // the stored height in step so the layer's spacing sees the real size. Hooks stay above the early returns.
+  const inner = useRef<HTMLDivElement>(null);
+  const syncFit = useRef<() => void>(() => {});
+  useEffect(() => {
+    const el = inner.current;
+    if (!fit || !el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => syncFit.current());
+    ro.observe(el); syncFit.current();
+    return () => ro.disconnect();
+  });
+  // a window that loses focus mid-drag (a switch to another app) ends the drag where it is
+  const dropDrag = useRef<() => void>(() => {});
+  const handlers = useRef<{ move: (e: RPointerEvent<HTMLElement>) => void; end: (e: RPointerEvent<HTMLElement>) => void; cancel: () => void }>({ move: () => {}, end: () => {}, cancel: () => {} });
+  useEffect(() => {
+    const blur = () => dropDrag.current();
+    window.addEventListener('blur', blur);
+    return () => window.removeEventListener('blur', blur);
+  }, []);
   if (!it?.open || !mine) return null;
   const front = mine.front === id;
 
@@ -474,12 +503,24 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     // a drag that starts on the front tab of a frame with several takes that panel out; anywhere else moves the frame
     const tab = kind === 'move' && mine.members.length > 1 && !!(e.target as HTMLElement).closest('.panel-tab[aria-selected="true"]');
     drag.current = { kind, sx: e.clientX, sy: e.clientY, r: spot.rect, id: e.pointerId, on: false, tab };
+    // follow the press on the window too (no capture, so a click on a tab still lands): a quick flick can leave the
+    // head before it has moved far enough to take the pointer, and its release can land anywhere
+    const wm = (ev: globalThis.PointerEvent) => handlers.current.move(ev as unknown as RPointerEvent<HTMLElement>);
+    const wu = (ev: globalThis.PointerEvent) => { off(); handlers.current.end(ev as unknown as RPointerEvent<HTMLElement>); };
+    const wc = () => { off(); handlers.current.cancel(); };
+    const off = () => { window.removeEventListener('pointermove', wm); window.removeEventListener('pointerup', wu); window.removeEventListener('pointercancel', wc); };
+    window.addEventListener('pointermove', wm); window.addEventListener('pointerup', wu); window.addEventListener('pointercancel', wc);
+    // a resize holds the pointer from the start, so its release is always seen, wherever it happens (a move waits for
+    // its first few pixels, so a click on a tab still lands on the tab)
+    if (kind === 'size') { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ } }
   };
   const move = (e: RPointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
+    // never resize or move on a pointer with no button held: the release went somewhere we didn't see, so end it here
+    if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) { end(e); return; }
     const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
-    if (!d.on) { if (Math.hypot(dx, dy) < THRESHOLD) return; d.on = true; e.currentTarget.setPointerCapture?.(e.pointerId); }
+    if (!d.on) { if (Math.hypot(dx, dy) < THRESHOLD) return; d.on = true; try { (e.currentTarget as Element | null)?.setPointerCapture?.(e.pointerId); } catch { /* the window, or not an active pointer */ } }
     if (d.kind === 'size') {
       const m = defs[id]?.min ?? min;
       const r = spot.dock === 'left' ? { ...d.r, w: d.r.w + dx } : spot.dock === 'right' ? { ...d.r, x: d.r.x + dx, w: d.r.w - dx } : spot.dock === 'bottom' ? { ...d.r, y: d.r.y + dy, h: d.r.h - dy } : { ...d.r, w: Math.max(m.w, d.r.w + dx), h: Math.max(m.h, d.r.h + dy) };
@@ -496,11 +537,12 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
   };
   const end = (e: RPointerEvent<HTMLElement>) => {
     const d = drag.current; drag.current = null;
-    if (!d || d.id !== e.pointerId || !d.on || !live) { setLive(null); return; }
-    const l = live; setLive(null);
+    const l = liveNow.current;
+    if (!d || d.id !== e.pointerId || !d.on || !l) { setLive(null); return; }
+    setLive(null);
     const all = (q: PanelPage, patch: Partial<PanelItem>) => mine.members.reduce((acc, m) => setItem(acc, m, patch), q);
     if (d.kind === 'size') {
-      up((p) => all(p, spot.dock === 'float' ? { rect: l.rect } : { size: spot.dock === 'bottom' ? l.rect.h : l.rect.w }));
+      up((p) => all(p, spot.dock === 'float' ? { rect: l.rect, sized: true } : { size: spot.dock === 'bottom' ? l.rect.h : l.rect.w }));
       return;
     }
     if (l.join) { const target = [...groups].find((x) => x.group === l.join)?.front; if (target) up((p) => joinTabs(p, id, target)); return; }
@@ -509,6 +551,10 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     up((p) => touch(all(p, l.dock === 'float' ? { dock: 'float', rect: snapped } : { dock: l.dock }), id));
   };
   const cancel = () => { drag.current = null; setLive(null); };
+  dropDrag.current = () => { if (drag.current) cancel(); };
+  handlers.current = { move, end, cancel };
+  // losing the pointer (another element took it, the window lost focus) ends a drag where it is
+  const lost = (e: RPointerEvent<HTMLElement>) => { if (drag.current?.on && drag.current.id === e.pointerId) end(e); else if (drag.current?.id === e.pointerId) cancel(); };
   const raise = () => { if (p.order[p.order.length - 1] !== id) up((q) => touch(q, id)); };
   const key = (e: RKeyboardEvent<HTMLElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -519,16 +565,30 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     e.preventDefault();
     up((q) => mine.members.reduce((acc, m) => setItem(acc, m, { rect: clampRect(n, region, defs[id]?.min ?? min) }), q));
   };
+  // Fit: measure the content (its own height, not the body's, which stretches) and keep the stored height in step,
+  // so the layer's spacing sees the real size. Only while it floats, isn't being dragged and nobody resized it.
+  const fitting = fit && front && spot.dock === 'float' && !it?.sized;
+  syncFit.current = () => {
+    const el = inner.current, sec = frame.current;
+    if (!fitting || !el || !sec || drag.current) return;
+    const body = el.parentElement as HTMLElement, cs = getComputedStyle(body);
+    const chrome = sec.offsetHeight - body.offsetHeight; // the head, the borders
+    const want = Math.ceil(el.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + chrome);
+    const m = defs[id]?.min ?? min, r = spot.rect;
+    const h = Math.max(m.h, Math.min(want, region.h - 16));
+    if (Math.abs(h - r.h) > 1) up((q) => mine.members.reduce((acc, k) => setItem(acc, k, { rect: clampRect({ ...r, h }, region, m) }), q));
+  };
+  const unfit = () => { if (fit) up((q) => mine.members.reduce((acc, k) => setItem(acc, k, { sized: false }), q)); };
   const folded = !live && spot.folded;
   const rank = groups.findIndex((x) => x.group === g);
 
   return createPortal(
     <section ref={frame} className={['float-panel', className].filter(Boolean).join(' ')} role="dialog" aria-modal="false" aria-labelledby={titleId}
-      data-float-panel={id} data-compact={compact || undefined} data-dock={dock} data-dragging={live ? '' : undefined} data-folded={folded || undefined} data-crowded={spot.crowded || undefined} data-join={live?.join ? '' : undefined}
+      data-float-panel={id} data-compact={compact || undefined} data-dock={dock} data-dragging={live ? '' : undefined} data-fit={fitting || undefined} data-folded={folded || undefined} data-crowded={spot.crowded || undefined} data-join={live?.join ? '' : undefined}
       hidden={!front || undefined} onPointerDownCapture={raise}
       style={{ left: rect.x, top: rect.y, width: rect.w, height: folded ? foldH : rect.h, zIndex: dock === 'float' ? 71 + Math.max(0, rank) : 70 }}>
       <header ref={head} className="float-panel-head" tabIndex={0} aria-label={`${title}: move with the arrow keys, resize with Alt and the arrow keys`}
-        onPointerDown={down('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onKeyDown={key}>
+        onPointerDown={down('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={lost} onKeyDown={key}>
         <span id={titleId} className="float-panel-title">{title}</span>
         {mine.members.length > 1 && <Tabs ids={mine.members} front={id} defs={defs} onPick={(t) => up((q) => openPanel(q, t))} />}
         <span className="float-panel-tools">
@@ -536,8 +596,8 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
           {closable && <button type="button" className="float-panel-close" aria-label={`Close ${title}`} onClick={close}><CloseIcon size={compact ? 13 : 16} strokeWidth={2.1} /></button>}
         </span>
       </header>
-      <div className="float-panel-body" hidden={folded || undefined}>{children}</div>
-      {!folded && <span className="float-panel-grip" data-dock={dock} aria-hidden onPointerDown={down('size')} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} />}
+      <div className="float-panel-body" hidden={folded || undefined}>{fit ? <div ref={inner} className="float-panel-fit">{children}</div> : children}</div>
+      {!folded && <span className="float-panel-grip" data-dock={dock} aria-hidden onPointerDown={down('size')} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={lost} onDoubleClick={unfit} />}
     </section>,
     host,
   );

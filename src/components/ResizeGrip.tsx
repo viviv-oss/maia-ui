@@ -53,6 +53,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
     e.currentTarget.dataset.dragging = '';
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
+    if (start.current && e.pointerType === 'mouse' && (e.buttons & 1) === 0) { up(e); return; } // released where we didn't see it
     const s = start.current; if (!s) return;
     const d = ((vertical ? e.clientY : e.clientX) - s.at) * sign;
     const next = clampSize(s.size + d, min, max);
@@ -70,7 +71,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
       aria-orientation={vertical ? 'horizontal' : 'vertical'} aria-label={label} aria-controls={controls}
       aria-valuemin={Math.round(min)} aria-valuemax={Math.round(Math.max(min, max))} aria-valuenow={Math.round(value)} aria-valuetext={`${Math.round(value)} pixels`}
       title={`${label}: drag, or arrows${defaultValue !== undefined ? '; double-click puts it back' : ''}`}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onKeyDown={key}
       onDoubleClick={defaultValue !== undefined ? () => onChange(clampSize(defaultValue, min, max)) : undefined}>
       <span className="resize-grip-bar" aria-hidden="true" />
     </div>

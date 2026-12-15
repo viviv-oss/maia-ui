@@ -13,6 +13,14 @@
   --panel-opacity-strong: 0.9;
   --glass: rgba(12, 12, 15, var(--panel-opacity, 0.8));
   --glass-strong: rgba(9, 9, 11, var(--panel-opacity-strong, 0.9));
+  /* One panel surface (15 Dec 2026) for every floating panel and the dock that holds them, so they can't drift:
+     glass, its blur, its edge, its shadow, its corners. A theme sets these once; Reduce transparency and the lite tiers
+     turn the blur off and the glass solid. */
+  --panel-surface: var(--glass);
+  --panel-surface-blur: var(--blur-glass, blur(18px));
+  --panel-surface-border: var(--hairline, rgba(255, 255, 255, 0.1));
+  --panel-surface-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --panel-surface-radius: var(--radius-card, 16px);
   /* Corners (7 Dec 2026: lowered, "a little too rounded, it makes the text look weird"). Every radius below scales with
      --radius-scale, the comfort Corner roundness (theme/comfort.ts writes it; 1 = these values, 0 = square). Pills stay
      pills: --radius-pill is a deliberate shape (chips, tags, the collapsed pop bubble) and never scales. */

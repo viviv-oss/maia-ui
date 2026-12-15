@@ -33,7 +33,7 @@ design pass of three looks (holo gallery captions, 15 Dec 2026: "Holo edge, word
 - **Never colour alone:** numbers differ by shape too (mono, in a chip).
 - Reduce transparency gives the solid backing; higher contrast a stronger border; forced colours the system ones.
 
-**Tokens:** `--caption-edge` (the top edge, a gradient; default accent to accent-2), `--caption-num` (number colour,
+**Tokens:** `--caption-edge` (the top edge, a gradient; default accent to accent-2), `--caption-edge-width` (default 1px, 1.5px on 2x screens: a fine line, kept crisp), `--caption-num` (number colour,
 default `--accent`), `--caption-backing`, `--caption-solid`. Brand colours stay in the page: set `--caption-edge` and
 `--caption-num` there. Dark only.
 

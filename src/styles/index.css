@@ -80,5 +80,6 @@
 @import "./tile-layout.css";
 @import "./sandbox.css";
 @import "./resize-grip.css";
+@import "./divider.css";
 @import "./panel-layer.css";
 @import "./site-footer.css";

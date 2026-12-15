@@ -80,10 +80,18 @@ The gallery's Playground (`#playground`, or the Playground button at the top of 
 - **Add** any component (Dial, Knob, Slider, Select, Segmented, Toggle, Divider, buttons, Play, text, colour, XY pad,
   heading) to a panel; move it up or down, or take it out. Press a component to change its props in the inspector.
 - **Frame** it as a dock card (holo-arsenal's), a glass card, or a real FloatPanel floating on the page.
-- **Width**: Phone (390), Tablet (768), Desktop, or Free with a grip to drag. The frame is a size container, so the
+- **Width**: Phone (390), Tablet (768), Desktop (1280), or Free with a grip to drag. **Device frame** puts the phone, tablet
+  or desktop preview in an iPhone, iPad or Mac `DeviceFrame` at its real width, scaled to fit. The frame is a size container, so the
   panel answers to its width, not the window's.
 - **Brand**: Generic, Holo, ozo or viviv (`BRANDS`, token sets only). The Tokens tab changes colours, corners, control
   and slider sizes and easing over the brand; Remix tries new ones and leaves locked tokens alone.
+- **Its tokens**: under a component's props, its own variables (a Divider's light and glow, a Slider's thumb and
+  groove, an XY pad's colours, a Dial's arc), set on that one component and copied with it.
 - **Code** copies the panel as JSX and the brand with your changes as CSS.
 - Undo, redo, A/B and Reset work over the whole thing. It is kept in this browser and in the address, so Copy link
   (or the address itself) opens the same panel anywhere.
+
+## Gallery routes
+
+Every gallery section has its own address, `#/<slug>` (`#/dial`, `#/bottom-tab-bar`), and the bar at the top searches
+the sections and lists a chip for each. All brings the whole page back; `#playground` is the Playground.

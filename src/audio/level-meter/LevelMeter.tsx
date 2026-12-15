@@ -1,7 +1,6 @@
 // maia-ui LevelMeter: an audio level in dBFS, built here (not in Merope) in its style; split out of Extras.tsx (15 Dec 2026, docs/PARADIGM.md).
 // Style source merope src/styles/player.css @ snapshot/flow-engine (df1621e).
 
-
 /** Linear amplitude (0..1, 1 = full scale) to dBFS, held at `floor` for silence. */
 export function levelDb(linear: number, floor = -60): number {
   if (!(linear > 0)) return floor;

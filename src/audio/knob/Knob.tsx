@@ -22,7 +22,6 @@ export interface KnobProps extends DragValue {
   size?: number;
 }
 
-
 /** A small rotary knob, value inline below (or beside, with layout="beside"). Drag up or right to raise, down or left
  *  to lower (or set `axis`); the wheel turns it too, Shift for finer drags and bigger key steps. Double-click, Delete or
  *  Backspace resets to defaultValue; a press without a drag calls onClick. look="hardware" draws it as the Dial. */

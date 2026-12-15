@@ -1,6 +1,6 @@
 // Gallery card for Dial and DialField, and the large settings window that grows out of the middle.
 import { useState, type CSSProperties } from 'react';
-import { ControlGrid, Dial, DialField, GlassCard, Knob, Param, PillButton, SectionHeading, SettingsShell } from '../src/index';
+import { Captioned, ControlGrid, Dial, DialField, GlassCard, IconButton, Knob, Param, PillButton, RedoIcon, SectionHeading, SettingsShell, UndoIcon } from '../src/index';
 
 const CARD: CSSProperties = { width: '100%', maxWidth: 880 };
 const WAVES = ['Sine', 'Saw', 'Square'];
@@ -29,6 +29,8 @@ export function DialSection() {
       <div style={{ display: 'flex', gap: 18, marginTop: 14 }}>
         <Knob label="Zoom" value={zoom} min={0.5} max={3} step={0.05} display={`${zoom} ×`} defaultValue={1} onChange={setZoom} />
         <Knob label="Turn" value={turn} min={-180} max={180} step={1} display={`${turn}°`} defaultValue={0} onChange={setTurn} layout="beside" />
+        <Captioned word="Undo"><IconButton aria-label="Undo"><UndoIcon size={18} /></IconButton></Captioned>
+        <Captioned word="Redo"><IconButton aria-label="Redo"><RedoIcon size={18} /></IconButton></Captioned>
       </div>
       {open ? (
         <SettingsShell title="Gallery" size="large" entrance="sprout" seeThrough categories={CATS} active={cat} onActive={setCat} onClose={() => setOpen(false)} closeLabel="Close">

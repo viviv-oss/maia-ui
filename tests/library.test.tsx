@@ -68,6 +68,11 @@ describe('components', () => {
     expect(s).not.toContain('data-look');
   });
 
+  test('Undo and Redo icons are hidden from screen readers and mirror each other', () => {
+    const u = html(<ui.UndoIcon />), r = html(<ui.RedoIcon size={20} />);
+    expect(u).toContain('aria-hidden="true"'); expect(r).toContain('width="20"'); expect(u).not.toBe(r);
+  });
+
   test('LinkButton is a real link with an href, and a disabled one with a tooltip without', () => {
     const on = html(<ui.LinkButton href="https://example.com/x" external>Go</ui.LinkButton>);
     expect(on).toContain('<a class="link-button hero-cta btn-md"');

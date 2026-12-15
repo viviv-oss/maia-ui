@@ -1,5 +1,5 @@
 // maia-ui icons. Source: merope src/ui/Icons.tsx @ snapshot/flow-engine (df1621e). Added here: Stop, Copy, Check, Shuffle, Plus, Volume,
-// Star (outline; pass filled for a favourite).
+// Star (outline; pass filled for a favourite), Undo and Redo.
 
 import type { SVGProps } from 'react';
 
@@ -272,6 +272,26 @@ export function UnlockIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path d="M6.5 11h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2" />
+    </svg>
+  );
+}
+
+/** Undo: an arrow curling back to the left (14 Dec 2026). */
+export function UndoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9 14 4.5 9.5 9 5" />
+      <path d="M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11H11" />
+    </svg>
+  );
+}
+
+/** Redo: Undo's mirror, curling on to the right (14 Dec 2026). */
+export function RedoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m15 14 4.5-4.5L15 5" />
+      <path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3" />
     </svg>
   );
 }

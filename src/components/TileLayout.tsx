@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs } from './Forms';
 import { Combobox, Tooltip } from './Overlays';
 import { SplitPane } from './SplitPane';
+import { captureDrag } from '../lib/dragLock';
 
 /** A leaf: `id` is the front view; optional `tabs` lists every view in this tile (must include `id`). */
 export type TilePaneNode = { kind: 'pane'; id: string; tabs?: string[] };
@@ -293,6 +294,8 @@ export function TileLayout({ label, panes, initial, storageKey, stackBelow = 640
   const startMove = (id: string) => (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button, select, input, [role="tablist"]')) return;
     e.preventDefault();
+    // the shared drag lock, without capture (the drop pane is hit-tested under the pointer)
+    captureDrag(e, { capture: false });
     let cur: { id: string; edge: TileEdge } | null = null;
     const at = (ev: PointerEvent) => {
       const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-tile-id]');

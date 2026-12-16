@@ -19,6 +19,7 @@
 // and `follows` marks one that rides a moving value (the live `at` positions it each frame, e.g. a split following the
 // played note).
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 /* ----------------------------------------------------------------------------------------------------------------
  * Pure helpers (tested)
@@ -357,7 +358,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
     select(id);
     const n = shown().find((q) => q.id === id)!;
     drag.current = { id, x, y, freq: n.freq, gain: n.gain };
-    canvas.current?.setPointerCapture(e.pointerId);
+    captureDrag(e, { target: canvas.current });
     props.onGesture?.('start');
   };
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {

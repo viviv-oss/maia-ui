@@ -4,6 +4,7 @@
 // note, click a note to remove it. Every note is a focusable button: arrows move it (Shift+Up/Down an octave),
 // Shift+Left/Right resize it, Alt+Up/Down change its velocity, Delete removes it. The app owns the notes. Brand-neutral.
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 export interface RollNote { t: number; len: number; pitch: number; vel: number }
 
@@ -103,7 +104,7 @@ export function PianoRoll({
     if (!draw) { setSel(null); return; }
     const next = addNoteAt(notes, u, p, { snap, length });
     if (!next) return;
-    grid.current!.setPointerCapture(e.pointerId);
+    captureDrag(e, { target: grid.current });
     drag.current = { kind: 'draw', i: next.length - 1, x0: e.clientX, y0: e.clientY, n0: next[next.length - 1]!, base: next };
     edit(next, next.length - 1);
   };
@@ -119,7 +120,7 @@ export function PianoRoll({
     if (draw) { edit(notes.filter((_, j) => j !== i)); setSel(null); return; }
     setSel(i);
     const r = e.currentTarget.getBoundingClientRect();
-    grid.current!.setPointerCapture(e.pointerId);
+    captureDrag(e, { target: grid.current });
     drag.current = { kind: e.clientX > r.right - 6 ? 'resize' : 'move', i, x0: e.clientX, y0: e.clientY, n0: notes[i]!, base: notes };
   };
   const onVelDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -130,7 +131,7 @@ export function PianoRoll({
     let i = -1, best = Infinity;
     notes.forEach((n, j) => { const d = Math.abs(n.t - u); if (d < best && d < Math.max(0.5, snap)) { best = d; i = j; } });
     if (i < 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    captureDrag(e);
     drag.current = { kind: 'vel', i, x0: r.top, y0: r.height, n0: notes[i]!, base: notes };
     setSel(i);
     move(e);

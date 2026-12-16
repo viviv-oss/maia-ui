@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Segmented } from '../../components/Controls';
 import { type FrameClient, addFrameClient, frameClients, frameEnv as env, kickFrames as kick } from '../../components/frameLoop';
+import { captureDrag } from '../../lib/dragLock';
 
 export type ScopeView = 'wave' | 'spectrum' | 'both' | 'waterfall';
 
@@ -573,7 +574,7 @@ export function OutputScope({
       {resizable ? (
         <div className="output-scope-grip" role="separator" aria-orientation="horizontal" tabIndex={0}
           aria-label={`${label} height`} aria-valuemin={minHeight} aria-valuemax={maxHeight} aria-valuenow={h}
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, h }; }}
+          onPointerDown={(e) => { captureDrag(e); drag.current = { y: e.clientY, h }; }}
           onPointerMove={(e) => { const d = drag.current; if (d) setH(Math.max(minHeight, Math.min(maxHeight, d.h + e.clientY - d.y))); }}
           onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d) keepH(d.h + e.clientY - d.y); }}
           onPointerCancel={() => { drag.current = null; }}

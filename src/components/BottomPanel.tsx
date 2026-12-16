@@ -19,6 +19,7 @@ import { calmMotion } from './Dock';
 import { BottomSheet, type SheetDetent } from './BottomSheet';
 import { usePresence } from './SidePanel';
 import { CloseIcon } from './Icons';
+import { captureDrag } from '../lib/dragLock';
 
 /* ---------- state (pure, tested) ---------- */
 
@@ -175,7 +176,7 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
   if (!presence) return null;
 
   const mode = s.mode;
-  const down = (e: PointerEvent<HTMLDivElement>) => { if (e.button !== 0) return; grip.current = { y: e.clientY, h: s.height, id: e.pointerId }; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const down = (e: PointerEvent<HTMLDivElement>) => { if (e.button !== 0) return; grip.current = { y: e.clientY, h: s.height, id: e.pointerId }; captureDrag(e); };
   const dragGrip = (e: PointerEvent<HTMLDivElement>) => { const d = grip.current; if (d && d.id === e.pointerId) store.set({ height: clampBottomHeight(d.h + (d.y - e.clientY), innerHeight) }); };
   const upGrip = () => { grip.current = null; };
   const gripKey = (e: KeyboardEvent<HTMLDivElement>) => { const h = bottomKeyHeight(s.height, e.key, e.shiftKey); if (h !== null) { e.preventDefault(); store.set({ height: h }); } };
@@ -183,7 +184,7 @@ export function BottomPanel({ store, label, title, tools, strip, reserve = true,
   const downHead = (e: PointerEvent<HTMLElement>) => {
     if (mode !== 'floating' || e.button !== 0 || (e.target as HTMLElement).closest('button, input, a, [role="separator"]')) return;
     move.current = { x: e.clientX, y: e.clientY, px: at.x, py: at.y, id: e.pointerId };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
   };
   const dragHead = (e: PointerEvent<HTMLElement>) => {
     const d = move.current;

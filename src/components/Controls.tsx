@@ -9,6 +9,7 @@ import { ChevronUpIcon, SearchIcon } from './Icons';
 import { PanelPortal } from './PanelPortal';
 import { inside } from '../inside';
 import { HardwareSlider, steady } from './HardwareSlider';
+import { captureDrag } from '../lib/dragLock';
 
 export interface ToggleProps {
   label: string;
@@ -117,7 +118,7 @@ function LineSlider({ label, value, min, max, step = 0.05, display, onChange, de
     if (!e.shiftKey || disabled) return;
     // Shift+drag: take over from the native thumb and move a tenth as far.
     e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    captureDrag(e);
     const box = e.currentTarget.getBoundingClientRect();
     fine.current = { at: vertical ? e.clientY : e.clientX, v: value, size: (vertical ? box.height : box.width) || 1 };
   };
@@ -493,7 +494,7 @@ export function XYPad({ label, x, y, display, onChange, onCommit, xAxis, yAxis, 
     // no text selection while dragging; focus by hand, since preventDefault also skips the click's focus
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
+    captureDrag(event);
     setActive(true);
     const p = at(event);
     onChange(p.x, p.y);

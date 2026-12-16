@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { addFrameClient, frameEnv, kickFrames, type FrameClient } from '../../components/frameLoop';
 import { ClipView, type ClipRegion } from '../../components/ClipView';
+import { captureDrag } from '../../lib/dragLock';
 
 /* ---------- maths (pure, tested) ---------- */
 
@@ -170,7 +171,7 @@ export function TrimView({ channels, label, marks, onMarks, seconds, tune, gain,
   const regions = useMemo<ClipRegion[]>(() => [{ start: marks.start, end: marks.end }], [marks.start, marks.end]);
   const at = (e: { clientX: number }) => { const b = box.current!.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); };
   const set = (k: keyof TrimMarks, v: number) => onMarks(clampMarks({ ...marks, [k]: k === 'fade' ? Math.max(0, v - marks.start) : v }, k));
-  const down = (k: keyof TrimMarks) => (e: RPointerEvent) => { drag.current = k; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); e.preventDefault(); };
+  const down = (k: keyof TrimMarks) => (e: RPointerEvent) => { drag.current = k; captureDrag(e); e.preventDefault(); };
   const move = (e: RPointerEvent) => { const k = drag.current; if (k) set(k, at(e)); };
   const up = () => { drag.current = null; };
   const key = (k: keyof TrimMarks) => (e: RKeyboardEvent) => {

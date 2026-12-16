@@ -3,6 +3,7 @@
 // merope src/styles/prefs.css @ snapshot/flow-engine (df1621e).
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export interface BarDrawProps {
   /** Names the whole set for a screen reader ("Spectrum A"). */
@@ -73,7 +74,7 @@ export function BarDraw({ label, values, onChange, onCommit, ghost, dimFrom, bar
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (!onChange || e.button !== 0) return;
     e.preventDefault();
-    field.current?.setPointerCapture?.(e.pointerId);
+    captureDrag(e, { target: field.current });
     live.current = values.slice();
     last.current = at(e);
     setFocus(last.current[0]);

@@ -13,6 +13,7 @@
 // - Safe areas: padding from env(safe-area-inset-*) on the bottom and the right (the page needs viewport-fit=cover).
 // - Reduce Motion (the OS, or the comfort setting) and Performance mode snap between detents instead of sliding.
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export type SheetDetent = 'hidden' | 'peek' | 'half' | 'full';
 export const SHEET_DETENTS: readonly SheetDetent[] = ['hidden', 'peek', 'half', 'full'];
@@ -111,7 +112,7 @@ export function BottomSheet({ label, detent, onDetent, peek, children, className
     if (!d || d.id !== e.pointerId) return;
     const off = e.clientY - d.y;
     // Capture only once it is a drag, so a plain tap still reaches the handle (a captured pointer's click goes to the bar).
-    if (!d.moved && Math.abs(off) > 6) { d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId); }
+    if (!d.moved && Math.abs(off) > 6) { d.moved = true; captureDrag(e); }
     if (d.moved) setDy(off);
   };
   const up = (e: PointerEvent<HTMLElement>) => {

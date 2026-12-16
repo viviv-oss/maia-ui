@@ -6,6 +6,7 @@
 import {
   useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode,
 } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 /* ---------- pure helpers (tested) ---------- */
 
@@ -89,7 +90,7 @@ export function NotePads({ label = 'Pads', rows = 4, cols = 4, base = 36, held, 
     const p = pad(e);
     if (!p) return;
     e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     pointers.current.set(e.pointerId, p.note);
     onDown?.(p.note, padVelocity(e.pointerType, e.pressure, p.y));
   };
@@ -199,7 +200,7 @@ export function PadDock({ children, pads, position, onPosition, collapsed, onCol
   const start = (e: RPointerEvent) => {
     if (e.button !== 0) return;
     dragging.current = true;
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     track(e);
   };
   const end = (e: RPointerEvent) => {

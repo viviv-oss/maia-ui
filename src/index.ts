@@ -49,6 +49,7 @@ export * from './audio/media/Media';
 export * from './audio/spectrum-bars/SpectrumBars';
 export * from './audio/play-orb/PlayOrb';
 export * from './lib/audioStats';
+export * from './lib/dragLock';
 export * from './offline';
 export * from './components/Offline';
 export * from './audio/audio-stats/AudioStats';

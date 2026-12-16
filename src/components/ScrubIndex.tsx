@@ -5,6 +5,7 @@
 // is the accessible name and shows beside the mark under the finger. Brand-neutral: colours from the tokens. No
 // motion except a tiny lift on the active mark, which is off under Reduce Motion.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export interface ScrubItem {
   id: string;
@@ -50,7 +51,7 @@ export function ScrubIndex({ items, label = 'Jump to a section', current, onJump
   const at = (e: PointerEvent) => { const r = list.current!.getBoundingClientRect(); return scrubPick(e.clientY - r.top, r.height, items.length); };
   const jump = (i: number) => { if (i === last.current) return; last.current = i; setFocus(i); onJump(items[i].id); };
   const down = (e: PointerEvent<HTMLOListElement>) => {
-    e.preventDefault(); list.current!.setPointerCapture(e.pointerId); last.current = -1;
+    e.preventDefault(); captureDrag(e, { target: list.current }); last.current = -1;
     const i = at(e); setHeld(i); jump(i);
   };
   const move = (e: PointerEvent<HTMLOListElement>) => { if (held === null) return; const i = at(e); setHeld(i); jump(i); };

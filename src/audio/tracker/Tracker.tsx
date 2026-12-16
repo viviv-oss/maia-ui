@@ -7,6 +7,7 @@ import {
   memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode,
 } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
@@ -273,7 +274,7 @@ export function MacroGraph({
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (!onChange || e.button !== 0 || !n) return;
     e.preventDefault();
-    field.current?.setPointerCapture?.(e.pointerId);
+    captureDrag(e, { target: field.current });
     live.current = values.slice();
     last.current = at(e);
     setFocus(last.current[0]);
@@ -465,7 +466,7 @@ export function ClipLanes({
     const r = e.currentTarget.getBoundingClientRect();
     const resize = !!onResize && e.clientX > r.right - 8;
     if (!resize && !onMove) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     setGhost({ id: c.id, mode: resize ? 'resize' : 'move', lane: c.lane, start: c.start, length: c.length, x0: e.clientX, y0: e.clientY, moved: false });
   };
   const clipMove = (e: PointerEvent<HTMLButtonElement>, c: Clip) => {
@@ -526,7 +527,7 @@ export function ClipLanes({
     if (e.button !== 0) return;
     const u = Math.max(0, unitAt(e.clientX, e.currentTarget));
     if (e.altKey) { onLoop?.(null); return; }
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     setLoopDrag({ a: u, b: u });
   };
   const rulerMove = (e: PointerEvent<HTMLDivElement>) => {

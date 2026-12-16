@@ -15,6 +15,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 /* ScrollArea -------------------------------------------------------------- */
 
@@ -104,11 +105,7 @@ export function ScrollArea({
     e.preventDefault();
     e.stopPropagation();
     const el = view.current!;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      /* not an active pointer */
-    }
+    captureDrag(e);
     drag.current = { axis, start: axis === 'y' ? e.clientY : e.clientX, scroll: axis === 'y' ? el.scrollTop : el.scrollLeft };
     setAwake(true);
   };

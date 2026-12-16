@@ -8,6 +8,7 @@
 // Every handle is a keyboard control: a slider (or, on the stage, a focusable voice) with a name and its value.
 import { type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode, useMemo, useRef } from 'react';
 import { useReducedMotion } from '../../components/Effects';
+import { captureDrag } from '../../lib/dragLock';
 
 /* ---------------------------------------------------------------------------------------------------------------
    Ranges, units and the numbers the views draw from (pure; exported for tests and for callers).
@@ -150,7 +151,7 @@ function dragProps(fn: (fx: number, fy: number) => void, onStart?: (e: RPointerE
     fn(clamp((e.clientX - r.left) / (r.width || 1), 0, 1), clamp((e.clientY - r.top) / (r.height || 1), 0, 1));
   };
   return {
-    onPointerDown: (e: RPointerEvent<SVGElement>) => { e.currentTarget.setPointerCapture(e.pointerId); onStart?.(e); at(e); },
+    onPointerDown: (e: RPointerEvent<SVGElement>) => { captureDrag(e); onStart?.(e); at(e); },
     onPointerMove: (e: RPointerEvent<SVGElement>) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) at(e); },
     onPointerUp: (e: RPointerEvent<SVGElement>) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); },
   };

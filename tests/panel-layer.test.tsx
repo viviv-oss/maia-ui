@@ -191,7 +191,7 @@ describe('fit, one surface, drags that always end', () => {
     expect(css('capability.css')).toContain('--panel-surface-blur: none !important');
   });
   test('a drag ends however the release comes: captured resize, no button held, lost capture, window blur, a quick flick', () => {
-    expect(src).toContain("if (kind === 'size') { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); }");
+    expect(src).toContain("if (kind === 'size') { e.preventDefault(); captureDrag(e); }");
     expect(src).toContain("(e.buttons & 1) === 0) { end(e); return; }");
     expect(src.match(/onLostPointerCapture=\{lost\}/g)?.length).toBe(2);
     expect(src).toContain("window.addEventListener('blur', blur)");

@@ -11,6 +11,7 @@
 // trails. The canvas never runs anything but drawing: hosts keep their own timing.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type DragEvent as RDragEvent } from 'react';
 import { type FrameClient, addFrameClient, frameEnv as env, kickFrames as kick } from './frameLoop';
+import { captureDrag } from '../lib/dragLock';
 
 export interface OrbitFieldRing {
   /** Outer edge of the band, 0..1 of the well's radius. */
@@ -447,7 +448,7 @@ export function OrbitField(props: OrbitFieldProps) {
     if (props.armed) {
       down.current = { x: p.x, y: p.y, id: e.pointerId };
       samples.current = [{ x: p.x, y: p.y, t: e.timeStamp }];
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* fine */ }
+      captureDrag(e);
       return;
     }
     props.onSelect?.(r.hit(p.x, p.y));

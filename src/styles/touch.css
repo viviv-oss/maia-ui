@@ -12,12 +12,23 @@
 :where(.channel-strip, .fader, .knob, .toggle-row, .readout, .meter, .param, .slider-row, .select-row > label, .section-heading, .collapsible-head, .bottom-panel-head, .tile-head, .dock-panel-head) {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
+/* control chrome never selects (16 Dec 2026, the owner: "I probably also don't really need to select that much text and
+   labels unless they're like actual input controls"): a control's label, readout, value, unit, tick and legend, and
+   everything inside a slider. Copyable values live in the inputs below, which stay selectable. */
+:where(legend, [role="slider"] *, [class*="-label"], [class*="-readout"], [class*="-value"], [class*="-unit"], [class*="-tick"], [class*="-legend"],
+  .dial-field, .param, .knob-field) {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
 /* anything that is dragged owns the gesture */
 :where([role="slider"], [role="separator"][aria-orientation], [data-drag], [class*="grip"], [class*="handle"], [class*="knob"], [class*="xy-"], [class*="resize"]) { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* a number or text typed into a control is still selectable */
 :where(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea, [contenteditable="true"], .selectable) {
   -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto;
 }
+
+/* The drag lock (src/lib/dragLock.ts): while any control is dragged, nothing on the page selects, whatever its own
+   rule says, so a drag that runs across labels, readouts or text never paints a selection. Lifted when the drag ends. */
+:root[data-maia-dragging], :root[data-maia-dragging] * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
 
 /* A touch screen has no hover: controls that only appear under the pointer are always shown, and targets are finger sized (44 px is Apple's, 40 is the floor here). */
 @media (hover: none) {

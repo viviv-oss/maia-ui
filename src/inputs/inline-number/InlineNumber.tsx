@@ -3,6 +3,7 @@
 // src/styles/prefs.css @ snapshot/flow-engine (df1621e).
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { clamp, trimNum } from '../../lib/drag';
+import { captureDrag } from '../../lib/dragLock';
 
 export type InlineNumberScale = 'linear' | 'log';
 
@@ -97,7 +98,7 @@ export function InlineNumber({
 
   const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {
     if (disabled || e.button !== 0) return;
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
+    captureDrag(e);
     drag.current = { x: e.clientX, y: e.clientY, t: inlinePosition(v, min, max, scale), moved: false };
   };
   const onPointerMove = (e: PointerEvent<HTMLSpanElement>) => {

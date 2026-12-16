@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from './Effects';
 import { CloseIcon } from './Icons';
+import { captureDrag } from '../lib/dragLock';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -67,7 +68,7 @@ export function Expandable({ src, full, alt, width, height, caption, mode = 'aut
   const sheet = open === 'sheet' && typeof document !== 'undefined' ? createPortal(
     <div className="expand-sheet-scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="expand-sheet" role="dialog" aria-modal="true" aria-label={alt} style={{ transform: drag ? `translateY(${drag}px)` : undefined }}
-        onPointerDown={(e) => { start.current = { y: e.clientY, t: performance.now() }; }}
+        onPointerDown={(e) => { start.current = { y: e.clientY, t: performance.now() }; captureDrag(e, { capture: false }); }}
         onPointerMove={(e) => { if (start.current) setDrag(Math.max(0, e.clientY - start.current.y)); }}
         onPointerUp={(e) => { const s = start.current; start.current = null; if (s && sheetDismisses(e.clientY - s.y, performance.now() - s.t)) close(); setDrag(0); }}
         onPointerCancel={() => { start.current = null; setDrag(0); }}>

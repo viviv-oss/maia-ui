@@ -19,6 +19,7 @@ import { Tooltip } from './Overlays';
 import { BottomSheet, type SheetDetent } from './BottomSheet';
 import { CloseIcon } from './Icons';
 import { Kbd } from './Command';
+import { captureDrag } from '../lib/dragLock';
 
 /* ---------- state (pure, tested) ---------- */
 
@@ -170,7 +171,7 @@ export function SidePanel({ store, label, title, tools, peek, reserve = true, ph
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     drag.current = { x: e.clientX, w: s.width, id: e.pointerId };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;

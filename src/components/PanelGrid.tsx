@@ -16,6 +16,7 @@
 import { PillButton } from './Buttons';
 import { Select, TextField } from './Controls';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export interface PanelSize {
   /** Width in columns, 1..columns. */ cols: number;
@@ -255,6 +256,8 @@ export function PanelGridItem({ id, label, className, children }: PanelGridItemP
   const moveDown = (e: RPointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    // the shared drag lock, without capture (the drop target is hit-tested under the pointer)
+    captureDrag(e, { capture: false });
     setDragging(true);
     const mv = (ev: PointerEvent) => { const t = targetAt(ev.clientX, ev.clientY); mark(t?.el ?? null, t?.after); };
     const up = (ev: PointerEvent) => {
@@ -272,6 +275,7 @@ export function PanelGridItem({ id, label, className, children }: PanelGridItemP
     e.preventDefault();
     const item = e.currentTarget.closest<HTMLElement>('.panel-grid-item'), grid = g.grid();
     if (!item || !grid) return;
+    captureDrag(e, { capture: false });
     const start = item.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
     const colW = (grid.clientWidth + gap) / columns;
     const startRows = size.rows ?? auto;

@@ -4,6 +4,7 @@
 // steps), Home and End for the ends; double-click or Enter puts the size back. The app owns the size (and where it is
 // kept); the grip clamps it to [min, max]. A separator to assistive tech, with its value in pixels.
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export type GripEdge = 'top' | 'bottom' | 'left' | 'right';
 
@@ -48,7 +49,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     start.current = { at: vertical ? e.clientY : e.clientX, size: value };
     e.currentTarget.dataset.dragging = '';
   };

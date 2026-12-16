@@ -3,6 +3,7 @@
 // stream effects: "hold for echo freeze"). New 6 Dec 2026 for ozo's FX macro tool. Pointer (captured, so sliding off doesn't stick it), Space or Enter while focused, or an
 // optional key anywhere on the page. A held pad is aria-pressed="true".
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export interface HoldPadProps {
   label: string;
@@ -42,7 +43,7 @@ export function HoldPad({ label, hint, onHold, hotkey, held: heldOutside = false
   return (
     <button type="button" className={`hold-pad${on ? ' is-held' : ''}${learning ? ' is-learning' : ''}`} aria-pressed={on} disabled={disabled}
       aria-keyshortcuts={hotkey}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); set(true); }}
+      onPointerDown={(e) => { captureDrag(e); set(true); }}
       onPointerUp={() => set(false)} onPointerCancel={() => set(false)} onLostPointerCapture={() => set(false)}
       onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); set(true); } }}
       onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') set(false); }}

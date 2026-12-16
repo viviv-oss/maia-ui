@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { comfortState, subscribeComfort } from '../theme/comfort';
 import { Slider } from './Controls';
 import { DEFAULT_CAMERA, easeCamera, labelLeft, paletteAt, spaceDrag, spaceProject, spaceWords, spaceZoom, type SpaceCamera, type SpacePoint, type SpaceZoomOptions, type Vec3 } from './spaceMath';
+import { captureDrag } from '../lib/dragLock';
 
 export interface SpacePadProps {
   label: string;
@@ -320,7 +321,7 @@ export function SpacePad({
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.currentTarget.focus({ preventScroll: true });
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a synthetic or ended pointer */ }
+    captureDrag(e);
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     idle.current = performance.now();
     const orbit = e.button === 2 || ptrs.current.size >= 2 || e.altKey;

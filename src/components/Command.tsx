@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { chordFromEvent, chordParts, isMacLike } from '../keys';
 import { ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
 import { Tooltip } from './Overlays';
+import { captureDrag } from '../lib/dragLock';
 
 /** Where a point-anchored menu of height `h` (and width `w`) sits: prefer below the point, flip above when needed,
  *  clamp into the viewport, and return a maxHeight so a tall list scrolls instead of flying off-screen. Pure (tested). */
@@ -385,7 +386,7 @@ export function DockPanel({ title, side, state, onSide, onState, at, onMove, sid
     if (!draggable || state === 'full' || (e.target as HTMLElement).closest('button, input, select, a')) return;
     const r = box.current!.getBoundingClientRect();
     drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    captureDrag(e);
   };
   const move = (e: RPointerEvent) => { const d = drag.current; if (d) setLive({ x: e.clientX - d.dx, y: e.clientY - d.dy }); };
   const up = () => {

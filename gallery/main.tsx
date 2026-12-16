@@ -80,6 +80,7 @@ import { SliderSection } from './slider';
 import { Playground } from './playground';
 import { sectionName, slugOf } from './routes';
 import { ResizeGripSection } from './resize-grip';
+import { DragLockSection } from './drag-lock';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from '../src/audio/mini-transport/mini-transport.stories';
 import { TransportButtonSection } from '../src/audio/transport-button/transport-button.stories';
@@ -549,6 +550,7 @@ const SECTIONS = ([
   ['SampleWaveSection', SampleWaveSection],
   ['DrumVisualsSection', DrumVisualsSection],
   ['SliderSection', SliderSection],
+  ['DragLockSection', DragLockSection],
   ['AudioDropSection', AudioDropSection],
   ['FindBarSection', FindBarSection],
   ['LiveInputSection', LiveInputSection],

@@ -2,6 +2,7 @@
 // Split out of maia-ui's Studio.tsx (15 Dec 2026, docs/PARADIGM.md); built here, not in Merope.
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { keyStep } from '../components/Controls';
+import { captureDrag } from './dragLock';
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -62,8 +63,10 @@ export function useDrag(props: DragValue, pixels: number) {
     'data-axis': axis,
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       if (disabled || e.button !== 0) return;
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
-      e.currentTarget.dataset.dragging = 'true';
+      const node = e.currentTarget;
+      node.dataset.dragging = 'true';
+      // The shared drag lock: capture, and no text selection anywhere until it lets go, however the drag ends.
+      captureDrag(e, { onRelease: () => { start.current = null; delete node.dataset.dragging; } });
       start.current = { x: e.clientX, y: e.clientY, v: value };
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {

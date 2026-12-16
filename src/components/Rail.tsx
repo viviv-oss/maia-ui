@@ -6,6 +6,7 @@
 // Brand-neutral: colours, radii and motion come from the tokens.
 import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ChevronUpIcon, type IconProps } from './Icons';
+import { captureDrag } from '../lib/dragLock';
 
 /* ---------- ResizeHandle ---------- */
 
@@ -94,7 +95,7 @@ export function ResizeHandle({ label, width, onWidth, bounds, defaultWidth, edge
         if (e.button !== 0) return;
         e.preventDefault();
         start.current = { x: e.clientX, w: width };
-        e.currentTarget.setPointerCapture?.(e.pointerId);
+        captureDrag(e);
         onDragging?.(true);
       }}
       onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>

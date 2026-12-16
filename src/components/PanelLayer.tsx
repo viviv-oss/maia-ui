@@ -30,6 +30,7 @@ import {
   FOLDED_H, PHONE_MAX, arrange, clampRect, panelDockAt, dockRect, floatRegion, guessEdge, keyNudge, keyboardInset, readRect,
   regionInsets, safeRegion, snapRect, type PanelEdge, type PanelSpot, type PlaceOut, type PanelGuard, type PanelRect,
 } from './panelPlace';
+import { captureDrag } from '../lib/dragLock';
 
 export * from './panelPlace';
 
@@ -523,7 +524,7 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     window.addEventListener('pointermove', wm); window.addEventListener('pointerup', wu); window.addEventListener('pointercancel', wc);
     // a resize holds the pointer from the start, so its release is always seen, wherever it happens (a move waits for
     // its first few pixels, so a click on a tab still lands on the tab)
-    if (kind === 'size') { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ } }
+    if (kind === 'size') { e.preventDefault(); captureDrag(e); }
   };
   const move = (e: RPointerEvent<HTMLElement>) => {
     const d = drag.current;
@@ -531,7 +532,7 @@ export function FloatPanel({ id, title, defaultRect, defaultOpen = false, min = 
     // never resize or move on a pointer with no button held: the release went somewhere we didn't see, so end it here
     if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) { end(e); return; }
     const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
-    if (!d.on) { if (Math.hypot(dx, dy) < THRESHOLD) return; d.on = true; try { (e.currentTarget as Element | null)?.setPointerCapture?.(e.pointerId); } catch { /* the window, or not an active pointer */ } }
+    if (!d.on) { if (Math.hypot(dx, dy) < THRESHOLD) return; d.on = true; captureDrag(e); }
     if (d.kind === 'size') {
       const m = defs[id]?.min ?? min;
       const r = spot.dock === 'left' ? { ...d.r, w: d.r.w + dx } : spot.dock === 'right' ? { ...d.r, x: d.r.x + dx, w: d.r.w - dx } : spot.dock === 'bottom' ? { ...d.r, y: d.r.y + dy, h: d.r.h - dy } : { ...d.r, w: Math.max(m.w, d.r.w + dx), h: Math.max(m.h, d.r.h + dy) };

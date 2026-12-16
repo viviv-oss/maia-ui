@@ -1,6 +1,7 @@
 // ColorPicker is new in maia-ui, styled with merope tokens @ snapshot/flow-engine (df1621e).
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { hexToHsv, hsvToHex, type Hsv } from '../color';
+import { captureDrag } from '../lib/dragLock';
 
 export interface ColorPickerProps {
   label: string;
@@ -69,7 +70,7 @@ export function ColorPicker({ label, value, onChange, trailing }: ColorPickerPro
       {open && <div ref={panel} id={panelId} className="maia-color-panel">
         <div className="maia-color-field" aria-hidden="true"
           style={{ backgroundColor: `hsl(${hsv.h} 100% 50%)` }}
-          onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); fromPointer(event); }}
+          onPointerDown={event => { captureDrag(event); fromPointer(event); }}
           onPointerMove={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event); }}
         >
           <span className="maia-color-marker" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} />

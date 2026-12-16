@@ -12,6 +12,7 @@
 // groove jumps there first, as a slider should.
 import { createElement, memo, useEffect, useLayoutEffect, useRef, type ComponentType, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { keyStep } from './Controls';
+import { captureDrag } from '../lib/dragLock';
 
 /** Wraps a control so a parent's re-render skips it unless what it shows changed (15 Dec 2026: seven dials turning at
  *  once in one ControlGrid re-rendered every sibling on every move). Its function props (onChange, onClick, ...) go
@@ -142,7 +143,7 @@ function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onCh
   };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (disabled || e.button !== 0) return;
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
+    captureDrag(e);
     e.currentTarget.dataset.dragging = 'true';
     const { at, size } = along(e);
     // Shift: take over from where it is, finer; otherwise jump to the press, then follow it.

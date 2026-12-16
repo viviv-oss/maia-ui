@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { useEffectLayer } from './Effects';
 import { CheckIcon, PlusIcon } from './Icons';
+import { captureDrag } from '../lib/dragLock';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const snapTo = (v: number, step: number, min: number) => {
@@ -239,7 +240,7 @@ export function RangeSlider({ label, min, max, step = 1, value, onChange, onComm
     const [lo, hi] = live.current;
     const dLo = Math.abs(at - lo), dHi = Math.abs(at - hi);
     const thumb: 0 | 1 = target ? (Number(target.dataset.thumb) as 0 | 1) : dLo < dHi ? 0 : dLo > dHi ? 1 : at < lo ? 0 : 1;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    captureDrag(e);
     track.current?.querySelector<HTMLElement>(`[data-thumb="${thumb}"]`)?.focus();
     if (!target) set(thumb, at);
     drag.current = { thumb, x: e.clientX, v: live.current[thumb] };

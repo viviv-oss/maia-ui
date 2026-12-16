@@ -4,6 +4,7 @@
 // built here for beleb's plugin; ResizeGrip (one edge of a panel, one size) is its sibling. It resizes nothing
 // itself: it reports the width and height asked for, and the app passes that on (to its host, a dialog).
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 export interface WindowSize { width: number; height: number }
 
@@ -52,7 +53,7 @@ export function WindowGrip({ width, height, min, max, onResize, onResizeEnd, def
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     const start = { width, height };
     drag.current = { x: e.screenX, y: e.screenY, start, last: start, frame: 0 };
   };

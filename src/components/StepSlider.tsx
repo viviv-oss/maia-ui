@@ -7,6 +7,7 @@
 // about seven ordered levels; Segmented suits unordered choices and Slider continuous numbers.
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Option } from './Controls';
+import { captureDrag } from '../lib/dragLock';
 
 /** Index of the stop whose value is `value`; the first stop when it matches none. */
 export function stepSliderIndex(steps: ReadonlyArray<{ value: string }>, value: string): number {
@@ -99,7 +100,7 @@ export function StepSlider<T extends string>({ label, steps, value, onChange, sh
     if (disabled || e.button !== 0) return;
     e.preventDefault();
     dragging.current = true;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     root.current?.focus();
     go(at(e.clientX));
   };

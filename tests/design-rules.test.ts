@@ -222,3 +222,85 @@ describe('SectionHeading in a narrow card', () => {
     expect(rule('.section-heading h3')).toContain('flex: 0 1 auto');
   });
 });
+
+/* ---- (c) no text selection while dragging ----------------------------------------------------------------------- */
+// 16 Dec 2026, the owner: "while I'm moving the dial, I shouldn't be able to select text and a label ... unless they're
+// like actual input controls". Every drag goes through the shared lock (src/lib/dragLock.ts), control chrome never
+// selects, and typed values stay selectable so they can be copied.
+
+const srcDir = join(import.meta.dir, '..', 'src');
+const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+  d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]);
+const sources = walk(srcDir).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
+const rel = (f: string) => f.slice(srcDir.length + 1);
+
+/** Files that listen to the pointer only to follow it (hover light, menus that track the pointer), never to drag. */
+const HOVER_ONLY: Record<string, string> = {
+  'components/Tilt.tsx': 'tilts toward the pointer; nothing is dragged',
+  'components/HoloFoil.tsx': 'the foil follows the pointer; nothing is dragged',
+  'components/Overlays.tsx': 'menus highlight the row under the pointer',
+  'components/SearchDeck.tsx': 'the list highlights the row under the pointer',
+  'components/IconSelect.tsx': 'the list highlights the option under the pointer',
+  'components/Dock.tsx': 'reveals edges when the pointer comes near',
+};
+
+describe('design rule (c): no text selection while dragging', () => {
+  test('no control takes pointer capture itself: captureDrag (or useDrag) does it, with the selection lock', () => {
+    const bad = sources.filter((f) => !f.endsWith('lib/dragLock.ts') && /\.setPointerCapture\b/.test(readFileSync(f, 'utf8'))).map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  test('every control that follows a pressed pointer uses the drag lock', () => {
+    const bad = sources.filter((f) => {
+      if (HOVER_ONLY[rel(f)] || f.endsWith('lib/dragLock.ts')) return false;
+      const s = readFileSync(f, 'utf8');
+      const presses = /onPointerDown|'pointerdown'/.test(s);
+      const follows = /onPointerMove|'pointermove'/.test(s);
+      return presses && follows && !/\bcaptureDrag\(|\buseDrag\(/.test(s);
+    }).map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  test('every hover-only exception still exists and still follows the pointer', () => {
+    for (const f of Object.keys(HOVER_ONLY)) expect(/onPointerMove|'pointermove'/.test(readFileSync(join(srcDir, f), 'utf8'))).toBe(true);
+  });
+
+  const touch = read('touch.css');
+  test('while a drag is live, nothing on the page selects (the root attribute wins over every rule)', () => {
+    const lock = rulesOf('touch.css').find((r) => r.selector.includes(':root[data-maia-dragging] *'));
+    expect(lock).toBeDefined();
+    expect(lock!.body).toMatch(/(^|;)\s*user-select:\s*none\s*!important/);
+    expect(lock!.body).toMatch(/-webkit-user-select:\s*none\s*!important/);
+  });
+
+  test('control chrome (labels, readouts, values, units, ticks, legends) never selects', () => {
+    for (const s of ['[role="slider"] *', '[class*="-label"]', '[class*="-readout"]', '[class*="-value"]', '[class*="-unit"]', '[class*="-tick"]', '[class*="-legend"]', 'legend', 'label']) {
+      expect(touch).toContain(s);
+    }
+  });
+
+  test('typed values stay selectable, and that rule comes after the chrome rules so it wins', () => {
+    const rules = rulesOf('touch.css');
+    const inputs = rules.findIndex((r) => r.selector.includes('input[type="number"]') && /user-select:\s*text/.test(r.body));
+    expect(inputs).toBeGreaterThan(-1);
+    for (const s of ['textarea', 'input[type="text"]', '[contenteditable="true"]', '.selectable']) expect(rules[inputs]!.selector).toContain(s);
+    const chrome = rules.findIndex((r) => r.selector.includes('[class*="-label"]'));
+    expect(chrome).toBeGreaterThan(-1);
+    expect(chrome).toBeLessThan(inputs);
+  });
+
+  test('no stylesheet turns selection back on for a label, readout, value, unit, tick or legend', () => {
+    const CHROME = /(-label|-readout|-value|-unit|-tick|-legend)\b|\blegend\b|\[role="slider"\]/;
+    const css = walk(srcDir).filter((f) => f.endsWith('.css'));
+    const bad: string[] = [];
+    for (const f of css) {
+      const text = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const sel = m[1]!.trim();
+        if (!/user-select:\s*(text|auto|all)/.test(m[2]!)) continue;
+        if (sel.split(',').some((part) => CHROME.test(part) && !/\b(input|textarea)\b|contenteditable|\.selectable/.test(part))) bad.push(`${rel(f)}: ${sel.slice(0, 80)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

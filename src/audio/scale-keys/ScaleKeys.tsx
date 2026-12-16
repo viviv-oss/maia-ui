@@ -3,6 +3,7 @@
 // once a key has focus, Enter or Space. Lights the keys the app says are held (MIDI or computer keys, owned by the
 // app), tints the scale, rings the tonic and dots the tones of a chord. Brand-neutral: colours are --sk-* variables.
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { captureDrag } from '../../lib/dragLock';
 
 export interface ScaleKey {
   pitch: number;
@@ -78,7 +79,7 @@ export function ScaleKeys({ low, high, held, scale = [], tonic = null, chord = [
     const n = noteAt(e);
     if (n === null) return;
     e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    captureDrag(e);
     pointers.current.set(e.pointerId, n);
     onDown?.(n, e.pressure > 0 && e.pointerType === 'pen' ? e.pressure : 0.8);
   };

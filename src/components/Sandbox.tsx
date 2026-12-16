@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { Captioned, IconButton, PillButton } from './Buttons';
 import { Segmented } from './Controls';
 import { CopyIcon, LockIcon, RedoIcon, RestoreIcon, ShuffleIcon, UndoIcon, UnlockIcon } from './Icons';
+import { captureDrag } from '../lib/dragLock';
 
 // ---------- history ----------
 
@@ -117,7 +118,7 @@ export function DragOutGrip({ label, onOut, within }: DragOutGripProps) {
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not an active pointer */ }
+    captureDrag(e);
     start.current = { x: e.clientX, y: e.clientY };
   };
   const move = (e: PointerEvent<HTMLButtonElement>) => { if (start.current) setGhost({ x: e.clientX, y: e.clientY }); };

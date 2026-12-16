@@ -2,6 +2,7 @@
 // side or stacked, with a divider you drag or move from the keyboard. The app owns the ratio (save it where it likes);
 // the panes are named regions you can move focus into. Brand-neutral.
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { captureDrag } from '../lib/dragLock';
 
 export type SplitOrientation = 'row' | 'column';
 
@@ -65,7 +66,7 @@ export function SplitPane({ label, orientation, ratio, onRatio, first, second, f
       <div className="split-pane-divider" role="separator" tabIndex={0} aria-label={`Resize ${firstLabel} and ${secondLabel}`}
         aria-orientation={orientation === 'row' ? 'vertical' : 'horizontal'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r * 100)}
         onKeyDown={key} onDoubleClick={() => onRatio(0.5)}
-        onPointerDown={(e) => { if (e.button !== 0) return; drag.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); }}
+        onPointerDown={(e) => { if (e.button !== 0) return; drag.current = true; captureDrag(e); }}
         onPointerMove={(e) => { if (drag.current) onRatio(at(e)); }}
         onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
         <span aria-hidden="true" />

@@ -1,7 +1,7 @@
 // maia-ui gallery card for ResponseGraph, moved here from gallery/kit.tsx (15 Dec 2026, docs/PARADIGM.md): a control's
 // stories sit in its folder. main.tsx lists it in SECTIONS.
 import { useMemo, useState, type CSSProperties } from 'react';
-import { Toggle, ResponseGraph, GlassCard, SectionHeading, Popover, InlineNumber, formatHz, type GraphAnchor } from '../../index';
+import { VIVIV_HUES, Toggle, ResponseGraph, GlassCard, SectionHeading, Popover, InlineNumber, formatHz, type GraphAnchor } from '../../index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -23,6 +23,7 @@ export function ResponseGraphSection() {
   const [sel, setSel] = useState<string | number | null>(2);
   const [perf, setPerf] = useState(false);
   const [pop, setPop] = useState(true);
+  const [holo, setHolo] = useState(true);
   const [anchor, setAnchor] = useState<GraphAnchor | null>(null);
   const canvasRef = useMemo(() => ({ current: anchor?.element ?? null }), [anchor]);
   const band = nodes.find((n) => n.id === sel);
@@ -33,7 +34,7 @@ export function ResponseGraphSection() {
   return (
     <GlassCard variant="panel" style={CARD}>
       <SectionHeading title="ResponseGraph" meta="EQ editor: drag, scroll for width, double-click to add, Alt-click off; Tab, arrows, [ ], Delete; a live shaded range" />
-      <ResponseGraph label="Example EQ" freqs={RG_FREQS} height={240} performance={perf} selected={sel} onSelect={setSel}
+      <ResponseGraph label="Example EQ" freqs={RG_FREQS} height={240} performance={perf} sheen={holo ? { stops: VIVIV_HUES, core: '#d8fbff' } : undefined} selected={sel} onSelect={setSel}
         nodes={nodes.map((n) => ({ id: n.id, freq: n.freq, gain: n.gain, q: n.q, tag: String(n.id), label: `Band ${n.id}`, off: !n.on, color: `var(--track-${n.id})` }))}
         curves={[...per.map((db, i) => ({ db, dim: true, color: `var(--track-${nodes[i]!.id})` })), { db: total, main: true }]}
         live={() => {
@@ -61,6 +62,7 @@ export function ResponseGraphSection() {
         ) : null}
       </Popover>
       <div style={{ ...ROW, marginTop: 10 }}>
+        <Toggle label="Holo sheen (ozo's look)" checked={holo} onChange={setHolo} />
         <Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} />
         <Toggle label="Band popover (InlineNumber, anchored Popover)" checked={pop} onChange={setPop} />
       </div>

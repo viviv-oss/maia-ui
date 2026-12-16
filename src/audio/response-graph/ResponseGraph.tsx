@@ -14,6 +14,10 @@
 // decides when live data flows.
 // Performance mode (prop, or <html data-performance="on">) draws at 8 fps with no glow or fills, plain lines and
 // plain numbers. Reduce Motion keeps the drawing but drops the glow. Dark-first; colours from tokens or --rg-*.
+// Band regions and split handles (16 Dec 2026, for ozo's lowol): `regions` colour the spans between crossover points,
+// a node with `split` is a crossover handle (a full-height guide that moves only sideways, grabbed anywhere along it),
+// and `follows` marks one that rides a moving value (the live `at` positions it each frame, e.g. a split following the
+// played note).
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 /* ----------------------------------------------------------------------------------------------------------------
@@ -61,13 +65,29 @@ export function freqGrid(minHz: number, maxHz: number): { hz: number; major: boo
 }
 
 /** The nearest node within `radius` px of a point, or null. */
-export function hitNode(nodes: readonly Pick<GraphNode, 'id' | 'freq' | 'gain'>[], x: number, y: number, s: GraphScale, radius = 12): GraphNode['id'] | null {
+export function hitNode(nodes: readonly (Pick<GraphNode, 'id' | 'freq' | 'gain'> & { split?: boolean })[], x: number, y: number, s: GraphScale, radius = 12): GraphNode['id'] | null {
   let best: GraphNode['id'] | null = null, bd = radius * radius;
   for (const n of nodes) {
-    const dx = freqToX(n.freq, s) - x, dy = dbToY(n.gain, s) - y, d = dx * dx + dy * dy;
+    const dx = freqToX(n.freq, s) - x, dy = dbToY(n.gain, s) - y;
+    let d = dx * dx + dy * dy;
+    // A split handle is grabbed anywhere along its guide line (a little behind a direct hit on a round handle).
+    if (n.split && Math.abs(dx) <= 6) d = Math.min(d, dx * dx + 9);
     if (d <= bd) { bd = d; best = n.id; }
   }
   return best;
+}
+
+/** The nodes where they are drawn this frame: a node with a live position (`GraphLive.at`, by id) sits there. Pure. */
+export function placeNodes<N extends Pick<GraphNode, 'id' | 'freq'>>(nodes: readonly N[], at: Readonly<Record<string, number>> | null | undefined): N[] {
+  if (!at) return nodes as N[];
+  return nodes.map((n) => { const f = at[String(n.id)]; return f !== undefined && Number.isFinite(f) ? { ...n, freq: f } : n; });
+}
+
+/** The spans a set of splits cuts minHz..maxHz into, low to high (n splits make n + 1 regions). Pure: for `regions`. */
+export function splitRegions(splits: readonly number[], minHz = 20, maxHz = 20000): { lo: number; hi: number }[] {
+  const xs = [...splits].filter((f) => Number.isFinite(f)).sort((a, b) => a - b);
+  const edges = [minHz, ...xs.map((f) => Math.min(maxHz, Math.max(minHz, f))), maxHz];
+  return edges.slice(0, -1).map((lo, i) => ({ lo, hi: edges[i + 1]! }));
 }
 
 /** Spoken summary of a node for screen readers. */
@@ -85,6 +105,7 @@ export interface GraphAnchor {
 }
 
 export function describeNode(n: GraphNode): string {
+  if (n.split) return `${n.label ?? `Split ${n.id}`}: ${formatHz(n.freq)}${n.follows ? ', following' : ''}${n.off ? ', off' : ''}`;
   return `${n.label ?? `Node ${n.id}`}: ${formatHz(n.freq)}, ${formatDb(n.gain)}${n.q !== undefined ? `, Q ${n.q.toFixed(2)}` : ''}${n.off ? ', off' : ''}${n.dynamic ? `, moving ${formatDb(n.dynamic)}` : ''}`;
 }
 
@@ -108,7 +129,16 @@ export interface GraphNode {
   dynamic?: number;
   /** Handles that can't move up or down (cuts, notches). */
   fixedGain?: boolean;
+  /** A crossover split: drawn as a full-height guide with the handle on it, grabbed anywhere along the guide, moving
+   *  only sideways (as `fixedGain`). */
+  split?: boolean;
+  /** The split rides a moving value (a note's fundamental): its guide is dashed and its handle ringed. Give its live
+   *  place each frame in `GraphLive.at`; a drag still reports through `onMove`, and the app decides what it sets. */
+  follows?: boolean;
 }
+
+/** A coloured span between splits (a band of a crossover): a faint wash in its colour and a label at the top. */
+export interface GraphRegion { lo: number; hi: number; color?: string; label?: string }
 
 export interface GraphCurve { db: ArrayLike<number>; color?: string; width?: number; /** The main curve: glows and fills. */ main?: boolean; dim?: boolean }
 export interface GraphShade { lo: ArrayLike<number>; hi: ArrayLike<number>; color?: string }
@@ -116,7 +146,14 @@ export interface GraphSpectrum { freqs: ArrayLike<number>; db: ArrayLike<number>
 export interface GraphMark { lo: number; hi: number; label?: string; color?: string }
 
 /** Fast-changing data, polled each frame. */
-export interface GraphLive { spectra?: readonly GraphSpectrum[]; shades?: readonly GraphShade[]; curves?: readonly GraphCurve[]; marks?: readonly GraphMark[]; dynamic?: Readonly<Record<string, number>> }
+export interface GraphLive {
+  spectra?: readonly GraphSpectrum[]; shades?: readonly GraphShade[]; curves?: readonly GraphCurve[]; marks?: readonly GraphMark[];
+  dynamic?: Readonly<Record<string, number>>;
+  /** Band regions that move (they replace `regions` while given). */
+  regions?: readonly GraphRegion[];
+  /** Live frequencies by node id: the handle is drawn, hit and dragged from there (a split that follows a note). */
+  at?: Readonly<Record<string, number>>;
+}
 
 export interface ResponseGraphProps {
   label: string;
@@ -126,6 +163,8 @@ export interface ResponseGraphProps {
   curves?: readonly GraphCurve[];
   shades?: readonly GraphShade[];
   marks?: readonly GraphMark[];
+  /** Band regions: coloured spans between crossover splits (see `splitRegions`). */
+  regions?: readonly GraphRegion[];
   selected?: GraphNode['id'] | null;
   /** Polled each frame for spectra, moving shades and dynamic offsets. */
   live?: () => GraphLive | null;
@@ -240,6 +279,9 @@ export function ResponseGraph(props: ResponseGraphProps) {
   const [said, setSaid] = useState('');
   const drag = useRef<{ id: GraphNode['id']; x: number; y: number; freq: number; gain: number } | null>(null);
   const redraw = useRef<() => void>(() => {});
+  // The live node positions as last drawn, so a pointer finds a moving handle where it is seen.
+  const liveAt = useRef<Readonly<Record<string, number>> | null>(null);
+  const shown = () => placeNodes(ref.current.nodes, liveAt.current);
 
   // The renderer: draws from `ref.current` and the live callback.
   useEffect(() => {
@@ -269,7 +311,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
         if (!dirty && !wantsLive) return false;
         if (!dirty && now - last < 1000 / fps) return true;
         last = now; dirty = false;
-        draw(g, p, w, h, dpr, pal, perf, pageEnv.reduceMotion, focusRef.current);
+        liveAt.current = draw(g, p, w, h, dpr, pal, perf, pageEnv.reduceMotion, focusRef.current);
         return wantsLive;
       },
     };
@@ -292,7 +334,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
     tell({
       element: c,
       box: () => {
-        const p = ref.current, n = p.nodes.find((q) => q.id === chosen), r = c.getBoundingClientRect();
+        const p = ref.current, n = placeNodes(p.nodes, liveAt.current).find((q) => q.id === chosen), r = c.getBoundingClientRect();
         if (!n || !r.width) return null;
         return nodeBox(n, r, { width: r.width, height: r.height, minHz: p.minHz ?? 20, maxHz: p.maxHz ?? 20000, range: p.range ?? 18 });
       },
@@ -308,12 +350,12 @@ export function ResponseGraph(props: ResponseGraphProps) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0) return;  // right-click is the context menu's, not a drag
-    const s = scale(), { x, y } = at(e), id = hitNode(props.nodes, x, y, s);
+    const s = scale(), { x, y } = at(e), id = hitNode(shown(), x, y, s);
     canvas.current?.focus();
     if (id === null) { select(null); return; }
     if (e.altKey) { props.onToggle?.(id); return; }
     select(id);
-    const n = props.nodes.find((q) => q.id === id)!;
+    const n = shown().find((q) => q.id === id)!;
     drag.current = { id, x, y, freq: n.freq, gain: n.gain };
     canvas.current?.setPointerCapture(e.pointerId);
     props.onGesture?.('start');
@@ -324,8 +366,9 @@ export function ResponseGraph(props: ResponseGraphProps) {
     const s = scale(), { x, y } = at(e), k = e.shiftKey ? 0.2 : 1;
     const nx = freqToX(d.freq, s) + (x - d.x) * k, ny = dbToY(d.gain, s) + (y - d.y) * k;
     const n = props.nodes.find((q) => q.id === d.id);
-    props.onMove?.(d.id, xToFreq(nx, s), n?.fixedGain ? n.gain : yToDb(ny, s));
-    if (e.shiftKey) { d.x = x; d.y = y; d.freq = xToFreq(nx, s); d.gain = n?.fixedGain ? d.gain : yToDb(ny, s); }
+    const flat = n?.fixedGain || n?.split;
+    props.onMove?.(d.id, xToFreq(nx, s), flat ? n!.gain : yToDb(ny, s));
+    if (e.shiftKey) { d.x = x; d.y = y; d.freq = xToFreq(nx, s); d.gain = flat ? d.gain : yToDb(ny, s); }
   };
   const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drag.current) return;
@@ -334,16 +377,16 @@ export function ResponseGraph(props: ResponseGraphProps) {
     props.onGesture?.('end');
   };
   const onDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const s = scale(), { x, y } = at(e), id = hitNode(props.nodes, x, y, s);
-    if (id !== null) { const n = props.nodes.find((q) => q.id === id)!; if (!n.fixedGain) props.onMove?.(id, n.freq, 0); return; }
+    const s = scale(), { x, y } = at(e), id = hitNode(shown(), x, y, s);
+    if (id !== null) { const n = props.nodes.find((q) => q.id === id)!; if (!n.fixedGain && !n.split) props.onMove?.(id, n.freq, 0); return; }
     props.onAdd?.(xToFreq(x, s), yToDb(y, s));
   };
   const onContextMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!props.onContextMenu) return;
     e.preventDefault();
-    const s = scale(), { x, y } = at(e), id = hitNode(props.nodes, x, y, s);
+    const s = scale(), { x, y } = at(e), id = hitNode(shown(), x, y, s);
     if (id !== null) select(id);
-    const n = id === null ? null : props.nodes.find((q) => q.id === id)!;
+    const n = id === null ? null : shown().find((q) => q.id === id)!;
     props.onContextMenu({ id, freq: n ? n.freq : xToFreq(x, s), gain: n ? n.gain : yToDb(y, s), x: e.clientX, y: e.clientY });
   };
   // Wheel needs a non-passive listener to stop the page scrolling while it changes a node's width.
@@ -354,7 +397,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
       const p = ref.current;
       const r = c.getBoundingClientRect();
       const s: GraphScale = { width: r.width, height: r.height, minHz: p.minHz ?? 20, maxHz: p.maxHz ?? 20000, range: p.range ?? 18 };
-      const id = hitNode(p.nodes, e.clientX - r.left, e.clientY - r.top, s, 28) ?? p.selected ?? focusRef.current;
+      const id = hitNode(placeNodes(p.nodes, liveAt.current), e.clientX - r.left, e.clientY - r.top, s, 28) ?? p.selected ?? focusRef.current;
       if (id === null || id === undefined || !p.onQ) return;
       e.preventDefault();
       p.onQ(id, 2 ** (-e.deltaY / (e.shiftKey ? 2400 : 600)));
@@ -364,7 +407,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
   }, []);
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLCanvasElement>) => {
-    const nodes = props.nodes, cur = props.selected ?? focusId;
+    const nodes = shown(), cur = props.selected ?? focusId;
     const i = nodes.findIndex((n) => n.id === cur);
     if (e.key === 'Tab' && nodes.length) {
       const j = e.shiftKey ? i - 1 : i + 1;
@@ -385,8 +428,8 @@ export function ResponseGraph(props: ResponseGraphProps) {
     switch (e.key) {
       case 'ArrowLeft': props.onMove?.(n.id, Math.max(props.minHz ?? 20, n.freq / step.hz), n.gain); break;
       case 'ArrowRight': props.onMove?.(n.id, Math.min(props.maxHz ?? 20000, n.freq * step.hz), n.gain); break;
-      case 'ArrowUp': if (!n.fixedGain) props.onMove?.(n.id, n.freq, Math.min(r, n.gain + step.db)); break;
-      case 'ArrowDown': if (!n.fixedGain) props.onMove?.(n.id, n.freq, Math.max(-r, n.gain - step.db)); break;
+      case 'ArrowUp': if (!n.fixedGain && !n.split) props.onMove?.(n.id, n.freq, Math.min(r, n.gain + step.db)); break;
+      case 'ArrowDown': if (!n.fixedGain && !n.split) props.onMove?.(n.id, n.freq, Math.max(-r, n.gain - step.db)); break;
       case '[': props.onQ?.(n.id, fine ? 0.97 : 0.85); break;
       case ']': props.onQ?.(n.id, fine ? 1.03 : 1 / 0.85); break;
       case 'Delete': case 'Backspace': props.onRemove?.(n.id); select(null); break;
@@ -447,7 +490,7 @@ function drawFloor(g: CanvasRenderingContext2D, w: number, h: number, colour: st
   g.restore();
 }
 
-function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: number, dpr: number, pal: Palette, perf: boolean, reduceMotion: boolean, focus: GraphNode['id'] | null | undefined): void {
+function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: number, dpr: number, pal: Palette, perf: boolean, reduceMotion: boolean, focus: GraphNode['id'] | null | undefined): Readonly<Record<string, number>> | null {
   const s: GraphScale = { width: w, height: h, minHz: p.minHz ?? 20, maxHz: p.maxHz ?? 20000, range: p.range ?? 18 };
   const live = p.live?.() ?? null;
   const [spLo, spHi] = p.spectrumRange ?? [-96, 0];
@@ -476,7 +519,25 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
     if (d !== -s.range && d % (stepDb * 2) === 0) { g.fillStyle = pal.text; g.fillText(`${d > 0 ? '+' : ''}${d}`, 3, y - 3); }
   }
 
-  // Spectra (behind everything).
+  // Band regions (behind the spectra): a wash in each band's colour, fading down, and its label at the top.
+  for (const r of live?.regions ?? p.regions ?? []) {
+    const x0 = freqToX(Math.max(s.minHz, r.lo), s), x1 = freqToX(Math.min(s.maxHz, r.hi), s);
+    if (!(x1 > x0)) continue;
+    const col = pal.resolve(r.color ?? pal.accent);
+    if (perf) { g.fillStyle = col; g.globalAlpha = 0.05; g.fillRect(x0, 0, x1 - x0, h); }
+    else {
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, col); grad.addColorStop(1, 'transparent');
+      g.fillStyle = grad; g.globalAlpha = 0.1; g.fillRect(x0, 0, x1 - x0, h);
+    }
+    g.globalAlpha = 1;
+    if (r.label && x1 - x0 > 28) {
+      g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0 - 4, h); g.clip();
+      g.fillStyle = col; g.fillText(r.label, x0 + 6, 14); g.restore();
+    }
+  }
+
+  // Spectra (behind everything else).
   for (const sp of live?.spectra ?? []) {
     g.beginPath(); path(g, sp.freqs, sp.db, s, ySp);
     if (sp.fill && !perf) {
@@ -525,9 +586,19 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
     }
   }
 
-  // Nodes.
+  // Nodes (where they are this frame: a following split rides its live place).
   const dyn = live?.dynamic ?? {};
-  for (const n of p.nodes) {
+  const placed = placeNodes(p.nodes, live?.at);
+  // Split guides first, under every handle.
+  for (const n of placed) {
+    if (!n.split) continue;
+    const x = Math.round(freqToX(n.freq, s)) + 0.5, col = pal.resolve(n.color ?? pal.accent);
+    g.strokeStyle = col; g.globalAlpha = n.off ? 0.3 : 0.55; g.lineWidth = n.id === focus ? 1.5 : 1;
+    if (n.follows) g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    g.setLineDash([]); g.globalAlpha = 1; g.lineWidth = 1;
+  }
+  for (const n of placed) {
     const x = freqToX(n.freq, s), y = yDb(n.gain), col = pal.resolve(n.color ?? pal.accent);
     const moving = dyn[String(n.id)] ?? n.dynamic ?? 0;
     if (Math.abs(moving) > 0.05) {
@@ -544,14 +615,16 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
       if (!perf && !reduceMotion && n.id === focus) { g.shadowColor = col; g.shadowBlur = 12; }
       g.fill(); g.shadowBlur = 0;
     }
+    if (n.follows && n.id !== focus) { g.beginPath(); g.arc(x, y, 11.5, 0, Math.PI * 2); g.strokeStyle = col; g.globalAlpha = 0.6; g.lineWidth = 1.25; g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
     if (n.id === focus) { g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.strokeStyle = pal.focus; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
     if (n.tag) { g.fillStyle = n.off ? col : '#0b0d12'; g.font = 'bold 9px ui-sans-serif, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n.tag, x, y + 0.5); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; g.font = '10px ui-sans-serif, system-ui, sans-serif'; }
   }
   // Plain numbers for the focused node in Performance mode (and always on keyboard focus).
-  const f = p.nodes.find((n) => n.id === focus);
+  const f = placed.find((n) => n.id === focus);
   if (f) {
-    const text = `${formatHz(f.freq)}  ${formatDb(f.gain)}${f.q !== undefined ? `  Q ${f.q.toFixed(2)}` : ''}`;
+    const text = f.split ? formatHz(f.freq) : `${formatHz(f.freq)}  ${formatDb(f.gain)}${f.q !== undefined ? `  Q ${f.q.toFixed(2)}` : ''}`;
     const x = Math.min(w - g.measureText(text).width - 8, Math.max(4, freqToX(f.freq, s) + 14)), y = Math.max(14, yDb(f.gain) - 14);
     g.fillStyle = perf ? pal.dim : pal.accent; g.fillText(text, x, y);
   }
+  return live?.at ?? null;
 }

@@ -83,3 +83,25 @@ spectrum sweep the stops left to right with a glow and a pale core, the input sp
 perspective floor sits under the grid. Leave it out for the plain accent look. Performance mode keeps the colours and
 drops the glow, fills and floor; Reduce Motion drops the glow. The grid, labels and handles are the same either way, so
 it never costs readability. Added 15 Dec 2026 for beleb.
+
+## Band regions and split handles (a crossover)
+
+Added 16 Dec 2026 for ozo's lowol, a split bass processor. The gallery card **ResponseGraph: band regions** shows it.
+
+- `regions`: `{ lo, hi, color?, label? }` spans, each a faint wash in its colour fading down the graph, with its label
+  at the top. `splitRegions(splits, minHz, maxHz)` cuts the range at a list of splits (n splits make n + 1 spans).
+  `live().regions`, when given, replaces them for that frame, so the bands move with a moving split.
+- **Split handles:** a node with `split: true` is a crossover point: a full-height guide in its colour with the
+  handle on it. It moves only sideways (drag, Left and Right; Up, Down and double-click do nothing) and is grabbed
+  anywhere along its guide. It is spoken by its frequency ("Split 2: 900 Hz").
+- **A split that follows:** add `follows: true` and give its place each frame in `live().at` (`{ [id]: hz }`), e.g. a
+  split riding the played note's fundamental. Its guide is dashed and its handle ringed; it is drawn, hit, dragged and
+  anchored where it is seen. A drag still reports through `onMove(id, freq)`, and the app decides what that sets (lowol
+  sets how far above the note the split sits). `placeNodes(nodes, at)` gives the nodes where they are drawn.
+
+```tsx
+<ResponseGraph label="Crossover" freqs={FREQS} height="100%"
+  nodes={[{ id: 'x0', freq: rest, gain: 0, split: true, follows: true, tag: 'F' }, { id: 'x1', freq: 900, gain: 0, split: true, tag: 'X' }]}
+  live={() => { const s1 = note.current.split; return { at: { x0: s1 }, regions: splitRegions([s1, 900]).map((r, k) => ({ ...r, color: vivivHue(k) })) }; }}
+  onMove={(id, freq) => (id === 'x0' ? setAbove(freq / note.current.hz) : setSplit2(freq))} />
+```

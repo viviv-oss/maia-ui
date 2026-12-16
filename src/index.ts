@@ -21,6 +21,7 @@ export * from './audio/harmonics-editor/HarmonicsEditor';
 export * from './audio/grain-scope/GrainScope';
 export * from './audio/sample-wave/SampleWave';
 export * from './audio/drum-visuals/DrumVisuals';
+export * from './audio/transfer-curve/TransferCurve';
 export * from './components/Forms';
 export * from './components/Overlays';
 export * from './components/Effects';

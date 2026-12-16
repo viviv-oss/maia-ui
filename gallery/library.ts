@@ -51,7 +51,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   MediaSection: 'media', CaptionSection: 'media', AudioDropSection: 'media', PlayOrbSection: 'media', LiveInputSection: 'media',
   SignalSection: 'media', CaptureSection: 'media', SoundLocatorSection: 'media', TransportSection: 'media',
   MiniTransportSection: 'media', TransportButtonSection: 'media', LevelMeterSection: 'media', SpectrumBarsSection: 'media',
-  OutputScopeSection: 'media', ClipViewSection: 'media', ResponseGraphSection: 'media',
+  OutputScopeSection: 'media', ClipViewSection: 'media', ResponseGraphSection: 'media', ResponseGraphRegionsSection: 'media',
 
   StepPadsSection: 'music', TrackerSection: 'music', RoutingSection: 'music', PianoRollSection: 'music', ScaleKeysSection: 'music',
   PadsSection: 'music', ChordReadoutSection: 'music', LoopRingSection: 'music', ModSection: 'music', SessionSection: 'music',
@@ -66,7 +66,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
 
   ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data', DiffViewSection: 'data',
 
-  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo', DrumVisualsSection: 'ozo',
+  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo', DrumVisualsSection: 'ozo', TransferCurveSection: 'ozo',
 
   ExperimentalSection: 'experimental', SandboxSection: 'experimental',
 };
@@ -79,7 +79,7 @@ export const FILTERS = [
 ] as const;
 export type FilterId = (typeof FILTERS)[number]['id'];
 const GRAPH_CARDS: ReadonlySet<string> = new Set([
-  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'TransferCurveSection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
   'BarDrawSection', 'HoloScopeSection', 'WavetableViewSection', 'HarmonicsEditorSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection',
 ]);
 /** The cards a filter keeps. */
@@ -101,7 +101,7 @@ export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
-  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
   'FormsSection', 'SharedPiecesSection', 'QrSection',
 ]);
 

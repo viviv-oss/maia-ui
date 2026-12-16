@@ -34,7 +34,8 @@ import { OrbitViewSection } from '../src/audio/orbit-view/orbit-view.stories';
 import { ClipViewSection } from '../src/audio/clip-view/clip-view.stories';
 import { OutputScopeSection } from '../src/audio/output-scope/output-scope.stories';
 import { SpectrumBarsSection } from '../src/audio/spectrum-bars/spectrum-bars.stories';
-import { ResponseGraphSection } from '../src/audio/response-graph/response-graph.stories';
+import { ResponseGraphSection, ResponseGraphRegionsSection } from '../src/audio/response-graph/response-graph.stories';
+import { TransferCurveSection } from '../src/audio/transfer-curve/transfer-curve.stories';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
 import { DockSection } from './dock';
@@ -493,6 +494,8 @@ const SECTIONS = ([
   ['OutputScopeSection', OutputScopeSection],
   ['ClipViewSection', ClipViewSection],
   ['ResponseGraphSection', ResponseGraphSection],
+  ['ResponseGraphRegionsSection', ResponseGraphRegionsSection],
+  ['TransferCurveSection', TransferCurveSection],
   ['OrbitViewSection', OrbitViewSection],
   ['OrbitFieldSection', OrbitFieldSection],
   ['DiffViewSection', DiffViewSection],

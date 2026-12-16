@@ -1,7 +1,7 @@
 // maia-ui gallery card for ResponseGraph, moved here from gallery/kit.tsx (15 Dec 2026, docs/PARADIGM.md): a control's
 // stories sit in its folder. main.tsx lists it in SECTIONS.
-import { useMemo, useState, type CSSProperties } from 'react';
-import { VIVIV_HUES, Toggle, ResponseGraph, GlassCard, SectionHeading, Popover, InlineNumber, formatHz, type GraphAnchor } from '../../index';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { VIVIV_HUES, Toggle, ResponseGraph, GlassCard, SectionHeading, Popover, InlineNumber, Segmented, formatHz, splitRegions, vivivHue, type GraphAnchor, type GraphNode } from '../../index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -65,6 +65,53 @@ export function ResponseGraphSection() {
         <Toggle label="Holo sheen (ozo's look)" checked={holo} onChange={setHolo} />
         <Toggle label="Performance mode (this card)" checked={perf} onChange={setPerf} />
         <Toggle label="Band popover (InlineNumber, anchored Popover)" checked={pop} onChange={setPop} />
+      </div>
+    </GlassCard>
+  );
+}
+
+/** A made-up bass line for the crossover card: low E up the neck and back, a note every 1.6 s. */
+const LINE = [41.2, 55, 98, 146.8, 73.4];
+const lr4 = (hz: number, fc: number, low: boolean) => { const r = (hz / fc) ** 4; return low ? 1 / (1 + r) : r / (1 + r); };
+
+/** Band regions and split handles (16 Dec 2026, for ozo's lowol): three bands between two splits, the first following
+ *  a played note (its F handle rides the note; dragging it sets how far above the note it sits). */
+export function ResponseGraphRegionsSection() {
+  const [follow, setFollow] = useState<'follow' | 'fixed'>('follow');
+  const [above, setAbove] = useState(1.6);
+  const [xs, setXs] = useState([180, 900]);
+  const [sel, setSel] = useState<GraphNode['id'] | null>(null);
+  const [holo, setHolo] = useState(true);
+  const glide = useRef({ f0: 41.2, at: performance.now() });
+  const split1 = () => {
+    const g = glide.current, now = performance.now(), target = LINE[Math.floor(now / 1600) % LINE.length]!;
+    g.f0 += (target - g.f0) * (1 - Math.exp(-(now - g.at) / 25)); g.at = now;
+    return Math.max(40, Math.min(xs[1]! / 1.5, g.f0 * above));
+  };
+  const nodes: GraphNode[] = xs.map((f, k) => ({
+    id: `x${k}`, freq: f, gain: 0, split: true, follows: k === 0 && follow === 'follow', tag: k === 0 && follow === 'follow' ? 'F' : 'X',
+    color: vivivHue(k + 1), label: k === 0 && follow === 'follow' ? `Split 1, following the note at ${above.toFixed(2)} times` : `Split ${k + 1}`,
+  }));
+  const names = ['Low', 'Mid', 'Top'];
+  return (
+    <GlassCard variant="panel" style={CARD}>
+      <SectionHeading title="ResponseGraph: band regions" meta="Coloured bands between split handles that move only sideways; the F split follows a note" />
+      <ResponseGraph label="Example crossover" freqs={RG_FREQS} height={220} nodes={nodes} selected={sel} onSelect={setSel}
+        sheen={holo ? { stops: VIVIV_HUES, core: '#d8fbff' } : undefined}
+        live={() => {
+          const live = [follow === 'follow' ? split1() : xs[0]!, xs[1]!];
+          const regions = splitRegions(live).map((r, k) => ({ ...r, color: vivivHue(k), label: names[k] }));
+          const per = regions.map((_, k) => RG_FREQS.map((hz) => 20 * Math.log10((k === 0 ? 1 : lr4(hz, live[k - 1]!, false)) * (k === 2 ? 1 : lr4(hz, live[k]!, true)) + 1e-9)));
+          return { regions, at: { x0: live[0]! }, curves: per.map((db, k) => ({ db, color: vivivHue(k), dim: true })) };
+        }}
+        onMove={(id, freq) => {
+          const k = Number(String(id).slice(1));
+          if (k === 0 && follow === 'follow') { setAbove(Math.max(1.1, Math.min(4, freq / glide.current.f0))); return; }
+          setXs((v) => v.map((f, i) => (i === k ? Math.max(i ? v[i - 1]! * 1.5 : 40, Math.min(i < v.length - 1 ? v[i + 1]! / 1.5 : 6000, freq)) : f)));
+        }} />
+      <div style={{ ...ROW, marginTop: 10 }}>
+        <Segmented label="Split 1" value={follow} onChange={setFollow} options={[{ value: 'follow', label: 'Follow the note' }, { value: 'fixed', label: 'Fixed' }]} />
+        <Toggle label="Holo sheen" checked={holo} onChange={setHolo} />
       </div>
     </GlassCard>
   );

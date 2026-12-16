@@ -76,3 +76,35 @@ describe('sheen', () => {
     expect(html).toContain('EQ');
   });
 });
+
+describe('band regions and split handles', () => {
+  test('splitRegions cuts the range into n + 1 spans, low to high, kept in range', () => {
+    expect(ui.splitRegions([900, 180])).toEqual([{ lo: 20, hi: 180 }, { lo: 180, hi: 900 }, { lo: 900, hi: 20000 }]);
+    expect(ui.splitRegions([])).toEqual([{ lo: 20, hi: 20000 }]);
+    expect(ui.splitRegions([5, Number.NaN], 20, 20000)).toEqual([{ lo: 20, hi: 20 }, { lo: 20, hi: 20000 }]);
+  });
+  test('placeNodes puts a following handle at its live place and leaves the rest', () => {
+    const nodes = [{ id: 'x0', freq: 220 }, { id: 'x1', freq: 900 }];
+    expect(ui.placeNodes(nodes, { x0: 66 })).toEqual([{ id: 'x0', freq: 66 }, { id: 'x1', freq: 900 }]);
+    expect(ui.placeNodes(nodes, null)).toBe(nodes);
+    expect(ui.placeNodes(nodes, { x1: Number.NaN })[1]!.freq).toBe(900);
+  });
+  test('a split handle is grabbed anywhere along its guide, a plain one only near its dot', () => {
+    const at = ui.freqToX(200, S);
+    expect(ui.hitNode([{ id: 's', freq: 200, gain: 0, split: true }], at + 4, 20, S)).toBe('s');
+    expect(ui.hitNode([{ id: 'n', freq: 200, gain: 0 }], at + 4, 20, S)).toBeNull();
+    expect(ui.hitNode([{ id: 's', freq: 200, gain: 0, split: true }], at + 9, 20, S)).toBeNull();
+    // A round handle hit straight on wins over a split's guide passing close by.
+    const both = [{ id: 's', freq: 200, gain: 0, split: true }, { id: 'n', freq: 202, gain: 6 }];
+    expect(ui.hitNode(both, ui.freqToX(202, S), ui.dbToY(6, S), S)).toBe('n');
+  });
+  test('a split is spoken by its frequency, and says when it follows', () => {
+    expect(ui.describeNode({ id: 'x0', freq: 66, gain: 0, split: true, follows: true, label: 'Split 1' })).toBe('Split 1: 66 Hz, following');
+    expect(ui.describeNode({ id: 'x1', freq: 900, gain: 0, split: true })).toBe('Split x1: 900 Hz');
+  });
+  test('regions and split nodes render the same accessible graph', () => {
+    const html = renderToStaticMarkup(<ui.ResponseGraph label="Crossover" freqs={[100, 1000]} regions={[{ lo: 20, hi: 220, color: '#00f0c8', label: 'Low' }]}
+      nodes={[{ id: 'x0', freq: 220, gain: 0, split: true, follows: true, tag: 'F' }]} live={() => ({ at: { x0: 70 } })} />);
+    expect(html).toContain('Crossover');
+  });
+});

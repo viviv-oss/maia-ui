@@ -1,0 +1,9 @@
+/* TransferCurve: a clipper's or waveshaper's curve with a live dot (src/audio/transfer-curve/TransferCurve.tsx). New in
+   maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). Added 16 Dec 2026 for ozo's lowol. */
+.transfer-curve {
+  display: block; flex: none; box-sizing: border-box;
+  border-radius: var(--radius-field);
+  background: var(--transfer-curve-ground, color-mix(in srgb, var(--transfer-curve-hue, var(--accent)) 6%, transparent));
+  border: 1px solid var(--transfer-curve-edge, var(--hairline-soft));
+}
+[data-performance="on"] .transfer-curve { background: var(--transfer-curve-ground-solid, var(--surface-field)); }

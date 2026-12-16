@@ -71,5 +71,17 @@ describe('RemixBar size and the bar glyphs', () => {
     expect(renderToStaticMarkup(<ui.FramesIcon size={14} />)).toContain('<svg');
     expect(renderToStaticMarkup(<ui.ShareIcon size={14} />)).toContain('<svg');
     expect(renderToStaticMarkup(<ui.KeysIcon size={14} />)).toContain('<svg');
+    expect(renderToStaticMarkup(<ui.ChevronDownIcon size={14} />)).toContain('<svg');
+  });
+});
+
+describe('Select row never outgrows its box', () => {
+  test('it wraps, and the row, label and pill may shrink', () => {
+    const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/extras.css'), 'utf8') as string;
+    const block = (sel: string) => (new RegExp(`\\n${sel.replace(/[.>]/g, (c) => '\\' + c)} \\{([^}]*)\\}`).exec(css) ?? [])[1] ?? '';
+    expect(block('.select-row')).toContain('flex-wrap: wrap;');
+    expect(block('.select-row')).toContain('min-width: 0;');
+    expect(block('.select-wrap')).toContain('min-width: 0;');
+    expect(block('.select-wrap')).toContain('max-width: 100%;');
   });
 });

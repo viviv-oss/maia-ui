@@ -63,6 +63,15 @@ export function ChevronUpIcon(props: IconProps) {
   );
 }
 
+/** Down: fold something away (a panel collapses), or open a list below. */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m6 10 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

@@ -9,17 +9,23 @@
 
 /* Select ------------------------------------------------------------------ */
 
+/* The row never gets wider than its box (an iPad in portrait scrolled sideways, 16 Dec 2026): where the label and
+   the pill don't fit side by side, the pill wraps under the label, and a long value ends in an ellipsis. */
 .select-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   padding: 10px 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .select-row > label {
   font-size: 12px;
   font-weight: 500;
+  min-width: 0;
 }
 
 .select-wrap {
@@ -27,6 +33,8 @@
   display: inline-flex;
   align-items: center;
   color: var(--ink-faint);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .select-wrap :is(select, .select-trigger) {

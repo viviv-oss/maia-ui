@@ -48,6 +48,13 @@ describe('components', () => {
     expect(out.indexOf('settings-pane-head')).toBeLessThan(out.lastIndexOf('Close More'));
   });
 
+  test('the backdrop closes on a whole tap, not on the press, so the tap never falls through to the opener', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/components/Studio.tsx'), 'utf8') as string;
+    expect(src).toContain('onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}');
+    expect(src).toContain('onClick={(e) => { if (downOnBackdrop.current && e.target === e.currentTarget) onClose();');
+    expect(src).not.toContain('onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}');
+  });
+
   test('on phones close sits in the panel corner, outside the tab rail, before the pane (studio.css swaps which shows)', () => {
     const out = html(<ui.SettingsShell title="More" closeLabel="Close More" active="a" onActive={noop} onClose={noop} categories={[{ id: 'a', label: 'One' }]}>x</ui.SettingsShell>);
     expect(out.indexOf('settings-corner-close')).toBeGreaterThan(-1);

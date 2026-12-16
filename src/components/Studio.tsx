@@ -38,6 +38,7 @@ const REACHABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 export function SettingsShell({ title, categories, active, onActive, onClose, children, size = 'regular', entrance = 'rise', seeThrough = false, closeLabel = 'Close settings', id, actions, className }: SettingsShellProps) {
   const rail = useRef<HTMLDivElement>(null), shell = useRef<HTMLElement>(null), body = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
+  const downOnBackdrop = useRef(false);
   close.current = onClose;
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close.current(); } };
@@ -71,7 +72,10 @@ export function SettingsShell({ title, categories, active, onActive, onClose, ch
   const current = categories.find((c) => c.id === active);
   return (
     <div className={['settings-backdrop', className].filter(Boolean).join(' ')} data-size={size} data-entrance={entrance} data-see-through={seeThrough || undefined}
-      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      // Closes on a whole tap on the backdrop (down and up), not on the press: closing on pointerdown let the click
+      // land on what was under it, so tapping the button that opened the panel opened it again (16 Dec 2026).
+      onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (downOnBackdrop.current && e.target === e.currentTarget) onClose(); downOnBackdrop.current = false; }}>
       <section className="settings-shell" role="dialog" aria-modal="true" aria-label={title} id={id} ref={shell} onKeyDown={onTab}>
         {/* Phones: close sits in the panel's top-right corner, beside the tab grid, where people look for it and without
             scrolling (studio.css shows it at 720px and under, and hides the pane header's). */}

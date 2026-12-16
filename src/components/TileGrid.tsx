@@ -21,6 +21,9 @@ export interface TileGridProps<T> {
   /** Shown instead of the grid when there are no items. */
   empty?: ReactNode;
   className?: string;
+  /** One row of tiles, each `minWidth` wide, instead of wrapping: put it in an HScroll to swipe (16 Dec 2026, ozo fm's
+   *  scene strip). The arrows still move along it. */
+  row?: boolean;
 }
 
 /** The index a key moves to in a grid of `count` tiles with `cols` columns, or null for a key the grid ignores. */
@@ -47,7 +50,7 @@ function columnsOf(el: HTMLElement | null): number {
   return Math.max(1, tiles.filter((t) => t.offsetTop === top).length);
 }
 
-export function TileGrid<T>({ label, items, itemKey, itemLabel, render, value, onPick, minWidth = 220, empty, className }: TileGridProps<T>) {
+export function TileGrid<T>({ label, items, itemKey, itemLabel, render, value, onPick, minWidth = 220, empty, className, row }: TileGridProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const picked = items.findIndex((it) => itemKey(it) === value);
   const [focus, setFocus] = useState(Math.max(0, picked));
@@ -70,7 +73,7 @@ export function TileGrid<T>({ label, items, itemKey, itemLabel, render, value, o
   };
   const style = { '--tile-min': `${minWidth}px` } as CSSProperties;
   return (
-    <div ref={ref} className={['tile-grid', className].filter(Boolean).join(' ')} role="listbox" aria-label={label} style={style} onKeyDown={onKey}>
+    <div ref={ref} className={['tile-grid', row && 'tile-grid-row', className].filter(Boolean).join(' ')} role="listbox" aria-label={label} style={style} onKeyDown={onKey}>
       {items.map((it, i) => {
         const k = itemKey(it);
         const sel = k === value;

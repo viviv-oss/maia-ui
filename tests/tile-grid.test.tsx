@@ -35,4 +35,11 @@ describe('TileGrid', () => {
     expect(grid(null)).toMatch(/aria-label="ziriz, a synth" tabindex="0"/);
     expect(renderToStaticMarkup(<TileGrid label="P" items={[]} itemKey={(x: string) => x} itemLabel={(x) => x} render={(x) => x} value={null} onPick={() => {}} empty="No plugins match." />)).toContain('No plugins match.');
   });
+  test('row: one row of same-width tiles, and the arrows move along it', () => {
+    expect(grid('tabat', { row: true, minWidth: 120 })).toContain('class="tile-grid tile-grid-row"');
+    expect(grid('tabat')).not.toContain('tile-grid-row');
+    expect(tileKey('ArrowRight', 1, 5, 5)).toBe(2);
+    const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/tile-grid.css'), 'utf8') as string;
+    expect(css).toContain('.tile-grid-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--tile-min, 220px); }');
+  });
 });

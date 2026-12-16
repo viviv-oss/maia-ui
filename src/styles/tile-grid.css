@@ -2,6 +2,8 @@
 /* TileGrid (new in maia-ui): a grid of tiles to pick one from. The app styles what is inside a tile; the grid gives the
    layout, the hover, the picked edge and the focus ring. No motion beyond a short colour change, off under Reduce Motion. */
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min, 220px), 100%), 1fr)); gap: var(--panel-gap, 12px); }
+/* One row (row): every tile the same width, side by side; the HScroll around it swipes. */
+.tile-grid-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--tile-min, 220px); }
 .tile-grid-item {
   position: relative; min-width: 0; border-radius: var(--surface-section-radius); border: 1px solid var(--surface-section-border);
   background: var(--surface-section); cursor: pointer; outline: none;

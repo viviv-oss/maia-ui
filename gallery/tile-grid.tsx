@@ -1,6 +1,6 @@
 // Gallery card for TileGrid (new in maia-ui): a grid of tiles to pick one from, one tab stop, arrows across and down.
 import { useState, type CSSProperties } from 'react';
-import { Badge, GlassCard, SectionHeading, TileGrid } from '../src/index';
+import { Badge, GlassCard, HScroll, SectionHeading, TileGrid } from '../src/index';
 
 const CARD: CSSProperties = { width: '100%', maxWidth: 880 };
 const ITEMS = [
@@ -25,6 +25,11 @@ export function TileGridSection() {
           </div>
         )} />
       <p style={{ color: 'var(--ink-faint)', fontSize: 12, marginTop: 10 }}>Picked: {v ?? 'none'}</p>
+      <SectionHeading title="TileGrid row" meta="one row in an HScroll: swipe, or the arrows" />
+      <HScroll label="Gallery tiles, one row">
+        <TileGrid row label="Gallery tiles in a row" items={ITEMS} itemKey={(x) => x.id} itemLabel={(x) => x.name} value={v} onPick={setV} minWidth={140}
+          render={(x) => <div style={{ padding: 12 }}><strong style={{ color: 'var(--ink)' }}>{x.name}</strong></div>} />
+      </HScroll>
     </GlassCard>
   );
 }

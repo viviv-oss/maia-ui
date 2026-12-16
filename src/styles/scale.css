@@ -300,6 +300,13 @@
   margin-top: var(--form-gap);
 }
 
+/* Controls side by side in a header or toolbar aren't stacked rows: no row gap, or the second of two neighbours (two
+   Segmenteds, say) would sit lower than the rest of the bar (beleb's top bar, 15 Dec 2026). */
+:is(header, [role="toolbar"]) :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .progress, .toggle-row, .text-field, .segmented-row, .segmented)
+  + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider, .slider-row, .progress, .toggle-row, .text-field, .segmented-row, .segmented) {
+  margin-top: 0;
+}
+
 .slider-row + :is(.check-row, .radio-group, .stepper-row, .select-row.stack, .combobox, .range-slider) {
   margin-top: calc(var(--form-gap) - 8px);
 }

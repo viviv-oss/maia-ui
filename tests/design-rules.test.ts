@@ -225,8 +225,9 @@ describe('SectionHeading in a narrow card', () => {
 
 /* ---- (c) no text selection while dragging ----------------------------------------------------------------------- */
 // 16 Dec 2026, the owner: "while I'm moving the dial, I shouldn't be able to select text and a label ... unless they're
-// like actual input controls". Every drag goes through the shared lock (src/lib/dragLock.ts), control chrome never
-// selects, and typed values stay selectable so they can be copied.
+// like actual input controls", then: "its just on certain controls we need it". Every drag goes through the shared lock
+// (src/lib/dragLock.ts), which refuses selection only while a drag is live; a drag control's own label and readout never
+// select; the rest of the page, and typed values, keep normal selection.
 
 const srcDir = join(import.meta.dir, '..', 'src');
 const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
@@ -266,31 +267,33 @@ describe('design rule (c): no text selection while dragging', () => {
   });
 
   const touch = read('touch.css');
-  test('while a drag is live, nothing on the page selects (the root attribute wins over every rule)', () => {
-    const lock = rulesOf('touch.css').find((r) => r.selector.includes(':root[data-maia-dragging] *'));
-    expect(lock).toBeDefined();
-    expect(lock!.body).toMatch(/(^|;)\s*user-select:\s*none\s*!important/);
-    expect(lock!.body).toMatch(/-webkit-user-select:\s*none\s*!important/);
+  test('no stylesheet turns selection off page-wide (only drag controls and their own label and readout do)', () => {
+    const bad = all.filter((r) => /user-select:\s*none/.test(r.body)
+      && r.selector.split(',').some((p) => /^\s*(:root|html|body|\*|:where\(\*\))(\[[^\]]*\])?(\s+\*)?\s*$/.test(p))).map(where);
+    expect(bad).toEqual([]);
   });
 
-  test('control chrome (labels, readouts, values, units, ticks, legends) never selects', () => {
-    for (const s of ['[role="slider"] *', '[class*="-label"]', '[class*="-readout"]', '[class*="-value"]', '[class*="-unit"]', '[class*="-tick"]', '[class*="-legend"]', 'legend', 'label']) {
-      expect(touch).toContain(s);
-    }
+  test('labels in general stay selectable: no wildcard on -label, -value or -readout classes, no bare legend', () => {
+    expect(touch).not.toMatch(/\[class\*="-(label|value|readout|unit|tick|legend)"\]/);
+    expect(touch).not.toMatch(/(^|[\s,(])legend[\s,)]/);
   });
 
-  test('typed values stay selectable, and that rule comes after the chrome rules so it wins', () => {
+  test("a drag control's own label and readout never select: inside a slider, the Dial's field", () => {
+    for (const s of ['[role="slider"] *', '.dial-field', '[role="slider"]', '.knob', '.fader']) expect(touch).toContain(s);
+  });
+
+  test('typed values stay selectable, and that rule comes after the control rules so it wins', () => {
     const rules = rulesOf('touch.css');
     const inputs = rules.findIndex((r) => r.selector.includes('input[type="number"]') && /user-select:\s*text/.test(r.body));
     expect(inputs).toBeGreaterThan(-1);
     for (const s of ['textarea', 'input[type="text"]', '[contenteditable="true"]', '.selectable']) expect(rules[inputs]!.selector).toContain(s);
-    const chrome = rules.findIndex((r) => r.selector.includes('[class*="-label"]'));
-    expect(chrome).toBeGreaterThan(-1);
-    expect(chrome).toBeLessThan(inputs);
+    const own = rules.findIndex((r) => r.selector.includes('.dial-field'));
+    expect(own).toBeGreaterThan(-1);
+    expect(own).toBeLessThan(inputs);
   });
 
-  test('no stylesheet turns selection back on for a label, readout, value, unit, tick or legend', () => {
-    const CHROME = /(-label|-readout|-value|-unit|-tick|-legend)\b|\blegend\b|\[role="slider"\]/;
+  test("no stylesheet turns selection back on for a drag control's own label or readout", () => {
+    const CHROME = /\[role="slider"\]|\.dial(-field|-label|-value|-face)?\b|\.knob\b|\.knob-|\.fader\b|\.fader-|\.hw-slider/;
     const css = walk(srcDir).filter((f) => f.endsWith('.css'));
     const bad: string[] = [];
     for (const f of css) {

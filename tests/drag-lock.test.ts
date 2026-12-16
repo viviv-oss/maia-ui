@@ -18,7 +18,7 @@ beforeEach(() => {
   ranges = 0;
   const doc = new EventTarget() as EventTarget & Record<string, unknown>;
   doc.documentElement = root;
-  doc.getSelection = () => ({ removeAllRanges: () => { ranges = 0; } });
+  doc.getSelection = () => ({ get rangeCount() { return ranges; }, get isCollapsed() { return ranges === 0; }, removeAllRanges: () => { ranges = 0; } });
   g.document = doc;
   g.addEventListener = win.addEventListener.bind(win);
   g.removeEventListener = win.removeEventListener.bind(win);
@@ -99,6 +99,17 @@ describe('selection is cleared and refused during a drag', () => {
     ranges = 1;
     captureDrag(down(new FakeEl()));
     expect(ranges).toBe(0);
+  });
+
+  test('a selection a webview still makes during the drag is cleared (selectionchange), and kept after', () => {
+    captureDrag(down(new FakeEl()));
+    ranges = 1;
+    (g.document as EventTarget).dispatchEvent(new Event('selectionchange'));
+    expect(ranges).toBe(0);
+    win.dispatchEvent(pointer('pointerup'));
+    ranges = 1;
+    (g.document as EventTarget).dispatchEvent(new Event('selectionchange'));
+    expect(ranges).toBe(1);
   });
 
   test('a new selection is refused while the drag is live, and allowed again after', () => {

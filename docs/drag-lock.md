@@ -6,13 +6,16 @@ browser or in a plugin's webview.
 
 ## What it does
 
-While any drag is live, `<html>` carries `data-maia-dragging`. Then:
+It is scoped to the drag, not the page (the owner: "its just on certain controls we need it, especially in plugins").
+Text selection stays normal everywhere until a dial, knob, slider, fader, pad or grip is pressed. While that drag is
+live:
 
-- `touch.css` turns `user-select` off on every element (`!important`, so no component rule can win);
 - a `selectstart` guard refuses a new selection;
-- the selection that was already there is cleared when the drag starts.
+- a `selectionchange` guard clears any selection a webview still makes (WebKit in a plugin host);
+- the selection already there is cleared once when the drag starts.
 
-The lock is counted (two fingers on two faders release it only when both lift) and lets go on `pointerup`,
+`<html>` carries `data-maia-dragging` as a marker for tests and UI; no stylesheet uses it to turn selection off
+page-wide. The lock is counted (two fingers on two faders release it only when both lift) and lets go on `pointerup`,
 `pointercancel`, `lostpointercapture` or a window `blur`, so a drag that ends anywhere never leaves the page stuck.
 
 ## Using it in a control
@@ -32,16 +35,17 @@ const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
 Value controls built on `useDrag` (Dial, Knob, Fader) already use it. `lockSelection()` is the bare lock, for a drag
 that is not a pointer; `isDragLocked()` and `DRAG_ATTR` are there for tests and UI.
 
-## Chrome never selects; values do
+## A control's own label and readout
 
-`touch.css` also makes control chrome unselectable at all times: `label`, `legend`, everything inside a
-`[role="slider"]`, and any class ending in `-label`, `-readout`, `-value`, `-unit`, `-tick` or `-legend`. Text inputs,
-number fields, textareas, `contenteditable` and `.selectable` stay selectable (that rule comes last), so a value can
-still be copied: double-click an InlineNumber to type, or put the value in a field.
+`touch.css` keeps a drag control's own text unselectable: anything inside a `[role="slider"]`, the Dial's
+`.dial-field` (its name and value beside it), and the knob, fader and param rows already listed there. Every other
+label on the page selects normally. Text inputs, number fields, textareas, `contenteditable` and `.selectable` stay
+selectable, so a value can still be copied.
 
 ## Guarded
 
 `tests/drag-lock.test.ts` checks the lock is set and released (up, cancel, lost capture, blur, two pointers) and that
-the selection is cleared and refused. `tests/design-rules.test.ts` rule (c) fails the suite if a control calls
-`setPointerCapture` itself, follows a pressed pointer without `captureDrag` or `useDrag`, or a stylesheet turns
-selection back on for chrome. Hover-only pointer followers (Tilt, HoloFoil, menus) are listed exceptions.
+the selection is cleared and refused only while a drag is live. Each plugin page in ozo-plugins has its own
+`ui/tests/drag-select.test.ts`. `tests/design-rules.test.ts` rule (c) fails the suite if a control calls
+`setPointerCapture` itself, follows a pressed pointer without `captureDrag` or `useDrag`, turns selection off
+page-wide, puts a wildcard on general labels, or turns selection back on for a drag control's own label. Hover-only pointer followers (Tilt, HoloFoil, menus) are listed exceptions.

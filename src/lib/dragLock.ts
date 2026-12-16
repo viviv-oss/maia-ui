@@ -1,10 +1,12 @@
 // One drag lock for every control that is dragged (16 Dec 2026, the owner: "while I'm moving the dial, I shouldn't be
-// able to select text and a label"). A drag that starts on a control and runs across labels, readouts or the page must
-// never select text, in a browser or a plugin's webview.
+// able to select text and a label"). Scoped to the drag itself, not the page: text selection stays normal everywhere
+// until a dial, knob, slider, fader, pad or grip is pressed, and comes straight back when it lets go ("that goes
+// against ui ux best practices, its just on certain controls we need it, especially in plugins").
 //
-// While any drag is live, <html> carries data-maia-dragging: drag-lock.css turns user-select off page-wide, a
-// selectstart guard refuses a new selection, and the selection already there is cleared. The lock is counted, so two
-// pointers (two fingers on two faders) release it only when both lift. It lets go on pointerup, pointercancel,
+// While a drag is live: a selectstart guard refuses a new selection, a selectionchange guard clears any selection a
+// webview still makes, and the selection already there is cleared once at the start. <html> carries
+// data-maia-dragging as a marker (tests, UI); no stylesheet turns selection off page-wide with it. The lock is counted,
+// so two pointers (two fingers on two faders) release it only when both lift. It lets go on pointerup, pointercancel,
 // lostpointercapture and a window blur, so a drag that ends anywhere never leaves the page unselectable.
 //
 // Every drag control goes through captureDrag (or useDrag in drag.ts, which calls it). tests/design-rules.test.ts fails
@@ -14,22 +16,26 @@ export const DRAG_ATTR = 'data-maia-dragging';
 
 let held = 0;
 
-const guard = (e: Event) => { if (held > 0) e.preventDefault(); };
-
 function clearSelection() {
-  try { document.getSelection()?.removeAllRanges(); } catch { /* no document */ }
+  try {
+    const sel = document.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) sel.removeAllRanges();
+  } catch { /* no document */ }
 }
+const guard = (e: Event) => { if (held > 0) e.preventDefault(); };
+const sweep = () => { if (held > 0) clearSelection(); };
 
 /** Is a drag lock held right now? */
 export const isDragLocked = () => held > 0;
 
-/** Turn text selection off page-wide until the returned release is called (counted; release is safe to call twice). */
+/** Refuse and clear text selection until the returned release is called (counted; release is safe to call twice). */
 export function lockSelection(): () => void {
   if (typeof document === 'undefined') return () => {};
   held += 1;
   if (held === 1) {
     document.documentElement.setAttribute(DRAG_ATTR, '');
     document.addEventListener('selectstart', guard, true);
+    document.addEventListener('selectionchange', sweep);
   }
   clearSelection();
   let done = false;
@@ -40,6 +46,7 @@ export function lockSelection(): () => void {
     if (held === 0) {
       document.documentElement.removeAttribute(DRAG_ATTR);
       document.removeEventListener('selectstart', guard, true);
+      document.removeEventListener('selectionchange', sweep);
     }
   };
 }

@@ -1,0 +1,32 @@
+/* WindowGrip (new in maia-ui, 15 Dec 2026, not in merope; style of merope's prefs panes @ snapshot/flow-engine
+   (df1621e)): the corner you drag to resize a self-drawn window. Tokens only (docs/PARADIGM.md). It sits in the bottom-right corner of its nearest positioned parent. */
+.window-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-row) 0 0 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: nwse-resize;
+  touch-action: none;
+  transition: color 0.15s ease;
+}
+.window-grip:hover, .window-grip:active { color: var(--ink-dim); }
+.window-grip:focus { outline: none; }
+.window-grip:focus-visible { box-shadow: var(--focus-ring); color: var(--ink); }
+/* Three short diagonal strokes, drawn with gradients (no image). */
+.window-grip-mark {
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(135deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%) 100% 100% / 11px 11px no-repeat,
+    linear-gradient(135deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%) 100% 100% / 7px 7px no-repeat,
+    linear-gradient(135deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%) 100% 100% / 3px 3px no-repeat;
+}

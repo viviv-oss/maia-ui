@@ -36,7 +36,14 @@ app hands it and does no DSP itself.
   the picked handle ("Band 2: 900 Hz, −4 dB, Q 2.00").
 - **Motion:** Reduce Motion keeps the drawing but drops the glow. Performance mode (prop, or
   `<html data-performance="on">`) draws at 8 fps or less with no glow or fills, plain lines and plain numbers. It
-  pauses offscreen and in hidden tabs.
+  pauses offscreen and in hidden tabs. In a plugin window, `<html data-live="always">` keeps the live drawing going
+  even when the host's WebKit wrongly says the page is hidden (a timer stands in for stalled animation frames); the
+  host decides when live data flows.
+- **Right-click:** `onContextMenu(hit)` gets what's under the pointer (a handle's id, or null for empty space), the
+  frequency and gain there, and the point to open maia-ui's `ContextMenu` at. A right-click on a handle picks it first;
+  the context-menu key or Shift-F10 opens it for the picked handle. Right-click never starts a drag.
+- **Size:** `height` takes pixels or any CSS height, so `"100%"` fills a flex or grid cell and the drawing follows
+  every resize.
 - Colours: `--rg-accent` (else `--accent`), `--rg-grid` (`--hairline-soft`), `--rg-grid-major` (`--hairline`),
   `--rg-text` (`--ink-faint`), `--rg-dim` (`--ink-dim`), `--rg-spectrum-pre`, `--rg-spectrum-post` (the accent),
   `--rg-mark` (`--error`), `--rg-bg`, `--focus` for the picked ring, and `--focus-ring-outline` and

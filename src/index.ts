@@ -14,6 +14,7 @@ export * from './components/Chrome';
 export * from './components/Extras';
 export * from './components/Studio';
 export * from './inputs/inline-number/InlineNumber';
+export * from './layout/window-grip/WindowGrip';
 export * from './components/Forms';
 export * from './components/Overlays';
 export * from './components/Effects';

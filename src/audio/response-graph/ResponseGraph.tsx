@@ -9,6 +9,9 @@
 //
 // Cheap: everything fast (spectra, live shades and node offsets) comes from a `live()` callback polled by one shared
 // ticker, capped at `fps` (30 by default), paused offscreen and in hidden tabs; React only re-renders on edits.
+// In a plugin window (or any host whose WebKit misreports what's on screen), <html data-live="always"> keeps the live
+// drawing going whatever the page's visibility says, with a timer in case animation frames stall: the host then
+// decides when live data flows.
 // Performance mode (prop, or <html data-performance="on">) draws at 8 fps with no glow or fills, plain lines and
 // plain numbers. Reduce Motion keeps the drawing but drops the glow. Dark-first; colours from tokens or --rg-*.
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -16,6 +19,9 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 /* ----------------------------------------------------------------------------------------------------------------
  * Pure helpers (tested)
  * -------------------------------------------------------------------------------------------------------------- */
+
+/** What a right-click landed on: see ResponseGraph's `onContextMenu`. */
+export interface GraphContextHit { id: string | number | null; freq: number; gain: number; x: number; y: number }
 
 export interface GraphScale { width: number; height: number; minHz: number; maxHz: number; range: number }
 
@@ -128,7 +134,8 @@ export interface ResponseGraphProps {
   range?: number;
   /** Spectrum floor and ceiling (dBFS). Default -96..0. */
   spectrumRange?: readonly [number, number];
-  height?: number;
+  /** Pixels, or any CSS height ("100%" to fill a flex or grid cell; the drawing follows its real size). */
+  height?: number | string;
   performance?: boolean;
   onSelect?(id: GraphNode['id'] | null): void;
   onMove?(id: GraphNode['id'], freq: number, gain: number): void;
@@ -137,6 +144,10 @@ export interface ResponseGraphProps {
   onAdd?(freq: number, gain: number): void;
   onToggle?(id: GraphNode['id']): void;
   onRemove?(id: GraphNode['id']): void;
+  /** Right-click (or the context-menu key, Shift-F10, on the picked handle): what is under the pointer (a handle's
+   *  id, or null for empty space), the frequency and gain there, and the client point to open a ContextMenu at.
+   *  With it set, the browser's own menu stays shut. A right-click on a handle picks it first. */
+  onContextMenu?(hit: GraphContextHit): void;
   /** Gestures start and end (for one undo step per drag). */
   onGesture?(phase: 'start' | 'end'): void;
   /** The selected handle, to open a Popover beside it (`anchor={{ current: a.element }} at={a.box}`); null with none
@@ -149,12 +160,13 @@ export interface ResponseGraphProps {
  * Page-wide: one ticker, the performance attribute
  * -------------------------------------------------------------------------------------------------------------- */
 
-const pageEnv = { performance: false, reduceMotion: false };
+const pageEnv = { performance: false, reduceMotion: false, alwaysLive: false };
 let envReady = false;
 const renderers = new Set<{ step(now: number): boolean; wake(): void }>();
 function readEnv() {
   const el = typeof document === 'undefined' ? null : document.documentElement;
   pageEnv.performance = el?.getAttribute('data-performance') === 'on';
+  pageEnv.alwaysLive = el?.getAttribute('data-live') === 'always';
   const motion = el?.getAttribute('data-motion');
   pageEnv.reduceMotion = motion ? motion === 'reduce' : typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const r of renderers) r.wake();
@@ -163,17 +175,23 @@ function installEnv() {
   if (envReady || typeof document === 'undefined') return;
   envReady = true;
   readEnv();
-  new MutationObserver(readEnv).observe(document.documentElement, { attributes: true, attributeFilter: ['data-performance', 'data-motion'] });
+  new MutationObserver(readEnv).observe(document.documentElement, { attributes: true, attributeFilter: ['data-performance', 'data-motion', 'data-live'] });
   document.addEventListener('visibilitychange', () => { for (const r of renderers) r.wake(); });
 }
-let raf = 0;
+let raf = 0, timer: ReturnType<typeof setTimeout> | 0 = 0;
 function tick(now: number) {
-  raf = 0;
+  if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  if (timer) { clearTimeout(timer); timer = 0; }
   let any = false;
-  if (typeof document === 'undefined' || !document.hidden) for (const r of renderers) if (r.step(now)) any = true;
-  if (any) raf = requestAnimationFrame(tick);
+  if (typeof document === 'undefined' || !document.hidden || pageEnv.alwaysLive) for (const r of renderers) if (r.step(now)) any = true;
+  if (any) kick();
 }
-const kick = () => { if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(tick); };
+const kick = () => {
+  if (raf || timer || typeof requestAnimationFrame !== 'function') return;
+  raf = requestAnimationFrame(tick);
+  // A stalled frame clock (a plugin window WebKit thinks is hidden) mustn't stop the live drawing.
+  if (pageEnv.alwaysLive) timer = setTimeout(() => { timer = 0; tick(performance.now()); }, 40);
+};
 
 /* ----------------------------------------------------------------------------------------------------------------
  * The component
@@ -240,7 +258,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
       step(now: number): boolean {
         const p = ref.current, perf = p.performance ?? pageEnv.performance;
         const fps = perf ? Math.min(8, p.fps ?? 30) : p.fps ?? 30;
-        const wantsLive = !!p.live && fps > 0 && visible;
+        const wantsLive = !!p.live && fps > 0 && (visible || pageEnv.alwaysLive);
         if (!dirty && !wantsLive) return false;
         if (!dirty && now - last < 1000 / fps) return true;
         last = now; dirty = false;
@@ -282,6 +300,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
   const select = (id: GraphNode['id'] | null) => { setFocusId(id); props.onSelect?.(id); const n = props.nodes.find((x) => x.id === id); setSaid(n ? describeNode(n) : ''); };
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;  // right-click is the context menu's, not a drag
     const s = scale(), { x, y } = at(e), id = hitNode(props.nodes, x, y, s);
     canvas.current?.focus();
     if (id === null) { select(null); return; }
@@ -312,6 +331,14 @@ export function ResponseGraph(props: ResponseGraphProps) {
     if (id !== null) { const n = props.nodes.find((q) => q.id === id)!; if (!n.fixedGain) props.onMove?.(id, n.freq, 0); return; }
     props.onAdd?.(xToFreq(x, s), yToDb(y, s));
   };
+  const onContextMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!props.onContextMenu) return;
+    e.preventDefault();
+    const s = scale(), { x, y } = at(e), id = hitNode(props.nodes, x, y, s);
+    if (id !== null) select(id);
+    const n = id === null ? null : props.nodes.find((q) => q.id === id)!;
+    props.onContextMenu({ id, freq: n ? n.freq : xToFreq(x, s), gain: n ? n.gain : yToDb(y, s), x: e.clientX, y: e.clientY });
+  };
   // Wheel needs a non-passive listener to stop the page scrolling while it changes a node's width.
   useEffect(() => {
     const c = canvas.current;
@@ -338,6 +365,12 @@ export function ResponseGraph(props: ResponseGraphProps) {
       e.preventDefault(); select(nodes[j]!.id); return;
     }
     if (i < 0) return;
+    if (props.onContextMenu && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
+      e.preventDefault();
+      const n = nodes[i]!, r = canvas.current!.getBoundingClientRect(), s = scale();
+      props.onContextMenu({ id: n.id, freq: n.freq, gain: n.gain, x: r.left + freqToX(n.freq, s), y: r.top + dbToY(n.gain, s) });
+      return;
+    }
     const n = nodes[i]!, fine = e.shiftKey;
     const step = { hz: fine ? 2 ** (1 / 48) : 2 ** (1 / 12), db: fine ? 0.1 : 0.5 };
     const r = props.range ?? 18;
@@ -365,7 +398,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
         aria-label={`${label}. Drag a handle to move it, scroll for width, double-click to add, Alt-click to switch one off. Tab picks handles, arrows move, brackets change width, Delete removes.`}
         aria-describedby={descId}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-        onDoubleClick={onDoubleClick} onKeyDown={onKeyDown}
+        onDoubleClick={onDoubleClick} onKeyDown={onKeyDown} onContextMenu={onContextMenu}
       />
       <span id={descId} className="response-graph-said" aria-live="polite">{said}</span>
     </div>

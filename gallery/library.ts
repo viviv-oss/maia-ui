@@ -44,7 +44,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   SplitPaneSection: 'panels', PaneToolsSection: 'panels', TileLayoutSection: 'panels', RailSection: 'panels',
   ResizeGripSection: 'panels', WorkbenchSection: 'panels',
 
-  HScrollSection: 'layout', DividerSection: 'layout', FitTextSection: 'layout', ExpandableSection: 'layout',
+  HScrollSection: 'layout', WindowGripSection: 'layout', DividerSection: 'layout', FitTextSection: 'layout', ExpandableSection: 'layout',
   IslandSection: 'layout', SiteFooterSection: 'layout', TiltCardSection: 'layout', ScrollAreaSection: 'layout',
 
   MediaSection: 'media', CaptionSection: 'media', AudioDropSection: 'media', PlayOrbSection: 'media', LiveInputSection: 'media',

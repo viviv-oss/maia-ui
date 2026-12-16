@@ -7,7 +7,7 @@ import {
   ColorPicker, CopyButton, CopyIcon, Equalizer, Eyebrow, FieldBackdrop, GearIcon, GlassCard, GroupLabel, Help,
   IconButton, Keycap, LinkButton, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon,
   PillButton, PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, SearchField, SearchIcon, BarDraw,
-  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, Slider, StatusPill, StopIcon,
+  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, Slider, StatusPill, StopIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -148,7 +148,7 @@ const ICONS = [
   ['NextIcon', NextIcon], ['ChevronUpIcon', ChevronUpIcon], ['CloseIcon', CloseIcon],
   ['GearIcon', GearIcon], ['SearchIcon', SearchIcon], ['ArrowUpRightIcon', ArrowUpRightIcon],
   ['StopIcon', StopIcon], ['CopyIcon', CopyIcon], ['CheckIcon', CheckIcon],
-  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon],
+  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';

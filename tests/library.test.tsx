@@ -97,6 +97,12 @@ describe('components', () => {
     expect(u).toContain('aria-hidden="true"'); expect(r).toContain('width="20"'); expect(u).not.toBe(r);
   });
 
+  test('Radio and Queue icons are hidden from screen readers and differ', () => {
+    const r = html(<ui.RadioIcon />), q = html(<ui.QueueIcon size={18} />);
+    for (const x of [r, q]) expect(x).toContain('aria-hidden="true"');
+    expect(q).toContain('width="18"'); expect(r).not.toBe(q);
+  });
+
   test('Menu, Mail and Document icons are hidden from screen readers and differ', () => {
     const m = html(<ui.MenuIcon />), e = html(<ui.MailIcon size={18} />), d = html(<ui.DocumentIcon />);
     for (const x of [m, e, d]) expect(x).toContain('aria-hidden="true"');

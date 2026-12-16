@@ -397,3 +397,26 @@ export function GitHubMarkIcon({ size = 16, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** A radio: a set with a dial and a speaker grille, the endless stations (16 Dec 2026, ozo fm's radio and player switch). */
+export function RadioIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m7 7.5 9.5-4" />
+      <rect x="3.5" y="7.5" width="17" height="12" rx="2.4" />
+      <circle cx="15.5" cy="13.5" r="2.6" />
+      <path d="M7 11.5h3.5M7 14.5h3.5M7 17.5h3.5" />
+    </svg>
+  );
+}
+
+/** A queue: three lines of songs with a note on the last, what plays next (16 Dec 2026, ozo fm's player). */
+export function QueueIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 6h15M4 11h15M4 16h8" />
+      <path d="M17 20.5V14l3.5-1" />
+      <circle cx="15.3" cy="20.5" r="1.7" />
+    </svg>
+  );
+}

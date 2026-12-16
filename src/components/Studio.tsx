@@ -73,6 +73,9 @@ export function SettingsShell({ title, categories, active, onActive, onClose, ch
     <div className={['settings-backdrop', className].filter(Boolean).join(' ')} data-size={size} data-entrance={entrance} data-see-through={seeThrough || undefined}
       onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="settings-shell" role="dialog" aria-modal="true" aria-label={title} id={id} ref={shell} onKeyDown={onTab}>
+        {/* Phones: close sits in the panel's top-right corner, beside the tab grid, where people look for it and without
+            scrolling (studio.css shows it at 720px and under, and hides the pane header's). */}
+        <button type="button" className="icon-button settings-corner-close" aria-label={closeLabel} onClick={onClose}><CloseIcon size={16} /></button>
         <div className="settings-rail" role="tablist" aria-orientation="vertical" aria-label={title} ref={rail} onKeyDown={onRailKey}>
           <div className="settings-title">{title}</div>
           {categories.map((c) => {
@@ -95,7 +98,7 @@ export function SettingsShell({ title, categories, active, onActive, onClose, ch
             </div>
             <div className="settings-pane-actions">
               {actions}
-              <button type="button" className="icon-button" aria-label={closeLabel} onClick={onClose}><CloseIcon size={14} /></button>
+              <button type="button" className="icon-button settings-close" aria-label={closeLabel} onClick={onClose}><CloseIcon size={14} /></button>
             </div>
           </header>
           <div className="settings-pane-body" ref={body}>{children}</div>

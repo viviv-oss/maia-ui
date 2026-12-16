@@ -45,7 +45,17 @@ describe('components', () => {
   test('a large SettingsShell says how it opens, holds focus as a modal and keeps its close button out of the tabs', () => {
     const out = html(<ui.SettingsShell title="More" size="large" entrance="sprout" seeThrough closeLabel="Close More" id="more" active="a" onActive={noop} onClose={noop} categories={[{ id: 'a', label: 'One' }]}>x</ui.SettingsShell>);
     for (const x of ['data-size="large"', 'data-entrance="sprout"', 'data-see-through="true"', 'aria-modal="true"', 'id="more"', 'aria-label="Close More"']) expect(out).toContain(x);
-    expect(out.indexOf('settings-pane-head')).toBeLessThan(out.indexOf('Close More'));
+    expect(out.indexOf('settings-pane-head')).toBeLessThan(out.lastIndexOf('Close More'));
+  });
+
+  test('on phones close sits in the panel corner, outside the tab rail, before the pane (studio.css swaps which shows)', () => {
+    const out = html(<ui.SettingsShell title="More" closeLabel="Close More" active="a" onActive={noop} onClose={noop} categories={[{ id: 'a', label: 'One' }]}>x</ui.SettingsShell>);
+    expect(out.indexOf('settings-corner-close')).toBeGreaterThan(-1);
+    expect(out.indexOf('settings-corner-close')).toBeLessThan(out.indexOf('settings-rail'));
+    expect(out.match(/aria-label="Close More"/g)?.length).toBe(2);
+    const css = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '../src/styles/studio.css'), 'utf8') as string;
+    expect(css).toContain('.settings-corner-close { display: none; }');
+    expect(css).toContain('.settings-pane-head .settings-close { display: none; }');
   });
 
   test('Dial is a slider with its value in words; DialField shows them', () => {

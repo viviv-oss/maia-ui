@@ -70,5 +70,6 @@ describe('RemixBar size and the bar glyphs', () => {
     expect(renderToStaticMarkup(<ui.MusicIcon size={14} />)).toContain('<svg');
     expect(renderToStaticMarkup(<ui.FramesIcon size={14} />)).toContain('<svg');
     expect(renderToStaticMarkup(<ui.ShareIcon size={14} />)).toContain('<svg');
+    expect(renderToStaticMarkup(<ui.KeysIcon size={14} />)).toContain('<svg');
   });
 });

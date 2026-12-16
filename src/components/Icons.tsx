@@ -157,6 +157,17 @@ export function ShareIcon(props: IconProps) {
   );
 }
 
+/** Keys: a little keyboard, two black keys over three white (jam keys, a piano). */
+export function KeysIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M9 12.5V19M15 12.5V19" />
+      <path d="M7.5 5v7.5h3V5M13.5 5v7.5h3V5" />
+    </svg>
+  );
+}
+
 export function ShuffleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

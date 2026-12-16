@@ -146,6 +146,17 @@ export function FramesIcon(props: IconProps) {
   );
 }
 
+/** Share: a box with an arrow leaving it (send this to someone). */
+export function ShareIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 3v12" />
+      <path d="M7.5 7.5 12 3l4.5 4.5" />
+      <path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" />
+    </svg>
+  );
+}
+
 export function ShuffleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

@@ -1,6 +1,6 @@
 // maia-ui gallery: comfort settings and Performance mode. New in maia-ui.
 import type { CSSProperties } from 'react';
-import { Captioned, ComfortControls, ComfortPanel, CornerRoundnessControl, GlassCard, IconButton, LockIcon, MotionFullIcon, MotionGentleIcon, MotionStillIcon, MusicIcon, PanelOpacityControl, PickList, SectionHeading, StarIcon, useComfort } from '../src/index';
+import { Captioned, ComfortControls, ComfortPanel, CornerRoundnessControl, GlassCard, IconButton, LockIcon, MotionFullIcon, MotionGentleIcon, MotionStillIcon, MusicIcon, ShareIcon, PanelOpacityControl, PickList, SectionHeading, StarIcon, useComfort } from '../src/index';
 
 const CARD: CSSProperties = { marginBottom: 'var(--space-5)' };
 
@@ -27,7 +27,7 @@ export function ComfortSection() {
         <Captioned word="New"><IconButton size="lg" aria-label="What's new"><StarIcon size={20} /></IconButton></Captioned>
       </div>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', margin: '12px 0', color: 'var(--ink)' }} aria-label="Motion icons">
-        <MotionFullIcon size={20} /><MotionGentleIcon size={20} /><MotionStillIcon size={20} /><span style={{ color: 'var(--ink-dim)', fontSize: 12 }}>Full · Gentle · Still</span><MusicIcon size={20} /><span style={{ color: "var(--ink-dim)", fontSize: 12 }}>Music</span>
+        <MotionFullIcon size={20} /><MotionGentleIcon size={20} /><MotionStillIcon size={20} /><span style={{ color: 'var(--ink-dim)', fontSize: 12 }}>Full · Gentle · Still</span><MusicIcon size={20} /><span style={{ color: "var(--ink-dim)", fontSize: 12 }}>Music</span><ShareIcon size={20} /><span style={{ color: "var(--ink-dim)", fontSize: 12 }}>Share</span>
       </div>
       <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>With <code>captions</code> each button wears one word (Lighter, Calmer) so people can tell what it is for; <code>Captioned</code> does the same for any button, so a row of one size lines up (ozo fm's top buttons).</p>
       <p style={{ color: 'var(--ink-dim)', fontSize: 12 }}>The spinner is marked data-decor and data-idle: Reduce motion, Calm visuals and Performance mode all stop it. The settings below are the same store (one per machine).</p>

@@ -1,0 +1,8 @@
+/* GrainScope (not in merope; style of merope @ snapshot/flow-engine (df1621e)): a granular synth's scope, ported
+   15 Dec 2026 from ozo modules/synths/granular/GranularPanel.tsx @ ozo 02061b9. Dark only. The canvas reads these
+   tokens, so a brand can restyle the source, the play head and the grains. */
+.grain-scope {
+  --gs-source: var(--ink);
+  --gs-head: var(--accent);
+  --gs-grain: var(--accent);
+}

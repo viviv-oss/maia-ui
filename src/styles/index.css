@@ -102,3 +102,5 @@
 @import "../layout/window-grip/window-grip.css";
 @import "../audio/holo-scope/holo-scope.css";
 @import "../audio/harmonics-editor/harmonics-editor.css";
+@import "../audio/grain-scope/grain-scope.css";
+@import "../audio/sample-wave/sample-wave.css";

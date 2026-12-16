@@ -1,0 +1,7 @@
+/* SampleWave (not in merope; style of merope @ snapshot/flow-engine (df1621e)): a loaded sample's waveform, ported
+   15 Dec 2026 from ozo modules/synths/sampler/SamplerPanel.tsx @ ozo 02061b9. Dark only. The canvas reads these
+   tokens, so a brand can restyle the wave and the region, loop and slice marks. */
+.sample-wave {
+  --sw-wave: var(--ink);
+  --sw-mark: var(--accent);
+}

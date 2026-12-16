@@ -66,7 +66,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
 
   ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data', DiffViewSection: 'data',
 
-  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo',
+  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo', DrumVisualsSection: 'ozo',
 
   ExperimentalSection: 'experimental', SandboxSection: 'experimental',
 };
@@ -80,7 +80,7 @@ export const FILTERS = [
 export type FilterId = (typeof FILTERS)[number]['id'];
 const GRAPH_CARDS: ReadonlySet<string> = new Set([
   'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
-  'BarDrawSection', 'HoloScopeSection', 'WavetableViewSection', 'HarmonicsEditorSection', 'GrainScopeSection', 'SampleWaveSection',
+  'BarDrawSection', 'HoloScopeSection', 'WavetableViewSection', 'HarmonicsEditorSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection',
 ]);
 /** The cards a filter keeps. */
 export function filterEntries<E extends { id: string; folder: string }>(entries: readonly E[], filter: FilterId): E[] {
@@ -101,7 +101,7 @@ export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
-  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
   'FormsSection', 'SharedPiecesSection', 'QrSection',
 ]);
 

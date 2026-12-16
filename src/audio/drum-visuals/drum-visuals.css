@@ -1,0 +1,61 @@
+/* DrumVisuals: TailSpark, DrumStage, HitAnatomy, WeightRuler (not in merope; style of merope @ snapshot/flow-engine
+   (df1621e)), ported 15 Dec 2026 from ozo modules/tumut/tumut.css @ ozo 02061b9. Dark only. The colours are this
+   control's own tokens (--dv-*), so a brand can restyle them; everything else is a global token. */
+.dv-tail, .dv-stage, .dv-anatomy, .dv-ruler {
+  --dv-glow: #7cf3ff;
+  --dv-drive: #e0a458;
+  --dv-pitch: #b39dff;
+  --dv-floor: rgba(255, 255, 255, 0.025);
+  --dv-knob: rgba(255, 255, 255, 0.2);
+  --dv-wave: color-mix(in srgb, var(--dv-glow) 28%, transparent);
+  --dv-handle: color-mix(in srgb, var(--dv-glow) 18%, transparent);
+  --dv-weight: color-mix(in srgb, var(--dv-glow) 22%, transparent);
+  --dv-band: color-mix(in srgb, var(--dv-pitch) 25%, transparent);
+  display: block;
+}
+
+/* Shared: the floor, dashed grid lines, small axis words, and an invisible wider target under every handle. */
+.dv-floor { fill: var(--dv-floor); stroke: var(--hairline); }
+.dv-grid { stroke: var(--hairline-soft); stroke-dasharray: 3 6; }
+.dv-axis { fill: var(--ink-dim); font-size: 10px; }
+.dv-hit { fill: transparent; }
+.dv-stage, .dv-anatomy { width: 100%; height: auto; touch-action: none; }
+.dv-stage, .dv-anatomy, .dv-tail-handle, .dv-token, .dv-handle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* A. TailSpark */
+.dv-tail-fill { fill: var(--dv-glow); }
+.dv-tail-line { fill: none; stroke: var(--dv-glow); stroke-width: 1.2; }
+.dv-tail-drive { stroke: var(--dv-drive); stroke-width: 2; }
+.dv-tail-hook { fill: none; stroke: var(--dv-pitch); stroke-width: 1.2; }
+.dv-tail-handle { cursor: grab; outline: none; touch-action: none; }
+.dv-knob { fill: var(--dv-knob); stroke: var(--ink); }
+.dv-tail-handle:focus-visible .dv-knob { stroke: var(--focus); stroke-width: 2.5; }
+
+/* B. DrumStage. A voice's ring takes its own colour (--dv-voice, set on the token) or the glow. */
+.dv-token { cursor: grab; outline: none; }
+.dv-token-body { fill: color-mix(in srgb, var(--dv-voice, var(--dv-glow)) 7%, transparent); stroke: var(--dv-voice, var(--ink-dim)); transition: fill 90ms linear; }
+.dv-token[data-on] .dv-token-body { stroke: var(--dv-voice, var(--dv-glow)); }
+.dv-token-focus { fill: none; stroke: var(--dv-voice, var(--dv-glow)); stroke-dasharray: 2 3; }
+.dv-token:focus-visible .dv-token-body { stroke-width: 4; stroke: var(--focus); }
+.dv-token[data-lit] .dv-token-body { fill: color-mix(in srgb, var(--dv-voice, var(--dv-glow)) 35%, transparent); }
+.dv-token-tick { stroke: var(--dv-pitch); stroke-width: 2; }
+.dv-token-name { fill: var(--ink); font-weight: 600; pointer-events: none; }
+
+/* C. HitAnatomy */
+.dv-wave { fill: var(--dv-wave); stroke: var(--dv-glow); stroke-width: 1; }
+.dv-ceiling { stroke: var(--dv-drive); stroke-dasharray: 6 4; }
+.dv-pitch { fill: none; stroke: var(--dv-pitch); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.dv-band { fill: var(--dv-band); stroke: var(--dv-pitch); }
+.dv-handle { cursor: grab; outline: none; fill: var(--dv-handle); stroke: var(--dv-glow); stroke-width: 1.5; touch-action: none; }
+.dv-handle:focus-visible { stroke: var(--focus); stroke-width: 3; }
+.dv-handle[aria-readonly="true"] { cursor: default; }
+
+/* D. WeightRuler */
+.dv-weight { fill: var(--dv-weight); stroke: var(--dv-glow); stroke-width: 0.6; }
+.dv-late { stroke: var(--dv-drive); stroke-width: 2; }
+.dv-on-time { stroke: var(--ink-dim); stroke-width: 2; }
+.dv-split { stroke: var(--dv-pitch); }
+
+/* Reduce Motion: no flash fade (the stage also stops flashing and counts hits instead). */
+@media (prefers-reduced-motion: reduce) { .dv-token-body { transition: none; } }
+html[data-motion="reduce"] .dv-token-body, .dv-stage[data-reduced] .dv-token-body { transition: none; }

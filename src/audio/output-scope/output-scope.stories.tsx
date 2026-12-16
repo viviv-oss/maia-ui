@@ -27,8 +27,8 @@ function useDemoTone() {
     [o, o2, lfo, sw].forEach((n) => n.start());
     setCtx(c); setAn(a);
   };
-  const stop = () => { void ctx?.close(); setCtx(null); setAn(null); };
-  useEffect(() => () => { void ctx?.close(); }, [ctx]);
+  const stop = () => { setCtx(null); setAn(null); }; // the effect below closes the old context
+  useEffect(() => () => { if (ctx && ctx.state !== 'closed') void ctx.close(); }, [ctx]);
   return { an, playing: !!an, start, stop };
 }
 

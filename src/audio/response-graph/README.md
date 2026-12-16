@@ -75,3 +75,11 @@ Set any of these on the control or an ancestor to restyle it; unset, it keeps it
 
 - `--response-graph-ground`: default `rgba(6, 8, 12, 0.55)`.
 - `--response-graph-ground-solid`: default `rgb(8, 10, 14)`.
+
+## Sheen (the Holo look)
+
+`sheen={{ stops: VIVIV_HUES, core: '#d8fbff' }}` dresses the graph in ozo's Holo look: the main curve and the output
+spectrum sweep the stops left to right with a glow and a pale core, the input spectrum fills with them, and a faint
+perspective floor sits under the grid. Leave it out for the plain accent look. Performance mode keeps the colours and
+drops the glow, fills and floor; Reduce Motion drops the glow. The grid, labels and handles are the same either way, so
+it never costs readability. Added 15 Dec 2026 for beleb.

@@ -20,6 +20,9 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
  * Pure helpers (tested)
  * -------------------------------------------------------------------------------------------------------------- */
 
+/** ResponseGraph's `sheen`: two to six colours swept left to right, and an optional pale core drawn over the main curve. */
+export interface GraphSheen { stops: readonly string[]; core?: string }
+
 /** What a right-click landed on: see ResponseGraph's `onContextMenu`. */
 export interface GraphContextHit { id: string | number | null; freq: number; gain: number; x: number; y: number }
 
@@ -144,6 +147,10 @@ export interface ResponseGraphProps {
   onAdd?(freq: number, gain: number): void;
   onToggle?(id: GraphNode['id']): void;
   onRemove?(id: GraphNode['id']): void;
+  /** An iridescent dress (ozo's Holo look): the main curve and the output spectrum sweep these colours left to right
+   *  with a glow and a pale core, the input spectrum fills with them, and a faint perspective floor sits under the
+   *  grid. Performance mode keeps the colours and drops the glow, fills and floor. */
+  sheen?: GraphSheen;
   /** Right-click (or the context-menu key, Shift-F10, on the picked handle): what is under the pointer (a handle's
    *  id, or null for empty space), the frequency and gain there, and the client point to open a ContextMenu at.
    *  With it set, the browser's own menu stays shut. A right-click on a handle picks it first. */
@@ -419,6 +426,27 @@ function path(g: CanvasRenderingContext2D, freqs: ArrayLike<number>, db: ArrayLi
   }
 }
 
+/** A left-to-right gradient through the sheen's stops (cached per width, since the colours rarely change). */
+let sheenCache: { key: string; grad: CanvasGradient } | null = null;
+function sheenGradient(g: CanvasRenderingContext2D, sheen: GraphSheen, w: number, alpha = 1): CanvasGradient {
+  const key = `${w}|${alpha}|${sheen.stops.join(',')}`;
+  if (sheenCache?.key === key) return sheenCache.grad;
+  const grad = g.createLinearGradient(0, 0, w, 0), n = sheen.stops.length;
+  sheen.stops.forEach((c, i) => grad.addColorStop(n > 1 ? i / (n - 1) : 0, alpha >= 1 ? c : `color-mix(in srgb, ${c} ${Math.round(alpha * 100)}%, transparent)`));
+  sheenCache = { key, grad };
+  return grad;
+}
+
+/** The Holo floor: rays from a vanishing point at the middle, under the bottom third, and a few cross lines. */
+function drawFloor(g: CanvasRenderingContext2D, w: number, h: number, colour: string): void {
+  const top = h * 0.64, vx = w / 2;
+  g.save();
+  g.strokeStyle = colour; g.lineWidth = 1; g.globalAlpha = 0.5;
+  for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(vx + i * (w / 40), top); g.lineTo(vx + i * (w / 7), h); g.stroke(); }
+  for (let k = 1; k <= 4; k++) { const y = top + (h - top) * (k / 4) ** 1.7; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.restore();
+}
+
 function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: number, dpr: number, pal: Palette, perf: boolean, reduceMotion: boolean, focus: GraphNode['id'] | null | undefined): void {
   const s: GraphScale = { width: w, height: h, minHz: p.minHz ?? 20, maxHz: p.maxHz ?? 20000, range: p.range ?? 18 };
   const live = p.live?.() ?? null;
@@ -430,6 +458,8 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
   if (pal.bg !== 'transparent') { g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); }
   g.font = '10px ui-sans-serif, system-ui, sans-serif';
   g.lineWidth = 1;
+  const sheen = p.sheen && p.sheen.stops.length ? p.sheen : null;
+  if (sheen && !perf) drawFloor(g, w, h, pal.grid);
 
   // Grid.
   for (const line of freqGrid(s.minHz, s.maxHz)) {
@@ -451,7 +481,10 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
     g.beginPath(); path(g, sp.freqs, sp.db, s, ySp);
     if (sp.fill && !perf) {
       g.lineTo(w, h); g.lineTo(0, h); g.closePath();
-      g.fillStyle = pal.resolve(sp.color ?? pal.spectrumPre); g.fill();
+      if (sheen && !sp.color) { g.fillStyle = sheenGradient(g, sheen, w); g.globalAlpha = 0.13; g.fill(); g.globalAlpha = 1; }
+      else { g.fillStyle = pal.resolve(sp.color ?? pal.spectrumPre); g.fill(); }
+    } else if (sheen && !sp.color) {
+      g.strokeStyle = sheenGradient(g, sheen, w); g.globalAlpha = sp.fill ? 0.5 : 0.75; g.lineWidth = 1.25; g.stroke(); g.globalAlpha = 1; g.lineWidth = 1;
     } else {
       g.strokeStyle = pal.resolve(sp.color ?? pal.spectrumPost); g.globalAlpha = sp.fill ? 0.5 : 0.7; g.stroke(); g.globalAlpha = 1;
     }
@@ -478,15 +511,17 @@ function draw(g: CanvasRenderingContext2D, p: ResponseGraphProps, w: number, h: 
   const curves = [...(p.curves ?? []), ...(live?.curves ?? [])].sort((a, b) => Number(!!a.main) - Number(!!b.main));
   for (const c of curves) {
     g.beginPath(); path(g, p.freqs, c.db, s, yDb);
-    g.strokeStyle = pal.resolve(c.color ?? (c.main ? pal.accent : pal.dim));
-    g.lineWidth = c.width ?? (c.main ? 2 : 1);
+    const sheened = !!sheen && c.main && !c.color;
+    g.strokeStyle = sheened ? sheenGradient(g, sheen!, w) : pal.resolve(c.color ?? (c.main ? pal.accent : pal.dim));
+    g.lineWidth = c.width ?? (c.main ? (sheened ? 2.5 : 2) : 1);
     g.globalAlpha = c.dim ? 0.45 : 1;
-    if (c.main && !perf && !reduceMotion) { g.shadowColor = g.strokeStyle as string; g.shadowBlur = 10; }
+    if (c.main && !perf && !reduceMotion) { g.shadowColor = sheened ? pal.resolve(sheen!.stops[1] ?? sheen!.stops[0]!) : g.strokeStyle as string; g.shadowBlur = sheened ? 14 : 10; }
     g.stroke();
     g.shadowBlur = 0; g.globalAlpha = 1; g.lineWidth = 1;
+    if (sheened && sheen!.core && !perf) { g.strokeStyle = sheen!.core; g.globalAlpha = 0.55; g.lineWidth = 0.75; g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
     if (c.main && !perf) {
       g.lineTo(freqToX(s.maxHz, s), yDb(0)); g.lineTo(freqToX(s.minHz, s), yDb(0)); g.closePath();
-      g.fillStyle = g.strokeStyle as string; g.globalAlpha = 0.07; g.fill(); g.globalAlpha = 1;
+      g.fillStyle = sheened ? sheenGradient(g, sheen!, w) : g.strokeStyle as string; g.globalAlpha = sheened ? 0.09 : 0.07; g.fill(); g.globalAlpha = 1;
     }
   }
 

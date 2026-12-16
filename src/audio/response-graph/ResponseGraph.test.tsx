@@ -69,3 +69,10 @@ describe('the selected handle as a popover anchor', () => {
     expect(p.left + p.width).toBeLessThanOrEqual(800 - ui.POPOVER_EDGE);
   });
 });
+
+describe('sheen', () => {
+  test('the prop is accepted and renders the same accessible graph', () => {
+    const html = renderToStaticMarkup(<ui.ResponseGraph label="EQ" freqs={[100, 1000]} nodes={[]} sheen={{ stops: ui.VIVIV_HUES, core: '#d8fbff' }} />);
+    expect(html).toContain('EQ');
+  });
+});

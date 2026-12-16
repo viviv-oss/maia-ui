@@ -23,6 +23,8 @@ import { SignalSection } from '../src/audio/scope-frame/scope-frame.stories';
 import { InlineNumberSection } from '../src/inputs/inline-number/inline-number.stories';
 import { WindowGripSection } from '../src/layout/window-grip/window-grip.stories';
 import { HoloScopeSection } from '../src/audio/holo-scope/holo-scope.stories';
+import { WavetableViewSection } from '../src/audio/wavetable-view/wavetable-view.stories';
+import { HarmonicsEditorSection } from '../src/audio/harmonics-editor/harmonics-editor.stories';
 import { ParamSection } from '../src/audio/param/param.stories';
 import { LevelMeterSection } from '../src/audio/level-meter/level-meter.stories';
 import { OrbitViewSection } from '../src/audio/orbit-view/orbit-view.stories';
@@ -533,6 +535,8 @@ const SECTIONS = ([
   ['InlineNumberSection', InlineNumberSection],
   ['WindowGripSection', WindowGripSection],
   ['HoloScopeSection', HoloScopeSection],
+  ['WavetableViewSection', WavetableViewSection],
+  ['HarmonicsEditorSection', HarmonicsEditorSection],
   ['SliderSection', SliderSection],
   ['AudioDropSection', AudioDropSection],
   ['FindBarSection', FindBarSection],

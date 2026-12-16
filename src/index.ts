@@ -16,6 +16,8 @@ export * from './components/Studio';
 export * from './inputs/inline-number/InlineNumber';
 export * from './layout/window-grip/WindowGrip';
 export * from './audio/holo-scope/HoloScope';
+export * from './audio/wavetable-view/WavetableView';
+export * from './audio/harmonics-editor/HarmonicsEditor';
 export * from './components/Forms';
 export * from './components/Overlays';
 export * from './components/Effects';

@@ -144,3 +144,6 @@
 
 /* the Tokens card's ease dot (gallery/main.tsx's TokensSection): it slides on hover */
 .gallery-ease:hover .gallery-ease-dot { transform: translateX(86px); }
+
+/* The sidebar's filter: every card, or one kind across folders. */
+.pg-filter { padding: 0 var(--space-3, 12px) var(--space-2, 8px); }

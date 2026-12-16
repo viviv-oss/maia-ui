@@ -20,6 +20,7 @@ export const FOLDERS = [
   { id: 'feedback', label: 'Feedback and status', blurb: 'Status, loading, sync, crash cards and on-air lights.' },
   { id: 'navigation', label: 'Navigation', blurb: 'Tab bars, rails, indexes, link tiles and share codes.' },
   { id: 'data', label: 'Data and charts', blurb: 'Charts, summary cards and logs.' },
+  { id: 'ozo', label: 'ozo ports', blurb: 'Music pieces brought over from ozo as they are (waves, spectra, instrument views), to be made universal later.' },
   { id: 'experimental', label: 'Experimental', blurb: 'The experimental gate and the Remix sandbox.' },
 ] as const satisfies readonly Folder[];
 
@@ -65,8 +66,28 @@ export const FOLDER_OF: Record<string, FolderId> = {
 
   ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data', DiffViewSection: 'data',
 
+  HoloScopeSection: 'ozo',
+
   ExperimentalSection: 'experimental', SandboxSection: 'experimental',
 };
+
+/** The sidebar's filter (15 Dec 2026): show every card, or only one kind across folders. A card may be in several. */
+export const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'graphs', label: 'Waves and spectra' },
+  { id: 'ozo', label: 'ozo ports' },
+] as const;
+export type FilterId = (typeof FILTERS)[number]['id'];
+const GRAPH_CARDS: ReadonlySet<string> = new Set([
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
+  'BarDrawSection', 'HoloScopeSection',
+]);
+/** The cards a filter keeps. */
+export function filterEntries<E extends { id: string; folder: string }>(entries: readonly E[], filter: FilterId): E[] {
+  if (filter === 'graphs') return entries.filter((e) => GRAPH_CARDS.has(e.id));
+  if (filter === 'ozo') return entries.filter((e) => e.folder === 'ozo');
+  return [...entries];
+}
 
 /** The folder of the first page when nothing else is asked for or remembered. */
 export const HOME_FOLDER: FolderId = 'foundations';
@@ -80,7 +101,7 @@ export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
-  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'HoloScopeSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
   'FormsSection', 'SharedPiecesSection', 'QrSection',
 ]);
 
@@ -198,10 +219,10 @@ export const LIB_WIDTHS: readonly LibWidth[] = ['fit', 'phone', 'tablet', 'deskt
  *  inspector. */
 export interface LibMemory {
   last: string | null; open: string[]; width: LibWidth; free: number; device: boolean;
-  full: boolean; sidebar: boolean; inspector: boolean;
+  full: boolean; sidebar: boolean; inspector: boolean; filter: FilterId;
 }
 export const LIB_START: LibMemory = {
-  last: null, open: [folderNode(HOME_FOLDER)], width: 'fit', free: 720, device: false, full: false, sidebar: true, inspector: true,
+  last: null, open: [folderNode(HOME_FOLDER)], width: 'fit', free: 720, device: false, full: false, sidebar: true, inspector: true, filter: 'all',
 };
 
 /** Read what was kept, safely: anything odd falls back to the start. */
@@ -218,5 +239,6 @@ export function readMemory(raw: string | null): LibMemory {
   return {
     last, open, width, free, device: o.device === true,
     full: flag(o.full, LIB_START.full), sidebar: flag(o.sidebar, LIB_START.sidebar), inspector: flag(o.inspector, LIB_START.inspector),
+    filter: FILTERS.find((f) => f.id === o.filter)?.id ?? LIB_START.filter,
   };
 }

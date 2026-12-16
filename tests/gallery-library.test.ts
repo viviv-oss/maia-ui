@@ -83,7 +83,11 @@ describe('memory', () => {
   });
   test('keeps the last route, open folders and the stage width, and throws out anything odd', () => {
     const m = lib.readMemory(JSON.stringify({ last: '#lib/music/piano-roll', open: ['f:music', 3, 'x;y'], width: 'tablet', free: 9999, device: true }));
-    expect(m).toEqual({ last: '#lib/music/piano-roll', open: ['f:music'], width: 'tablet', free: 1600, device: true, full: false, sidebar: true, inspector: true });
+    expect(m).toEqual({ last: '#lib/music/piano-roll', open: ['f:music'], width: 'tablet', free: 1600, device: true, full: false, sidebar: true, inspector: true, filter: 'all' });
+    expect(lib.readMemory(JSON.stringify({ filter: 'graphs' })).filter).toBe('graphs');
+    expect(lib.readMemory(JSON.stringify({ filter: 'nope' })).filter).toBe('all');
+    expect(lib.filterEntries(lib.libEntries(['HoloScopeSection', 'OutputScopeSection', 'DialSection']), 'graphs').map((e) => e.id)).toEqual(['HoloScopeSection', 'OutputScopeSection']);
+    expect(lib.filterEntries(lib.libEntries(['HoloScopeSection', 'OutputScopeSection']), 'ozo').map((e) => e.id)).toEqual(['HoloScopeSection']);
     expect(lib.readMemory(JSON.stringify({ last: 'javascript:alert(1)', width: 'huge' }))).toMatchObject({ last: null, width: 'fit' });
     expect(lib.readMemory(JSON.stringify({ last: '#playground' })).last).toBe('#playground');
   });

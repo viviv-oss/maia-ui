@@ -1,0 +1,53 @@
+/* HoloScope and HoloClip (not in merope; style of merope @ snapshot/flow-engine (df1621e)): ozo's Holo dress for
+   OutputScope and ClipView, ported 15 Dec 2026 from ozo modules/instruments/holo-scope.css @ ozo 02061b9. Dark only.
+   The colours are the viviv spectrum (src/spectrum.ts) as this control's own tokens (--holo-*), so a brand can restyle
+   them; the depth grid echoes Holo's engine icons (a violet floor at a third). */
+.holo-scope, .holo-clip {
+  --holo-1: #7cf3ff;
+  --holo-2: #a99bff;
+  --holo-3: #ff8fd6;
+  --holo-4: #ffd59a;
+  --holo-core: #d8fbff;
+  --holo-night: #07070c;
+  --holo-floor: radial-gradient(140% 120% at 50% 110%, color-mix(in srgb, var(--holo-2) 10%, transparent), transparent 60%), var(--holo-night);
+  --holo-rim: inset 0 1px 0 color-mix(in srgb, var(--holo-core) 8%, transparent);
+  --holo-lift: 0 8px 22px -14px color-mix(in srgb, var(--holo-2) 35%, transparent);
+  --holo-caption: linear-gradient(90deg, var(--holo-1), var(--holo-2), var(--holo-3), var(--holo-4));
+}
+.holo-scope {
+  --os-1: var(--holo-1);
+  --os-2: var(--holo-2);
+  --os-3: var(--holo-3);
+  --os-4: var(--holo-4);
+  --os-core: var(--holo-core);
+  --os-dim: color-mix(in srgb, var(--holo-2) 55%, transparent);
+  --os-ground: var(--holo-floor);
+  --os-grid: color-mix(in srgb, var(--holo-2) 16%, transparent);
+  --os-scan: color-mix(in srgb, var(--holo-1) 3.5%, transparent);
+  --os-edge: color-mix(in oklab, var(--holo-2) 22%, transparent);
+  --os-depth: color-mix(in srgb, var(--holo-1) 16%, transparent);
+}
+.holo-scope .output-scope-screen {
+  box-shadow: var(--holo-rim), inset 0 -22px 30px -24px var(--os-depth), 0 0 0 1px color-mix(in srgb, var(--holo-night) 60%, transparent), var(--holo-lift);
+}
+.holo-scope .output-scope-caption, .holo-clip .clip-view-caption {
+  background: var(--holo-caption);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.holo-scope .output-scope-readout { color: color-mix(in srgb, var(--holo-core) 72%, transparent); }
+:root[data-performance="on"] .holo-scope, .holo-scope[data-performance] { --os-ground: var(--holo-night); }
+:root[data-performance="on"] .holo-scope .output-scope-screen, .holo-scope[data-performance] .output-scope-screen { box-shadow: none; }
+
+/* The same dress for ClipView (the break builder's slices, any clip). */
+.holo-clip {
+  --cv-ground: var(--holo-floor);
+  --cv-edge: color-mix(in oklab, var(--holo-2) 22%, transparent);
+  box-shadow: var(--holo-rim), var(--holo-lift);
+}
+:root[data-performance="on"] .holo-clip, .holo-clip[data-performance] { --cv-ground: var(--holo-night); box-shadow: none; }

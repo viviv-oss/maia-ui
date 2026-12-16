@@ -11,7 +11,7 @@ import {
   BRANDS, brandById, brandCss, brandTokens, CodeBlock, ColorPicker, CopyButton, Dial, DialField, Divider, FloatPanel, History, IconButton, LockToggle, Note,
   PanelLayer, Param, PillButton, PlayButton, PrimaryButton, PropFields, RemixBar, ResizeGrip, RestoreIcon, SectionHeading, Segmented, Select, Slider,
   CloseIcon, ChevronUpIcon, DeviceFrame, PlusIcon, Tabs, TextField, Toggle, XYPad, flipSnapshot, usePanels,
-  Badge, BottomSheet, EffectsToggle, ErrorBoundary, Kbd, LinkButton, Popover, ScrollArea, SearchField, TreeNav,
+  Badge, BottomSheet, Chip, ChipRow, EffectsToggle, ErrorBoundary, Kbd, LinkButton, Popover, ScrollArea, SearchField, TreeNav,
   type FieldValue, type SheetDetent, type Slot, type Snapshots,
 } from '../src/index';
 import {
@@ -19,7 +19,7 @@ import {
   type Columns, type Frame, type Item, type Kind, type PlayState, type Width,
 } from './playground-model';
 import {
-  COMPOSE, LIB_STORE, docsFile, folderById, folderNode, libEntries, libraryTree, matchedFolders, nodeHash, placeHash, placeNode, readMemory, resolvePlace,
+  COMPOSE, FILTERS, filterEntries, LIB_STORE, docsFile, folderById, folderNode, libEntries, libraryTree, matchedFolders, nodeHash, placeHash, placeNode, readMemory, resolvePlace,
   stepEntry, type LibEntry, type LibMemory, type LibPlace,
 } from './library';
 import { folderLayout, placeCards, rowSpan } from './masonry';
@@ -404,13 +404,21 @@ function PlaygroundBody({ sections }: { sections: readonly LibSection[] }) {
   const shown = compose ? panel : place ? <LibraryBody place={place} entries={entries} sections={sections} /> : null;
 
   // The tree: Compose, then the folders. A search opens every folder with a match.
-  const tree = libraryTree(entries, query);
-  const treeOpen = query.trim() ? matchedFolders(tree) : memory.open;
+  const tree = libraryTree(filterEntries(entries, memory.filter), query);
+  const treeOpen = query.trim() || memory.filter !== 'all' ? matchedFolders(tree) : memory.open;
   const picked = compose ? COMPOSE : place ? placeNode(place) : null;
   const go = (id: string) => { const to = nodeHash(id, entries); if (location.hash !== to) location.hash = to; if (phone) setDetent('peek'); };
   const nav = (
     <>
       <div className="pg-search"><SearchField value={query} onChange={setQuery} placeholder={`Search ${entries.length} components`} label="Search the components" /></div>
+      <div className="pg-filter" role="group" aria-label="Show">
+        <ChipRow>
+          {FILTERS.map((f) => (
+            <Chip key={f.id} label={f.label} count={f.id === 'all' ? undefined : filterEntries(entries, f.id).length} active={memory.filter === f.id}
+              onClick={() => remember({ filter: f.id, open: f.id === 'all' ? memory.open : [] })} />
+          ))}
+        </ChipRow>
+      </div>
       <TreeNav label="Components" nodes={tree} open={treeOpen} selected={picked} onSelect={go}
         onOpenChange={(open) => { if (!query.trim()) remember({ open }); }} empty={`Nothing matches “${query}”.`} />
     </>

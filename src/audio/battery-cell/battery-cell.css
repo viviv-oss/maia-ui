@@ -1,0 +1,10 @@
+/* BatteryCell: a battery's charge and its rail under load (src/audio/battery-cell/BatteryCell.tsx). New in maia-ui, in
+   the style of merope @ snapshot/flow-engine (df1621e). Added 16 Dec 2026 for ozo's satas. */
+.battery-cell { display: block; flex: none; overflow: visible; }
+.battery-cell-cap { fill: var(--battery-cell-edge, var(--hairline)); }
+.battery-cell-body { fill: none; stroke: var(--battery-cell-edge, var(--hairline)); }
+.battery-cell-fill { fill: var(--battery-cell-tone); opacity: 0.35; transition: fill 200ms; }
+.battery-cell-rail { stroke: var(--battery-cell-tone); stroke-width: 2; stroke-linecap: round; }
+.battery-cell-glow .battery-cell-rail { filter: drop-shadow(0 0 3px var(--battery-cell-tone)); }
+[data-performance="on"] .battery-cell-rail, [data-motion="reduce"] .battery-cell-rail { filter: none; }
+[data-performance="on"] .battery-cell-fill, [data-motion="reduce"] .battery-cell-fill { transition: none; }

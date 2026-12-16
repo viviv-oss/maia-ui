@@ -1,0 +1,9 @@
+/* FilterCurve: a small frequency response (src/audio/filter-curve/FilterCurve.tsx). New in maia-ui, in the style of
+   merope @ snapshot/flow-engine (df1621e). Added 16 Dec 2026 for ozo's satas. It fills its box. */
+.filter-curve {
+  position: relative; min-width: 0; min-height: 32px; overflow: hidden; box-sizing: border-box;
+  border-radius: var(--radius-field);
+  background: var(--filter-curve-ground, color-mix(in srgb, var(--accent) 4%, transparent));
+  border: 1px solid var(--filter-curve-edge, var(--hairline-soft));
+}
+.filter-curve > canvas { position: absolute; inset: 0; display: block; }

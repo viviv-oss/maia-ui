@@ -106,3 +106,6 @@
 @import "../audio/sample-wave/sample-wave.css";
 @import "../audio/drum-visuals/drum-visuals.css";
 @import "../audio/transfer-curve/transfer-curve.css";
+@import "../audio/battery-cell/battery-cell.css";
+@import "../audio/rail-scope/rail-scope.css";
+@import "../audio/filter-curve/filter-curve.css";

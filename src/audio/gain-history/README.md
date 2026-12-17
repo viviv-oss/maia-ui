@@ -25,7 +25,8 @@ Page Up and Down: 6 dB). It draws what it is given and does no DSP.
 
 ## Motion and live drawing
 
-It always scrolls while shown (a still history would say nothing). Reduce Motion drops the glow. It pauses in hidden
+It always scrolls while shown (a still history would say nothing), at the speed of the clock rather than of the frames
+drawn, so a throttled or stalled frame clock still moves it right. Reduce Motion drops the glow. It pauses in hidden
 tabs; `<html data-live="always">` keeps it drawing in a plugin window whose WebKit thinks it is hidden.
 
 ## Helpers (pure)

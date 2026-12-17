@@ -187,9 +187,15 @@ export function GainHistory(props: GainHistoryProps) {
       const p = ref.current, perf = p.performance ?? env.performance;
       const fps = perf ? Math.min(15, p.fps ?? 30) : p.fps ?? 30;
       const shown = typeof document === 'undefined' || !document.hidden || env.alwaysLive;
+      const every = 1000 / Math.max(1, p.fps ?? 30);
       if (shown && now - last >= 1000 / Math.max(1, fps) - 2) {
+        // The history moves with the clock, not with the frames drawn: a throttled or stalled frame clock (Performance
+        // mode, a plugin window WebKit thinks is hidden) still scrolls it at the right speed, the gap filled with the
+        // newest reading.
+        const due = last ? Math.min(columns, Math.max(1, Math.round((now - last) / every))) : 1;
         last = now;
-        ring.current.push(p.sample() ?? { inDb: -Infinity, outDb: -Infinity, grDb: 0 });
+        const f = p.sample() ?? { inDb: -Infinity, outDb: -Infinity, grDb: 0 };
+        for (let i = 0; i < due; i++) ring.current.push(f);
         draw();
       }
       schedule();

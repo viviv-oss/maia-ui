@@ -23,6 +23,8 @@ export * from './audio/grain-scope/GrainScope';
 export * from './audio/sample-wave/SampleWave';
 export * from './audio/drum-visuals/DrumVisuals';
 export * from './audio/transfer-curve/TransferCurve';
+export * from './audio/gain-history/GainHistory';
+export * from './audio/dynamics-curve/DynamicsCurve';
 export * from './audio/macro-range/MacroRange';
 export * from './audio/chain-slot/ChainSlot';
 export * from './audio/battery-cell/BatteryCell';

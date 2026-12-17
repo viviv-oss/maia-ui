@@ -1,0 +1,22 @@
+/* GainHistory: a compressor's last few seconds (src/audio/gain-history/GainHistory.tsx). New in maia-ui, in the style of
+   merope @ snapshot/flow-engine (df1621e). Added 17 Dec 2026 for Viviv Audio's Level. */
+.gain-history {
+  position: relative; flex: none; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--radius-field);
+  background: var(--gain-history-ground, var(--surface-field));
+  border: 1px solid var(--gain-history-edge, var(--hairline-soft));
+}
+.gain-history > canvas { display: block; }
+.gain-history-readout {
+  position: absolute; top: 8px; right: 10px; pointer-events: none;
+  font-family: var(--mono); font-size: var(--text-lg, 18px); font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--gain-history-readout, var(--accent-warm, var(--accent)));
+}
+.gain-history-drag { position: absolute; inset: 0; outline: none; touch-action: none; }
+.gain-history-handle {
+  position: absolute; left: 8px; transform: translateY(-50%); cursor: ns-resize;
+  font-family: var(--mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--ink);
+  padding: 1px 6px; border-radius: var(--radius-pill); background: var(--panel-surface); border: 1px solid var(--hairline-soft);
+}
+.gain-history-drag:focus-visible .gain-history-handle { box-shadow: 0 0 0 2px var(--surface-field), 0 0 0 4px var(--accent); }
+[data-performance="on"] .gain-history-readout { text-shadow: none; }

@@ -1,0 +1,9 @@
+/* DynamicsCurve: a compressor's or limiter's static curve on dB axes (src/audio/dynamics-curve/DynamicsCurve.tsx). New in
+   maia-ui, in the style of merope @ snapshot/flow-engine (df1621e). Added 17 Dec 2026 for Viviv Audio's Level. */
+.dynamics-curve {
+  display: block; flex: none; box-sizing: border-box;
+  border-radius: var(--radius-field);
+  background: var(--dynamics-curve-ground, color-mix(in srgb, var(--dynamics-curve-hue, var(--accent)) 6%, transparent));
+  border: 1px solid var(--dynamics-curve-edge, var(--hairline-soft));
+}
+[data-performance="on"] .dynamics-curve { background: var(--dynamics-curve-ground-solid, var(--surface-field)); }

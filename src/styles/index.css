@@ -107,6 +107,8 @@
 @import "../audio/sample-wave/sample-wave.css";
 @import "../audio/drum-visuals/drum-visuals.css";
 @import "../audio/transfer-curve/transfer-curve.css";
+@import "../audio/gain-history/gain-history.css";
+@import "../audio/dynamics-curve/dynamics-curve.css";
 @import "../audio/macro-range/macro-range.css";
 @import "../audio/chain-slot/chain-slot.css";
 @import "../audio/battery-cell/battery-cell.css";

@@ -14,7 +14,7 @@
 .hscroll-track > * { flex: none; }
 
 /* the strip's own focus: a thin spectrum edge under the row, not a box around it */
-.hscroll .scroll-view:focus-visible { outline: none; box-shadow: none; }
+.hscroll .scroll-view:focus-visible { outline: none; box-shadow: none; --focus-ring-on: initial; }
 .hscroll::after {
   content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; pointer-events: none;
   background: var(--_hs-edge); opacity: 0; transition: opacity 0.2s var(--ease);

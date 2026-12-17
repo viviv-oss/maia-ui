@@ -67,11 +67,19 @@ img {
   display: block;
 }
 
-/* Every keyboard focus wears the shared ring (tokens.css, --focus-ring); a mouse or touch focus stays quiet. */
+/* Every keyboard focus wears the shared ring (tokens.css: the gradient band on ::after, the dark gap in --focus-ring);
+   a mouse or touch focus stays quiet. A control with a rounded corner sets --focus-ring-radius on itself. */
 :focus-visible {
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+  --focus-ring-on: ;
+}
+
+/* The band is positioned on its host. Zero specificity, so any control's own position (absolute, fixed, sticky) wins;
+   dialogs and popovers keep the browser's. */
+:where(:focus-visible:not(dialog, [popover])) {
+  position: relative;
 }
 
 :focus:not(:focus-visible) {

@@ -18,7 +18,7 @@
 .side-panel-grip::after { content: ""; position: absolute; left: 4px; top: 50%; width: 2px; height: 36px; translate: 0 -50%; border-radius: 1px;
   background: var(--ink-faint); opacity: 0; transition: opacity 0.18s ease; }
 .side-panel-grip:hover::after, .side-panel-grip:focus-visible::after { opacity: 0.8; }
-.side-panel-grip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.side-panel-grip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-on: initial; --focus-ring-before: ; --focus-ring-radius: 5px; }
 .side-panel-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: calc(var(--dock-hit) + 12px);
   padding: 6px 6px 6px var(--side-pad); border-bottom: 1px solid var(--hairline-soft); }
 .side-panel-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -43,7 +43,7 @@ html[data-motion="reduce"] .side-panel[data-presence="out"], html[data-performan
 .launcher-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; border: 0; border-radius: var(--radius-row, 8px);
   background: none; color: var(--ink-dim); font: inherit; text-align: left; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
 .launcher-main:hover { background: rgb(255 255 255 / 0.05); color: var(--ink); }
-.launcher-main:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
+.launcher-main:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-spread: 0px; }
 .launcher-row[data-on] .launcher-main { background: rgb(255 255 255 / 0.09); box-shadow: inset 0 0 0 1px var(--hairline-soft); color: var(--ink); }
 .launcher-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hairline-soft); color: var(--ink); }
 .launcher-row[data-on] .launcher-icon { border-color: color-mix(in srgb, var(--live, var(--ink)) 50%, var(--hairline)); color: var(--live, var(--ink)); }
@@ -68,7 +68,7 @@ html[data-motion="reduce"] .side-panel[data-presence="out"], html[data-performan
 .glyph-strip-btn { --hue: var(--live, var(--ink)); position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px;
   background: none; color: var(--ink-dim); cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
 .glyph-strip-btn:hover { background: rgb(255 255 255 / 0.07); color: var(--ink); }
-.glyph-strip-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.glyph-strip-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-on: initial; --focus-ring-before: ; --focus-ring-radius: 9px; }
 .glyph-strip-btn[data-on] { background: rgb(255 255 255 / 0.09); color: var(--hue); }
 .glyph-strip-btn[data-on]::after { content: ""; position: absolute; right: -5px; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--hue); }
 .glyph-strip-gap { flex: none; width: 22px; height: 1px; margin: 4px 0; background: var(--hairline); }

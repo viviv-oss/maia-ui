@@ -18,7 +18,7 @@
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .clip-slot:hover { border-color: var(--hairline-hover); }
-.clip-slot:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.clip-slot:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-spread: 0px; }
 .clip-slot[data-selected] { box-shadow: inset 0 0 0 1px var(--ink); }
 .clip-slot:not([data-state="empty"]) {
   color: var(--ink);
@@ -68,7 +68,7 @@
   background: var(--session-scene, rgba(255, 255, 255, 0.035)); cursor: pointer;
 }
 .sg-scene:hover, .sg-stopall:hover, .sg-stop:hover { border-color: var(--hairline-hover); }
-.sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.sg-scene:focus-visible, .sg-stopall:focus-visible, .sg-stop:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 8px; }
 .sg-scene[data-state="playing"] { border-color: var(--live); background: color-mix(in srgb, var(--live) 14%, var(--field)); }
 .sg-scene[data-state="queued"] { border-style: dashed; border-color: var(--live); }
 .sg-stop {
@@ -105,7 +105,7 @@
 .th-label, .th-open { font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-open { padding: 0; text-align: left; border: 0; background: none; cursor: pointer; }
 .th-open:hover { text-decoration: underline; text-underline-offset: 3px; }
-.th-open:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 4px; }
+.th-open:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-spread: 0px; border-radius: 4px; }
 .th-detail { font-size: 10px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-buttons { display: flex; gap: 4px; }
 .th-btn {
@@ -114,7 +114,7 @@
   border: 1px solid var(--hairline); border-radius: 6px; background: transparent; cursor: pointer;
 }
 .th-btn:hover { border-color: var(--hairline-hover); color: var(--ink); }
-.th-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.th-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 6px; }
 .th-btn[aria-pressed="true"][data-kind="mute"] { color: var(--ink-on-solid); background: var(--warn); border-color: var(--warn); }
 .th-btn[aria-pressed="true"][data-kind="solo"] { color: var(--ink-on-solid); background: var(--info); border-color: var(--info); }
 .th-btn[aria-pressed="true"][data-kind="arm"] { color: var(--ink-on-solid); background: var(--error); border-color: var(--error); }

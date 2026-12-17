@@ -123,7 +123,7 @@
 .select-option[aria-selected="true"] { color: var(--ink); }
 .select-option[aria-selected="true"]::before { content: ""; position: absolute; left: 10px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--live, #8fb3ff); }
 .select-option[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-.select-list:focus-visible .select-option[data-active] { box-shadow: var(--focus-ring-inset); }
+.select-list:focus-visible .select-option[data-active] { box-shadow: var(--focus-ring-inset); --focus-ring-on: ; --focus-ring-spread: 0px; position: relative; }
 @media (pointer: coarse) { .select-option { min-height: 44px; } }
 @media (forced-colors: active) { .select-list { border-color: CanvasText; background: Canvas; } .select-option[data-active] { outline: 1px solid Highlight; } }
 
@@ -321,7 +321,7 @@
   text-align: left;
   cursor: pointer;
 }
-.collapsible-head:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 6px; }
+.collapsible-head:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 6px; border-radius: 6px; }
 /* a page's own `button:hover` fill (a square band) never lands on the header: its hover is the title and chevron lighting up */
 .collapsible-heading .collapsible-head, .collapsible-heading .collapsible-head:hover, .collapsible-heading .collapsible-head:active { background: none; box-shadow: none; }
 

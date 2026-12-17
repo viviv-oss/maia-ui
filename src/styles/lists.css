@@ -143,6 +143,7 @@
   list-style: none;
   outline: none;
   box-shadow: none;
+  --focus-ring-on: initial;
 }
 
 .pick-item {
@@ -175,7 +176,7 @@
 .pick-list:focus-visible .pick-item[data-focus] {
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: -1.5px;
-  box-shadow: var(--focus-ring-inset);
+  box-shadow: var(--focus-ring-inset); --focus-ring-on: ; --focus-ring-spread: 0px; position: relative;
 }
 
 .pick-item[aria-disabled="true"] {

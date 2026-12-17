@@ -11,6 +11,6 @@
 }
 .tile-grid-item:hover { border-color: var(--hairline-hover); }
 .tile-grid-item[data-selected] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface-section)); }
-.tile-grid-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.tile-grid-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--surface-section-radius); }
 .tile-grid-empty { padding: 24px; color: var(--ink-dim); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .tile-grid-item { transition: none; } }

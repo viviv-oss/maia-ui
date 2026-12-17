@@ -156,7 +156,7 @@
 .toggle-row:focus-visible {
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: -2px;
-  box-shadow: var(--focus-ring-inset);
+  box-shadow: var(--focus-ring-inset); --focus-ring-spread: 0px;
 }
 
 .toggle-copy {
@@ -321,7 +321,7 @@
 .xy-field:focus-visible {
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: -2px;
-  box-shadow: var(--focus-ring-inset);
+  box-shadow: var(--focus-ring-inset); --focus-ring-spread: 0px;
 }
 
 .xy-thumb {

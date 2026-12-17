@@ -177,7 +177,14 @@
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+  --focus-ring-on: ;
+  position: relative;
 }
+
+.check-input:focus-visible + .check-box { --focus-ring-radius: 5px; }
+.dropzone:has(.dropzone-input:focus-visible) { --focus-ring-radius: var(--radius-field); }
+/* the dot is the radio's ::after, so its ring is the ::before */
+.radio-input:focus-visible + .radio-dot { --focus-ring-on: initial; --focus-ring-before: ; }
 
 .check-copy {
   display: flex;
@@ -274,6 +281,9 @@
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
   box-shadow: var(--focus-ring), 0 1px 4px rgba(0, 0, 0, 0.4);
+  /* the thumb's ::after is its wide grab area, so the ring is the ::before */
+  --focus-ring-on: initial;
+  --focus-ring-before: ;
 }
 
 .range-thumb:active {
@@ -338,6 +348,8 @@
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+  --focus-ring-on: ;
+  position: relative;
 }
 
 .stepper[data-disabled] {

@@ -17,7 +17,7 @@
 .np-sub kbd { font: inherit; padding: 0 5px; border: 1px solid var(--hairline); border-radius: 4px; color: var(--ink-dim); }
 .np[data-held] { background: var(--np-held); border-bottom-width: 1px; transform: translateY(2px); box-shadow: 0 0 18px color-mix(in srgb, var(--np-held) 55%, transparent); color: var(--field); }
 .np[data-held] .np-name, .np[data-held] .np-sub, .np[data-held] .np-sub kbd { color: var(--field); border-color: color-mix(in srgb, var(--field) 40%, transparent); }
-.np:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.np:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 10px; }
 :root[data-motion="reduce"] .np, :root[data-performance="on"] .np { transition: none; }
 :root[data-motion="reduce"] .np[data-held], :root[data-performance="on"] .np[data-held] { transform: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .np { transition: none; } .np[data-held] { transform: none; box-shadow: none; } }
@@ -36,7 +36,7 @@
 .np-grip { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--hairline); border-radius: 8px; background: transparent;
   color: var(--ink-dim); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .np-grip:active { cursor: grabbing; }
-.np-grip:focus-visible, .np-fold:focus-visible, .np-handle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.np-grip:focus-visible, .np-fold:focus-visible, .np-handle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 8px; }
 .np-fold { margin-left: auto; padding: 4px 10px; border: 1px solid var(--hairline); border-radius: 999px; background: transparent; color: var(--ink-dim); font: inherit; font-size: 12px; cursor: pointer; }
 .np-handle { justify-self: start; padding: 5px 12px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--field); color: var(--ink-dim); font: inherit; font-size: 12px; cursor: pointer; }
 .np-dock[data-position="right"] .np-handle { justify-self: end; }

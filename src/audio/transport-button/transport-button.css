@@ -8,7 +8,7 @@
   font: inherit; font-size: var(--text-sm, 13px); cursor: pointer; overflow: hidden;
 }
 .master-transport-main:hover { border-color: var(--hairline-hover); }
-.master-transport-main:focus-visible, .master-transport-panic:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.master-transport-main:focus-visible, .master-transport-panic:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-spread: 0px; }
 .master-transport-icon { display: grid; place-items: center; }
 .master-transport-words { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .master-transport-meter { position: relative; width: 34px; height: 4px; border-radius: 2px; background: var(--hairline); overflow: hidden; flex: none; }

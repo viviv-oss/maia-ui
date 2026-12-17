@@ -7,7 +7,7 @@
 }
 .command-line:focus-within { border-color: rgba(124, 243, 200, 0.55); }
 /* the field's keyboard focus: the shared ring round the whole line, not the bare input inside it */
-.command-line:has(input:focus-visible) { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.command-line:has(input:focus-visible) { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; --focus-ring-radius: var(--surface-sunken-radius); }
 .command-line-prompt { color: #7cf3c8; white-space: nowrap; }
 .command-line input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; box-shadow: none; color: inherit; font: inherit; caret-color: #7cf3c8; }
 .command-line input::placeholder { color: rgba(200, 255, 230, 0.35); }

@@ -314,6 +314,9 @@
   outline: 2px solid var(--focus-ring-outline);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+  --focus-ring-on: ;
+  --focus-ring-radius: 12px;
+  position: relative;
 }
 
 .search-field input {

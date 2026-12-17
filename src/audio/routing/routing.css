@@ -50,7 +50,7 @@
   cursor: pointer;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .routing-matrix-cell:hover { border-color: var(--hairline-hover); }
-.routing-matrix-cell:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.routing-matrix-cell:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 7px; }
 .routing-matrix-cell[aria-disabled] { cursor: not-allowed; opacity: 0.35; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hairline-soft) 4px 5px); }
 .routing-matrix-cell[data-target] { border-color: var(--live); box-shadow: 0 0 8px -2px var(--live); }
 .routing-matrix-mark { width: 10px; height: 10px; border-radius: 50%; }

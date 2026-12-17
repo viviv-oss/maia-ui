@@ -37,7 +37,7 @@
 .tile-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--hairline); }
 .tile-btn[aria-pressed="true"] { color: var(--accent, #8fb3ff); }
 .tile-btn:disabled { opacity: 0.3; cursor: default; }
-.tile-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.tile-btn:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 6px; }
 .tile-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; padding: 8px; }
 .tile-stack { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: auto; }
 .tile-stack .tile { min-height: 220px; }

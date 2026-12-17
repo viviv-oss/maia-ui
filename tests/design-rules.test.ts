@@ -2,8 +2,9 @@
 // (a) no side-stripe accents: a coloured border-left / border-right / border-inline-start (or an inset side box-shadow)
 //     never marks a selected, active, current or callout row. Use a soft fill, brighter ink and weight, or a dot.
 //     Plain hairline dividers between panes, cells and columns are structure, not accents, and stay.
-// (b) no browser focus outline: every :focus-visible rule that draws focus uses the shared ring, var(--focus-ring)
-//     (or its inset twin), with a transparent outline so forced colours still show one.
+// (b) no browser focus outline: every :focus-visible rule that draws focus uses the shared ring (tokens.css: the
+//     gradient band on a pseudo-element, the dark gap in var(--focus-ring), or its inset twin), with a transparent
+//     outline so forced colours still show one.
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -167,10 +168,37 @@ describe('design rule (b): one designed focus ring, no browser outline', () => {
     expect(tokens).toMatch(/:root, \.theme-scope \{[^}]*--focus-ring-a: var\(--focus\)/);
   });
 
+  test('the ring is one gradient band drawn once, by a shared pseudo-element rule, and off in forced colours', () => {
+    const shared = rulesOf('tokens.css').find((r) => r.selector === ':where(:not(q))::after');
+    expect(shared).toBeDefined();
+    expect(shared!.body).toContain('background: var(--focus-ring-on) var(--focus-ring-band)');
+    expect(shared!.body).toContain('padding: var(--focus-ring-on) 1.5px');
+    expect(shared!.body).toMatch(/mask: var\(--focus-ring-on\) linear-gradient\(#000 0 0\) content-box exclude/);
+    expect(tokens).toContain('--focus-ring-band: linear-gradient(135deg, var(--focus-ring-a), var(--focus-ring-b))');
+    // the gap is the only shadow left: no stacked colour bands
+    expect(tokens).toMatch(/--focus-ring:\s*0 0 0 2px var\(--focus-ring-gap\);/);
+    const forced = rulesOf('tokens.css').find((r) => inForcedColors(r) && r.selector === ':where(*)');
+    expect(forced?.body).toContain('--focus-ring-on: initial !important');
+  });
+
+  test('every inset ring is the band drawn inside (spread 0), and a ring on another box switches itself on', () => {
+    const bad: string[] = [];
+    for (const r of all) {
+      if (!focusVisible(r) || inForcedColors(r)) continue;
+      if (r.body.includes('var(--focus-ring-inset)') && !r.body.includes('--focus-ring-spread: 0px')) bad.push(`${where(r)} (inset, no spread 0)`);
+      if (!/var\(--focus-ring(-inset)?\)/.test(r.body)) continue;
+      // the host is not the focused element itself: :focus-visible inside :has(), or a box after it in the selector
+      const elsewhere = r.selector.split(',').some((s) => /:has\([^)]*:focus-visible/.test(s) || /:focus-visible[^,]*[\s>+~]\S/.test(s.replace(/:focus-visible\)/g, '')));
+      if (elsewhere && !/--focus-ring-(on|before): ;/.test(r.body)) bad.push(`${where(r)} (ring on another box, switch not set)`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   test('the base focus style is the shared ring, and a mouse focus stays quiet', () => {
     const base = rulesOf('reset.css').find((r) => r.selector === ':focus-visible');
     expect(base?.body).toContain('box-shadow: var(--focus-ring)');
     expect(base?.body).toContain('outline: 2px solid var(--focus-ring-outline)');
+    expect(base?.body).toContain('--focus-ring-on: ;');
     expect(reset).toMatch(/:focus:not\(:focus-visible\) \{\s*outline: none;/);
   });
 

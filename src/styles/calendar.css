@@ -74,7 +74,7 @@
 .calendar-grid:has([data-edge]) .calendar-day[aria-selected="true"]:not([data-edge]):not(:focus-visible)::after { content: none; }
 .calendar-day[data-edge] { background: color-mix(in srgb, var(--accent, #8fb3ff) 16%, transparent); }
 .calendar-day[data-edge] .calendar-num { font-weight: 700; }
-.calendar-day:focus-visible { outline: none; box-shadow: none; }
+.calendar-day:focus-visible { outline: none; box-shadow: none; --focus-ring-on: initial; }
 .calendar-day:focus-visible::after { inset: -3px; border-radius: calc(var(--radius-field, 8px) + 2px); box-shadow: 0 0 10px color-mix(in srgb, var(--accent, #8fb3ff) 30%, transparent); }
 
 .calendar-num { font-variant-numeric: tabular-nums; line-height: 1.35; }
@@ -113,9 +113,9 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.calendar-month:focus-visible { outline: none; box-shadow: none; }
+.calendar-month:focus-visible { outline: none; box-shadow: none; --focus-ring-on: initial; }
 .calendar-month:disabled { opacity: 0.3; cursor: default; }
-.calendar-title:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.calendar-title:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--radius-field, 8px); }
 
 /* DatePicker: a select-like field and its glass popover */
 .datepicker { position: relative; display: inline-flex; align-items: center; min-width: 0; font-family: var(--font); }
@@ -149,7 +149,7 @@
   background: none; color: var(--ink-faint); cursor: pointer; transition: color 0.2s var(--ease);
 }
 .datepicker-clear:hover { color: var(--ink); }
-.datepicker-clear:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.datepicker-clear:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--radius-row, 6px); }
 .datepicker-pop {
   position: fixed; z-index: 80; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
   overflow-y: auto; padding: var(--space-3, 12px);

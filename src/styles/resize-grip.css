@@ -1,6 +1,6 @@
 /* resize-grip.css is new in maia-ui (not in merope), on the hairline dividers of merope's prefs panes @ snapshot/flow-engine (df1621e).
    A thin grip on a panel's edge: a short pill you can see, a wider strip you can hit (12 px, 44 under a finger). */
-.resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; box-shadow: none; }
+.resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; box-shadow: none; --focus-ring-on: initial; }
 .resize-grip[data-edge="top"] { top: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
 .resize-grip[data-edge="bottom"] { bottom: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
 .resize-grip[data-edge="left"] { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
@@ -24,7 +24,7 @@ html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after { transiti
 .resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 6px; height: 40px; }
 .resize-grip:hover .resize-grip-bar, .resize-grip:active .resize-grip-bar { opacity: 1; }
 .resize-grip:focus-visible { outline: none; }
-.resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); opacity: 1; box-shadow: var(--focus-ring); }
+.resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); opacity: 1; box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; }
 @media (pointer: coarse) {
   .resize-grip:is([data-edge="top"], [data-edge="bottom"]) { height: 44px; }
   .resize-grip[data-edge="top"] { top: -22px; }

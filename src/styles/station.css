@@ -37,7 +37,7 @@ html[data-motion="reduce"] .on-air .on-air-dot, html[data-performance="on"] .on-
   -webkit-backdrop-filter: var(--panel-surface-blur);
 }
 .station-tile:hover { border-color: color-mix(in srgb, var(--station-accent) 45%, transparent); background: rgba(14, 14, 22, calc(var(--panel-opacity, 0.8) * 0.95)); }
-.station-tile:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.station-tile:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--panel-surface-radius); }
 .station-tile.is-current { border-color: color-mix(in srgb, var(--station-accent) 70%, transparent); background: color-mix(in srgb, var(--station-accent) 8%, rgba(8, 8, 14, 0.7)); }
 .station-tile[data-state="off"] .station-tile-glyph { opacity: 0.6; }
 .station-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }

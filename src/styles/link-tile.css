@@ -3,7 +3,7 @@
 .link-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--surface-section-border); border-radius: var(--surface-section-radius); overflow: hidden;
   background: var(--surface-section); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
 .link-tile:hover { border-color: var(--link-tile-accent, var(--accent, rgba(255,255,255,.35))); }
-.link-tile:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.link-tile:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-spread: 0px; }
 .link-tile-media { position: relative; display: block; aspect-ratio: 16 / 10; background: #050507; overflow: hidden; }
 .link-tile-media img, .link-tile-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .link-tile-media video { opacity: 0; transition: opacity .25s; }

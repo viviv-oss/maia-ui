@@ -8,7 +8,7 @@
 }
 .preset-bar-name:hover { border-color: var(--hairline-hover); }
 .preset-bar-name[aria-expanded='true'] { border-color: var(--accent); }
-.preset-bar-name:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.preset-bar-name:focus-visible { outline: none; box-shadow: var(--focus-ring); --focus-ring-radius: var(--radius-field); }
 .preset-bar-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preset-bar-chev { display: inline-grid; place-items: center; color: var(--ink-dim); }
 .preset-bar-dot {

@@ -30,7 +30,7 @@
 @media (min-resolution: 2dppx) { .popover::before { height: var(--popover-edge-width, 1.5px); } }
 
 /* keyboard focus on the layer itself: a spectrum ring, not a fill */
-.popover:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring), var(--surface-raised-shadow); }
+.popover:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring), var(--surface-raised-shadow); --focus-ring-spread: 0px; }
 
 /* Reduced motion, Calm and Performance mode: it appears in place. */
 @media (prefers-reduced-motion: reduce) { .popover { animation: none; } }

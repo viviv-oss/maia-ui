@@ -7,7 +7,7 @@
 .collapse-card[data-open="true"] .collapse-card-head { border-bottom: 1px solid var(--surface-section-border); }
 .collapse-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 8px; border-radius: 8px; cursor: pointer; color: var(--ink-dim); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } /* the dock's small-caps section head */
 .collapse-card-toggle:hover { background: rgba(255,255,255,.04); }
-.collapse-card-toggle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.collapse-card-toggle:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 8px; }
 .collapse-card-chevron { display: grid; place-items: center; transition: transform .15s var(--ease); transform: rotate(180deg); }
 .collapse-card[data-open="true"] .collapse-card-chevron { transform: rotate(0deg); }
 .collapse-card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -118,7 +118,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .thumb-card { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; border: 1px solid var(--surface-section-border); border-radius: var(--surface-section-radius);
   background: var(--surface-section); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; min-height: var(--pane-tap, 36px); }
 .thumb-card:hover { border-color: var(--hairline-hover, var(--hairline)); }
-.thumb-card:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.thumb-card:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--surface-section-radius); }
 .thumb-card[data-on] { border-color: color-mix(in srgb, var(--live) 55%, transparent); background: color-mix(in srgb, var(--live) 6%, var(--surface-section)); }
 .thumb-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .thumb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
@@ -128,7 +128,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .thumb-rail { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; width: 100%; min-height: 100%; box-sizing: border-box; }
 .thumb-rail-item { padding: 0; border: 1px solid var(--hairline-soft); border-radius: 11px; background: var(--glass); cursor: pointer; display: inline-flex; line-height: 0; }
 .thumb-rail-item[data-on] { border-color: var(--live); }
-.thumb-rail-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.thumb-rail-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 11px; }
 .thumb-rail-item .thumb-tile { border: 0; border-radius: 10px; }
 
 /* Filmstrip: the deck's map. Spacing from the --space-* scale only. */
@@ -142,7 +142,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .filmstrip[data-orientation="vertical"] .filmstrip-item { width: 100%; }
 .filmstrip[data-orientation="horizontal"] .filmstrip-item { width: 112px; }
 .filmstrip-item:hover { background: var(--glass); }
-.filmstrip-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); } /* inset: the strip scrolls, so an outer ring would be cut at its edges */
+.filmstrip-item:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-spread: 0px; } /* inset: the strip scrolls, so an outer ring would be cut at its edges */
 .filmstrip-item[aria-current] { border-color: color-mix(in srgb, var(--live) 60%, transparent); background: var(--glass-strong, rgba(255,255,255,.05)); color: var(--ink); }
 .filmstrip-thumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--hairline-soft); background: var(--field, #07070a); }
 .filmstrip-thumb > :first-child { width: 100%; height: 100%; }

@@ -15,7 +15,7 @@
 }
 a.fit-text { color: inherit; text-decoration-color: var(--hairline-hover, rgba(255, 255, 255, 0.3)); text-underline-offset: 2px; }
 .fit-text:focus { outline: none; }
-.fit-text:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.fit-text:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-on: initial; --focus-ring-before: ; --focus-ring-spread: 0px; }
 /* the holo spectrum edge: a fine line under the text while it holds focus */
 .fit-text::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;

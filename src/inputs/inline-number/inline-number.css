@@ -21,7 +21,7 @@
 .inline-number-label { font-family: var(--font); color: var(--ink-faint); }
 .inline-number:hover, .inline-number[data-dragging] { background: var(--inline-number-hover, color-mix(in srgb, var(--ink) 7%, transparent)); }
 .inline-number[data-dragging] { color: var(--inline-number-active, var(--accent)); }
-.inline-number:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 1px; box-shadow: var(--focus-ring); }
+.inline-number:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 1px; box-shadow: var(--focus-ring); --focus-ring-radius: var(--radius-row); }
 .inline-number[data-disabled] { opacity: 0.45; cursor: default; }
 .inline-number[data-editing] { cursor: text; }
 .inline-number-field {

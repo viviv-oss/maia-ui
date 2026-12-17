@@ -5,7 +5,7 @@
 .tree-nav { --tree-indent: 14px; --tree-row: 28px; --tree-pick: var(--ink);
   display: grid; gap: 1px; font-family: var(--font); font-size: 12px; color: var(--ink-dim); }
 .tree-nav-group { display: grid; gap: 1px; margin-top: 1px; }
-.tree-nav-item { outline: none; box-shadow: none; } /* focus is drawn on its row, below */
+.tree-nav-item { outline: none; box-shadow: none; --focus-ring-on: initial; } /* focus is drawn on its row, below */
 .tree-nav-row { display: flex; align-items: center; gap: 6px; min-height: var(--tree-row); box-sizing: border-box;
   padding: 0 8px 0 calc(4px + var(--tree-level, 0) * var(--tree-indent)); border-radius: var(--radius-field);
   cursor: pointer; user-select: none; transition: background 0.15s var(--ease), color 0.15s var(--ease); }
@@ -13,7 +13,7 @@
 .tree-nav-item[aria-expanded] > .tree-nav-row { color: var(--ink); font-weight: 600; }
 .tree-nav-item[aria-selected="true"] > .tree-nav-row { color: var(--ink); font-weight: 600;
   background: color-mix(in srgb, var(--tree-pick) 8%, transparent); }
-.tree-nav-item:focus-visible > .tree-nav-row { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); }
+.tree-nav-item:focus-visible > .tree-nav-row { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-on: ; --focus-ring-spread: 0px; position: relative; }
 .tree-nav-chevron { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; color: var(--ink-faint);
   transform: rotate(90deg); transition: transform 0.2s var(--ease); }
 .tree-nav-chevron:not([data-folder]) { visibility: hidden; }

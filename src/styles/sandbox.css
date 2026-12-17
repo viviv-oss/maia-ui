@@ -32,7 +32,7 @@ html:is([data-motion="reduce"], [data-calm="on"]) .drag-out-grip:is(:active, [da
 .drag-out-grip:hover svg { transform: scale(1.12); }
 @media (prefers-reduced-motion: reduce) { .drag-out-grip svg { transition: none; } .drag-out-grip:hover svg { transform: none; } }
 .drag-out-grip:active { cursor: grabbing; }
-.drag-out-grip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); color: var(--ink); } /* inset: rows clip */
+.drag-out-grip:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-on: initial; --focus-ring-before: ; --focus-ring-spread: 0px; color: var(--ink); } /* inset: rows clip */
 .drag-out-ghost {
   position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -120%); padding: 4px 10px;
   border-radius: var(--radius-pill); background: var(--surface-raised); border: 1px solid var(--accent); color: var(--ink);

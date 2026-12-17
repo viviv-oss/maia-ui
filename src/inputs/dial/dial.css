@@ -31,6 +31,7 @@
   -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
   opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
 .dial:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
+.dial:focus-visible:not([data-dragging])::before { opacity: 0; } /* the shared focus ring takes over from the brand ring */
 @media (prefers-reduced-motion: reduce) { .dial, .dial::before { transition: none; } }
 html:is([data-motion="reduce"], [data-calm="on"], [data-performance="on"]) :is(.dial, .dial::before) { transition: none; }
 .dial-field { display: inline-flex; align-items: center; gap: 10px; }

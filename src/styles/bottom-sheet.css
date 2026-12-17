@@ -25,8 +25,8 @@
   display: grid; place-items: center; background: none; border: 0; cursor: grab; }
 .bsheet-handle::after { content: ""; position: absolute; inset: -11px -8px; } /* a 44 px tall target */
 .bsheet-grip { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-faint); }
-.bsheet-handle:focus-visible { outline: none; box-shadow: none; }
-.bsheet-handle:focus-visible .bsheet-grip { background: var(--ink); box-shadow: var(--focus-ring); }
+.bsheet-handle:focus-visible { outline: none; box-shadow: none; --focus-ring-on: initial; }
+.bsheet-handle:focus-visible .bsheet-grip { background: var(--ink); box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; --focus-ring-radius: 3px; }
 .bsheet-peek { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2, 8px); }
 .bsheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: var(--space-2, 8px) var(--space-4, 16px) var(--space-4, 16px); }

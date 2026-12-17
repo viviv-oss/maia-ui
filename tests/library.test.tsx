@@ -110,6 +110,11 @@ describe('components', () => {
     expect(q).toContain('width="18"'); expect(r).not.toBe(q);
   });
 
+  test('the Mixer icon is hidden from screen readers and differs from Queue', () => {
+    const m = html(<ui.MixerIcon size={18} />);
+    expect(m).toContain('aria-hidden="true"'); expect(m).toContain('width="18"'); expect(m).not.toBe(html(<ui.QueueIcon size={18} />));
+  });
+
   test('Menu, Mail and Document icons are hidden from screen readers and differ', () => {
     const m = html(<ui.MenuIcon />), e = html(<ui.MailIcon size={18} />), d = html(<ui.DocumentIcon />);
     for (const x of [m, e, d]) expect(x).toContain('aria-hidden="true"');

@@ -8,3 +8,4 @@ Never stand a text character in for one (▾ › ✕ ⋯ ♥): draw it here firs
 - **HeartIcon** (17 Dec 2026): "keep this" or a favourite. Outline; `filled` once kept.
 - **TuckIcon** (17 Dec 2026): a chevron dropping onto a bar, "tuck this panel away" (fold it to the edge). Use
   ChevronDownIcon for "open a list", so the two never sit side by side looking the same.
+- **MixerIcon** (17 Dec 2026): three faders at different heights, "open the channel mixer" (ozo fm's player).

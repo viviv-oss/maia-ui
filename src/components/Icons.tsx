@@ -1,5 +1,5 @@
 // maia-ui icons. Source: merope src/ui/Icons.tsx @ snapshot/flow-engine (df1621e). Added here: Stop, Copy, Check, Shuffle, Plus, Volume,
-// Star (outline; pass filled for a favourite), Undo and Redo, Heart (outline or filled) and Tuck (fold a panel away).
+// Star (outline; pass filled for a favourite), Undo and Redo, Heart (outline or filled), Tuck (fold a panel away) and Mixer (three faders).
 
 import type { SVGProps } from 'react';
 
@@ -444,6 +444,16 @@ export function QueueIcon(props: IconProps) {
       <path d="M4 6h15M4 11h15M4 16h8" />
       <path d="M17 20.5V14l3.5-1" />
       <circle cx="15.3" cy="20.5" r="1.7" />
+    </svg>
+  );
+}
+
+/** A mixer: three faders at different heights, "open the channel mixer" (17 Dec 2026, ozo fm's player). */
+export function MixerIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6 4v16M12 4v16M18 4v16" />
+      <path d="M4 14h4M10 8h4M16 16h4" />
     </svg>
   );
 }

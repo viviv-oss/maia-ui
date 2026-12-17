@@ -7,7 +7,7 @@ import {
   ColorPicker, CopyButton, CopyIcon, Equalizer, Eyebrow, FieldBackdrop, GearIcon, GlassCard, GroupLabel, Help,
   IconButton, Keycap, LinkButton, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon,
   PillButton, PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, SearchField, SearchIcon, BarDraw,
-  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, HeartIcon, TuckIcon, Slider, StatusPill, StopIcon,
+  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, MixerIcon, HeartIcon, TuckIcon, Slider, StatusPill, StopIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -160,7 +160,7 @@ const ICONS = [
   ['NextIcon', NextIcon], ['ChevronUpIcon', ChevronUpIcon], ['CloseIcon', CloseIcon],
   ['GearIcon', GearIcon], ['SearchIcon', SearchIcon], ['ArrowUpRightIcon', ArrowUpRightIcon],
   ['StopIcon', StopIcon], ['CopyIcon', CopyIcon], ['CheckIcon', CheckIcon],
-  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon], ['HeartIcon', HeartIcon], ['TuckIcon', TuckIcon],
+  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon], ['MixerIcon', MixerIcon], ['HeartIcon', HeartIcon], ['TuckIcon', TuckIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';

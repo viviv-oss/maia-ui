@@ -1,3 +1,4 @@
+/* New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). */
 /* HuePicker: a row of round swatches, one radio group (17 Dec 2026, Rakar). The picked one gets a ring in its own
    colour; focus gets the designed ring, never the browser outline. */
 .hue-picker { display: inline-flex; align-items: center; gap: 6px; }

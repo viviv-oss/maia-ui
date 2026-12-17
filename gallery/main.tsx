@@ -36,6 +36,7 @@ import { OutputScopeSection } from '../src/audio/output-scope/output-scope.stori
 import { SpectrumBarsSection } from '../src/audio/spectrum-bars/spectrum-bars.stories';
 import { ResponseGraphSection, ResponseGraphRegionsSection } from '../src/audio/response-graph/response-graph.stories';
 import { TransferCurveSection } from '../src/audio/transfer-curve/transfer-curve.stories';
+import { ChainSlotSection } from '../src/audio/chain-slot/chain-slot.stories';
 import { SupplySection } from '../src/audio/battery-cell/battery-cell.stories';
 import { ThemesSection } from './themes';
 import { CommandSection } from './command';
@@ -502,6 +503,7 @@ const SECTIONS = ([
   ['ResponseGraphSection', ResponseGraphSection],
   ['ResponseGraphRegionsSection', ResponseGraphRegionsSection],
   ['TransferCurveSection', TransferCurveSection],
+  ['ChainSlotSection', ChainSlotSection],
   ['SupplySection', SupplySection],
   ['OrbitViewSection', OrbitViewSection],
   ['OrbitFieldSection', OrbitFieldSection],

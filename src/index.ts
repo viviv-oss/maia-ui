@@ -22,6 +22,8 @@ export * from './audio/grain-scope/GrainScope';
 export * from './audio/sample-wave/SampleWave';
 export * from './audio/drum-visuals/DrumVisuals';
 export * from './audio/transfer-curve/TransferCurve';
+export * from './audio/macro-range/MacroRange';
+export * from './audio/chain-slot/ChainSlot';
 export * from './audio/battery-cell/BatteryCell';
 export * from './audio/rail-scope/RailScope';
 export * from './audio/filter-curve/FilterCurve';

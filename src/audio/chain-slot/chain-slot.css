@@ -1,0 +1,41 @@
+/* New in maia-ui (not in Merope), in the style of merope @ snapshot/flow-engine (df1621e). */
+/* ChainSlot: one effect in a chain, as a row. Tokens only, dark only, no side stripes; focus draws a ring. */
+.chain-slot {
+  position: relative; display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; flex: none; min-width: 0;
+  background: var(--panel-surface); border: 1px solid var(--hairline-soft); color: var(--ink); font-size: 12px;
+}
+.chain-slot[data-selected] { border-color: var(--hairline-hover, var(--ink-dim)); }
+.chain-slot + .chain-slot::before {
+  content: ''; position: absolute; left: 50%; top: -8px; width: 0; height: 0; margin-left: -4px;
+  border: 4px solid transparent; border-top: 5px solid var(--ink-dim); border-bottom: 0; opacity: 0.7;
+}
+.chain-slot[data-off] .chain-slot-body, .chain-slot[data-off] .chain-slot-page { opacity: 0.4; }
+.chain-slot[data-missing] .chain-slot-body { opacity: 0.4; pointer-events: none; }
+.chain-slot-head { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 24px; }
+.chain-slot-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chain-slot-index, .chain-slot-sub { color: var(--ink-dim); font-size: 11px; white-space: nowrap; }
+.chain-slot-gap { flex: 1; }
+.chain-slot-power {
+  all: unset; cursor: pointer; flex: none; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid var(--ink-dim);
+}
+.chain-slot-power[aria-checked='true'] { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 55%, transparent); }
+.chain-slot-power:disabled { cursor: default; }
+.chain-slot-chip {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; white-space: nowrap;
+  border: 1px solid var(--hairline-soft); color: var(--ink-dim); font-variant-numeric: tabular-nums;
+}
+.chain-slot-chip[data-warn] { color: var(--ink); border-color: color-mix(in srgb, var(--warn, #e9a23b) 60%, transparent); }
+.chain-slot-tools { display: inline-flex; gap: 2px; }
+.chain-slot-tool {
+  all: unset; cursor: pointer; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--ink-dim);
+}
+.chain-slot-tool svg { width: 13px; height: 13px; }
+.chain-slot-tool:hover, .chain-slot-tool[aria-pressed='true'] { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.chain-slot-power:focus-visible, .chain-slot-tool:focus-visible {
+  box-shadow: 0 0 0 2px var(--panel-surface), 0 0 0 4px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.chain-slot-body { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.chain-slot-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; min-width: 0; }
+.chain-slot-aside { flex: 1 1 0; min-width: 100px; display: flex; }
+.chain-slot-page { padding-top: 4px; }

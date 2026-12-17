@@ -1,0 +1,17 @@
+/* New in maia-ui (not in merope @ snapshot/flow-engine), 16 Dec 2026. */
+/* BypassButton (src/audio/bypass-button): a pill; on, it lights. Tokens: --bypass-on (default the warn amber),
+   --bypass-on-ink (the word and glyph on it). */
+.bypass-button {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid var(--hairline); border-radius: 999px; background: transparent; color: var(--ink-dim);
+  font: inherit; font-size: var(--text-sm); font-weight: 600; white-space: nowrap;
+  transition: background 120ms, color 120ms, border-color 120ms, box-shadow 120ms;
+}
+.bypass-button:hover { color: var(--ink); border-color: var(--hairline-hover); }
+.bypass-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bypass-button[aria-pressed='true'] {
+  background: var(--bypass-on, var(--warn)); border-color: var(--bypass-on, var(--warn)); color: var(--bypass-on-ink, var(--ink-on-solid));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bypass-on, var(--warn)) 55%, transparent);
+}
+.bypass-button[aria-pressed='true']:focus-visible { box-shadow: var(--focus-ring), 0 0 14px color-mix(in srgb, var(--bypass-on, var(--warn)) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .bypass-button { transition: none; } }

@@ -1,0 +1,19 @@
+/* New in maia-ui (not in merope @ snapshot/flow-engine), 16 Dec 2026. */
+/* PresetBar (src/audio/preset-bar): ◀ name ▶, star, Save, ⋯, then the slots. Tokens: --preset-dot (the edited dot). */
+.preset-bar { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.preset-bar-name {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid var(--hairline); border-radius: var(--radius-field); background: var(--surface-section); color: var(--ink);
+  font: inherit; font-size: var(--text-sm); text-align: left; transition: border-color 120ms;
+}
+.preset-bar-name:hover { border-color: var(--hairline-hover); }
+.preset-bar-name[aria-expanded='true'] { border-color: var(--accent); }
+.preset-bar-name:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.preset-bar-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset-bar-chev { display: inline-grid; place-items: center; color: var(--ink-dim); }
+.preset-bar-dot {
+  display: inline-block; flex: none; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%;
+  background: var(--preset-dot, var(--accent)); box-shadow: 0 0 6px var(--preset-dot, var(--accent));
+}
+.preset-bar-more { position: relative; display: inline-flex; }
+@media (prefers-reduced-motion: reduce) { .preset-bar-name { transition: none; } }

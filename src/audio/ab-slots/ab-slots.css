@@ -1,0 +1,17 @@
+/* New in maia-ui (not in merope @ snapshot/flow-engine), 16 Dec 2026. */
+/* AbSlots (src/audio/ab-slots): joined letter segments. Tokens: --ab-slot-on (the active slot's edge), --ab-slot-dot. */
+.ab-slots { display: inline-flex; align-items: center; margin-left: 6px; }
+.ab-slot {
+  position: relative; min-width: 24px; height: 24px; padding: 0 6px; margin-left: -1px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid var(--hairline); border-radius: 0; background: transparent; color: var(--ink-dim);
+  font: inherit; font-size: var(--text-xs); font-weight: 600; transition: color 120ms, border-color 120ms, background 120ms;
+}
+.ab-slot:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
+.ab-slot:nth-last-child(1 of .ab-slot) { border-radius: 0 7px 7px 0; }
+.ab-slot:hover { color: var(--ink); border-color: var(--hairline-hover); }
+.ab-slot[aria-checked='true'] { z-index: 1; color: var(--ink); background: color-mix(in srgb, var(--ab-slot-on, var(--accent)) 16%, transparent); border-color: var(--ab-slot-on, var(--accent)); }
+.ab-slot:focus-visible { outline: none; z-index: 2; box-shadow: var(--focus-ring); }
+.ab-slot-add { color: var(--ink-faint); border-style: dashed; }
+.ab-slot-dot { position: absolute; top: 2px; right: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--ab-slot-dot, var(--accent)); }
+.ab-slots-match { margin-left: 6px; font-size: var(--text-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ab-slot { transition: none; } }

@@ -72,10 +72,37 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+/** Left and right: the previous and next item in a list (a preset, a page). */
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m14 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m10 6 6 6-6 6" />
+    </svg>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+/** A power symbol: a gap-topped ring with a bar. A bypass or on/off switch. */
+export function PowerIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 3.5v8" />
+      <path d="M7 6.3a7.5 7.5 0 1 0 10 0" />
     </svg>
   );
 }

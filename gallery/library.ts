@@ -50,7 +50,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
 
   MediaSection: 'media', CaptionSection: 'media', AudioDropSection: 'media', PlayOrbSection: 'media', LiveInputSection: 'media',
   SignalSection: 'media', CaptureSection: 'media', SoundLocatorSection: 'media', TransportSection: 'media',
-  MiniTransportSection: 'media', TransportButtonSection: 'media', LevelMeterSection: 'media', SpectrumBarsSection: 'media',
+  MiniTransportSection: 'media', TransportButtonSection: 'media', PresetBarSection: 'media', PresetBrowserSection: 'media', AbSlotsSection: 'media', BypassButtonSection: 'media', LevelMeterSection: 'media', SpectrumBarsSection: 'media',
   OutputScopeSection: 'media', ClipViewSection: 'media', ResponseGraphSection: 'media', ResponseGraphRegionsSection: 'media',
 
   StepPadsSection: 'music', TrackerSection: 'music', RoutingSection: 'music', PianoRollSection: 'music', ScaleKeysSection: 'music',

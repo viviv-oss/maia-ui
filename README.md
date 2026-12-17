@@ -123,6 +123,11 @@ Components (`src/index.ts`):
   styles, SummaryCard, StatusDot and toneFor, formatters (timeAgo, duration, dates, percent, plural), matchesAllWords, the
   viviv spectrum (JS and `--viviv-*` tokens) and page-side tailnet links. See `docs/shared-pieces.md`.
 
+- **Plugin header pieces (new here, 16 Dec 2026):** `PresetBar` (◀ name ▶, star, Save, ⋯, an edited dot),
+  `PresetBrowser` (sources, categories, search; ↑↓ try, Return keep, Escape back) and its UI-free `presetModel`,
+  `AbSlots` (A/B… up to 8, level-match readout) and `BypassButton` (lit amber when on); icons `PowerIcon`,
+  `ChevronLeftIcon`, `ChevronRightIcon`. See their READMEs under `src/audio/`.
+
 Every control grows to a 44 px target on touch screens (`pointer: coarse`).
 
 ## Effects

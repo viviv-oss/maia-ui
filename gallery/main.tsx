@@ -84,6 +84,10 @@ import { DragLockSection } from './drag-lock';
 import { DividerSection } from './divider';
 import { MiniTransportSection } from '../src/audio/mini-transport/mini-transport.stories';
 import { TransportButtonSection } from '../src/audio/transport-button/transport-button.stories';
+import { PresetBarSection } from '../src/audio/preset-bar/preset-bar.stories';
+import { PresetBrowserSection } from '../src/audio/preset-browser/preset-browser.stories';
+import { AbSlotsSection } from '../src/audio/ab-slots/ab-slots.stories';
+import { BypassButtonSection } from '../src/audio/bypass-button/bypass-button.stories';
 import { SoundLocatorSection } from '../src/audio/sound-locator/sound-locator.stories';
 import { StationSection } from './station';
 import { SharedPiecesSection } from './shared-pieces';
@@ -561,6 +565,10 @@ const SECTIONS = ([
   ['DividerSection', DividerSection],
   ['MiniTransportSection', MiniTransportSection],
   ['TransportButtonSection', TransportButtonSection],
+  ['PresetBarSection', PresetBarSection],
+  ['PresetBrowserSection', PresetBrowserSection],
+  ['AbSlotsSection', AbSlotsSection],
+  ['BypassButtonSection', BypassButtonSection],
   ['SoundLocatorSection', SoundLocatorSection],
   ['StationSection', StationSection],
   ['SharedPiecesSection', SharedPiecesSection],

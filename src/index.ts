@@ -147,3 +147,7 @@ export * from './components/HScroll';
 export * from './components/FormRow';
 export * from './components/SyncStatus';
 export * from './components/TreeNav';
+export * from './audio/preset-browser/PresetBrowser';
+export * from './audio/preset-bar/PresetBar';
+export * from './audio/ab-slots/AbSlots';
+export * from './audio/bypass-button/BypassButton';

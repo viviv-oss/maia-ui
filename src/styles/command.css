@@ -38,11 +38,13 @@
 
 /* max-height also set inline by placeMenuPoint (edge flip); keep a viewport ceiling as belt. */
 .context-menu { min-width: 220px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 6px; font-family: var(--font); letter-spacing: 0; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; z-index: 90; }
-.context-menu .context-find { flex: none; position: sticky; top: 0; z-index: 1; }
+.context-menu .context-find-box { flex: none; position: sticky; top: 0; z-index: 1; }
 .context-menu .context-title { flex: none; }
 .context-menu-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .context-find { width: 100%; box-sizing: border-box; margin: 2px 0 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--hairline-soft); background: var(--field); color: var(--ink); font: inherit; font-size: var(--text-sm); outline: 0; }
-.context-find:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-spread: 0px; } /* inset: the menu clips */
+.context-find-box { margin: 2px 0 6px; --focus-ring-radius: 8px; } /* the field's ring is on this box (tokens.css) */
+.context-find-box > .context-find { margin: 0; }
+.context-find-box:has(> .context-find:focus-visible) { outline-offset: -2px; box-shadow: var(--focus-ring-inset); --focus-ring-on: ; --focus-ring-spread: 0px; } /* inset: the menu clips */
 .context-menu .popover-heading { padding: 10px 10px 4px; }
 .context-menu .popover-heading:first-child { padding-top: 4px; }
 .context-menu .popover-icon:empty { display: none; }

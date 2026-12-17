@@ -234,6 +234,7 @@ export function OutputLog({ label, lines, status = 'idle', statusText, max = 500
         <span className="output-log-status" role="status" aria-live="polite">{words}</span>
         {actions ? <span className="output-log-actions">{actions}</span> : null}
       </div>
+      <div className="focus-ring-box output-log-box">
       <pre
         ref={body}
         className="output-log-body"
@@ -246,6 +247,7 @@ export function OutputLog({ label, lines, status = 'idle', statusText, max = 500
       >
         {shown.length ? shown.join('\n') : <span className="output-log-empty">{empty}</span>}
       </pre>
+      </div>
     </div>
   );
 }

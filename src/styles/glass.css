@@ -519,6 +519,8 @@
   color: inherit;
 }
 
+.text-field-box { --focus-ring-radius: var(--surface-sunken-radius); } /* the input's ring is on this box (tokens.css) */
+
 .text-field input {
   height: 36px;
   padding: 0 11px;

@@ -429,9 +429,9 @@ export function NoteField({ label, value, onChange, placeholder, rows = 4, tags,
   return (
     <div className={`note-field${className ? ` ${className}` : ''}`} data-open={open}>
       <label className="note-field-label" htmlFor={id}>{label}</label>
-      <textarea id={id} ref={ta} className="note-field-input" rows={open ? rows : 1} value={value} placeholder={placeholder}
+      <span className="focus-ring-box note-field-box"><textarea id={id} ref={ta} className="note-field-input" rows={open ? rows : 1} value={value} placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        onKeyDown={(e) => { if (onSubmit && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onSubmit(); } }} />
+        onKeyDown={(e) => { if (onSubmit && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onSubmit(); } }} /></span>
       {tags?.length ? (
         <div className="note-field-tags" role="group" aria-label={`Quick tags for ${label}`}>
           {tags.map((t) => <PillButton key={t} size="sm" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(addPhrase(value, t))}>{t}</PillButton>)}

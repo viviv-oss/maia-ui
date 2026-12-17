@@ -132,6 +132,7 @@ export function ThemePicker({ label, themes, value, onChange, onPreview, inherit
   let i = 0;
   return (
     <div className={`theme-picker${compact ? ' compact' : ''}`}>
+      <div className="focus-ring-box theme-list-box">
       <div ref={list} className="theme-list" role="listbox" tabIndex={0} aria-label={label}
         aria-activedescendant={`${id}-${active}`} onKeyDown={onKey} onBlur={() => preview(null)}>
         {inherit ? row(null, i++) : null}
@@ -144,6 +145,7 @@ export function ThemePicker({ label, themes, value, onChange, onPreview, inherit
             {lightOpen ? light.map((t) => row(t, i++)) : null}
           </div>
         ) : null}
+      </div>
       </div>
       {credits ? <ThemeCredits themes={themes} /> : null}
     </div>

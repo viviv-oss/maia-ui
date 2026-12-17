@@ -109,10 +109,10 @@ export function IconSelect({ label, value, options, onChange, preview, placehold
       </div>
       {open && (
         <div className="icon-select-pop">
-          <input ref={search} type="text" role="combobox" className="icon-select-search" autoComplete="off" spellCheck={false}
+          <span className="focus-ring-box icon-select-search-box"><input ref={search} type="text" role="combobox" className="icon-select-search" autoComplete="off" spellCheck={false}
             placeholder="Search" aria-label={`Search ${label}`} aria-expanded={true} aria-controls={`${id}-list`} aria-autocomplete="list"
             aria-activedescendant={hits[active] ? `${id}-opt-${active}` : undefined}
-            value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onSearchKey} />
+            value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onSearchKey} /></span>
           <ul ref={list} id={`${id}-list`} role="listbox" aria-label={label} className="icon-select-list">
             {hits.length === 0 ? <li className="icon-select-empty" role="presentation">{emptyText}</li> : null}
             {hits.map((o, i) => (

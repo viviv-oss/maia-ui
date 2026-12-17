@@ -29,7 +29,7 @@ export function CodeField({ label, value, onChange, length = 4, revealed = false
     <div className={['code-field', className].filter(Boolean).join(' ')}>
       <label className="code-field-label" htmlFor={id}>{label}</label>
       <div className="code-field-row">
-        <input
+        <span className="focus-ring-box code-field-box"><input
           id={id}
           className="code-field-input"
           type={shown ? 'text' : 'password'}
@@ -46,7 +46,7 @@ export function CodeField({ label, value, onChange, length = 4, revealed = false
           aria-describedby={`${id}-hint`}
           onChange={(e) => onChange(cleanCode(e.target.value, length))}
           onKeyDown={(e) => { if (e.key === 'Enter' && full && onSubmit) onSubmit(value); }}
-        />
+        /></span>
         <PillButton size="sm" pressed={shown} onClick={() => setShown(!shown)} disabled={disabled} aria-label={shown ? `Hide the ${label}` : `Show the ${label}`}>{shown ? 'Hide' : 'Show'}</PillButton>
       </div>
       <span id={`${id}-hint`} className="code-field-hint">{full ? `${length} digits` : `${value.length} of ${length} digits`}</span>

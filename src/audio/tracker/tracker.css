@@ -24,7 +24,7 @@
   outline: none;
   user-select: none;
 }
-.tracker-grid:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.tracker-grid-box { --focus-ring-radius: var(--radius-field); } /* the grid scrolls, so its ring is on this box (tokens.css) */
 .tracker-grid[data-editing] { --tg-cursor: var(--tg-edit); }
 .tg-head, .tg-row { display: flex; width: max-content; min-width: 100%; }
 .tg-head {

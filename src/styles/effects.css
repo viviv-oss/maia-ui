@@ -25,9 +25,11 @@
 }
 
 .slider-input {
+  --focus-ring-radius: var(--radius-pill); /* a .focus-ring-box: a range input has no ::after, so the ring is on this box */
   position: relative;
   display: block;
 }
+
 
 .slider-row.vertical .slider-input {
   display: inline-block;

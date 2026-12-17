@@ -146,8 +146,9 @@
    - Use ::before instead (the host already uses ::after): --focus-ring-before: ; in place of --focus-ring-on.
    - The host must be positioned. A focused element is, by the base rule in reset.css; a host that is not the focused
      element itself (a sibling box, a wrapper with :has(:focus-visible)) sets position: relative in its own rule.
-   - Replaced elements (input, textarea, select, img) have no ::after: the ring goes on their wrapper,
-     .wrap:has(> input:focus-visible), or the nearest box the control already renders.
+   - Replaced elements (input, textarea, select, canvas, img) have no ::after, and a scroll container clips or scrolls
+     its band: the ring goes on their wrapper, .wrap:has(> input:focus-visible), the nearest box the control already
+     renders, or a .focus-ring-box (below) round the element.
    The switches never inherit into child elements (the :where(*) reset below), only into the host's own pseudo-elements.
    `outline: 2px solid var(--focus-ring-outline)` (transparent) stays the forced-colours fallback: forced colours turn
    the band off and drop box-shadow, and paint that outline in the system colour instead. Re-declared on .theme-scope
@@ -198,6 +199,19 @@
   mask: var(--focus-ring-before) linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: var(--focus-ring-before) none;
 }
+
+/* The ring's box, for a focusable thing that cannot wear it: a replaced element (input, textarea, select, canvas) has no
+   ::after, and a scroll container would clip its band or scroll it away. The control wraps it in the smallest box,
+   <span class="focus-ring-box">, sets --focus-ring-radius on that box (it is also the box's corner), and the box wears
+   the ring while its child has keyboard focus. The child shows nothing of its own. */
+.focus-ring-box { position: relative; display: grid; min-width: 0; border-radius: var(--focus-ring-radius, 0px); }
+.focus-ring-box:has(> :focus-visible) {
+  outline: 2px solid var(--focus-ring-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  --focus-ring-on: ;
+}
+.focus-ring-box > :focus-visible { outline: none; box-shadow: none; --focus-ring-on: initial; }
 
 /* Forced colours: no band (the system outline shows instead). */
 @media (forced-colors: active) {

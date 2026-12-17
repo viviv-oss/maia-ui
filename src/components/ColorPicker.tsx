@@ -76,20 +76,20 @@ export function ColorPicker({ label, value, onChange, trailing }: ColorPickerPro
           <span className="maia-color-marker" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} />
         </div>
         <label className="maia-color-slider">Hue
-          <input type="range" min="0" max="359" step="1" value={Math.round(hsv.h) % 360}
+          <span className="focus-ring-box maia-color-input"><input type="range" min="0" max="359" step="1" value={Math.round(hsv.h) % 360}
             aria-label={`${label} hue`} className="maia-color-hue"
-            onChange={event => apply({ ...hsv, h: Number(event.currentTarget.value) })} />
+            onChange={event => apply({ ...hsv, h: Number(event.currentTarget.value) })} /></span>
         </label>
         <label className="maia-color-slider">Saturation <span>{Math.round(hsv.s * 100)}%</span>
-          <input type="range" min="0" max="100" step="1" value={Math.round(hsv.s * 100)}
-            aria-label={`${label} saturation`} onChange={event => apply({ ...hsv, s: Number(event.currentTarget.value) / 100 })} />
+          <span className="focus-ring-box maia-color-input"><input type="range" min="0" max="100" step="1" value={Math.round(hsv.s * 100)}
+            aria-label={`${label} saturation`} onChange={event => apply({ ...hsv, s: Number(event.currentTarget.value) / 100 })} /></span>
         </label>
         <label className="maia-color-slider">Brightness <span>{Math.round(hsv.v * 100)}%</span>
-          <input type="range" min="0" max="100" step="1" value={Math.round(hsv.v * 100)}
-            aria-label={`${label} brightness`} onChange={event => apply({ ...hsv, v: Number(event.currentTarget.value) / 100 })} />
+          <span className="focus-ring-box maia-color-input"><input type="range" min="0" max="100" step="1" value={Math.round(hsv.v * 100)}
+            aria-label={`${label} brightness`} onChange={event => apply({ ...hsv, v: Number(event.currentTarget.value) / 100 })} /></span>
         </label>
         <label className="maia-color-hex">Hex
-          <input type="text" value={draft} aria-label={`${label} hex`} spellCheck={false} autoComplete="off"
+          <span className="focus-ring-box maia-color-input"><input type="text" value={draft} aria-label={`${label} hex`} spellCheck={false} autoComplete="off"
             aria-invalid={!valid} aria-describedby={!valid ? errorId : undefined} onChange={event => {
               const text = event.currentTarget.value;
               setDraft(text);
@@ -97,7 +97,7 @@ export function ColorPicker({ label, value, onChange, trailing }: ColorPickerPro
                 const hex = `#${text.replace(/^#/, '').toLowerCase()}`;
                 apply(fromHex(hex, hsv));
               }
-            }} />
+            }} /></span>
         </label>
         {!valid && <span id={errorId} className="maia-color-error" role="status">Enter six hex digits.</span>}
       </div>}

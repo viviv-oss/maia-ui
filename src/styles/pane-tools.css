@@ -71,7 +71,7 @@ html[data-motion="reduce"] .slide-deck-inner, html[data-performance="on"] .slide
 .note-field-input { box-sizing: border-box; width: 100%; min-height: 3em; resize: vertical; padding: 9px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-field, 12px);
   background: var(--glass); color: var(--ink); font: inherit; font-size: calc(var(--control-text, 11.5px) + 3px); line-height: 1.45; outline: none; }
 .note-field-input::placeholder { color: var(--ink-faint); }
-.note-field-input:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.note-field-box { --focus-ring-radius: var(--radius-field, 12px); } /* the textarea's ring is on this box (tokens.css) */
 .note-field[data-open="false"] .note-field-input { resize: none; overflow: hidden; }
 .note-field-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 

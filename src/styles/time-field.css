@@ -24,6 +24,7 @@
 .time-field:focus-within::after { opacity: 1; }
 .time-field[data-disabled] { opacity: 0.45; }
 
+.time-field-slot { --focus-ring-radius: var(--radius-row); } /* each part is an input: its ring is on this box (tokens.css) */
 .time-field-part {
   box-sizing: content-box; width: 2ch; margin: 0; padding: 2px 3px;
   border: 1px solid transparent; border-radius: var(--radius-row); outline: none;

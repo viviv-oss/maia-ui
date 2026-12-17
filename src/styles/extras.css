@@ -177,6 +177,8 @@
   margin-top: 10px;
 }
 
+.number-field > .number-field-box { flex: 1; --focus-ring-radius: var(--surface-sunken-radius); }
+
 .number-field input {
   flex: 1;
   min-width: 0;
@@ -503,5 +505,5 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.output-log-body:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.output-log-box { --focus-ring-radius: var(--surface-sunken-radius); } /* the log scrolls, so its ring is on this box (tokens.css) */
 .output-log-empty { color: var(--ink-dim); font-family: var(--font); }

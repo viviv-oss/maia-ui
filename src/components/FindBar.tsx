@@ -41,12 +41,12 @@ export function FindBar({ open, query, onQuery, total, index, onNext, onPrev, on
     <div className="find-bar" role="search" aria-label={label} data-find-skip>
       <div className="find-bar-row">
         <SearchIcon size={14} />
-        <input ref={field} className="find-bar-field" type="search" value={query} aria-label={label} placeholder="Find on this page" autoComplete="off" spellCheck={false}
+        <span className="focus-ring-box find-bar-box"><input ref={field} className="find-bar-field" type="search" value={query} aria-label={label} placeholder="Find on this page" autoComplete="off" spellCheck={false}
           onChange={(e) => onQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); (e.shiftKey ? onPrev : onNext)(); }
             else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
-          }} />
+          }} /></span>
         <span className={`find-bar-count${none ? ' none' : ''}`} aria-live="polite">{findLabel(query, total, index)}</span>
         <IconButton size="sm" aria-label="Previous match" onClick={onPrev} disabled={total === 0}><ChevronUpIcon size={12} /></IconButton>
         <IconButton size="sm" aria-label="Next match" onClick={onNext} disabled={total === 0}><span className="find-bar-down"><ChevronUpIcon size={12} /></span></IconButton>

@@ -8,7 +8,8 @@
 .find-bar-count.none { color: var(--warn, #ffb86b); }
 .find-bar-down { display: inline-flex; transform: rotate(180deg); }
 .find-bar-empty { display: flex; justify-content: flex-end; }
-.find-bar :focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 6px; }
+.find-bar-box { flex: 1 1 auto; --focus-ring-radius: 6px; } /* the field's ring is on this box (tokens.css) */
+.find-bar :focus-visible:not(.find-bar-field) { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); border-radius: 6px; --focus-ring-radius: 6px; }
 @media (pointer: coarse) { .find-bar-field { min-height: 44px; } }
 /* The matches: every one tinted, the current one stronger. Text colour stays the page's own (contrast kept). */
 ::highlight(find) { background-color: rgba(255, 213, 154, .32); color: inherit; }

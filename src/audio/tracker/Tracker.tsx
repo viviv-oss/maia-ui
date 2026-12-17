@@ -168,6 +168,7 @@ export function TrackerGrid({
   const colW = `calc(${fields.reduce((n, f) => n + f.width, 0)}ch + ${Math.max(0, nf - 1)} * var(--tg-gap))`;
   const active = `${base}-r${clamp(cursor.row, 0, Math.max(0, rows - 1))}-c${cursor.col}-f${cursor.field}`;
   return (
+    <div className="focus-ring-box tracker-grid-box">
     <div ref={scroller} className="tracker-grid" role="grid" aria-label={label} aria-rowcount={rows + 1}
       aria-colcount={columns.length * nf + 1} aria-activedescendant={rows ? active : undefined} tabIndex={0}
       data-editing={editing || undefined} data-centred={centred || undefined}
@@ -191,6 +192,7 @@ export function TrackerGrid({
           play={playRow === r} accent={r % bar === 0 ? 2 : r % beat === 0 ? 1 : 0} />
       ))}
       {centred ? <div className="tg-pad" aria-hidden="true" /> : null}
+    </div>
     </div>
   );
 }

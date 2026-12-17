@@ -192,7 +192,7 @@ export function TextArea({ label, value, onChange, rows = 6, placeholder }: { la
   return (
     <label className="text-field text-area">
       <span>{label}</span>
-      <textarea rows={rows} value={value} placeholder={placeholder} spellCheck={false} onChange={(e) => onChange(e.target.value)} />
+      <span className="focus-ring-box text-field-box"><textarea rows={rows} value={value} placeholder={placeholder} spellCheck={false} onChange={(e) => onChange(e.target.value)} /></span>
     </label>
   );
 }

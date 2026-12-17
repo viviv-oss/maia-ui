@@ -133,7 +133,7 @@ function TimePart({ text, label, min, max, current, disabled, id, valueText, inp
     else if (act === 'prev') { e.preventDefault(); onPrev?.(); }
   };
   return (
-    <input
+    <span className="focus-ring-box time-field-slot"><input
       ref={inputRef} id={id} className="time-field-part" type="text" inputMode="numeric" autoComplete="off" spellCheck={false}
       role="spinbutton" aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={current ?? undefined}
       aria-valuetext={current == null ? undefined : valueText}
@@ -148,7 +148,7 @@ function TimePart({ text, label, min, max, current, disabled, id, valueText, inp
       }}
       onBlur={() => { const d = draftRef.current; if (d != null && d !== '') commit(d); setDraft(null); }}
       onKeyDown={onKey}
-    />
+    /></span>
   );
 }
 

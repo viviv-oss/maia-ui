@@ -492,9 +492,9 @@ export function OrbitField(props: OrbitFieldProps) {
   const name = `${props.label}. ${words}${props.caption ? ` ${props.caption}` : ''}`;
   return (
     <figure className={`orbit-field${props.className ? ` ${props.className}` : ''}`} style={props.style} data-armed={props.armed ? '' : undefined} data-draw={props.drawGates ? '' : undefined}>
-      <canvas ref={ref} className="orbit-field-canvas" style={{ height: props.height ?? 360 }} role="img" aria-label={name} tabIndex={0}
+      <span className="focus-ring-box orbit-field-box"><canvas ref={ref} className="orbit-field-canvas" style={{ height: props.height ?? 360 }} role="img" aria-label={name} tabIndex={0}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { down.current = null; }}
-        onDragOver={onDragOver} onDragLeave={() => { samples.current = []; }} onDrop={onDropEv} onKeyDown={onKey} />
+        onDragOver={onDragOver} onDragLeave={() => { samples.current = []; }} onDrop={onDropEv} onKeyDown={onKey} /></span>
       {props.caption ? <figcaption className="orbit-field-caption" aria-live="polite">{props.caption}</figcaption> : null}
     </figure>
   );

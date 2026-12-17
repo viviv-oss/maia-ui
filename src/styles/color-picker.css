@@ -11,7 +11,7 @@
   background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .maia-color-trigger:hover, .maia-color-trigger[aria-expanded="true"] { border-color: var(--hairline-hover, rgba(255,255,255,.3)); }
-.maia-color-trigger:focus-visible, .maia-color-panel input:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 8px; }
+.maia-color-trigger:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); --focus-ring-radius: 8px; }
 .maia-color-swatch { flex: none; width: 20px; height: 20px; border: 1px solid var(--hairline, rgba(255,255,255,.14)); border-radius: 6px; }
 .maia-color-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-dim, rgba(246,246,243,.58)); }
 .maia-color-value { flex: none; color: var(--ink-dim, rgba(246,246,243,.58)); font: 10.5px var(--mono, monospace); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
@@ -30,6 +30,9 @@
 .maia-color-hue { appearance: none; height: 12px; border-radius: 999px; background: linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
 .maia-color-hue::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 2px solid white; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
 .maia-color-hue::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid white; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.maia-color-input { --focus-ring-radius: var(--surface-sunken-radius); } /* each input's ring is on its box (tokens.css) */
+.maia-color-slider > .maia-color-input { grid-column: 1 / -1; }
+.maia-color-hex > .maia-color-input { flex: 1; }
 .maia-color-hex { display: flex; align-items: center; gap: 10px; color: var(--ink-dim, rgba(246,246,243,.58)); }
 .maia-color-hex input { box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--surface-sunken-border); border-radius: var(--surface-sunken-radius); background: var(--surface-sunken); color: var(--ink, #f6f6f3); font: 12px var(--mono, monospace); }
 .maia-color-hex input[aria-invalid="true"] { border-color: #ff9a88; }

@@ -285,7 +285,7 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
       style={{ position: 'fixed', left: pos.left, top: pos.top, maxHeight: pos.maxHeight, zIndex: 90 }}
       onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="popover-heading context-title">{title}</div>}
-      {filter && <input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} />}
+      {filter && <span className="focus-ring-box context-find-box"><input ref={input} className="context-find" value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder={findPlaceholder} spellCheck={false} aria-label={findPlaceholder} /></span>}
       <div className="context-menu-body">
         {found ? (found.length ? found.map((it, i) => row(it, i)) : <small className="command-empty">Nothing matches.</small>)
           : sections.map((s, si) => (

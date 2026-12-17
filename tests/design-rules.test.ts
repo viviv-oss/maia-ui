@@ -142,6 +142,7 @@ describe('design rule (a): no side-stripe accents', () => {
 
 /** True exceptions to (b), one line each: rules that draw focus another, designed way, or hand it to a proxy. */
 const FOCUS_EXCEPTIONS: Record<string, string> = {
+  'tokens.css .focus-ring-box > :focus-visible': 'the child of a .focus-ring-box shows nothing; the box round it wears the shared ring',
   'calendar.css .calendar-day:focus-visible': 'the day wears the calendar\'s holo spectrum edge (::after) instead; the shared ring is switched off so it is not doubled',
   'calendar.css .calendar-day:focus-visible::after': 'the soft glow behind that holo edge, part of the same designed ring',
   'calendar.css .calendar-month:focus-visible': 'the month wears the calendar\'s holo spectrum edge (::after) instead, as the day does',

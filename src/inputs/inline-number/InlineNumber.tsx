@@ -134,9 +134,9 @@ export function InlineNumber({
     return (
       <span className={cls} data-editing="true">
         {showLabel ? <span className="inline-number-label" aria-hidden="true">{label}</span> : null}
-        <input ref={field} className="inline-number-field" aria-label={accessibleName ?? label} value={draft} inputMode="decimal" spellCheck={false}
+        <span className="focus-ring-box inline-number-box"><input ref={field} className="inline-number-field" aria-label={accessibleName ?? label} value={draft} inputMode="decimal" spellCheck={false}
           size={Math.max(3, draft.length + 1)} onChange={(e) => setDraft(e.target.value)} onBlur={() => commit(true)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); commit(false); } }} />
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); commit(false); } }} /></span>
       </span>
     );
   }

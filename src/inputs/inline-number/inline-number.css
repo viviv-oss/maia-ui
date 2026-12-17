@@ -33,7 +33,7 @@
   color: var(--ink);
   font: inherit;
 }
-.inline-number-field:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 1px; box-shadow: var(--focus-ring); }
+.inline-number-box { --focus-ring-radius: var(--radius-row); } /* the field is an input: its ring is on this box (tokens.css) */
 @media (pointer: coarse) { .inline-number { min-height: 44px; align-items: center; padding: 0 8px; } }
 @media (prefers-reduced-motion: reduce) { .inline-number { transition: none; } }
 html[data-motion="reduce"] .inline-number { transition: none; }

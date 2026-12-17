@@ -737,7 +737,7 @@ export function Combobox({
   return (
     <div className="combobox">
       <label htmlFor={id} className={hideLabel ? 'visually-hidden' : 'combobox-label'}>{label}</label>
-      <span ref={field} className="combobox-field">
+      <span ref={field} className="combobox-field focus-ring-box">
         <input
           id={id}
           type="text"

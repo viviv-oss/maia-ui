@@ -4,7 +4,8 @@
 .theme-picker { display: grid; gap: var(--space-3); }
 .theme-list { display: grid; gap: 2px; max-height: 420px; overflow: auto; padding: 4px; border: 1px solid var(--hairline-soft); border-radius: var(--radius-field); outline: none; }
 .theme-picker.compact .theme-list { max-height: 260px; }
-.theme-list:focus-visible { border-color: var(--hairline-hover); outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.theme-list:focus-visible { border-color: var(--hairline-hover); }
+.theme-list-box { --focus-ring-radius: var(--radius-field); } /* the list scrolls, so its ring is on this box (tokens.css) */
 .theme-row { display: flex; align-items: center; gap: var(--space-3); padding: 7px 10px; border-radius: 10px; cursor: pointer; color: var(--ink-dim); }
 .theme-row.compact { padding: 4px 8px; gap: var(--space-2); }
 .theme-row:hover, .theme-row.active { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }

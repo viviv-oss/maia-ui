@@ -443,7 +443,7 @@ export function ResponseGraph(props: ResponseGraphProps) {
 
   const style: CSSProperties = { height };
   return (
-    <div className={`response-graph${className ? ` ${className}` : ''}`} style={style}>
+    <div className={`response-graph focus-ring-box${className ? ` ${className}` : ''}`} style={style}>
       <canvas
         ref={canvas} className="response-graph-canvas" tabIndex={0} role="application"
         aria-label={`${label}. Drag a handle to move it, scroll for width, double-click to add, Alt-click to switch one off. Tab picks handles, arrows move, brackets change width, Delete removes.`}

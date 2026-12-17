@@ -144,7 +144,7 @@ function LineSlider({ label, value, min, max, step = 0.05, display, onChange, de
           <span className="slider-value">{shown}</span>
         </span>
       )}
-      <span className="slider-input" ref={host}>
+      <span className="slider-input focus-ring-box" ref={host}>
       <input
         type="range"
         min={min}
@@ -201,14 +201,14 @@ export function TextField({ label, value, onChange, placeholder, labelStyle = 'c
   return (
     <label className="text-field" data-label={labelStyle === 'control' ? 'control' : undefined}>
       <span>{label}</span>
-      <input
+      <span className="focus-ring-box text-field-box"><input
         type="text"
         value={value}
         placeholder={placeholder}
         spellCheck={false}
         autoComplete="off"
         onChange={(event) => onChange(event.target.value)}
-      />
+      /></span>
     </label>
   );
 }
@@ -404,7 +404,7 @@ export function NumberField({ label, value, min, max, step = 1, onChange, action
         <span className="slider-value">{value}</span>
       </span>
       <div className="number-field">
-        <input
+        <span className="focus-ring-box number-field-box"><input
           id={id}
           type="number"
           min={min}
@@ -415,7 +415,7 @@ export function NumberField({ label, value, min, max, step = 1, onChange, action
             const n = event.currentTarget.valueAsNumber;
             if (Number.isFinite(n)) onChange(Math.trunc(n));
           }}
-        />
+        /></span>
         {action}
       </div>
     </div>

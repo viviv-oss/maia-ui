@@ -347,6 +347,7 @@
 }
 
 .combobox-field {
+  --focus-ring-radius: var(--surface-sunken-radius); /* it is a .focus-ring-box: the ring is on the field, round its input */
   position: relative;
   display: flex;
   align-items: center;

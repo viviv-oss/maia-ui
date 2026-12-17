@@ -176,21 +176,37 @@ export function openParamMenu(t: ParamTarget, at: { x: number; y: number }, from
   return openContextMenu({ at, title: t.label, sections: paramMenuSections(t), returnFocus: from });
 }
 
+/** A control's menu waiting for its event to reach the document: a menu an ancestor opens for the same press (and
+ *  stops there, as rakar's macro and control menus do) wins over the standard one. */
+const pending = new WeakMap<Event, { t: ParamTarget; at: { x: number; y: number }; from: HTMLElement | null }>();
+
+/** Marks an event as asking for a control's menu; the host opens it if no ancestor stops the event first. */
+export function askParamMenu(ev: Event, t: ParamTarget, at: { x: number; y: number }, from: HTMLElement | null = null): void {
+  pending.set(ev, { t, at, from });
+}
+/** Opens the menu an event asked for, if it did (the host calls it once the event reached the document). */
+export function answerParamMenu(ev: Event): boolean {
+  const p = pending.get(ev);
+  if (!p) return false;
+  pending.delete(ev);
+  return openParamMenu(p.t, p.at, p.from);
+}
+
 /** What a control spreads on its focusable element to get the standard menu: the right-click (and Ctrl-click), and a
- *  `menuKey` its own onKeyDown calls first (true when it opened the menu). */
+ *  `menuKey` its own onKeyDown calls first (true when the key asks for the menu). The menu opens once the event reaches
+ *  the document, so an ancestor with its own menu that stops the event keeps the right-click. */
 export function paramMenuHandlers(t: ParamTarget) {
   return {
     onContextMenu: (e: RMouseEvent<HTMLElement>) => {
       if (t.menu === false || !hosts) return;
       e.preventDefault();
-      e.stopPropagation();
-      openParamMenu(t, { x: e.clientX, y: e.clientY }, e.currentTarget);
+      askParamMenu(e.nativeEvent, t, { x: e.clientX, y: e.clientY }, e.currentTarget);
     },
     menuKey: (e: RKeyboardEvent<HTMLElement>): boolean => {
       if (!isMenuKey(e) || t.menu === false || !hosts) return false;
       e.preventDefault();
-      e.stopPropagation();
-      return openParamMenu(t, menuPointFor(e.currentTarget.getBoundingClientRect()), e.currentTarget);
+      askParamMenu(e.nativeEvent, t, menuPointFor(e.currentTarget.getBoundingClientRect()), e.currentTarget);
+      return true;
     },
   };
 }
@@ -198,7 +214,19 @@ export function paramMenuHandlers(t: ParamTarget) {
 /** Draws the menu a control or the page opened (openContextMenu). Mount one, near the app's root. */
 export function ContextMenuHost() {
   const m = useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => open, () => open);
-  useEffect(() => { hosts++; return () => { hosts--; if (!hosts) { open = null; changed(); } }; }, []);
+  useEffect(() => {
+    hosts++;
+    // Last in line (the document, bubbling): a control's menu opens only when nothing above it took the event.
+    const answer = (e: Event) => { answerParamMenu(e); };
+    document.addEventListener('contextmenu', answer);
+    document.addEventListener('keydown', answer);
+    return () => {
+      document.removeEventListener('contextmenu', answer);
+      document.removeEventListener('keydown', answer);
+      hosts--;
+      if (!hosts) { open = null; changed(); }
+    };
+  }, []);
   if (!m) return null;
   return <ContextMenu key={`${m.at.x},${m.at.y}`} at={m.at} title={m.title} sections={m.sections} onClose={closeContextMenu} />;
 }

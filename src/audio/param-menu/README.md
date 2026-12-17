@@ -19,6 +19,10 @@ openContextMenu({ at: { x: e.clientX, y: e.clientY }, title: 'Band 2', sections 
 
 - **Opens on** a right-click, a Ctrl-click on a Mac, and Shift+F10 or the context-menu key on the focused control (the
   menu then sits under it, and focus goes back to it when the menu closes). A menu press never starts a drag.
+- **An ancestor's menu wins:** the control only marks the event (`askParamMenu`); the host opens the standard menu when
+  the event reaches the document (`answerParamMenu`). A wrapper with its own menu for the same press (a macro, a
+  mappable control) that stops the event keeps the right-click, and can offer the standard items itself with
+  `paramMenuSections`.
 - **The standard items:** Reset to Default (with a `defaultValue`; greyed when it is there already), Type a Value…
   (asks with `promptText`, so mount `ConfirmHost` too), Copy Value and Paste Value. Paste is greyed until something
   was copied; the copied value is held for every control in the page, and its text goes to the clipboard too. A

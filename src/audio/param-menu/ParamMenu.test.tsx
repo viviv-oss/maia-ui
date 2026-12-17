@@ -111,6 +111,14 @@ describe('the one open menu', () => {
   test('the host draws nothing until a menu opens', () => {
     expect(renderToStaticMarkup(<ui.ContextMenuHost />)).toBe('');
   });
+  test('an asked-for menu is answered once at the document, and only for the event that asked', () => {
+    const ev = new Event('contextmenu'), other = new Event('contextmenu');
+    ui.askParamMenu(ev, target(), { x: 4, y: 4 });
+    expect(ui.answerParamMenu(other)).toBe(false);
+    expect(ui.answerParamMenu(ev)).toBe(false); // no host here: nothing opens
+    expect(ui.answerParamMenu(ev)).toBe(false);
+    expect(ui.openContextMenuNow()).toBeNull();
+  });
   test('a control with menu={false} never opens one', () => {
     expect(ui.openParamMenu(target({ menu: false }), { x: 1, y: 1 })).toBe(false);
   });

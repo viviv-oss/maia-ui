@@ -75,7 +75,8 @@ export async function typeParamValue(t: ParamTarget): Promise<void> {
   const shown = (v: number) => trimNum(v, step);
   const text = await promptText({
     title: `Type a Value for ${t.label}`, ok: 'Set', body: `From ${shown(t.min)} to ${shown(t.max)}.`,
-    input: { value: t.display ?? shown(t.value), placeholder: shown(t.value) },
+    // Empty, with the value as its placeholder, so typing starts a new value (the field doesn't select what's in it).
+    input: { value: '', placeholder: t.display ?? shown(t.value) },
   });
   if (text === null) return;
   const v = (t.parse ?? parseInlineNumber)(text);

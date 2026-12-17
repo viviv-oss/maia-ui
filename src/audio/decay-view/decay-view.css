@@ -1,0 +1,7 @@
+/* New in maia-ui (not in merope @ snapshot/flow-engine), 16 Dec 2026. */
+/* DecayView (src/audio/decay-view): what you'll hear after one hit, as envelopes on one time axis. */
+.decay-view { position: relative; width: 100%; min-width: 0; border: 1px solid var(--hairline-soft); border-radius: var(--radius-field, 8px); background: var(--surface-section); overflow: hidden; }
+.decay-view canvas { display: block; }
+.decay-view-key { position: absolute; top: 6px; left: 12px; display: flex; gap: var(--space-3, 12px); font-size: var(--text-xs); color: var(--ink-dim); pointer-events: none; }
+.decay-view-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.decay-view-key > span::before { content: ''; width: 10px; height: 3px; border-radius: 2px; background: var(--decay-hue); }

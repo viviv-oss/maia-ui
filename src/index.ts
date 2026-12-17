@@ -38,6 +38,7 @@ export * from './diff';
 export * from './audio/tracker/Tracker';
 export * from './components/Capture';
 export * from './audio/routing/Routing';
+export * from './audio/decay-view/DecayView';
 export * from './components/Perform';
 export * from './components/Share';
 export { qrMatrix, qrSvg, qrText, qrHoloModel, drawHoloQr, mountHoloQr, qrContrast, QR_NEUTRAL } from './qr.js';

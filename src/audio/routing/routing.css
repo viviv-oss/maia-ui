@@ -12,7 +12,7 @@
 }
 .routing-matrix-row {
   display: grid;
-  grid-template-columns: minmax(120px, 180px) repeat(var(--matrix-cols), var(--cell));
+  grid-template-columns: var(--matrix-label, minmax(120px, 180px)) repeat(var(--matrix-cols), var(--cell));
   gap: 2px;
   align-items: center;
 }
@@ -32,6 +32,9 @@
   color: var(--ink-dim);
 }
 .routing-matrix-col[data-group-start] { border-bottom: 1px solid var(--hairline); }
+/* head="across": the column names level, over their cells (a few short names). */
+.routing-matrix[data-head="across"] { overflow: visible; }
+.routing-matrix[data-head="across"] .routing-matrix-col { height: auto; writing-mode: horizontal-tb; transform: none; align-items: center; padding-bottom: 2px; }
 .routing-matrix-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: var(--space-2); color: var(--ink); }
 .routing-matrix-gridcell { display: contents; }
 .routing-matrix-cell {

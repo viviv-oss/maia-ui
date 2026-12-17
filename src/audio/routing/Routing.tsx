@@ -23,6 +23,13 @@ export interface RoutingMatrixProps {
   onMove?: (row: string, from: string, to: string) => void;
   /** The cell in focus (a strip's sends follow it). */
   onFocusCell?: (row: string, col: string) => void;
+  /** Column names: 'down' (turned on their side, for many columns; the default) or 'across' (level, for a few short
+   *  names, as a plugin's own sends). */
+  head?: 'down' | 'across';
+  /** The cell's size in px (26 by default). */
+  cellSize?: number;
+  /** The row names' column width in px (by default 120 to 180). */
+  labelWidth?: number;
 }
 
 const cellText = (c: MatrixCell | null, row: string, col: string): string => {
@@ -34,7 +41,7 @@ const cellText = (c: MatrixCell | null, row: string, col: string): string => {
 
 /** Sources down the side, destinations across the top. Arrow keys move between cells (one tab stop), Enter or Space
  *  toggles, a drag along a row moves a route. Cells that would loop or mismatch are disabled with their reason. */
-export function RoutingMatrix({ label, rows, cols, cell, allowed, onToggle, onMove, onFocusCell }: RoutingMatrixProps) {
+export function RoutingMatrix({ label, rows, cols, cell, allowed, onToggle, onMove, onFocusCell, head = 'down', cellSize, labelWidth }: RoutingMatrixProps) {
   const [focus, setFocus] = useState<[number, number]>([0, 0]);
   const [drag, setDrag] = useState<{ row: string; from: string; over: string | null } | null>(null);
   const grid = useRef<HTMLDivElement | null>(null);
@@ -51,7 +58,12 @@ export function RoutingMatrix({ label, rows, cols, cell, allowed, onToggle, onMo
   };
   const groups = (lines: readonly MatrixLine[]) => lines.some((l) => l.group);
   return (
-    <div className="routing-matrix" role="grid" aria-label={label} ref={grid} style={{ ['--matrix-cols' as string]: cols.length }}
+    <div className="routing-matrix" role="grid" aria-label={label} ref={grid} data-head={head === 'across' ? 'across' : undefined}
+      style={{
+        ['--matrix-cols' as string]: cols.length,
+        ...(cellSize ? { ['--cell' as string]: `${cellSize}px` } : {}),
+        ...(labelWidth ? { ['--matrix-label' as string]: `${labelWidth}px` } : {}),
+      }}
       onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)}>
       <div className="routing-matrix-row routing-matrix-head" role="row">
         <span className="routing-matrix-corner" role="columnheader" aria-label="Source" />

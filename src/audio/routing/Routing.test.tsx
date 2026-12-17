@@ -67,3 +67,19 @@ describe('ChannelStrip', () => {
     expect(html(<ui.ChannelStrip {...props} still level={null} />)).toContain('−∞');
   });
 });
+
+describe('RoutingMatrix head and sizes', () => {
+  const rows = [{ id: 'in', label: 'Input' }], cols = [{ id: 'echo', label: 'Echo' }];
+  test('across names the columns level and sizes the cells', () => {
+    const html = renderToStaticMarkup(<ui.RoutingMatrix label="Sends" rows={rows} cols={cols} cell={() => null} allowed={() => true} onToggle={() => {}}
+      head="across" cellSize={40} labelWidth={64} />);
+    expect(html).toContain('data-head="across"');
+    expect(html).toContain('--cell:40px');
+    expect(html).toContain('--matrix-label:64px');
+  });
+  test('the default is unchanged', () => {
+    const html = renderToStaticMarkup(<ui.RoutingMatrix label="Sends" rows={rows} cols={cols} cell={() => null} allowed={() => true} onToggle={() => {}} />);
+    expect(html).not.toContain('data-head');
+    expect(html).not.toContain('--cell');
+  });
+});

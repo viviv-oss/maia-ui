@@ -27,6 +27,9 @@ Sources down the side, destinations across the top; each cell is the main output
   `aria-disabled`.
 - Colours: `--live` (sends, the drop target), `--info` (pre-fader sends), `--warn` (keys), `--ink-solid` (outs),
   `--hairline`, `--hairline-soft`, `--focus-ring-outline` and `--focus-ring`. `--cell` sets the cell size (26 px).
+- `head`: `'down'` (the default: column names turned on their side, for many columns) or `'across'` (level, for a few
+  short names, as a plugin's own sends: cavac's Echo, Verb, Out). `cellSize` and `labelWidth` (px) size the cells and
+  the row names' column for a small grid. New 16 Dec 2026.
 
 ## SendKnobRow
 

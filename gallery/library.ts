@@ -53,7 +53,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   MiniTransportSection: 'media', TransportButtonSection: 'media', PresetBarSection: 'media', PresetBrowserSection: 'media', AbSlotsSection: 'media', BypassButtonSection: 'media', LevelMeterSection: 'media', SpectrumBarsSection: 'media',
   OutputScopeSection: 'media', ClipViewSection: 'media', ResponseGraphSection: 'media', ResponseGraphRegionsSection: 'media',
 
-  StepPadsSection: 'music', TrackerSection: 'music', RoutingSection: 'music', PianoRollSection: 'music', ScaleKeysSection: 'music',
+  StepPadsSection: 'music', TrackerSection: 'music', RoutingSection: 'music', DecayViewSection: 'music', PianoRollSection: 'music', ScaleKeysSection: 'music',
   PadsSection: 'music', ChordReadoutSection: 'music', LoopRingSection: 'music', ModSection: 'music', SessionSection: 'music',
   BeatPhaseSection: 'music', MidiStatusSection: 'music', SpaceSection: 'music', HoldPadSection: 'music',
   OrbitViewSection: 'music', OrbitFieldSection: 'music',
@@ -98,7 +98,7 @@ export const folderById = (id: string | null | undefined): Folder | undefined =>
  *  in a folder's grid they take two columns (or the whole row when there are fewer), so they never get squeezed. */
 export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'BrandKitSection',
-  'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'PianoRollSection', 'SignalSection',
+  'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'DecayViewSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
   'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
   'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',

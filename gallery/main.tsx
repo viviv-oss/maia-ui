@@ -18,6 +18,7 @@ import {
 import { TransportSection } from '../src/audio/transport/transport.stories';
 import { StepPadsSection } from '../src/audio/step-pads/step-pads.stories';
 import { RoutingSection } from '../src/audio/routing/routing.stories';
+import { DecayViewSection } from '../src/audio/decay-view/decay-view.stories';
 import { TrackerSection } from '../src/audio/tracker/tracker.stories';
 import { SignalSection } from '../src/audio/scope-frame/scope-frame.stories';
 import { InlineNumberSection } from '../src/inputs/inline-number/inline-number.stories';
@@ -492,6 +493,7 @@ const SECTIONS = ([
   ['BarDrawSection', BarDrawSection],
   ['CaptureSection', CaptureSection],
   ['RoutingSection', RoutingSection],
+  ['DecayViewSection', DecayViewSection],
   ['TrackerSection', TrackerSection],
   ['SignalSection', SignalSection],
   ['PadCard', PadCard],

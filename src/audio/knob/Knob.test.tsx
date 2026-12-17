@@ -17,7 +17,21 @@ describe('knobHint', () => {
   });
 });
 
+describe('knobValueChars', () => {
+  test('keeps room for 6 characters, or the widest value shown so far, and never shrinks', () => {
+    expect(ui.knobValueChars('99 %')).toBe(6);
+    expect(ui.knobValueChars('+20.7 dB')).toBe(8);
+    expect(ui.knobValueChars('0 %', 8)).toBe(8);
+  });
+});
+
 describe('Knob', () => {
+  test('beside, the value keeps its width, so 100 doesn\'t push its neighbours (stacked knobs are a fixed width)', () => {
+    expect(knob({ layout: 'beside', display: '99 %' })).toContain('<span class="knob-value" style="min-width:6ch">99 %</span>');
+    expect(knob({ layout: 'beside', display: '100.0 %' })).toContain('style="min-width:7ch"');
+    expect(knob()).toContain('<span class="knob-value">25 %</span>');
+  });
+
   test('is a focusable slider named by its label, with its range and the value in words', () => {
     const out = knob();
     expect(out).toContain('role="slider"');

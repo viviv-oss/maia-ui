@@ -23,6 +23,12 @@ export interface KnobProps extends DragValue {
   size?: number;
 }
 
+/** The characters a beside-layout knob keeps for its value: never fewer than 6, and never fewer than the widest value it
+ *  has shown, so "99 %" to "100 %" doesn't push what sits next to it (17 Dec 2026, "the dial jumping at 100"). Pure. */
+export function knobValueChars(display: string, widestSoFar = 0): number {
+  return Math.max(6, widestSoFar, [...display].length);
+}
+
 /** A small rotary knob, value inline below (or beside, with layout="beside"). Drag up or right to raise, down or left
  *  to lower (or set `axis`); the wheel turns it too, Shift for finer drags and bigger key steps. Double-click, Delete or
  *  Backspace resets to defaultValue; a press without a drag calls onClick. look="hardware" draws it as the Dial. */
@@ -48,6 +54,8 @@ function KnobBody(props: KnobProps) {
     return `M ${x0} ${y0} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
   const arcId = useId();
+  const widest = useRef(0);
+  widest.current = knobValueChars(display, widest.current);
   const hint = knobHint(onClick, defaultValue);
   const dialClass = look === 'hardware' ? 'knob-dial dial' : 'knob-dial';
   return (
@@ -85,7 +93,8 @@ function KnobBody(props: KnobProps) {
           </svg>
         )}
       </div>
-      <span className="knob-text" aria-hidden="true"><span className="knob-label">{label}</span><span className="knob-value">{display}</span></span>
+      <span className="knob-text" aria-hidden="true"><span className="knob-label">{label}</span><span className="knob-value"
+        style={layout === 'beside' ? { minWidth: `${widest.current}ch` } : undefined}>{display}</span></span>
     </div>
   );
 }

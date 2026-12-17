@@ -1,0 +1,10 @@
+# Icons
+
+maia-ui's glyphs live in `src/components/Icons.tsx`: 24-unit outlines in `currentColor`, hidden from screen readers
+(name the button, not the glyph), `size` in px (16 by default). The gallery's **Icons** card shows them all.
+
+Never stand a text character in for one (▾ › ✕ ⋯ ♥): draw it here first.
+
+- **HeartIcon** (17 Dec 2026): "keep this" or a favourite. Outline; `filled` once kept.
+- **TuckIcon** (17 Dec 2026): a chevron dropping onto a bar, "tuck this panel away" (fold it to the edge). Use
+  ChevronDownIcon for "open a list", so the two never sit side by side looking the same.

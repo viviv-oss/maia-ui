@@ -39,7 +39,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   PreferencesSection: 'forms', FormsSection: 'forms', FormRowSection: 'forms', CodeFieldSection: 'forms', TimeFieldSection: 'forms', CalendarSection: 'forms',
 
   CommandSection: 'overlays', PopoverSection: 'overlays', ChangeConfirmSection: 'overlays', TourSection: 'overlays',
-  BottomSheetSection: 'overlays', FindBarSection: 'overlays',
+  BottomSheetSection: 'overlays', FindBarSection: 'overlays', PickerButtonSection: 'overlays',
 
   DockSection: 'panels', PanelLayerSection: 'panels', SidePanelSection: 'panels', BottomPanelSection: 'panels',
   SplitPaneSection: 'panels', PaneToolsSection: 'panels', TileLayoutSection: 'panels', RailSection: 'panels',

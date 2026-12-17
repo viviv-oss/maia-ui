@@ -7,7 +7,7 @@ import {
   ColorPicker, CopyButton, CopyIcon, Equalizer, Eyebrow, FieldBackdrop, GearIcon, GlassCard, GroupLabel, Help,
   IconButton, Keycap, LinkButton, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon,
   PillButton, PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, SearchField, SearchIcon, BarDraw,
-  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, Slider, StatusPill, StopIcon,
+  SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, HeartIcon, TuckIcon, Slider, StatusPill, StopIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -22,6 +22,7 @@ import { TrackerSection } from '../src/audio/tracker/tracker.stories';
 import { SignalSection } from '../src/audio/scope-frame/scope-frame.stories';
 import { InlineNumberSection } from '../src/inputs/inline-number/inline-number.stories';
 import { WindowGripSection } from '../src/layout/window-grip/window-grip.stories';
+import { PickerButtonSection } from '../src/overlays/picker-button/picker-button.stories';
 import { HoloScopeSection } from '../src/audio/holo-scope/holo-scope.stories';
 import { WavetableViewSection } from '../src/audio/wavetable-view/wavetable-view.stories';
 import { HarmonicsEditorSection } from '../src/audio/harmonics-editor/harmonics-editor.stories';
@@ -153,7 +154,7 @@ const ICONS = [
   ['NextIcon', NextIcon], ['ChevronUpIcon', ChevronUpIcon], ['CloseIcon', CloseIcon],
   ['GearIcon', GearIcon], ['SearchIcon', SearchIcon], ['ArrowUpRightIcon', ArrowUpRightIcon],
   ['StopIcon', StopIcon], ['CopyIcon', CopyIcon], ['CheckIcon', CheckIcon],
-  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon],
+  ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon], ['HeartIcon', HeartIcon], ['TuckIcon', TuckIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';
@@ -549,6 +550,7 @@ const SECTIONS = ([
   ['DialSection', DialSection],
   ['InlineNumberSection', InlineNumberSection],
   ['WindowGripSection', WindowGripSection],
+  ['PickerButtonSection', PickerButtonSection],
   ['HoloScopeSection', HoloScopeSection],
   ['WavetableViewSection', WavetableViewSection],
   ['HarmonicsEditorSection', HarmonicsEditorSection],

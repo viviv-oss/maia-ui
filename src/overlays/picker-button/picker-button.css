@@ -1,0 +1,13 @@
+/* PickerButton (new in maia-ui, 17 Dec 2026, not in merope; style of merope's Select @ snapshot/flow-engine (df1621e)):
+   a Select-shaped pill (44px tall to tap) whose value ends in an ellipsis, a drawn chevron that turns
+   while open, and maia-ui's focus ring for the keyboard. */
+.picker-button { display: inline-flex; min-width: 0; max-width: 100%; }
+.picker-button-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; max-width: 100%;
+  min-height: 44px; padding: 0 10px 0 14px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.03);
+  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; outline: none; transition: border-color 0.2s ease, background 0.2s ease; }
+.picker-button-trigger:hover, .picker-button-trigger[aria-expanded="true"] { border-color: var(--hairline-hover); background: rgba(255, 255, 255, 0.07); }
+.picker-button-trigger:focus-visible { outline: 2px solid var(--focus-ring-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.picker-button-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-button-chev { flex: none; opacity: 0.7; transition: transform 0.2s ease; }
+.picker-button-trigger[aria-expanded="true"] .picker-button-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .picker-button-trigger, .picker-button-chev { transition: none; } }

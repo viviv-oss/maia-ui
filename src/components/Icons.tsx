@@ -1,5 +1,5 @@
 // maia-ui icons. Source: merope src/ui/Icons.tsx @ snapshot/flow-engine (df1621e). Added here: Stop, Copy, Check, Shuffle, Plus, Volume,
-// Star (outline; pass filled for a favourite), Undo and Redo.
+// Star (outline; pass filled for a favourite), Undo and Redo, Heart (outline or filled) and Tuck (fold a panel away).
 
 import type { SVGProps } from 'react';
 
@@ -444,6 +444,25 @@ export function QueueIcon(props: IconProps) {
       <path d="M4 6h15M4 11h15M4 16h8" />
       <path d="M17 20.5V14l3.5-1" />
       <circle cx="15.3" cy="20.5" r="1.7" />
+    </svg>
+  );
+}
+
+/** A heart: "keep this" or "a favourite". Outline; pass filled when it is kept. */
+export function HeartIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base(props)} fill={filled ? 'currentColor' : 'none'}>
+      <path d="M12 19.6s-7.2-4.4-7.2-9.5A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.2 2.5c0 5.1-7.2 9.5-7.2 9.5Z" />
+    </svg>
+  );
+}
+
+/** A chevron dropping onto a bar: "tuck this panel away" (fold it to the edge), not "open a list" (ChevronDownIcon). */
+export function TuckIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 8.5l5 5 5-5" />
+      <path d="M5 18.5h14" />
     </svg>
   );
 }

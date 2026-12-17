@@ -97,6 +97,13 @@ describe('components', () => {
     expect(u).toContain('aria-hidden="true"'); expect(r).toContain('width="20"'); expect(u).not.toBe(r);
   });
 
+  test('Heart (outline and filled) and Tuck icons are hidden from screen readers and differ', () => {
+    const h = html(<ui.HeartIcon />), f = html(<ui.HeartIcon filled size={18} />), t = html(<ui.TuckIcon />);
+    for (const x of [h, f, t]) expect(x).toContain('aria-hidden="true"');
+    expect(h).toContain('fill="none"'); expect(f).toContain('fill="currentColor"'); expect(f).toContain('width="18"');
+    expect(t).not.toBe(html(<ui.ChevronDownIcon />)); expect(h).not.toBe(t);
+  });
+
   test('Radio and Queue icons are hidden from screen readers and differ', () => {
     const r = html(<ui.RadioIcon />), q = html(<ui.QueueIcon size={18} />);
     for (const x of [r, q]) expect(x).toContain('aria-hidden="true"');

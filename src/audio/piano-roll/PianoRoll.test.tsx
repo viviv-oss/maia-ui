@@ -1,7 +1,7 @@
 // PianoRoll (new in maia-ui): the range, the keys, adding notes, and what a screen reader hears.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { PianoRoll, addNoteAt, noteName, rollKey, rollRange, rollRulerMarks } from '../../components/PianoRoll';
+import { PianoRoll, addNoteAt, duplicateNotes, moveNotes, noteName, notesInBox, resizeNotes, rollKey, rollRange, rollRulerMarks } from '../../components/PianoRoll';
 
 const n = { t: 1, len: 0.5, pitch: 60, vel: 0.8 };
 const o = { snap: 0.25, length: 4 };
@@ -47,5 +47,35 @@ describe('PianoRoll', () => {
     expect(h).toContain('class="pr-vel"');
     expect(h).toContain('data-draw="true"');
     expect(h).toContain('draw mode, click to add a note');
+  });
+  test('a selection moves and resizes as a group, stopped at the edges', () => {
+    const two = [{ t: 0, len: 1, pitch: 60, vel: 0.8 }, { t: 3, len: 1, pitch: 64, vel: 0.8 }, { t: 1, len: 1, pitch: 50, vel: 0.8 }];
+    const both = new Set([0, 1]);
+    expect(moveNotes(two, both, 1, 2, 4).map((x) => [x.t, x.pitch])).toEqual([[0, 62], [3, 66], [1, 50]]);
+    expect(moveNotes(two, both, -1, 0, 4).map((x) => x.t)).toEqual([0, 3, 1]);
+    expect(moveNotes(two, new Set([0]), 2, 200, 4)[0]).toMatchObject({ t: 2, pitch: 127 });
+    expect(resizeNotes(two, both, 5, { snap: 0.25, length: 4 }).map((x) => x.len)).toEqual([4, 1, 1]);
+    expect(resizeNotes(two, both, -5, { snap: 0.25, length: 4 }).map((x) => x.len)).toEqual([0.25, 0.25, 1]);
+  });
+  test('duplicate puts the copies straight after the selection, on the snap', () => {
+    const one = [{ t: 0, len: 0.25, pitch: 60, vel: 0.8 }];
+    expect(duplicateNotes(one, new Set([0]), { snap: 1, length: 4 })).toEqual({ notes: [one[0]!, { ...one[0]!, t: 1 }], sel: [1] });
+    expect(duplicateNotes(one, new Set([0]), { snap: 0.25, length: 4 })!.notes[1]).toMatchObject({ t: 0.25 });
+    const pair = [{ t: 0, len: 1, pitch: 60, vel: 0.8 }, { t: 1, len: 1, pitch: 64, vel: 0.8 }];
+    expect(duplicateNotes(pair, new Set([0, 1]), { snap: 0.25, length: 4 })!.notes.map((x) => x.t)).toEqual([0, 1, 2, 3]);
+    // copies past the end are left out, and nothing to copy is null
+    expect(duplicateNotes(pair, new Set([0, 1]), { snap: 0.25, length: 3 })!.sel).toEqual([2]);
+    expect(duplicateNotes([{ t: 3, len: 1, pitch: 60, vel: 0.8 }], new Set([0]), { snap: 1, length: 4 })).toBeNull();
+    expect(duplicateNotes(pair, new Set(), { snap: 1, length: 4 })).toBeNull();
+  });
+  test('a box picks every note it touches', () => {
+    const three = [{ t: 0, len: 1, pitch: 60, vel: 0.8 }, { t: 2, len: 1, pitch: 64, vel: 0.8 }, { t: 2, len: 1, pitch: 80, vel: 0.8 }];
+    expect(notesInBox(three, { t0: 2.5, t1: 0.5, p0: 70, p1: 58 })).toEqual([0, 1]);
+    expect(notesInBox(three, { t0: 1, t1: 2, p0: 0, p1: 127 })).toEqual([]);
+  });
+  test('the keys are pressable only when there is something to play them', () => {
+    expect(renderToStaticMarkup(<PianoRoll label="k" notes={[n]} length={4} onPreview={() => {}} />)).toContain('aria-label="Play C4"');
+    expect(renderToStaticMarkup(<PianoRoll label="k" notes={[n]} length={4} />)).not.toContain('Play C4');
+    expect(renderToStaticMarkup(<PianoRoll label="k" notes={[n]} length={4} />)).toContain('pr-lines');
   });
 });

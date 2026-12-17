@@ -113,6 +113,7 @@
 @import "../audio/macro-range/macro-range.css";
 @import "../audio/chain-slot/chain-slot.css";
 @import "../audio/chain-strip/chain-strip.css";
+@import "../audio/loudness-readout/loudness-readout.css";
 @import "../audio/battery-cell/battery-cell.css";
 @import "../audio/rail-scope/rail-scope.css";
 @import "../audio/filter-curve/filter-curve.css";

@@ -29,6 +29,7 @@ export * from './audio/dynamics-curve/DynamicsCurve';
 export * from './audio/macro-range/MacroRange';
 export * from './audio/chain-slot/ChainSlot';
 export * from './audio/chain-strip/ChainStrip';
+export * from './audio/loudness-readout/LoudnessReadout';
 export * from './audio/battery-cell/BatteryCell';
 export * from './audio/rail-scope/RailScope';
 export * from './audio/filter-curve/FilterCurve';

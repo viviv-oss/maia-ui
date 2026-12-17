@@ -39,6 +39,7 @@ import { SpectrumBarsSection } from '../src/audio/spectrum-bars/spectrum-bars.st
 import { ResponseGraphSection, ResponseGraphRegionsSection } from '../src/audio/response-graph/response-graph.stories';
 import { TransferCurveSection } from '../src/audio/transfer-curve/transfer-curve.stories';
 import { ChainSlotSection } from '../src/audio/chain-slot/chain-slot.stories';
+import { ChainStripSection } from '../src/audio/chain-strip/chain-strip.stories';
 import { HuePickerSection } from '../src/inputs/hue-picker/hue-picker.stories';
 import { GainHistorySection } from '../src/audio/gain-history/gain-history.stories';
 import { DynamicsCurveSection } from '../src/audio/dynamics-curve/dynamics-curve.stories';
@@ -510,6 +511,7 @@ const SECTIONS = ([
   ['ResponseGraphRegionsSection', ResponseGraphRegionsSection],
   ['TransferCurveSection', TransferCurveSection],
   ['ChainSlotSection', ChainSlotSection],
+  ['ChainStripSection', ChainStripSection],
   ['HuePickerSection', HuePickerSection],
   ['GainHistorySection', GainHistorySection],
   ['DynamicsCurveSection', DynamicsCurveSection],

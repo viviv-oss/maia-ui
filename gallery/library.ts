@@ -66,7 +66,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
 
   ChartsSection: 'data', SharedPiecesSection: 'data', OutputSection: 'data', DiffViewSection: 'data',
 
-  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo', DrumVisualsSection: 'ozo', TransferCurveSection: 'ozo', ChainSlotSection: 'ozo', HuePickerSection: 'ozo', GainHistorySection: 'ozo', DynamicsCurveSection: 'ozo', SupplySection: 'ozo',
+  HoloScopeSection: 'ozo', WavetableViewSection: 'ozo', HarmonicsEditorSection: 'ozo', GrainScopeSection: 'ozo', SampleWaveSection: 'ozo', DrumVisualsSection: 'ozo', TransferCurveSection: 'ozo', ChainSlotSection: 'ozo', ChainStripSection: 'ozo', HuePickerSection: 'ozo', GainHistorySection: 'ozo', DynamicsCurveSection: 'ozo', SupplySection: 'ozo',
 
   ExperimentalSection: 'experimental', SandboxSection: 'experimental',
 };
@@ -79,7 +79,7 @@ export const FILTERS = [
 ] as const;
 export type FilterId = (typeof FILTERS)[number]['id'];
 const GRAPH_CARDS: ReadonlySet<string> = new Set([
-  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'TransferCurveSection', 'ChainSlotSection', 'HuePickerSection', 'GainHistorySection', 'DynamicsCurveSection', 'SupplySection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
+  'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'TransferCurveSection', 'ChainSlotSection', 'ChainStripSection', 'HuePickerSection', 'GainHistorySection', 'DynamicsCurveSection', 'SupplySection', 'SpectrumBarsSection', 'LevelMeterSection', 'SignalSection',
   'BarDrawSection', 'HoloScopeSection', 'WavetableViewSection', 'HarmonicsEditorSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection',
 ]);
 /** The cards a filter keeps. */

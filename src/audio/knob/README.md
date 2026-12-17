@@ -18,6 +18,7 @@ A small rotary knob for one parameter, built around its range and units. Use it 
 - `layout`: `stacked` (default, name and value under the knob) or `beside` (to its right, like DialField).
 - `look`: `line` (default, the small hairline knob) or `hardware` (drawn as the Dial: raised face, glowing arc), `size`
   pixels across (default 44).
+- `menu`: the right-click menu (ParamMenu, with a `ContextMenuHost` mounted): Reset to Default, Type a Value…, Copy Value and Paste Value, then these sections; `false` for none. Right-click, Ctrl-click, Shift+F10 or the context-menu key.
 - `disabled` takes it out of the tab order. `effects={false}` turns off the effect layer while it turns.
 - **Accessibility:** a `slider` named by `label`, with `aria-valuetext` set to `display`. With `onClick` or `defaultValue`
   it adds a description: "Press Return for the next option. Delete resets it." (`knobHint`, exported). The visible name and

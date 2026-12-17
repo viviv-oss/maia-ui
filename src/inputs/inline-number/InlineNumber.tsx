@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { clamp, trimNum } from '../../lib/drag';
 import { captureDrag } from '../../lib/dragLock';
+import { isMenuPress, paramMenuHandlers, type ParamMenuExtra } from '../../audio/param-menu/ParamMenu';
 
 export type InlineNumberScale = 'linear' | 'log';
 
@@ -36,6 +37,8 @@ export interface InlineNumberProps {
   /** One drag or one typed edit starts and ends (for one undo step). */
   onGesture?: (phase: 'start' | 'end') => void;
   className?: string;
+  /** The right-click menu: the page's own sections after the standard ones, or false for none (see ParamMenu). */
+  menu?: ParamMenuExtra;
 }
 
 /** Where a value sits on its range, 0 to 1, and back. Pure (tested). */
@@ -76,7 +79,7 @@ export function inlineKey(key: string, shift: boolean, v: number, min: number, m
  *  or double-click (or press Return) to type one; Return keeps it, Escape drops it. */
 export function InlineNumber({
   label, accessibleName, value, min, max, step = 0.01, onChange, scale = 'linear', defaultValue, unit, format, parse = parseInlineNumber,
-  pixels = 240, showLabel = false, disabled, onGesture, className,
+  pixels = 240, showLabel = false, disabled, onGesture, className, menu: extra,
 }: InlineNumberProps) {
   const v = clamp(value, min, max);
   const shown = format ? format(v) : `${trimNum(v, step)}${unit ? ` ${unit}` : ''}`;
@@ -96,8 +99,9 @@ export function InlineNumber({
     host.current?.focus();
   };
 
+  const menu = paramMenuHandlers({ label: accessibleName ?? label, value: v, min, max, step, display: shown, defaultValue, disabled, onChange, onGesture, parse, menu: extra });
   const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {
-    if (disabled || e.button !== 0) return;
+    if (disabled || e.button !== 0 || isMenuPress(e)) return;
     captureDrag(e);
     drag.current = { x: e.clientX, y: e.clientY, t: inlinePosition(v, min, max, scale), moved: false };
   };
@@ -120,7 +124,7 @@ export function InlineNumber({
     if (d?.moved) onGesture?.('end');
   };
   const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
-    if (disabled) return;
+    if (menu.menuKey(e) || disabled) return;
     if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); edit(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); set(defaultValue); return; }
     const n = inlineKey(e.key, e.shiftKey, v, min, max, step, scale);
@@ -146,7 +150,7 @@ export function InlineNumber({
       aria-description={`Drag or use the arrow keys to change it. Return to type a value${defaultValue !== undefined ? '. Delete resets it' : ''}.`}
       data-disabled={disabled || undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end}
-      onDoubleClick={() => edit()} onKeyDown={onKeyDown}>
+      onDoubleClick={() => edit()} onKeyDown={onKeyDown} onContextMenu={menu.onContextMenu}>
       {showLabel ? <span className="inline-number-label" aria-hidden="true">{label}</span> : null}
       <span className="inline-number-value" aria-hidden="true">{shown}</span>
     </span>

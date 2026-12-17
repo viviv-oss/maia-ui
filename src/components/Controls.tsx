@@ -10,6 +10,7 @@ import { PanelPortal } from './PanelPortal';
 import { inside } from '../inside';
 import { HardwareSlider, steady } from './HardwareSlider';
 import { captureDrag } from '../lib/dragLock';
+import { contextMenuHosted, isMenuPress, paramMenuHandlers, type ParamMenuExtra } from '../audio/param-menu/ParamMenu';
 
 export interface ToggleProps {
   label: string;
@@ -60,6 +61,8 @@ export interface SliderProps {
   origin?: number;
   /** Effect layer on the fill while dragged (needs an EffectsProvider). Default true. */
   effects?: boolean;
+  /** The right-click menu: the page's own sections after the standard ones, or false for none (see ParamMenu). */
+  menu?: ParamMenuExtra;
 }
 
 /** The value a key moves a slider to, or null when the key isn't a slider key. Shared by Slider, Knob and Fader:
@@ -95,18 +98,20 @@ function SliderBody({
   effects = true,
   look = 'line',
   origin,
+  menu,
 }: SliderProps) {
   if (look === 'hardware') return <HardwareSlider label={label} value={value} min={min} max={max} step={step} display={display} onChange={onChange}
-    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} origin={origin} />;
+    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} origin={origin} menu={menu} />;
   return <LineSlider label={label} value={value} min={min} max={max} step={step} display={display} onChange={onChange}
-    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} effects={effects} />;
+    defaultValue={defaultValue} orientation={orientation} hideLabel={hideLabel} disabled={disabled} effects={effects} menu={menu} />;
 }
 
 /** A slider, the native range (look="line") or HardwareSlider (look="hardware"). Re-renders only when what it shows
  *  changes, so a ControlGrid of them stays smooth while one moves (steady). */
 export const Slider = steady(SliderBody, 'Slider');
 
-function LineSlider({ label, value, min, max, step = 0.05, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, effects = true }: SliderProps) {
+function LineSlider({ label, value, min, max, step = 0.05, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, effects = true, menu: extra }: SliderProps) {
+  const menu = paramMenuHandlers({ label, value, min, max, step, display, defaultValue, disabled, onChange, menu: extra });
   const fine = useRef<{ at: number; v: number; size: number } | null>(null);
   const host = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(false);
@@ -158,7 +163,9 @@ function LineSlider({ label, value, min, max, step = 0.05, display, onChange, de
         onChange={(event) => {
           if (!fine.current) onChange(Number(event.target.value));
         }}
+        onContextMenu={menu.onContextMenu}
         onPointerDown={(e) => {
+          if (isMenuPress(e) && contextMenuHosted()) { e.preventDefault(); return; }
           setActive(true);
           onDown(e);
         }}
@@ -175,6 +182,7 @@ function LineSlider({ label, value, min, max, step = 0.05, display, onChange, de
           if (defaultValue !== undefined && !disabled) onChange(defaultValue);
         }}
         onKeyDown={(e) => {
+          if (menu.menuKey(e)) return;
           if (!e.shiftKey && e.key !== 'PageUp' && e.key !== 'PageDown') return;
           const next = keyStep(e.key, e.shiftKey, value, min, max, step);
           if (next === null) return;

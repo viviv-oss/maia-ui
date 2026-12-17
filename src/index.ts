@@ -51,6 +51,7 @@ export type { QrLevel, QrHoloModel, HoloQrOptions, HoloQrHandle } from './qr.js'
 export * from './components/Tilt';
 export * from './keys';
 export * from './components/Command';
+export * from './audio/param-menu/ParamMenu';
 export * from './components/SearchDeck';
 export * from './theme';
 export * from './components/Theme';

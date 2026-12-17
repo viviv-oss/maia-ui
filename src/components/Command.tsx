@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { chordFromEvent, chordParts, isMacLike } from '../keys';
-import { ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
+import { CheckIcon, ChevronUpIcon, CloseIcon, DockSideIcon, ExpandIcon, RestoreIcon } from './Icons';
 import { Tooltip } from './Overlays';
 import { captureDrag } from '../lib/dragLock';
 
@@ -275,7 +275,7 @@ export function ContextMenu({ at, sections, onClose, title, find, findPlaceholde
         e.stopPropagation();
         run(it);
       }}>
-      <span className="popover-icon" aria-hidden="true">{it.icon ?? (it.checked ? '✓︎' : null)}</span>
+      <span className="popover-icon" aria-hidden="true">{it.icon ?? (it.checked ? <CheckIcon size={14} /> : null)}</span>
       <span className="popover-label">{it.label}{it.sub && <small>{it.sub}</small>}</span>
       {it.hint ? <span className="popover-hint">{it.hint}</span> : null}
     </div>

@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronUpIcon, CloseIcon } from './Icons';
+import { CheckIcon, ChevronUpIcon, CloseIcon } from './Icons';
 import type { Tone } from './Forms';
 import { placePanel } from './PanelPortal';
 import { inside } from '../inside';
@@ -330,7 +330,7 @@ export function Menu({ label, items, onClose, at, align = 'start', style, anchor
             onPointerMove={() => !item.disabled && setActive(index)}
             onClick={() => !item.disabled && run(item)}
           >
-            <span className="popover-icon" aria-hidden="true">{item.icon ?? (item.checked ? '✓︎' : null)}</span>
+            <span className="popover-icon" aria-hidden="true">{item.icon ?? (item.checked ? <CheckIcon size={14} /> : null)}</span>
             <span className="popover-label">{item.label}</span>
             {item.hint ? <span className="popover-hint">{item.hint}</span> : null}
           </div>

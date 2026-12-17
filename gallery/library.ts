@@ -33,7 +33,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   TokensSection: 'foundations', ThemesSection: 'foundations', EffectsSection: 'foundations', IconsSection: 'foundations', GlyphSection: 'foundations',
   ComfortSection: 'foundations', PanelOpacitySection: 'foundations', CapabilitySection: 'foundations', HoloFoilSection: 'foundations',
 
-  ButtonsSection: 'controls', ButtonScaleSection: 'controls', ParamSection: 'controls', DialSection: 'controls', InlineNumberSection: 'controls', SliderSection: 'controls',
+  ButtonsSection: 'controls', ButtonScaleSection: 'controls', ParamSection: 'controls', DialSection: 'controls', InlineNumberSection: 'controls', ParamMenuSection: 'controls', SliderSection: 'controls',
   StepSliderSection: 'controls', DragLockSection: 'controls', PadCard: 'controls', TileGridSection: 'controls', ChoiceSection: 'controls', BarDrawSection: 'controls',
 
   PreferencesSection: 'forms', FormsSection: 'forms', FormRowSection: 'forms', CodeFieldSection: 'forms', TimeFieldSection: 'forms', CalendarSection: 'forms',

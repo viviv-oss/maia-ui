@@ -13,6 +13,7 @@
 import { createElement, memo, useEffect, useLayoutEffect, useRef, type ComponentType, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { keyStep } from './Controls';
 import { captureDrag } from '../lib/dragLock';
+import { isMenuPress, paramMenuHandlers, type ParamMenuExtra } from '../audio/param-menu/ParamMenu';
 
 /** Wraps a control so a parent's re-render skips it unless what it shows changed (15 Dec 2026: seven dials turning at
  *  once in one ControlGrid re-rendered every sibling on every move). Its function props (onChange, onClick, ...) go
@@ -84,6 +85,8 @@ export interface HardwareSliderProps {
   origin?: number;
   className?: string;
   style?: CSSProperties;
+  /** The right-click menu: the page's own sections after the standard ones, or false for none (see ParamMenu). */
+  menu?: ParamMenuExtra;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -99,7 +102,7 @@ export function sliderValueAt(at: number, size: number, min: number, max: number
   return snapToStep(min + t * (max - min), min, max, step);
 }
 
-function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, origin, className, style }: HardwareSliderProps) {
+function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onChange, defaultValue, orientation = 'horizontal', hideLabel = false, disabled, origin, className, style, menu: extra }: HardwareSliderProps) {
   const vertical = orientation === 'vertical';
   const v = clamp(value, min, max);
   const span = max - min || 1;
@@ -141,8 +144,9 @@ function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onCh
     const th = (e.currentTarget.querySelector('.hw-slider-thumb') as HTMLElement | null)?.offsetWidth ?? 0;
     return vertical ? { at: box.bottom - e.clientY - th / 2, size: box.height - th } : { at: e.clientX - box.left - th / 2, size: box.width - th };
   };
+  const menu = paramMenuHandlers({ label, value: v, min, max, step, display, defaultValue, disabled, onChange, menu: extra });
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.button !== 0) return;
+    if (disabled || e.button !== 0 || isMenuPress(e)) return;
     captureDrag(e);
     e.currentTarget.dataset.dragging = 'true';
     const { at, size } = along(e);
@@ -162,7 +166,7 @@ function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onCh
   };
   const end = (e: PointerEvent<HTMLDivElement>) => { drag.current = null; delete e.currentTarget.dataset.dragging; };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
+    if (menu.menuKey(e) || disabled) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); onChange(defaultValue); return; }
     const next = keyStep(e.key, e.shiftKey, v, min, max, step);
     if (next === null) return;
@@ -183,7 +187,7 @@ function HardwareSliderBody({ label, value, min, max, step = 0.01, display, onCh
       <div ref={groove} className="hw-slider-groove" role="slider" tabIndex={disabled ? -1 : 0} aria-label={label}
         aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={shown} aria-orientation={vertical ? 'vertical' : 'horizontal'}
         aria-disabled={disabled || undefined} aria-description={hint}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end} onContextMenu={menu.onContextMenu}
         onDoubleClick={() => { if (defaultValue !== undefined && !disabled) onChange(defaultValue); }} onKeyDown={onKeyDown}>
         <span className="hw-slider-fill" aria-hidden="true" />
         <span className="hw-slider-thumb" aria-hidden="true"><i className="hw-slider-tip" /></span>

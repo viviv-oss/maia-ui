@@ -22,6 +22,7 @@ import { DecayViewSection } from '../src/audio/decay-view/decay-view.stories';
 import { TrackerSection } from '../src/audio/tracker/tracker.stories';
 import { SignalSection } from '../src/audio/scope-frame/scope-frame.stories';
 import { InlineNumberSection } from '../src/inputs/inline-number/inline-number.stories';
+import { ParamMenuSection } from '../src/audio/param-menu/param-menu.stories';
 import { WindowGripSection } from '../src/layout/window-grip/window-grip.stories';
 import { PickerButtonSection } from '../src/overlays/picker-button/picker-button.stories';
 import { HoloScopeSection } from '../src/audio/holo-scope/holo-scope.stories';
@@ -561,6 +562,7 @@ const SECTIONS = ([
   ['TourSection', TourSection],
   ['DialSection', DialSection],
   ['InlineNumberSection', InlineNumberSection],
+  ['ParamMenuSection', ParamMenuSection],
   ['WindowGripSection', WindowGripSection],
   ['PickerButtonSection', PickerButtonSection],
   ['HoloScopeSection', HoloScopeSection],

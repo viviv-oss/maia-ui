@@ -7,6 +7,7 @@ import { steady, useLiveMark } from '../../components/HardwareSlider';
 import { knobHint } from '../../inputs/dial/Dial';
 import { DialArcs, dialVars } from '../../lib/dialArcs';
 import { clamp, useDrag, type DragValue } from '../../lib/drag';
+import { isMenuPress, paramMenuHandlers } from '../param-menu/ParamMenu';
 
 export type KnobLayout = 'stacked' | 'beside';
 export type KnobLook = 'line' | 'hardware';
@@ -58,13 +59,15 @@ function KnobBody(props: KnobProps) {
   widest.current = knobValueChars(display, widest.current);
   const hint = knobHint(onClick, defaultValue);
   const dialClass = look === 'hardware' ? 'knob-dial dial' : 'knob-dial';
+  const menu = paramMenuHandlers(props);
   return (
     <div className="knob" data-layout={layout} data-look={look} data-disabled={disabled || undefined}>
       <div className={dialClass} role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-disabled={disabled || undefined}
         aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={display} aria-description={hint}
         style={look === 'hardware' ? dialVars(t, size) : undefined} {...drag}
         ref={(node) => { drag.ref(node); dial.current = node; }}
-        onPointerDown={(e) => { if (!disabled && e.button === 0) press.current = { x: e.clientX, y: e.clientY, moved: false }; setTurning(true); drag.onPointerDown(e); }}
+        onContextMenu={menu.onContextMenu}
+        onPointerDown={(e) => { if (isMenuPress(e)) return; if (!disabled && e.button === 0) press.current = { x: e.clientX, y: e.clientY, moved: false }; setTurning(true); drag.onPointerDown(e); }}
         onPointerMove={(e) => {
           const p = press.current;
           if (p && !p.moved) { if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 3) return; p.moved = true; }
@@ -74,7 +77,7 @@ function KnobBody(props: KnobProps) {
         onPointerCancel={(e) => { press.current = null; setTurning(false); drag.onPointerCancel(e); }}
         onDoubleClick={() => { clearTimeout(wait.current); drag.onDoubleClick(); }}
         onKeyDown={(e) => {
-          if (disabled) return;
+          if (menu.menuKey(e) || disabled) return;
           if ((e.key === 'Enter' || e.key === ' ') && onClick) { e.preventDefault(); onClick(); }
           else if ((e.key === 'Delete' || e.key === 'Backspace') && defaultValue !== undefined) { e.preventDefault(); props.onChange(defaultValue); }
           else drag.onKeyDown(e);

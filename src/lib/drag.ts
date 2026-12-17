@@ -3,6 +3,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { keyStep } from '../components/Controls';
 import { captureDrag } from './dragLock';
+import { contextMenuHosted, type ParamMenuExtra } from '../audio/param-menu/ParamMenu';
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -21,6 +22,9 @@ export interface DragValue {
   axis?: DragAxis;
   /** Knob: an effect layer while it turns (needs an EffectsProvider). Default true. */
   effects?: boolean;
+  /** The right-click menu (with a ContextMenuHost mounted): the page's own sections after the standard ones, or false
+   *  for none. See ParamMenu. */
+  menu?: ParamMenuExtra;
 }
 
 /** Drag moves a value (Shift: ten times finer), the wheel and trackpad too (both axes), double-click resets to
@@ -62,7 +66,7 @@ export function useDrag(props: DragValue, pixels: number) {
     ref: (node: HTMLElement | null) => { el.current = node; },
     'data-axis': axis,
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
-      if (disabled || e.button !== 0) return;
+      if (disabled || e.button !== 0 || (e.ctrlKey && contextMenuHosted())) return;
       const node = e.currentTarget;
       node.dataset.dragging = 'true';
       // The shared drag lock: capture, and no text selection anywhere until it lets go, however the drag ends.

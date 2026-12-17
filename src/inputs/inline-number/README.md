@@ -18,7 +18,8 @@ you scrub, step or type, with no box around it until you type.
   `parse` reads the text; the default `parseInlineNumber` takes the first number, a comma decimal, and "k" for thousands
   ("1.2k", "1.2 kHz"). The value is always snapped to `step` and held inside the range.
 - `format` decides the shown text (wins over `unit`); `showLabel` puts the name before it.
-- `onGesture('start' | 'end')` brackets one drag or one typed edit, for one undo step.
+- `onGesture('start' | 'end')` brackets one drag or one typed edit (or one menu edit), for one undo step.
+- `menu`: the right-click menu (ParamMenu, with a `ContextMenuHost` mounted): Reset to Default, Type a Value…, Copy Value and Paste Value, then these sections; `false` for none. Right-click, Ctrl-click, Shift+F10 or the context-menu key.
 - **Accessibility:** `role="spinbutton"` named by `label` (or `accessibleName`, when the label shown needs context: a
   label of "Q" in a row for band 2 is named "Band 2 Q"), with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and the
   shown text as `aria-valuetext`; a description says how to drag, type and reset. The field is named by `label` too.

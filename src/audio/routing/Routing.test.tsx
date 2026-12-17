@@ -83,3 +83,12 @@ describe('RoutingMatrix head and sizes', () => {
     expect(html).not.toContain('--cell');
   });
 });
+
+describe('SendKnobRow canPre', () => {
+  test('a send with canPre false has no Pre toggle', () => {
+    const out = renderToStaticMarkup(<ui.SendKnobRow label="Sends" min={0} max={1} format={String} onChange={() => {}} onPre={() => {}}
+      sends={[{ id: 'a', label: 'To Verb', value: 0.5, pre: false }, { id: 'b', label: 'Feedback', value: 0.4, pre: false, canPre: false }]} />);
+    expect(out).toContain('To Verb pre-fader');
+    expect(out).not.toContain('Feedback pre-fader');
+  });
+});

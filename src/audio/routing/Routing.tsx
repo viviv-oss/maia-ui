@@ -109,7 +109,11 @@ export function RoutingMatrix({ label, rows, cols, cell, allowed, onToggle, onMo
   );
 }
 
-export interface SendItem { id: string; label: string; value: number; pre: boolean; on?: boolean }
+export interface SendItem {
+  id: string; label: string; value: number; pre: boolean; on?: boolean;
+  /** false: this send has no pre-fader choice, so no Pre toggle under it (a feedback, a return). */
+  canPre?: boolean;
+}
 export interface SendKnobRowProps {
   label: string;
   sends: readonly SendItem[];
@@ -129,7 +133,7 @@ export function SendKnobRow({ label, sends, min, max, step, format, onChange, on
       {sends.map((s) => (
         <div key={s.id} className="send-row-item" data-off={s.on === false ? '' : undefined}>
           <Knob label={s.label} value={s.value} min={min} max={max} step={step} display={format(s.value)} defaultValue={defaultValue} effects={false} onChange={(v) => onChange(s.id, v)} />
-          {onPre ? <PillButton size="sm" pressed={s.pre} aria-label={`${s.label} pre-fader`} onClick={() => onPre(s.id, !s.pre)}>Pre</PillButton> : null}
+          {onPre && s.canPre !== false ? <PillButton size="sm" pressed={s.pre} aria-label={`${s.label} pre-fader`} onClick={() => onPre(s.id, !s.pre)}>Pre</PillButton> : null}
         </div>
       ))}
     </div>

@@ -43,6 +43,8 @@ A strip's sends: one knob each, with a Pre toggle under it.
 - `sends`: `{ id, label, value, pre, on? }`; `on: false` dims it. `min`, `max`, `step`, `defaultValue` and `format`
   go to each Knob.
 - `onPre(id, pre)`: shows the Pre pill (pressed is pre-fader). Leave it out for no pill.
+- `canPre: false` on a send hides its pill when the others have one (a feedback or a return has no pre-fader
+  choice). New 16 Dec 2026.
 - `empty`: what shows with no sends (default "No sends").
 - **Accessibility:** a group named `label`; each knob is named for its send, each pill "send pre-fader".
 

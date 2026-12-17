@@ -1,13 +1,22 @@
 // PianoRoll (new in maia-ui): the range, the keys, adding notes, and what a screen reader hears.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { PianoRoll, addNoteAt, noteName, rollKey, rollRange } from '../../components/PianoRoll';
+import { PianoRoll, addNoteAt, noteName, rollKey, rollRange, rollRulerMarks } from '../../components/PianoRoll';
 
 const n = { t: 1, len: 0.5, pitch: 60, vel: 0.8 };
 const o = { snap: 0.25, length: 4 };
 const k = (key: string, m: Partial<{ shiftKey: boolean; altKey: boolean }> = {}) => ({ key, shiftKey: false, altKey: false, ...m });
 
 describe('PianoRoll', () => {
+  test('the ruler numbers each bar, and each beat when asked', () => {
+    expect(rollRulerMarks(8, 1, 4, false).map((m) => m.label)).toEqual(['1', '2']);
+    expect(rollRulerMarks(4, 1, 4, true).map((m) => m.label)).toEqual(['1', '1.2', '1.3', '1.4']);
+    expect(rollRulerMarks(6, 1, 4, false).map((m) => m.at)).toEqual([0, 4]);
+    expect(rollRulerMarks(0, 1, 4, true)).toEqual([]);
+    const html = renderToStaticMarkup(<PianoRoll label="r" notes={[]} length={8} ruler />);
+    expect(html).toContain('pr-ruler');
+    expect(renderToStaticMarkup(<PianoRoll label="r" notes={[]} length={8} />)).not.toContain('pr-ruler');
+  });
   test('note names and the range', () => {
     expect(noteName(60)).toBe('C4');
     expect(noteName(70)).toBe('A♯4');

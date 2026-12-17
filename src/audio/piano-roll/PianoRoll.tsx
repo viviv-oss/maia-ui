@@ -33,6 +33,8 @@ export interface PianoRollProps {
   bar?: number;
   /** Show the velocity lane. Default true. */
   velocity?: boolean;
+  /** Show a ruler along the top: a number at each bar, and each beat when there is room. Default false. */
+  ruler?: boolean;
   onChange?: (notes: RollNote[]) => void;
 }
 
@@ -48,6 +50,19 @@ export function rollRange(notes: readonly { pitch: number }[], min = 24): [numbe
   if (hi - lo < min) { const grow = min - (hi - lo); lo -= Math.floor(grow / 2); hi += Math.ceil(grow / 2); }
   lo = Math.max(0, lo); hi = Math.min(127, hi);
   return [lo, hi];
+}
+
+/** The ruler's marks for a clip: one at each bar, and one at each beat inside it when `beats` is set. Labels count from 1. */
+export function rollRulerMarks(length: number, beat: number, bar: number, beats: boolean): { at: number; label: string; bar: boolean }[] {
+  const out: { at: number; label: string; bar: boolean }[] = [];
+  if (!(length > 0) || !(bar > 0) || !(beat > 0)) return out;
+  const perBar = Math.max(1, Math.round(bar / beat));
+  for (let b = 0; b * bar < length - 1e-9; b++) {
+    out.push({ at: b * bar, label: String(b + 1), bar: true });
+    if (!beats) continue;
+    for (let k = 1; k < perBar && b * bar + k * beat < length - 1e-9; k++) out.push({ at: b * bar + k * beat, label: `${b + 1}.${k + 1}`, bar: false });
+  }
+  return out;
 }
 
 const snapTo = (u: number, s: number) => (s > 0 ? Math.round(u / s) * s : u);
@@ -80,7 +95,7 @@ type Drag = { kind: 'move' | 'resize' | 'draw' | 'vel'; i: number; x0: number; y
 
 export function PianoRoll({
   label, notes, length, unitWidth = 48, rowHeight = 12, range, snap = 0.25, draw = false, color, playhead = null, scale,
-  beat = 1, bar = 4, velocity = true, onChange,
+  beat = 1, bar = 4, velocity = true, ruler = false, onChange,
 }: PianoRollProps) {
   const [lo, hi] = useMemo(() => range ?? rollRange(notes), [range, notes]);
   const rows = hi - lo + 1;
@@ -157,13 +172,22 @@ export function PianoRoll({
   };
 
   const rowsBg = Array.from({ length: rows }, (_, k) => hi - k);
-  const style = { '--pr-w': `${W}px`, '--pr-h': `${H}px`, '--pr-row': `${rowHeight}px`, '--pr-beat': `${beat * unitWidth}px`, '--pr-bar': `${bar * unitWidth}px`, ...(color ? { '--pr-note': color } : {}) } as CSSProperties;
+  // Lines at the snap, when they sit between the beat lines and are wide enough apart to read.
+  const snapPx = snap > 0 && snap < beat && snap * unitWidth >= 6 ? snap * unitWidth : 0;
+  const marks = ruler ? rollRulerMarks(length, beat, bar, beat * unitWidth >= 34) : [];
+  const style = { '--pr-snap': snapPx ? `${snapPx}px` : '100000px', '--pr-w': `${W}px`, '--pr-h': `${H}px`, '--pr-row': `${rowHeight}px`, '--pr-beat': `${beat * unitWidth}px`, '--pr-bar': `${bar * unitWidth}px`, ...(color ? { '--pr-note': color } : {}) } as CSSProperties;
   return (
-    <div className="piano-roll" style={style} data-draw={draw || undefined} role="group" aria-label={label}>
+    <div className="piano-roll" style={style} data-draw={draw || undefined} data-ruler={ruler || undefined} role="group" aria-label={label}>
       <div className="pr-keys" aria-hidden="true">
+        {ruler ? <div className="pr-ruler-corner" /> : null}
         {rowsBg.map((p) => <div key={p} className="pr-key" data-black={BLACK.has(p % 12) || undefined}>{p % 12 === 0 ? noteName(p) : ''}</div>)}
       </div>
       <div className="pr-scroll">
+        {ruler ? (
+          <div className="pr-ruler" aria-hidden="true">
+            {marks.map((m) => <span key={m.at} className="pr-mark" data-bar={m.bar || undefined} style={{ left: m.at * unitWidth }}>{m.label}</span>)}
+          </div>
+        ) : null}
         <div ref={grid} className="pr-grid" tabIndex={-1} onPointerDown={onGridDown} onDoubleClick={onGridDouble} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           aria-label={`${label}: ${draw ? 'draw mode, click to add a note' : 'double-click to add a note'}`}>
           {rowsBg.map((p, k) => (

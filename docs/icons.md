@@ -19,3 +19,11 @@ Project parts and actions (18 Dec 2026), same grid and export (`src/components/I
 - **AutofillIcon**: a hole grid with a plus. **ManifestIcon**: a sheet of lanes.
 - **SaveIcon**: a disk. **FrameIcon**: four corner marks ("fit this view"); not FramesIcon (pictures) or ExpandIcon (grow).
 - Search stays **SearchIcon**.
+
+Column options and extra parts (18 Dec 2026):
+
+- **MagnetIcon**, **ScrewIcon**, **LipIcon**, **ScoopIcon**, **ThicknessIcon**: General options. Walls stay **WallIcon**.
+- **GridSizeIcon**, **UnitsIcon**, **SelectionIcon**, **RangeIcon**, **HoleIcon**.
+- **XlrIcon**, **MidiIcon**, **UsbIcon**, **M2Icon**, **PatchCableIcon**: cutouts.
+- **OrientationIcon**, **BaselineIcon**, **BarcodeIcon**, **PhotoIcon**, **PrinterIcon**, **SliceIcon**, **WeightIcon**.
+- **ClampSizeIcon**: a desk clamp with a size mark. Clamps stay **ClampIcon**. Lock stays **LockIcon**.

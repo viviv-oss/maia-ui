@@ -16,6 +16,7 @@ export * from './components/Studio';
 export * from './inputs/inline-number/InlineNumber';
 export * from './inputs/hue-picker/HuePicker';
 export * from './layout/window-grip/WindowGrip';
+export * from './layout/mac-column/MacColumn';
 export * from './overlays/picker-button/PickerButton';
 export * from './audio/holo-scope/HoloScope';
 export * from './audio/wavetable-view/WavetableView';

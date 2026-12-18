@@ -1,0 +1,82 @@
+/* MacColumn (new in maia-ui, 18 Dec 2026, not in merope; style of SidePanel @ snapshot/flow-engine df1621e):
+   a left inspector column, compact sliders and axis handles. Tokens only. */
+.mac-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  width: 100%;
+  max-width: 280px;
+  min-width: 0;
+  padding: var(--space-3, 12px);
+  box-sizing: border-box;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-surface-border);
+  border-radius: var(--panel-surface-radius);
+  color: var(--ink);
+  font-family: var(--font);
+}
+.mac-column-head { display: grid; gap: 4px; }
+.mac-column-title { margin: 0; font-size: var(--text-md, 15px); font-weight: 600; }
+.mac-column-meta { margin: 0; color: var(--ink-dim); font-size: var(--text-xs, 11px); }
+.mac-column-fields { display: grid; gap: 10px; padding: 4px 0 8px; }
+.mac-column-readout {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: var(--control-label, 12.5px); color: var(--ink-dim);
+}
+.mac-column-readout span:last-child { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.mac-column-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mac-column-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: var(--control-height, 30px); padding: 4px 8px;
+  border: 1px solid transparent; border-radius: var(--radius-row, 8px);
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.mac-column-item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.mac-column-item[aria-pressed="true"] { border-color: var(--hairline); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.mac-column-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mac-column-item-icon { display: inline-grid; place-items: center; color: var(--ink-dim); }
+
+.column-slider { display: grid; gap: 6px; min-width: 0; }
+.column-slider-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.column-slider-label { font-size: var(--control-label, 12.5px); font-weight: 500; }
+.column-slider-value { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.column-slider input[type="range"] {
+  appearance: none; -webkit-appearance: none;
+  display: block; width: 100%; height: 2px; margin: 6px 0 2px;
+  border-radius: 2px; background: var(--hairline); outline-offset: 6px;
+}
+.column-slider input[type="range"]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ink); border: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
+  cursor: pointer;
+}
+.column-slider input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ink); border: 0; cursor: pointer;
+}
+.column-slider[data-disabled] { opacity: 0.45; }
+
+.control-handle {
+  display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px;
+  width: 100%; min-height: var(--control-height, 30px); padding: 4px 8px;
+  border: 1px solid var(--hairline-soft); border-radius: var(--radius-row, 8px);
+  background: var(--surface-sunken); color: var(--ink); font: inherit; cursor: ew-resize; touch-action: none;
+}
+.control-handle[data-axis="y"] { cursor: ns-resize; }
+.control-handle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.control-handle-axis { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); }
+.control-handle-grip {
+  height: 8px; border-radius: 99px;
+  background: repeating-linear-gradient(90deg, var(--ink-faint) 0 2px, transparent 2px 5px);
+}
+.control-handle[data-axis="y"] .control-handle-grip {
+  background: repeating-linear-gradient(180deg, var(--ink-faint) 0 2px, transparent 2px 5px);
+}
+.control-handle-value { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.control-handle:disabled { opacity: 0.45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-column-item, .control-handle { transition: none; }
+}

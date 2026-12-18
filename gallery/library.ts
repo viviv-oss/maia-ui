@@ -42,6 +42,7 @@ export const FOLDER_OF: Record<string, FolderId> = {
   BottomSheetSection: 'overlays', FindBarSection: 'overlays', PickerButtonSection: 'overlays',
 
   DockSection: 'panels', PanelLayerSection: 'panels', SidePanelSection: 'panels', BottomPanelSection: 'panels',
+  MacColumnSection: 'panels',
   SplitPaneSection: 'panels', PaneToolsSection: 'panels', TileLayoutSection: 'panels', RailSection: 'panels',
   ResizeGripSection: 'panels', WorkbenchSection: 'panels',
 
@@ -100,7 +101,7 @@ export const WIDE_CARDS: ReadonlySet<string> = new Set([
   'BrandKitSection',
   'TokensSection', 'StepPadsSection', 'TrackerSection', 'RoutingSection', 'DecayViewSection', 'PianoRollSection', 'SignalSection',
   'OutputSection', 'ChartsSection', 'TileLayoutSection', 'WorkbenchSection', 'SplitPaneSection', 'DockSection',
-  'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'SessionSection', 'SandboxSection',
+  'PanelLayerSection', 'SidePanelSection', 'BottomPanelSection', 'MacColumnSection', 'SessionSection', 'SandboxSection',
   'OutputScopeSection', 'ClipViewSection', 'ResponseGraphSection', 'ResponseGraphRegionsSection', 'HoloScopeSection', 'GrainScopeSection', 'SampleWaveSection', 'DrumVisualsSection', 'OrbitFieldSection', 'DiffViewSection', 'EffectsSection',
   'FormsSection', 'SharedPiecesSection', 'QrSection',
 ]);

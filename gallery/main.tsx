@@ -10,6 +10,9 @@ import {
   SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, MixerIcon, HeartIcon, TuckIcon, Slider, StatusPill, StopIcon,
   BinIcon, PlateIcon, DrawerIcon, WallIcon, CutoutIcon, CableIcon, ConnectorIcon, StorageIcon, FilamentIcon, MaterialsIcon,
   WedgeIcon, ClampIcon, AutofillIcon, ManifestIcon, SaveIcon, FrameIcon,
+  MagnetIcon, ScrewIcon, LipIcon, ScoopIcon, ThicknessIcon, GridSizeIcon, UnitsIcon, SelectionIcon, RangeIcon, HoleIcon,
+  XlrIcon, MidiIcon, UsbIcon, M2Icon, PatchCableIcon, OrientationIcon, BaselineIcon, BarcodeIcon, PhotoIcon, PrinterIcon,
+  SliceIcon, WeightIcon, ClampSizeIcon, LockIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -121,6 +124,7 @@ import { FitTextSection } from './fit-text';
 import { HScrollSection } from './hscroll';
 import { FormRowSection } from './form-row';
 import { SyncStatusSection } from './sync-status';
+import { MacColumnSection } from '../src/layout/mac-column/mac-column.stories';
 import { createMoteEngine, EffectsProvider } from '../src/index';
 
 // One engine and one React root for the page's life. On a hot update this module runs again: it reuses both (kept on
@@ -168,6 +172,12 @@ const ICONS = [
   ['CutoutIcon', CutoutIcon], ['CableIcon', CableIcon], ['ConnectorIcon', ConnectorIcon], ['StorageIcon', StorageIcon],
   ['FilamentIcon', FilamentIcon], ['MaterialsIcon', MaterialsIcon], ['WedgeIcon', WedgeIcon], ['ClampIcon', ClampIcon],
   ['AutofillIcon', AutofillIcon], ['ManifestIcon', ManifestIcon], ['SaveIcon', SaveIcon], ['FrameIcon', FrameIcon],
+  ['MagnetIcon', MagnetIcon], ['ScrewIcon', ScrewIcon], ['LipIcon', LipIcon], ['ScoopIcon', ScoopIcon],
+  ['ThicknessIcon', ThicknessIcon], ['GridSizeIcon', GridSizeIcon], ['UnitsIcon', UnitsIcon], ['SelectionIcon', SelectionIcon],
+  ['RangeIcon', RangeIcon], ['HoleIcon', HoleIcon], ['XlrIcon', XlrIcon], ['MidiIcon', MidiIcon], ['UsbIcon', UsbIcon],
+  ['M2Icon', M2Icon], ['PatchCableIcon', PatchCableIcon], ['OrientationIcon', OrientationIcon], ['BaselineIcon', BaselineIcon],
+  ['BarcodeIcon', BarcodeIcon], ['PhotoIcon', PhotoIcon], ['PrinterIcon', PrinterIcon], ['SliceIcon', SliceIcon],
+  ['LockIcon', LockIcon], ['WeightIcon', WeightIcon], ['ClampSizeIcon', ClampSizeIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';
@@ -612,6 +622,7 @@ const SECTIONS = ([
   ['HScrollSection', HScrollSection],
   ['FormRowSection', FormRowSection],
   ['SyncStatusSection', SyncStatusSection],
+  ['MacColumnSection', MacColumnSection],
 ] as const).map(([id, Comp]) => { const name = sectionName(id); return { id, name, slug: slugOf(name), Comp }; });
 
 /** The workbench: the Playground is the home page. Its library shows these cards one at a time or a folder at once

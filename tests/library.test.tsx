@@ -133,6 +133,23 @@ describe('components', () => {
     expect(html(<ui.ManifestIcon />)).not.toBe(html(<ui.DocumentIcon />));
   });
 
+  test('column option and extra part icons are hidden from screen readers and differ', () => {
+    const icons = [
+      ui.MagnetIcon, ui.ScrewIcon, ui.LipIcon, ui.ScoopIcon, ui.ThicknessIcon, ui.GridSizeIcon, ui.UnitsIcon,
+      ui.SelectionIcon, ui.RangeIcon, ui.HoleIcon, ui.XlrIcon, ui.MidiIcon, ui.UsbIcon, ui.M2Icon, ui.PatchCableIcon,
+      ui.OrientationIcon, ui.BaselineIcon, ui.BarcodeIcon, ui.PhotoIcon, ui.PrinterIcon, ui.SliceIcon, ui.WeightIcon,
+      ui.ClampSizeIcon, ui.WallIcon, ui.ClampIcon, ui.LockIcon,
+    ];
+    const drawn = icons.map((Icon) => html(<Icon size={18} />));
+    for (const x of drawn) {
+      expect(x).toContain('aria-hidden="true"');
+      expect(x).toContain('width="18"');
+    }
+    expect(new Set(drawn).size).toBe(icons.length);
+    expect(html(<ui.ClampSizeIcon />)).not.toBe(html(<ui.ClampIcon />));
+    expect(html(<ui.HoleIcon />)).not.toBe(html(<ui.CutoutIcon />));
+  });
+
   test('Menu, Mail and Document icons are hidden from screen readers and differ', () => {
     const m = html(<ui.MenuIcon />), e = html(<ui.MailIcon size={18} />), d = html(<ui.DocumentIcon />);
     for (const x of [m, e, d]) expect(x).toContain('aria-hidden="true"');

@@ -101,6 +101,7 @@
 @import "../inputs/inline-number/inline-number.css";
 @import "../inputs/hue-picker/hue-picker.css";
 @import "../layout/window-grip/window-grip.css";
+@import "../layout/mac-column/mac-column.css";
 @import "../overlays/picker-button/picker-button.css";
 @import "../audio/holo-scope/holo-scope.css";
 @import "../audio/harmonics-editor/harmonics-editor.css";

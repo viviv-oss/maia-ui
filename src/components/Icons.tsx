@@ -653,3 +653,257 @@ export function FrameIcon(props: IconProps) {
     </svg>
   );
 }
+
+// Column options and extra parts (18 Dec 2026). Walls stay WallIcon, clamps ClampIcon, lock LockIcon.
+
+/** A horseshoe magnet. */
+export function MagnetIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 5.5v7.2a5 5 0 0 0 10 0V5.5" />
+      <path d="M7 5.5h3.2M13.8 5.5H17" />
+    </svg>
+  );
+}
+
+/** A screw: a slotted head and a shaft. */
+export function ScrewIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="7.2" r="3.1" />
+      <path d="M10.2 7.2h3.6" />
+      <path d="M12 10.3v9.2" />
+      <path d="M9.6 14.2h4.8M9.6 17h4.8" />
+    </svg>
+  );
+}
+
+/** A lip: a raised rim on an open top. */
+export function LipIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 11h14v7.2a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 18.2V11Z" />
+      <path d="M5 11 7.2 6.5h9.6L19 11" />
+      <path d="M7.2 6.5h9.6" />
+    </svg>
+  );
+}
+
+/** A scoop: a bin with a curved well at the front. */
+export function ScoopIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 6.5h14v8.2c0 3.2-3.1 5.3-7 5.3s-7-2.1-7-5.3V6.5Z" />
+      <path d="M8 14.2c1.2 1.6 2.5 2.3 4 2.3s2.8-.7 4-2.3" />
+    </svg>
+  );
+}
+
+/** Wall thickness: two faces with a measure between them. */
+export function ThicknessIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 4.5v15M17 4.5v15" />
+      <path d="M7 12h10" />
+      <path d="M9.2 10.2 7 12l2.2 1.8M14.8 10.2 17 12l-2.2 1.8" />
+    </svg>
+  );
+}
+
+/** Grid size: a 2×2 of cells. */
+export function GridSizeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4.5" y="4.5" width="15" height="15" rx="1.8" />
+      <path d="M12 4.5v15M4.5 12h15" />
+    </svg>
+  );
+}
+
+/** Units: a short ruler. */
+export function UnitsIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 16.5h15" />
+      <path d="M4.5 16.5v-5M9 16.5v-3M13.5 16.5v-5M19.5 16.5v-3" />
+    </svg>
+  );
+}
+
+/** Selection: a box with corner handles. */
+export function SelectionIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="7" y="7" width="10" height="10" rx="1.2" />
+      <path d="M4.5 8V5.5A1 1 0 0 1 5.5 4.5H8M16 4.5h2.5a1 1 0 0 1 1 1V8M19.5 16v2.5a1 1 0 0 1-1 1H16M8 19.5H5.5a1 1 0 0 1-1-1V16" />
+    </svg>
+  );
+}
+
+/** Range: two handles on one track. */
+export function RangeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 12h15" />
+      <circle cx="9" cy="12" r="2.2" />
+      <circle cx="15.5" cy="12" r="2.2" />
+    </svg>
+  );
+}
+
+/** A hole: a ring through a face. */
+export function HoleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="7.2" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** XLR: a round shell with three pins. */
+export function XlrIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="7.4" />
+      <circle cx="12" cy="8.6" r="1.15" />
+      <circle cx="9.1" cy="14.1" r="1.15" />
+      <circle cx="14.9" cy="14.1" r="1.15" />
+    </svg>
+  );
+}
+
+/** MIDI: a round DIN shell with five pins. */
+export function MidiIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="7.4" />
+      <circle cx="12" cy="8.2" r="1" />
+      <circle cx="8.4" cy="11.2" r="1" />
+      <circle cx="15.6" cy="11.2" r="1" />
+      <circle cx="9.6" cy="15.2" r="1" />
+      <circle cx="14.4" cy="15.2" r="1" />
+    </svg>
+  );
+}
+
+/** USB: a plug with two contacts. */
+export function UsbIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="8" y="9" width="8" height="8.2" rx="1.4" />
+      <path d="M10.2 9V5.4M13.8 9V5.4" />
+      <path d="M12 17.2V20" />
+      <path d="M10.4 12.4h3.2" />
+    </svg>
+  );
+}
+
+/** M.2: a short card with a key notch. */
+export function M2Icon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="8.5" width="17" height="7" rx="1.3" />
+      <path d="M7 8.5v7" />
+      <circle cx="17.2" cy="12" r="1.1" />
+    </svg>
+  );
+}
+
+/** A patch cable: two plugs and a short lead. */
+export function PatchCableIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 7.5h3.4M16.1 16.5H19.5" />
+      <rect x="7.4" y="5.8" width="3.4" height="3.4" rx="0.7" />
+      <rect x="13.2" y="14.8" width="3.4" height="3.4" rx="0.7" />
+      <path d="M10.8 7.5c0 5 2.4 9 5.8 9" />
+    </svg>
+  );
+}
+
+/** Orientation: a block with a turn mark. */
+export function OrientationIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6.5" y="8.5" width="11" height="10" rx="1.6" />
+      <path d="M12 8.5V4.8" />
+      <path d="M12 4.8 15.2 6.6" />
+      <path d="M9.2 13.5h5.6" />
+    </svg>
+  );
+}
+
+/** Baseline: a part sitting on a base line. */
+export function BaselineIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 18.5h15" />
+      <rect x="7" y="7.5" width="10" height="8.2" rx="1.4" />
+    </svg>
+  );
+}
+
+/** A barcode: bars of different weights. */
+export function BarcodeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5.5 6v12M8.2 6v12M10.2 6v12M13.4 6v12M15.2 6v12M18.5 6v12" />
+    </svg>
+  );
+}
+
+/** A photo: a camera body and lens. */
+export function PhotoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="7.5" width="17" height="11.5" rx="2" />
+      <path d="M8 7.5 9.6 5h4.8L16 7.5" />
+      <circle cx="12" cy="13.2" r="3.1" />
+    </svg>
+  );
+}
+
+/** A printer: a body, a sheet in, a sheet out. */
+export function PrinterIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6.5" y="4.5" width="11" height="5" rx="1" />
+      <rect x="4.5" y="9.5" width="15" height="7" rx="1.6" />
+      <rect x="7.5" y="14.5" width="9" height="5" rx="1" />
+    </svg>
+  );
+}
+
+/** Slice: a solid cut into layers. */
+export function SliceIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 8.5h14M5 12h14M5 15.5h14" />
+      <path d="M7 6.5h10v11H7z" />
+    </svg>
+  );
+}
+
+/** Weight: a hanging mass. */
+export function WeightIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M9 8.2h6" />
+      <path d="M8.2 8.2 6.4 18.5h11.2L15.8 8.2" />
+      <circle cx="12" cy="6.2" r="1.6" />
+    </svg>
+  );
+}
+
+/** Desk clamp size: a C-jaw with a size mark in the throat. */
+export function ClampSizeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 5.5h8.5M8 5.5v13M8 18.5h8.5" />
+      <path d="M16.5 8.2v7.6" />
+      <path d="M11.2 12h3.6" />
+      <path d="M11.2 10.6v2.8M14.8 10.6v2.8" />
+    </svg>
+  );
+}

@@ -8,6 +8,8 @@ import {
   IconButton, Keycap, LinkButton, NextIcon, Note, NumberField, OutputLog, type OutputLogStatus, PauseIcon,
   PillButton, PlayIcon, PlusIcon, PresetPill, PreviousIcon, PrimaryButton, SearchField, SearchIcon, BarDraw,
   SectionHeading, Select, XYPad, Segmented, Sheet, SheetSection, ShuffleIcon, RadioIcon, QueueIcon, MixerIcon, HeartIcon, TuckIcon, Slider, StatusPill, StopIcon,
+  BinIcon, PlateIcon, DrawerIcon, WallIcon, CutoutIcon, CableIcon, ConnectorIcon, StorageIcon, FilamentIcon, MaterialsIcon,
+  WedgeIcon, ClampIcon, AutofillIcon, ManifestIcon, SaveIcon, FrameIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -162,6 +164,10 @@ const ICONS = [
   ['GearIcon', GearIcon], ['SearchIcon', SearchIcon], ['ArrowUpRightIcon', ArrowUpRightIcon],
   ['StopIcon', StopIcon], ['CopyIcon', CopyIcon], ['CheckIcon', CheckIcon],
   ['ShuffleIcon', ShuffleIcon], ['PlusIcon', PlusIcon], ['VolumeIcon', VolumeIcon], ['RadioIcon', RadioIcon], ['QueueIcon', QueueIcon], ['MixerIcon', MixerIcon], ['HeartIcon', HeartIcon], ['TuckIcon', TuckIcon],
+  ['BinIcon', BinIcon], ['PlateIcon', PlateIcon], ['DrawerIcon', DrawerIcon], ['WallIcon', WallIcon],
+  ['CutoutIcon', CutoutIcon], ['CableIcon', CableIcon], ['ConnectorIcon', ConnectorIcon], ['StorageIcon', StorageIcon],
+  ['FilamentIcon', FilamentIcon], ['MaterialsIcon', MaterialsIcon], ['WedgeIcon', WedgeIcon], ['ClampIcon', ClampIcon],
+  ['AutofillIcon', AutofillIcon], ['ManifestIcon', ManifestIcon], ['SaveIcon', SaveIcon], ['FrameIcon', FrameIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';

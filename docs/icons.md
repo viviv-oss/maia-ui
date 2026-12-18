@@ -9,3 +9,13 @@ Never stand a text character in for one (▾ › ✕ ⋯ ♥): draw it here firs
 - **TuckIcon** (17 Dec 2026): a chevron dropping onto a bar, "tuck this panel away" (fold it to the edge). Use
   ChevronDownIcon for "open a list", so the two never sit side by side looking the same.
 - **MixerIcon** (17 Dec 2026): three faders at different heights, "open the channel mixer" (ozo fm's player).
+
+Project parts and actions (18 Dec 2026), same grid and export (`src/components/Icons.tsx` → `maia-ui`):
+
+- **BinIcon**, **PlateIcon**, **DrawerIcon**, **WallIcon**: the four part kinds.
+- **CutoutIcon**: a plate with a hole. **CableIcon**, **ConnectorIcon**, **StorageIcon**: cutout families.
+- **FilamentIcon**: a spool. **MaterialsIcon**: stacked sheets.
+- **WedgeIcon**: a ramp with a hook. **ClampIcon**: a C-jaw.
+- **AutofillIcon**: a hole grid with a plus. **ManifestIcon**: a sheet of lanes.
+- **SaveIcon**: a disk. **FrameIcon**: four corner marks ("fit this view"); not FramesIcon (pictures) or ExpandIcon (grow).
+- Search stays **SearchIcon**.

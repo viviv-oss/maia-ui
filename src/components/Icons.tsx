@@ -476,3 +476,180 @@ export function TuckIcon(props: IconProps) {
     </svg>
   );
 }
+
+// Project parts and actions (18 Dec 2026): same 24 px grid, 1.7 stroke, round caps. Search stays SearchIcon.
+
+/** An open-top bin: a storage box with a lip. */
+export function BinIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 8.5h14v10.2a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 18.7V8.5Z" />
+      <path d="M5 8.5 7.2 5h9.6L19 8.5" />
+    </svg>
+  );
+}
+
+/** A flat plate: a thin slab with a centre line. */
+export function PlateIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="8.5" width="17" height="7" rx="1.6" />
+      <path d="M7 12h10" />
+    </svg>
+  );
+}
+
+/** A drawer: a cabinet face with two pulls. */
+export function DrawerIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="4.5" width="16" height="15" rx="2" />
+      <path d="M4 12h16" />
+      <path d="M10 8.2h4M10 15.8h4" />
+    </svg>
+  );
+}
+
+/** A wall plate: a tall panel with a grid of holes. */
+export function WallIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6" y="3.5" width="12" height="17" rx="1.8" />
+      <path d="M10 8h.01M14 8h.01M10 12h.01M14 12h.01M10 16h.01M14 16h.01" />
+    </svg>
+  );
+}
+
+/** A cutout: a plate with a hole through it. */
+export function CutoutIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="4" width="16" height="16" rx="2.2" />
+      <circle cx="12" cy="12" r="3.4" />
+    </svg>
+  );
+}
+
+/** A cable: a lead with two ends and a slack curve. */
+export function CableIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 8h3.2" />
+      <path d="M16.3 16H19.5" />
+      <path d="M7.7 8c0 5.2 2.2 8 8.6 8" />
+    </svg>
+  );
+}
+
+/** A connector: a plug body with two pins. */
+export function ConnectorIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="8" y="9" width="8" height="8.5" rx="1.6" />
+      <path d="M10.2 9V5.2M13.8 9V5.2" />
+      <path d="M12 17.5V20" />
+    </svg>
+  );
+}
+
+/** Storage: three stacked boxes, largest at the bottom. */
+export function StorageIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4.5" y="14.2" width="15" height="5.3" rx="1.3" />
+      <rect x="6" y="9.2" width="12" height="5" rx="1.3" />
+      <rect x="7.5" y="4.5" width="9" height="4.7" rx="1.3" />
+    </svg>
+  );
+}
+
+/** Filament: a spool seen face-on, with a loose end. */
+export function FilamentIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12.4" r="7.2" />
+      <circle cx="12" cy="12.4" r="2.5" />
+      <path d="M12 5.2c3.4.2 6.2 1.6 7.4 3.4" />
+    </svg>
+  );
+}
+
+/** Materials: three stacked sheets, offset like layers on hand. */
+export function MaterialsIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 16.5 12 19.5l7.5-3" />
+      <path d="M4.5 12.2 12 15.2l7.5-3" />
+      <path d="M4.5 8 12 11l7.5-3L12 5 4.5 8Z" />
+    </svg>
+  );
+}
+
+/** A wedge: a ramp with a hook at the high end. */
+export function WedgeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 18.5h15L16 6.5 4.5 18.5Z" />
+      <path d="M16 6.5V4h3.2" />
+    </svg>
+  );
+}
+
+/** A clamp: a C-jaw with a screw. */
+export function ClampIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 5.5h8.5M8 5.5v13M8 18.5h8.5" />
+      <path d="M16.5 8.2v7.6" />
+      <path d="M14.2 12h4.6" />
+    </svg>
+  );
+}
+
+/** Autofill: a grid of holes with a plus, filling the empty ones. */
+export function AutofillIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="7" cy="8" r="1.35" />
+      <circle cx="12" cy="8" r="1.35" />
+      <circle cx="7" cy="13" r="1.35" />
+      <circle cx="12" cy="13" r="1.35" />
+      <circle cx="7" cy="18" r="1.35" />
+      <circle cx="12" cy="18" r="1.35" />
+      <path d="M17.2 6.2v5.2M14.6 8.8h5.2" />
+    </svg>
+  );
+}
+
+/** A manifest: a list of lanes on a sheet. */
+export function ManifestIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="5.5" y="3.5" width="13" height="17" rx="1.8" />
+      <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" />
+    </svg>
+  );
+}
+
+/** Save: a disk with a shutter and a label window. */
+export function SaveIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6 4.5h9.2L19.5 8.8V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5Z" />
+      <path d="M8 4.5v5h7.2" />
+      <rect x="8" y="13" width="8" height="5.2" rx="1" />
+    </svg>
+  );
+}
+
+/** Frame: four corner marks, "fit this view". Distinct from FramesIcon (pictures) and ExpandIcon (grow). */
+export function FrameIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 8.5V5.5A1 1 0 0 1 5.5 4.5H8.5" />
+      <path d="M15.5 4.5h3a1 1 0 0 1 1 1v3" />
+      <path d="M19.5 15.5v3a1 1 0 0 1-1 1h-3" />
+      <path d="M8.5 19.5h-3a1 1 0 0 1-1-1v-3" />
+    </svg>
+  );
+}

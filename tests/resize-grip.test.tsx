@@ -26,6 +26,20 @@ describe('gripKey', () => {
   });
 });
 
+describe('gripLight', () => {
+  const pill = { left: 100, top: 200, width: 6, height: 40 };
+  test('a vertical pill follows the pointer along its height, brightest on it', () => {
+    expect(ui.gripLight(pill, 103, 220, 96, true)).toEqual({ at: 0.5, on: 1 });
+    expect(ui.gripLight(pill, 103, 200, 96, true).at).toBe(0);
+    expect(ui.gripLight(pill, 400, 220, 96, true).on).toBe(0);
+  });
+  test('a horizontal pill follows x and fades with distance', () => {
+    const bar = { left: 100, top: 200, width: 40, height: 6 };
+    expect(ui.gripLight(bar, 120, 203, 96, false)).toEqual({ at: 0.5, on: 1 });
+    expect(ui.gripLight(bar, 120, 251, 96, false).on).toBeCloseTo(0.5, 3);
+  });
+});
+
 describe('ResizeGrip', () => {
   test('a focusable separator named for what it resizes, with its value', () => {
     const html = renderToStaticMarkup(<ui.ResizeGrip label="Resize the settings" edge="top" value={400} min={200} max={700} onChange={() => {}} defaultValue={400} controls="dock" />);
@@ -89,10 +103,12 @@ describe('handles carry the accent', () => {
       expect(css(f)).toContain('--_h3: var(--handle-3, var(--divider-light-3, var(--_h2)))');
     }
   });
-  test('the resize pill is a filled gradient with no outline mask', () => {
+  test('the resize pill is a filled gradient with no outline mask, melded at the ends, with a pointer spotlight', () => {
     const grip = css('resize-grip.css');
-    expect(grip).toContain('background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));');
-    expect(grip).toContain('background: linear-gradient(180deg, var(--_h1), var(--_h2), var(--_h3));');
+    expect(grip).toContain('linear-gradient(90deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent)');
+    expect(grip).toContain('linear-gradient(180deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent)');
+    expect(grip).toContain('--grip-at');
+    expect(grip).toContain('--grip-on');
     expect(grip).not.toContain('mask-composite');
     expect(grip).not.toContain('ghost pill');
   });

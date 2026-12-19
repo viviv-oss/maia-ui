@@ -3,7 +3,7 @@
 // A thin grip on one edge of a panel that changes its size: drag it, or focus it and use the arrows (Shift for bigger
 // steps), Home and End for the ends; double-click or Enter puts the size back. The app owns the size (and where it is
 // kept); the grip clamps it to [min, max]. A separator to assistive tech, with its value in pixels.
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { captureDrag } from '../lib/dragLock';
 
 export type GripEdge = 'top' | 'bottom' | 'left' | 'right';
@@ -21,6 +21,53 @@ export function gripKey(key: string, size: number, edge: GripEdge, min: number, 
   if (key === 'End') return clampSize(max, min, max);
   if (key === 'Enter' && reset !== undefined) return clampSize(reset, min, max);
   return null;
+}
+
+/** Where the light goes for a pointer at (x, y) and a pill at `r`. Vertical grips follow y; horizontal grips follow x. */
+export function gripLight(
+  r: { left: number; top: number; width: number; height: number },
+  x: number,
+  y: number,
+  reach: number,
+  vertical: boolean,
+): { at: number; on: number } {
+  const len = vertical ? r.height : r.width;
+  if (len <= 0) return { at: 0.5, on: 0 };
+  const at = Math.min(1, Math.max(0, vertical ? (y - r.top) / r.height : (x - r.left) / r.width));
+  const mid = vertical ? r.left + r.width / 2 : r.top + r.height / 2;
+  const off = Math.abs((vertical ? x : y) - mid);
+  const along = vertical ? y : x;
+  const start = vertical ? r.top : r.left;
+  const outside = along < start - reach / 2 || along > start + len + reach / 2;
+  const on = outside || off >= reach ? 0 : 1 - off / reach;
+  return { at, on: Math.round(on * 1000) / 1000 };
+}
+
+const live = new Set<{ el: HTMLElement; reach: number; vertical: boolean }>();
+let frame = 0, px = -1e6, py = -1e6;
+const still = () => typeof matchMedia === 'function' && (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches)
+  || (typeof document !== 'undefined' && (document.documentElement.dataset.motion === 'reduce' || document.documentElement.dataset.calm === 'on'));
+const paint = () => {
+  frame = 0;
+  const quiet = still();
+  for (const g of live) {
+    const bar = g.el.querySelector('.resize-grip-bar');
+    if (!(bar instanceof HTMLElement)) continue;
+    if (quiet) { g.el.style.setProperty('--grip-on', '0'); continue; }
+    const { at, on } = gripLight(bar.getBoundingClientRect(), px, py, g.reach, g.vertical);
+    g.el.style.setProperty('--grip-at', `${(at * 100).toFixed(2)}%`);
+    g.el.style.setProperty('--grip-on', String(on));
+  }
+};
+const followMove = (e: globalThis.PointerEvent) => { if (e.pointerType === 'touch') return; px = e.clientX; py = e.clientY; if (!frame) frame = requestAnimationFrame(paint); };
+const followLeave = () => { px = py = -1e6; if (!frame) frame = requestAnimationFrame(paint); };
+function join(g: { el: HTMLElement; reach: number; vertical: boolean }) {
+  if (!live.size) { addEventListener('pointermove', followMove, { passive: true }); document.addEventListener('pointerleave', followLeave); }
+  live.add(g);
+}
+function part(g: { el: HTMLElement; reach: number; vertical: boolean }) {
+  live.delete(g);
+  if (!live.size) { removeEventListener('pointermove', followMove); document.removeEventListener('pointerleave', followLeave); if (frame) cancelAnimationFrame(frame); frame = 0; }
 }
 
 export interface ResizeGripProps {
@@ -44,8 +91,16 @@ export interface ResizeGripProps {
 
 export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValue, step = 16, controls, className }: ResizeGripProps) {
   const start = useRef<{ at: number; size: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const vertical = edge === 'top' || edge === 'bottom';
   const sign = edge === 'top' || edge === 'left' ? -1 : 1;
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const g = { el, reach: 96, vertical: !vertical };
+    join(g);
+    return () => part(g);
+  }, [vertical]);
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -68,7 +123,7 @@ export function ResizeGrip({ label, edge, value, min, max, onChange, defaultValu
     if (next !== value) onChange(next);
   };
   return (
-    <div className={['resize-grip', className].filter(Boolean).join(' ')} data-edge={edge} role="separator" tabIndex={0}
+    <div ref={root} className={['resize-grip', className].filter(Boolean).join(' ')} data-edge={edge} role="separator" tabIndex={0}
       aria-orientation={vertical ? 'horizontal' : 'vertical'} aria-label={label} aria-controls={controls}
       aria-valuemin={Math.round(min)} aria-valuemax={Math.round(Math.max(min, max))} aria-valuenow={Math.round(value)} aria-valuetext={`${Math.round(value)} pixels`}
       title={`${label}: drag, or arrows${defaultValue !== undefined ? '; double-click puts it back' : ''}`}

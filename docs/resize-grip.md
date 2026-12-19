@@ -26,14 +26,14 @@ and vertically centred with it. They are outside the toggle, so pressing one nev
 
 ## Handles carry the accent
 
-The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill is a filled gradient with no outline: the stops meld along the long axis and fade at the ends. A spotlight follows the pointer along the pill, glows, and fades when the pointer leaves, the same follow Divider uses. DragOutGrip's dots and a FloatPanel's resize corner take the accent, subtle at rest and full on hover. Dragging the pill (or moving a panel)
+The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill is one hue (`--handle-1`), filled with a radial gradient so the short pill is not a flat chip. A light glow of that same hue comes up when the pointer is near and fades when it leaves. DragOutGrip's dots and a FloatPanel's resize corner take the accent, subtle at rest and full on hover. Dragging the pill (or moving a panel)
 grows a thin, tapered line from the centre that fades toward the edges and draws back on release; grabbing the dots
 gives them one quick shimmer instead. It's a single `transform`, so there's no layout; under
 reduced motion or calm it just appears.
 
 | Variable | Default | What |
 |---|---|---|
-| `--handle-1`, `--handle-2`, `--handle-3` | the divider's `--divider-light`… (else `--accent`) | the colours, a gradient when they differ |
+| `--handle-1`, `--handle-2`, `--handle-3` | the divider's `--divider-light`… (else `--accent`) | DragOutGrip and the float corner; the resize pill uses `--handle-1` only |
 | `--handle-rest` | `0.5` | how strong DragOutGrip and the float corner are at rest; the resize pill stays fully filled |
 | `--handle-grow` | `0.32s` | how fast the drag line grows |
 | `--handle-pill-border` | `1.25px` | unused on the filled resize pill |

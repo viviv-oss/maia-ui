@@ -1,41 +1,30 @@
 /* resize-grip.css is new in maia-ui (not in merope), on the hairline dividers of merope's prefs panes @ snapshot/flow-engine (df1621e).
    A thin grip on a panel's edge: a short pill you can see, a wider strip you can hit (12 px, 44 under a finger). */
-.resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; box-shadow: none; --focus-ring-on: initial; --grip-at: 50%; --grip-on: 0; }
+.resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; box-shadow: none; --focus-ring-on: initial; --grip-on: 0; }
 .resize-grip[data-edge="top"] { top: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
 .resize-grip[data-edge="bottom"] { bottom: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
 .resize-grip[data-edge="left"] { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
 .resize-grip[data-edge="right"] { right: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
 .resize-grip { --_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff))); --_h2: var(--handle-2, var(--divider-light-2, var(--_h1))); --_h3: var(--handle-3, var(--divider-light-3, var(--_h2))); --_hrest: var(--handle-rest, 0.5); --_hgrow: var(--handle-grow, 0.32s); --_hfade: var(--divider-fade, 0.35s); --_hglow: var(--divider-glow, 6px); }
-/* filled gradient, no outline; ends meld to transparent. A Divider-style spotlight follows the pointer along the pill and fades when it leaves. */
+/* one hue, radial so a 6 px pill is not a flat chip; pointer near the grip lifts a light glow of the same hue */
 .resize-grip-bar { display: block; position: relative; overflow: hidden; border-radius: 999px; box-sizing: border-box; padding: 0;
-  background: linear-gradient(90deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent);
-  opacity: 1; box-shadow: 0 0 calc(var(--grip-on) * var(--_hglow)) color-mix(in srgb, var(--_h2) 70%, transparent);
+  background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--_h1) 52%, white), var(--_h1) 74%);
+  opacity: 1; box-shadow: 0 0 calc(var(--grip-on) * var(--_hglow)) color-mix(in srgb, var(--_h1) 70%, transparent);
   transition: box-shadow var(--_hfade) ease; }
-.resize-grip-bar::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--grip-on);
-  background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));
-  -webkit-mask-image: radial-gradient(70% 140% at var(--grip-at) 50%, #000, transparent);
-  mask-image: radial-gradient(70% 140% at var(--grip-at) 50%, #000, transparent);
-  transition: opacity var(--_hfade) ease; }
-.resize-grip::after { content: ""; position: absolute; background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3)); pointer-events: none; transition: transform var(--_hgrow) cubic-bezier(.2, .8, .2, 1); }
+.resize-grip::after { content: ""; position: absolute; background: var(--_h1); pointer-events: none; transition: transform var(--_hgrow) cubic-bezier(.2, .8, .2, 1); }
 .resize-grip:is([data-edge="top"], [data-edge="bottom"])::after { left: 0; right: 0; top: calc(50% - 1px); height: 2px; transform: scaleX(0);
   -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); }
 .resize-grip:is([data-edge="left"], [data-edge="right"])::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; transform: scaleY(0);
-  -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); background: linear-gradient(180deg, var(--_h1), var(--_h2), var(--_h3)); }
+  -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); }
 .resize-grip[data-dragging]::after { transform: none; }
 .resize-grip[data-dragging] .resize-grip-bar { opacity: 1; --grip-on: 1; }
-@media (prefers-reduced-motion: reduce) { .resize-grip::after, .resize-grip-bar, .resize-grip-bar::before { transition: none; } }
-html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after, html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip-bar, html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip-bar::before { transition: none; }
+@media (prefers-reduced-motion: reduce) { .resize-grip::after, .resize-grip-bar { transition: none; } }
+html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after, html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip-bar { transition: none; }
 
 .resize-grip:is([data-edge="top"], [data-edge="bottom"]) .resize-grip-bar { width: 40px; height: 6px; }
-.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 6px; height: 40px;
-  background: linear-gradient(180deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent); }
-.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar::before {
-  background: linear-gradient(180deg, var(--_h1), var(--_h2), var(--_h3));
-  -webkit-mask-image: radial-gradient(140% 70% at 50% var(--grip-at), #000, transparent);
-  mask-image: radial-gradient(140% 70% at 50% var(--grip-at), #000, transparent); }
+.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 6px; height: 40px; }
 .resize-grip:focus-visible { outline: none; }
 .resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); opacity: 1; box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; }
-.resize-grip:focus-visible .resize-grip-bar::before { opacity: 0; }
 @media (pointer: coarse) {
   .resize-grip:is([data-edge="top"], [data-edge="bottom"]) { height: 44px; }
   .resize-grip[data-edge="top"] { top: -22px; }
@@ -43,8 +32,5 @@ html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after, html:is([
   .resize-grip:is([data-edge="left"], [data-edge="right"]) { width: 44px; }
   .resize-grip[data-edge="left"] { left: -22px; }
   .resize-grip[data-edge="right"] { right: -22px; }
-  .resize-grip-bar::before { opacity: 0.5; --grip-at: 50%; }
 }
-@media (prefers-reduced-motion: reduce) { .resize-grip-bar::before { opacity: 0.5; --grip-at: 50%; } }
-html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip-bar::before { opacity: 0.5; --grip-at: 50%; }
-@media (forced-colors: active) { .resize-grip-bar { background: CanvasText; box-shadow: none; } .resize-grip-bar::before { display: none; } .resize-grip:focus-visible .resize-grip-bar { background: Highlight; } }
+@media (forced-colors: active) { .resize-grip-bar { background: CanvasText; box-shadow: none; } .resize-grip:focus-visible .resize-grip-bar { background: Highlight; } }

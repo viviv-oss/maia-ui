@@ -103,12 +103,11 @@ describe('handles carry the accent', () => {
       expect(css(f)).toContain('--_h3: var(--handle-3, var(--divider-light-3, var(--_h2)))');
     }
   });
-  test('the resize pill is a filled gradient with no outline mask, melded at the ends, with a pointer spotlight', () => {
+  test('the resize pill is one hue with a radial fill, no linear gradient, and a light pointer glow', () => {
     const grip = css('resize-grip.css');
-    expect(grip).toContain('linear-gradient(90deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent)');
-    expect(grip).toContain('linear-gradient(180deg, transparent, var(--_h1) 16%, var(--_h2) 50%, var(--_h3) 84%, transparent)');
-    expect(grip).toContain('--grip-at');
+    expect(grip).toContain('radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--_h1) 52%, white), var(--_h1) 74%)');
     expect(grip).toContain('--grip-on');
+    expect(grip).not.toContain('linear-gradient');
     expect(grip).not.toContain('mask-composite');
     expect(grip).not.toContain('ghost pill');
   });

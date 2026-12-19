@@ -89,6 +89,13 @@ describe('handles carry the accent', () => {
       expect(css(f)).toContain('--_h3: var(--handle-3, var(--divider-light-3, var(--_h2)))');
     }
   });
+  test('the resize pill is a filled gradient with no outline mask', () => {
+    const grip = css('resize-grip.css');
+    expect(grip).toContain('background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));');
+    expect(grip).toContain('background: linear-gradient(180deg, var(--_h1), var(--_h2), var(--_h3));');
+    expect(grip).not.toContain('mask-composite');
+    expect(grip).not.toContain('ghost pill');
+  });
   test('dragging grows a line by transform only, and reduced motion drops the animation', () => {
     expect(css('resize-grip.css')).toContain('.resize-grip[data-dragging]::after { transform: none; }');
     expect(css('sandbox.css')).toContain('.drag-out-grip:is(:active, [data-dragging])::after { animation: drag-out-shimmer');

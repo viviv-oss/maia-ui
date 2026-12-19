@@ -26,8 +26,7 @@ and vertically centred with it. They are outside the toggle, so pressing one nev
 
 ## Handles carry the accent
 
-The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill (a ghost pill: outline only), DragOutGrip's dots and
-a FloatPanel's resize corner take the accent, subtle at rest and full on hover. Dragging the pill (or moving a panel)
+The panels stay monochrome; handles are where the accent shows. ResizeGrip's pill is a filled gradient with no outline: the stops meld along the long axis (left to right on a horizontal grip, top to bottom on a vertical one). Hover and the pointer leave the fill as it is, the same as `Hr`. DragOutGrip's dots and a FloatPanel's resize corner take the accent, subtle at rest and full on hover. Dragging the pill (or moving a panel)
 grows a thin, tapered line from the centre that fades toward the edges and draws back on release; grabbing the dots
 gives them one quick shimmer instead. It's a single `transform`, so there's no layout; under
 reduced motion or calm it just appears.
@@ -35,9 +34,9 @@ reduced motion or calm it just appears.
 | Variable | Default | What |
 |---|---|---|
 | `--handle-1`, `--handle-2`, `--handle-3` | the divider's `--divider-light`… (else `--accent`) | the colours, a gradient when they differ |
-| `--handle-rest` | `0.5` | how strong at rest |
+| `--handle-rest` | `0.5` | how strong DragOutGrip and the float corner are at rest; the resize pill stays fully filled |
 | `--handle-grow` | `0.32s` | how fast the drag line grows |
-| `--handle-pill-border` | `1.25px` | the ghost pill's outline |
+| `--handle-pill-border` | `1.25px` | unused on the filled resize pill |
 | `--handle-shimmer` | `0.45s` | the grip's shimmer on grab |
 
 Generic, holo and ozo grips are the same components: the generic grip takes `--accent`; a theme that sets the

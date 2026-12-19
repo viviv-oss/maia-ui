@@ -6,10 +6,11 @@
 .resize-grip[data-edge="left"] { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
 .resize-grip[data-edge="right"] { right: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
 .resize-grip { --_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff))); --_h2: var(--handle-2, var(--divider-light-2, var(--_h1))); --_h3: var(--handle-3, var(--divider-light-3, var(--_h2))); --_hrest: var(--handle-rest, 0.5); --_hgrow: var(--handle-grow, 0.32s); }
-/* the pill carries the accent: subtle at rest, full on hover; dragging grows a tapered line from its centre, thin and fading toward the edges */
-.resize-grip-bar { display: block; border-radius: 999px; box-sizing: border-box; padding: var(--handle-pill-border, 1.25px); background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: var(--_hrest); transition: opacity 0.15s, transform 0.15s; } /* a ghost pill: the outline only, hollow inside */
+/* the pill is a filled gradient, no outline; the stops meld along the long axis. Mouse: same as Hr, the fill stays put.
+   Dragging still grows a tapered line from its centre, thin and fading toward the edges. */
+.resize-grip-bar { display: block; border-radius: 999px; box-sizing: border-box; padding: 0;
+  background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3));
+  opacity: 1; transition: none; }
 .resize-grip::after { content: ""; position: absolute; background: linear-gradient(90deg, var(--_h1), var(--_h2), var(--_h3)); pointer-events: none; transition: transform var(--_hgrow) cubic-bezier(.2, .8, .2, 1); }
 .resize-grip:is([data-edge="top"], [data-edge="bottom"])::after { left: 0; right: 0; top: calc(50% - 1px); height: 2px; transform: scaleX(0);
   -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); mask: radial-gradient(50% 50% at 50% 50%, #000 0 20%, rgba(0,0,0,.55) 45%, transparent 100%); }
@@ -21,8 +22,8 @@
 html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after { transition: none; }
 
 .resize-grip:is([data-edge="top"], [data-edge="bottom"]) .resize-grip-bar { width: 40px; height: 6px; }
-.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 6px; height: 40px; }
-.resize-grip:hover .resize-grip-bar, .resize-grip:active .resize-grip-bar { opacity: 1; }
+.resize-grip:is([data-edge="left"], [data-edge="right"]) .resize-grip-bar { width: 6px; height: 40px;
+  background: linear-gradient(180deg, var(--_h1), var(--_h2), var(--_h3)); }
 .resize-grip:focus-visible { outline: none; }
 .resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); opacity: 1; box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; }
 @media (pointer: coarse) {

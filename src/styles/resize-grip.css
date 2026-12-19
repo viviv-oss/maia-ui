@@ -1,10 +1,11 @@
 /* resize-grip.css is new in maia-ui (not in merope), on the hairline dividers of merope's prefs panes @ snapshot/flow-engine (df1621e).
    A thin grip on a panel's edge: a short pill you can see, a wider strip you can hit (12 px, 44 under a finger). */
 .resize-grip { position: absolute; z-index: 2; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; box-shadow: none; --focus-ring-on: initial; --grip-on: 0; }
-.resize-grip[data-edge="top"] { top: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
-.resize-grip[data-edge="bottom"] { bottom: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
-.resize-grip[data-edge="left"] { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
-.resize-grip[data-edge="right"] { right: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
+/* :where keeps these defaults weak so a host class can place the grip. */
+.resize-grip:where([data-edge="top"]) { top: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
+.resize-grip:where([data-edge="bottom"]) { bottom: -6px; left: 0; right: 0; height: 12px; cursor: ns-resize; }
+.resize-grip:where([data-edge="left"]) { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
+.resize-grip:where([data-edge="right"]) { right: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
 .resize-grip { --_h1: var(--handle-1, var(--divider-light, var(--accent, #8fb3ff))); --_h2: var(--handle-2, var(--divider-light-2, var(--_h1))); --_h3: var(--handle-3, var(--divider-light-3, var(--_h2))); --_hrest: var(--handle-rest, 0.5); --_hgrow: var(--handle-grow, 0.32s); --_hfade: var(--divider-fade, 0.35s); --_hglow: var(--divider-glow, 6px); }
 /* one hue, radial so a 6 px pill is not a flat chip; pointer near the grip lifts a light glow of the same hue */
 .resize-grip-bar { display: block; position: relative; overflow: hidden; border-radius: 999px; box-sizing: border-box; padding: 0;
@@ -27,10 +28,10 @@ html:is([data-motion="reduce"], [data-calm="on"]) .resize-grip::after, html:is([
 .resize-grip:focus-visible .resize-grip-bar { background: var(--focus, #8fb3ff); opacity: 1; box-shadow: var(--focus-ring); --focus-ring-on: ; position: relative; }
 @media (pointer: coarse) {
   .resize-grip:is([data-edge="top"], [data-edge="bottom"]) { height: 44px; }
-  .resize-grip[data-edge="top"] { top: -22px; }
-  .resize-grip[data-edge="bottom"] { bottom: -22px; }
+  .resize-grip:where([data-edge="top"]) { top: -22px; }
+  .resize-grip:where([data-edge="bottom"]) { bottom: -22px; }
   .resize-grip:is([data-edge="left"], [data-edge="right"]) { width: 44px; }
-  .resize-grip[data-edge="left"] { left: -22px; }
-  .resize-grip[data-edge="right"] { right: -22px; }
+  .resize-grip:where([data-edge="left"]) { left: -22px; }
+  .resize-grip:where([data-edge="right"]) { right: -22px; }
 }
 @media (forced-colors: active) { .resize-grip-bar { background: CanvasText; box-shadow: none; } .resize-grip:focus-visible .resize-grip-bar { background: Highlight; } }

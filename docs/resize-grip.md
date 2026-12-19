@@ -11,7 +11,7 @@ its size. The app owns the size and where it is kept; the grip clamps it.
 </div>
 ```
 
-- **Drag** it (the panel's parent must be `position: relative`, or fixed/absolute, since the grip sits on its edge).
+- **Drag** it (the panel's parent must be `position: relative`, or fixed/absolute, since the grip sits on its edge). A host class can override that default placement.
 - **Keys** while it has focus: an arrow away from the panel grows it and toward it shrinks it, 16 px a step
   (`step`), Shift for four steps; Home and End go to `min` and `max`; Enter puts `defaultValue` back.
 - **Double-click** puts `defaultValue` back.

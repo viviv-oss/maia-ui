@@ -110,6 +110,7 @@ describe('handles carry the accent', () => {
     expect(grip).not.toContain('linear-gradient');
     expect(grip).not.toContain('mask-composite');
     expect(grip).not.toContain('ghost pill');
+    expect(grip).toContain('.resize-grip:where([data-edge="top"])');
   });
   test('dragging grows a line by transform only, and reduced motion drops the animation', () => {
     expect(css('resize-grip.css')).toContain('.resize-grip[data-dragging]::after { transform: none; }');

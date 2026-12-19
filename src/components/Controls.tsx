@@ -267,6 +267,7 @@ export interface Option<T extends string> {
   value: T;
   label: string;
   disabled?: boolean;
+  icon?: ReactNode;
 }
 
 export interface SelectProps<T extends string> {
@@ -375,6 +376,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, w
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
         >
+          {option.icon}
           {option.label}
         </button>
       ))}

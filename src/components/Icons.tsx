@@ -761,8 +761,8 @@ export function HoleIcon(props: IconProps) {
   );
 }
 
-/** XLR: a round shell with three pins. */
-export function XlrIcon(props: IconProps) {
+/** XLR female: a round panel jack with three pin holes. Face-on. */
+export function XlrFemaleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <circle cx="12" cy="12" r="7.4" />
@@ -773,8 +773,25 @@ export function XlrIcon(props: IconProps) {
   );
 }
 
-/** MIDI: a round DIN shell with five pins. */
-export function MidiIcon(props: IconProps) {
+/** XLR male: a side-view plug with three pins. */
+export function XlrMaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.2 12h2.6" />
+      <rect x="5.8" y="7.6" width="8.2" height="8.8" rx="1.6" />
+      <path d="M8.2 7.6V6.2h3.2v1.4" />
+      <path d="M14 9.2h5.6M14 12h5.6M14 14.8h5.6" />
+    </svg>
+  );
+}
+
+/** XLR: the female panel jack. Same drawing as XlrFemaleIcon. */
+export function XlrIcon(props: IconProps) {
+  return <XlrFemaleIcon {...props} />;
+}
+
+/** MIDI female: a round DIN panel jack with five pin holes. Face-on. */
+export function MidiFemaleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <circle cx="12" cy="12" r="7.4" />
@@ -783,6 +800,71 @@ export function MidiIcon(props: IconProps) {
       <circle cx="15.6" cy="11.2" r="1" />
       <circle cx="9.6" cy="15.2" r="1" />
       <circle cx="14.4" cy="15.2" r="1" />
+    </svg>
+  );
+}
+
+/** MIDI male: a side-view DIN plug with five pins. */
+export function MidiMaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.2 12h2.4" />
+      <rect x="5.6" y="7.2" width="8.4" height="9.6" rx="2.2" />
+      <path d="M14 8.6h5M14 10.3h5M14 12h5M14 13.7h5M14 15.4h5" />
+    </svg>
+  );
+}
+
+/** MIDI: the female panel jack. Same drawing as MidiFemaleIcon. */
+export function MidiIcon(props: IconProps) {
+  return <MidiFemaleIcon {...props} />;
+}
+
+/** Quarter-inch female: a hex panel nut around a TRS/TS jack hole. Face-on. */
+export function QuarterInchFemaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 4.2 18.4 7.6v8.8L12 19.8 5.6 16.4V7.6Z" />
+      <circle cx="12" cy="12" r="3.3" />
+    </svg>
+  );
+}
+
+/** Quarter-inch male: a side-view TRS plug, tip to the right. */
+export function QuarterInchMaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.2 12h2.6" />
+      <rect x="5.8" y="8.4" width="5.4" height="7.2" rx="1.2" />
+      <path d="M11.2 9.2h2.4v5.6h-2.4" />
+      <path d="M13.6 10h2v4h-2" />
+      <path d="M15.6 12h2.4" />
+      <path d="M18 10.6 20.6 12 18 13.4" />
+    </svg>
+  );
+}
+
+/** 3.5 mm female: a small panel jack with a collar. Face-on. */
+export function Jack35FemaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="5.4" />
+      <circle cx="12" cy="12" r="2.15" />
+      <path d="M12 5.2v1.5M12 17.3v1.5M5.2 12h1.5M17.3 12h1.5" />
+    </svg>
+  );
+}
+
+/** 3.5 mm male: a side-view TRS plug, thinner than the quarter-inch plug. */
+export function Jack35MaleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.4 12h2.8" />
+      <rect x="6.2" y="9.2" width="4.6" height="5.6" rx="1.1" />
+      <path d="M10.8 9.8h2v4.4h-2" />
+      <path d="M12.8 10.4h1.6v3.2h-1.6" />
+      <path d="M14.4 12h2.2" />
+      <path d="M16.6 10.8 19.2 12 16.6 13.2" />
     </svg>
   );
 }

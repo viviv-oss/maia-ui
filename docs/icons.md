@@ -25,5 +25,8 @@ Column options and extra parts (18 Dec 2026):
 - **MagnetIcon**, **ScrewIcon**, **LipIcon**, **ScoopIcon**, **ThicknessIcon**: General options. Walls stay **WallIcon**.
 - **GridSizeIcon**, **UnitsIcon**, **SelectionIcon**, **RangeIcon**, **HoleIcon**.
 - **XlrIcon**, **MidiIcon**, **UsbIcon**, **M2Icon**, **PatchCableIcon**: cutouts.
+- **XlrFemaleIcon**, **XlrMaleIcon**, **MidiFemaleIcon**, **MidiMaleIcon**: panel jack (face-on) and plug (side view). **XlrIcon** and **MidiIcon** draw the female jack.
+- **QuarterInchFemaleIcon**, **QuarterInchMaleIcon**: 1/4 inch TRS/TS jack and plug.
+- **Jack35FemaleIcon**, **Jack35MaleIcon**: 3.5 mm jack and plug.
 - **OrientationIcon**, **BaselineIcon**, **BarcodeIcon**, **PhotoIcon**, **PrinterIcon**, **SliceIcon**, **WeightIcon**.
 - **ClampSizeIcon**: a desk clamp with a size mark. Clamps stay **ClampIcon**. Lock stays **LockIcon**.

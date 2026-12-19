@@ -12,7 +12,7 @@ import {
   WedgeIcon, ClampIcon, AutofillIcon, ManifestIcon, SaveIcon, FrameIcon,
   MagnetIcon, ScrewIcon, LipIcon, ScoopIcon, ThicknessIcon, GridSizeIcon, UnitsIcon, SelectionIcon, RangeIcon, HoleIcon,
   XlrIcon, MidiIcon, UsbIcon, M2Icon, PatchCableIcon, OrientationIcon, BaselineIcon, BarcodeIcon, PhotoIcon, PrinterIcon,
-  SliceIcon, WeightIcon, ClampSizeIcon, LockIcon,
+  SliceIcon, WeightIcon, ClampSizeIcon, LockIcon, MoveIcon, RotateIcon,
   CommandLine, TextButton, TextField, TextLink, Toggle, VolumeIcon, CaptureButton, zoomMarks, type ZoomPoint,
 } from '../src/index';
 import { BrandKitSection } from './brand-kit';
@@ -178,6 +178,7 @@ const ICONS = [
   ['M2Icon', M2Icon], ['PatchCableIcon', PatchCableIcon], ['OrientationIcon', OrientationIcon], ['BaselineIcon', BaselineIcon],
   ['BarcodeIcon', BarcodeIcon], ['PhotoIcon', PhotoIcon], ['PrinterIcon', PrinterIcon], ['SliceIcon', SliceIcon],
   ['LockIcon', LockIcon], ['WeightIcon', WeightIcon], ['ClampSizeIcon', ClampSizeIcon],
+  ['MoveIcon', MoveIcon], ['RotateIcon', RotateIcon],
 ] as const;
 
 type Theme = 'dusk' | 'dawn' | 'midnight';

@@ -989,3 +989,28 @@ export function ClampSizeIcon(props: IconProps) {
     </svg>
   );
 }
+
+// Selection rail (19 Dec 2026): same 24 px grid, 1.7 stroke, round caps.
+
+/** Move: four arrows from the centre, slide the selection. */
+export function MoveIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 4.5v15M4.5 12h15" />
+      <path d="M12 4.5 9.6 6.9M12 4.5l2.4 2.4" />
+      <path d="M12 19.5 9.6 17.1M12 19.5l2.4-2.4" />
+      <path d="M4.5 12 6.9 9.6M4.5 12l2.4 2.4" />
+      <path d="M19.5 12 17.1 9.6M19.5 12l-2.4 2.4" />
+    </svg>
+  );
+}
+
+/** Rotate: a ring with a turn arrow. Distinct from UndoIcon, RedoIcon, and OrientationIcon. */
+export function RotateIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M19.2 12a7.2 7.2 0 1 1-2.15-5.15" />
+      <path d="M19.2 4.6v4.6h-4.6" />
+    </svg>
+  );
+}

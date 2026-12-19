@@ -30,3 +30,8 @@ Column options and extra parts (18 Dec 2026):
 - **Jack35FemaleIcon**, **Jack35MaleIcon**: 3.5 mm jack and plug.
 - **OrientationIcon**, **BaselineIcon**, **BarcodeIcon**, **PhotoIcon**, **PrinterIcon**, **SliceIcon**, **WeightIcon**.
 - **ClampSizeIcon**: a desk clamp with a size mark. Clamps stay **ClampIcon**. Lock stays **LockIcon**.
+
+Selection rail (19 Dec 2026):
+
+- **MoveIcon**: four arrows from the centre, slide the selection.
+- **RotateIcon**: a ring with a turn arrow. Not UndoIcon, RedoIcon, or OrientationIcon.

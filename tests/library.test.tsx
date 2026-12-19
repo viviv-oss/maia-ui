@@ -150,6 +150,19 @@ describe('components', () => {
     expect(html(<ui.HoleIcon />)).not.toBe(html(<ui.CutoutIcon />));
   });
 
+  test('Move and Rotate icons are hidden from screen readers and differ from nearby marks', () => {
+    const m = html(<ui.MoveIcon size={18} />), r = html(<ui.RotateIcon size={18} />);
+    for (const x of [m, r]) {
+      expect(x).toContain('aria-hidden="true"');
+      expect(x).toContain('width="18"');
+      expect(x).toContain('viewBox="0 0 24 24"');
+    }
+    expect(m).not.toBe(r);
+    expect(r).not.toBe(html(<ui.UndoIcon size={18} />));
+    expect(r).not.toBe(html(<ui.RedoIcon size={18} />));
+    expect(r).not.toBe(html(<ui.OrientationIcon size={18} />));
+  });
+
   test('Menu, Mail and Document icons are hidden from screen readers and differ', () => {
     const m = html(<ui.MenuIcon />), e = html(<ui.MailIcon size={18} />), d = html(<ui.DocumentIcon />);
     for (const x of [m, e, d]) expect(x).toContain('aria-hidden="true"');
